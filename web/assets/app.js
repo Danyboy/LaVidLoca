@@ -137,7 +137,11 @@
     el.jumpDate.value = fmtD(state.selected);
 
     wire();
-    initMap();
+    try {
+      initMap();
+    } catch (e) {
+      console.warn('map init failed', e);
+    }
     rebuild(true);
     renderDay();
     renderHUD();
@@ -798,17 +802,23 @@
 
   function initMap() {
     if (!window.maplibregl) return;
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-      center: [30.3, 55.0],
-      zoom: 2.6,
-      minZoom: 1,
-      maxZoom: 16,
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-    });
+    let map;
+    try {
+      map = new maplibregl.Map({
+        container: 'map',
+        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        center: [30.3, 55.0],
+        zoom: 2.6,
+        minZoom: 1,
+        maxZoom: 16,
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+      });
+    } catch (e) {
+      console.warn('map unavailable', e);
+      return;
+    }
     state.map = map;
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     map.on('error', (e) => {

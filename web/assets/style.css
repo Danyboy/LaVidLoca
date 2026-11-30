@@ -430,10 +430,12 @@ button { cursor: pointer; }
   .top-actions { gap: 6px; }
   #jumpDate { display: none; }
   #btnLogout { padding: 6px 8px; font-size: 11px; }
-  .timeline-top { gap: 8px; }
+  .timeline-top { gap: 6px; }
+  .zooms { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .zooms::-webkit-scrollbar { display: none; }
+  .zooms button { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
   .legend { display: none; }
-  .zooms button { padding: 4px 6px; font-size: 11px; }
-  .range-nav { min-width: 0; flex: 1; justify-content: space-between; }
+  .range-nav { flex: 1 1 100%; min-width: 0; justify-content: space-between; }
   .range-nav #rangeLabel { min-width: 0; font-size: 11px; }
   .canvas-wrap { display: none; }
   .mobile-timeline { display: block; overflow-y: auto; overscroll-behavior: contain; flex: 1; min-height: 0; padding-right: 2px; }
