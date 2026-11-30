@@ -111,6 +111,7 @@
     scrubDate: $('#scrubDate'),
     scrubText: $('#scrubText'),
     scrubTrack: $('#scrubTrack'),
+    scrubLabel: $('#scrubLabel'),
     story: $('#story'),
     storyCard: $('#storyCard'),
     storyProgress: $('#storyProgress'),
@@ -2011,6 +2012,10 @@
   function updateScrub() {
     if (!el.scrub) return;
     el.scrub.style.setProperty('--p', scrubProgress().toFixed(5));
+    if (el.scrubLabel) {
+      const p = scrubProgress();
+      el.scrubLabel.textContent = p > 0.995 ? fmtRu(state.selected) : fmtDayMonth(state.selected) + ' ' + dateParts(state.selected).y;
+    }
     el.scrub.hidden = story.active;
   }
 
@@ -2025,8 +2030,9 @@
       : (day.place || day.city || day.country || 'день без текста');
     el.scrubText.textContent = text;
     el.scrubPreview.hidden = false;
+    el.scrub.classList.add('has-preview');
     clearTimeout(scrubPreview._t);
-    scrubPreview._t = setTimeout(() => { el.scrubPreview.hidden = true; }, 1600);
+    scrubPreview._t = setTimeout(() => { el.scrubPreview.hidden = true; el.scrub.classList.remove('has-preview'); }, 1600);
   }
 
   function scrubTo(ts) {

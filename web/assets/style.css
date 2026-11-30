@@ -863,6 +863,13 @@ button { cursor: pointer; }
   background: #fff; border: 2px solid #a78bfa;
   box-shadow: 0 0 0 5px rgba(167,139,250,.14), 0 4px 16px rgba(0,0,0,.55);
 }
+.scrub-label {
+  position: absolute; left: calc(var(--p) * 100%); bottom: 18px; transform: translateX(-50%);
+  padding: 2px 6px; border-radius: 999px; background: rgba(10,13,19,.72);
+  border: 1px solid rgba(255,255,255,.12); color: #c7d2e4; font-size: 9px;
+  white-space: nowrap; pointer-events: none; transition: opacity 140ms ease;
+}
+.scrub.has-preview .scrub-label { opacity: 0; }
 .scrub-preview {
   position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
   width: 300px; padding: 10px; border-radius: 16px;
@@ -981,6 +988,7 @@ body.story-mode #dayPanel {
   .scrub-track { width: 7px; height: min(28vh, 220px); cursor: ns-resize; }
   .scrub-fill { width: 100%; height: calc(var(--p) * 100%); bottom: auto; background: linear-gradient(180deg, #f472b6, #a78bfa, #6ea8fe); }
   .scrub-thumb { left: 50%; top: calc(var(--p) * 100%); transform: translate(-50%, -50%); }
+  .scrub-label { left: auto; right: 17px; top: calc(var(--p) * 100%); bottom: auto; transform: translateY(-50%); }
   .scrub-preview { left: auto; right: 23px; top: 50%; bottom: auto; transform: translateY(-50%); width: min(220px, 56vw); }
   .story-card { grid-template-columns: 1fr; gap: 12px; width: calc(100% - 20px); max-height: 76vh; padding: 14px; border-radius: 22px; }
   .story-collage { min-height: 190px; height: 190px; }
