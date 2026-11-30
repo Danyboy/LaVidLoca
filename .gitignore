@@ -1,0 +1,26 @@
+# секреты и локальные данные
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# данные и кэш
+/data/
+/thumbs/
+/raw/
+/inbox/
+*.dump
+*.sql.gz
+*.log
+
+# фронт/сборка
+node_modules/
+dist/
+build/
+.svelte-kit/
+
+# ОС/редакторы
+.DS_Store
+.idea/
+.vscode/
