@@ -1,0 +1,19 @@
+{
+  "name": "life — карта жизни",
+  "short_name": "life",
+  "description": "Личный архив: карта и таймлайн жизни",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

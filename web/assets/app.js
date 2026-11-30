@@ -302,6 +302,8 @@
     let picks = 0;
     let dayCount = 0;
     let trip = null;
+    let rep = b.from;
+    let best = -1;
     const cities = new Set();
     for (const d of state.days) {
       const t = parseD(d.date);
@@ -315,8 +317,13 @@
       picks += d.photos ? d.photos.length : 0;
       if (d.trip_id) trip = d.trip_title || 'поездка';
       if (d.city) cities.add(d.city);
+      const score = (d.photo_count || 0) * 2 + (d.tx_count || 0) + (d.photos ? d.photos.length : 0);
+      if (score > best) {
+        best = score;
+        rep = t;
+      }
     }
-    return { photos, spend, messages, notes, tx, picks, dayCount, trip, cities: [...cities] };
+    return { photos, spend, messages, notes, tx, picks, dayCount, trip, cities: [...cities], rep };
   }
 
   function rebuild(fitMap) {
@@ -511,6 +518,7 @@
     left = Math.max(tw / 2 + 4, Math.min(wrapRect.width - tw / 2 - 4, left));
     el.tooltip.style.left = left + 'px';
     el.tooltip.style.top = Math.max(24, e.clientY - wrapRect.top - 8) + 'px';
+    renderHUD(s.rep || state.selected);
   }
 
   function onCanvasLeave() {
@@ -519,6 +527,7 @@
       drawTimeline();
     }
     el.tooltip.hidden = true;
+    renderHUD();
   }
 
   function onCanvasClick(e) {
@@ -643,12 +652,12 @@
     return 'нет данных';
   }
 
-  function renderHUD() {
-    const day = dayFor(state.selected);
-    const dev = day && day.device ? { model: day.device } : deviceFor(state.selected);
+  function renderHUD(ts = state.selected) {
+    const day = dayFor(ts);
+    const dev = day && day.device ? { model: day.device } : deviceFor(ts);
     el.phoneModel.textContent = dev ? dev.model : '—';
     el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
-    el.hudDate.textContent = fmtRu(state.selected);
+    el.hudDate.textContent = fmtRu(ts);
     if (!day) {
       el.hudPlace.textContent = 'Нет данных о месте';
       el.hudDoing.textContent = 'нет данных';
