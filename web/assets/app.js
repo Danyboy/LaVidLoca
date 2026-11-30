@@ -609,11 +609,11 @@
     const maxB = Math.max(1, ...state.stats.map((s) => s.books));
     const metrics = [
       { key: 'photos', color: '#8bb8f8', max: maxP, log: true },
-      { key: 'spend', color: '#f4c56a', max: maxS, log: true },
+      { key: 'spend', color: '#f29e6b', max: maxS, log: true },
       { key: 'messages', color: '#7dd3c7', max: maxM, log: false },
       { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
       { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
-      { key: 'books', color: '#f3d27a', max: maxB, log: false },
+      { key: 'books', color: '#f5d76e', max: maxB, log: false },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 22));
@@ -1156,23 +1156,21 @@
     }).join('');
 
     const posts = (day && day.post_items) || [];
-    el.postsBlock.style.display = posts.length ? '' : 'none';
+    const vids = (day && day.video_items) || [];
+    el.postsBlock.style.display = (posts.length || vids.length) ? '' : 'none';
     el.postsList.innerHTML = posts.map((p) => {
       const kind = p.kind === 'comment' ? 'комментарий' : 'пост';
       const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">открыть</a>` : '';
       return `<article class="post"><div class="post-head"><span class="post-kind">${esc(kind)}</span>` +
         `<b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.time || '')}</small></div>` +
         `<div class="post-text">${esc(p.text || '')}</div>${link}</article>`;
-    }).join('');
-
-    const vids = (day && day.video_items) || [];
-    el.videosBlock.style.display = vids.length ? '' : 'none';
-    el.videosList.innerHTML = vids.map((v) => {
+    }).join('') + vids.map((v) => {
       const img = v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : '';
       const date = v.date ? fmtD(parseD(v.date)) : '';
       return `<a class="video-card" href="${esc(v.url)}" target="_blank" rel="noopener">${img}` +
         `<div><div class="vt">${esc(v.title || 'YouTube')}</div><div class="vd">${esc(date)}${v.time ? ' · ' + esc(v.time) : ''}</div></div></a>`;
     }).join('');
+    el.videosBlock.style.display = 'none';
 
     const txs = (day && day.transactions) || [];
     el.txBlock.style.display = '';
@@ -2360,7 +2358,7 @@
         source: 'range',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
-          'circle-color': ['match', ['get', 'kind'], 'trip', '#7bd88f', 'home', '#8bb8f8', '#f4c56a'],
+          'circle-color': ['match', ['get', 'kind'], 'trip', '#7bd88f', 'home', '#8bb8f8', '#f29e6b'],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
           'circle-stroke-color': '#0b0e14',
