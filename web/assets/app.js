@@ -2799,7 +2799,7 @@
         source: 'places',
         layout: {
           'text-field': ['get', 'name'],
-          'text-font': ['Open Sans Regular'],
+          'text-font': ['Noto Sans Regular'],
           'text-size': 11,
           'text-offset': [0, 1.1],
           'text-anchor': 'top',
@@ -2915,7 +2915,7 @@
       }
     }
     if (focus && day && typeof day.lon === 'number') {
-      map.flyTo({ center: [day.lon, day.lat], zoom: 3.5, duration: 650 });
+      map.flyTo({ center: [day.lon, day.lat], zoom: 6.2, duration: 650 });
     }
   }
 
