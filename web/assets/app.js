@@ -33,6 +33,7 @@
     'сообщения': 'messages', 'сообщений': 'messages', 'заметки': 'notes', 'заметок': 'notes', 'блоги': 'blogs', 'блогов': 'blogs',
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
+    'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -141,6 +142,8 @@
     s = s.replace(/·\s*10 лет/gi, '· 10 years');
     s = s.replace(/·\s*3 года/gi, '· 3 years');
     s = s.replace(/^весь архив$/i, 'whole archive');
+    s = s.replace(/^Плейлист из (\d+) песен$/i, (m, n) => `Playlist of ${n} songs`);
+    s = s.replace(/^Список песен из сообщения VK/i, 'Songs from a VK message');
     s = s.replace(/(\d[\d\s]*) км всего/gi, '$1 km total');
     s = s.replace(/ходьба/gi, 'walking');
     s = s.replace(/хайкинг/gi, 'hiking');
@@ -1451,7 +1454,7 @@
       `</div></div>` +
       (ev.text ? `<div class="music-event-text">${esc(ev.text)}</div>` : '') +
       `<div class="music-tracks">${shown.map((t, i) => musicTrackHTML(t, index, i)).join('')}</div>` +
-      (rest > 0 ? `<details class="music-more"><summary>Ещё ${rest}</summary><div class="music-tracks">` +
+      (rest > 0 ? `<details class="music-more"><summary>${LANG === 'en' ? 'More' : 'Ещё'} ${rest}</summary><div class="music-tracks">` +
         tracks.slice(shown.length).map((t, i) => musicTrackHTML(t, index, shown.length + i)).join('') +
         `</div></details>` : '') +
       `</article>`;
