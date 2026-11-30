@@ -1002,17 +1002,22 @@
     const map = state.map;
     if (!map || !state.mapReady) return;
     const { from, to } = state.range;
-    const features = [];
+    const all = [];
     for (const d of state.days) {
       if (typeof d.lat !== 'number' || typeof d.lon !== 'number') continue;
       const t = parseD(d.date);
       if (t < from || t >= to) continue;
-      features.push({
+      all.push({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [d.lon, d.lat] },
         properties: { date: d.date, trip: !!d.trip_id, photos: d.photo_count || 0 },
       });
-      if (features.length >= 800) break;
+    }
+    let features = all;
+    if (all.length > 800) {
+      const step = Math.ceil(all.length / 800);
+      features = all.filter((f, i) => i % step === 0 || f.properties.trip);
+      if (features.length > 1400) features = features.slice(0, 1400);
     }
     const src = map.getSource('range');
     if (src) src.setData({ type: 'FeatureCollection', features });
