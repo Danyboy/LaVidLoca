@@ -87,6 +87,11 @@
     const p = dateParts(ts);
     return `${p.d} ${SHORT_MONTHS[p.m]}`;
   }
+  function todayTs() {
+    const d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
   function addMonths(ts, n) {
     const p = dateParts(ts);
     return Date.UTC(p.y, p.m + n, 1);
@@ -99,6 +104,16 @@
   }
   function money(v) {
     return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
+  }
+  function txAmount(t) {
+    const v = Math.abs(t.amount || 0);
+    const cur = (t.currency || 'RUB').toUpperCase();
+    let s;
+    if (cur === 'RUB') s = money(v);
+    else if (cur === 'EUR') s = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' €';
+    else if (cur === 'USD') s = '$' + new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+    else s = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
+    return (t.amount < 0 ? '+' : '−') + s;
   }
   function plural(n, one, few, many) {
     const a = Math.abs(n) % 100;
@@ -147,12 +162,14 @@
       return;
     }
     state.minTs = parseD(ds.meta.min_date || state.days[0].date);
-    state.maxTs = parseD(ds.meta.max_date || state.days[state.days.length - 1].date);
-    state.selected = state.maxTs;
+    const dataMax = parseD(ds.meta.max_date || state.days[state.days.length - 1].date);
+    state.nowTs = todayTs();
+    state.maxTs = Math.max(dataMax, state.nowTs);
+    state.selected = dataMax;
     state.range = { from: state.minTs, to: state.maxTs + DAY, zoom: 'life' };
 
     el.jumpDate.min = ds.meta.min_date;
-    el.jumpDate.max = ds.meta.max_date;
+    el.jumpDate.max = fmtD(state.nowTs);
     el.jumpDate.value = fmtD(state.selected);
 
     wire();
@@ -437,8 +454,7 @@
       { key: 'notes', color: '#a78bfa', max: maxN, log: false },
     ];
 
-    const groupW = Math.max(2, Math.min(bw * 0.66, 34));
-    const barW = Math.max(1, (groupW - 3) / 4);
+    const groupW = Math.max(3, Math.min(bw * 0.62, 22));
 
     for (let i = 0; i < n; i++) {
       const s = state.stats[i];
@@ -448,16 +464,25 @@
         ctx.fillRect(bx, pad.t - 18, bw, ih + 18);
       }
       const gx = bx + (bw - groupW) / 2;
+      let y = pad.t + ih;
+      let any = false;
       for (let k = 0; k < metrics.length; k++) {
         const m = metrics[k];
         const raw = s[m.key] || 0;
         if (raw <= 0) continue;
         const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
-        const h = Math.max(1.5, ratio * ih);
+        const h = Math.max(1, ratio * (ih / metrics.length));
+        y -= h;
         ctx.fillStyle = m.color;
         ctx.globalAlpha = 0.92;
-        ctx.fillRect(gx + k * (barW + 1), pad.t + ih - h, barW, h);
+        ctx.fillRect(gx, y, groupW, h);
         ctx.globalAlpha = 1;
+        any = true;
+      }
+      if (any) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(gx) + 0.5, Math.round(y) + 0.5, Math.round(groupW) - 1, Math.round(pad.t + ih - y) - 1);
       }
       if (s.trip) {
         ctx.beginPath();
@@ -486,6 +511,25 @@
       ctx.lineTo(x, pad.t - 6);
       ctx.closePath();
       ctx.fill();
+    }
+
+    // "now" line: life is still going
+    if (state.nowTs && state.nowTs >= from && state.nowTs <= to) {
+      const xn = Math.min(pad.l + iw - 0.5, xFor(state.nowTs + DAY / 2));
+      ctx.save();
+      ctx.strokeStyle = 'rgba(110, 168, 254, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.moveTo(xn, pad.t - 8);
+      ctx.lineTo(xn, pad.t + ih);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#8bb9ff';
+      ctx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'right';
+      ctx.fillText('сейчас', xn - 4, 12);
+      ctx.restore();
     }
 
     // axis labels
@@ -604,11 +648,11 @@
         : b.label;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
-        <div class="mt-bars">
-          <div class="mt-bar photos"><i style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i></div>
-          <div class="mt-bar spend"><i style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i></div>
-          <div class="mt-bar msg"><i style="width:${(s.messages / maxM) * 100}%"></i></div>
-          <div class="mt-bar notes"><i style="width:${(s.notes / maxN) * 100}%"></i></div>
+        <div class="mt-burger">
+          <i class="photos" style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i>
+          <i class="spend" style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i>
+          <i class="msg" style="width:${(s.messages / maxM) * 100}%"></i>
+          <i class="notes" style="width:${(s.notes / maxN) * 100}%"></i>
         </div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -801,7 +845,7 @@
     if (txs.length) {
       el.txList.innerHTML = txs.map((t) => {
         const neg = t.amount < 0;
-        const amt = neg ? '+' + money(-t.amount) : '−' + money(t.amount);
+        const amt = txAmount(t);
         return `<div class="tx">
           <div class="time">${esc(t.t || '')}</div>
           <div class="what">${esc(t.payee || t.category || '—')}<small>${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>
@@ -842,7 +886,7 @@
     const { from, to, zoom } = state.range;
     let label = '';
     if (zoom === 'life') {
-      label = `${dateParts(from).y} — ${dateParts(to - 1).y}`;
+      label = `${dateParts(from).y} — сейчас`;
     } else if (zoom === 'year') {
       label = String(dateParts(from).y);
     } else if (zoom === 'quarter') {

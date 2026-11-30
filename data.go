@@ -30,9 +30,10 @@ type Note struct {
 }
 
 type Transaction struct {
-	T        string  `json:"t"`
-	Amount   float64 `json:"amount"`
-	Currency string  `json:"currency"`
+	T         string  `json:"t"`
+	Amount    float64 `json:"amount"`
+	AmountRub float64 `json:"amount_rub"`
+	Currency  string  `json:"currency"`
 	Category string  `json:"category"`
 	Payee    string  `json:"payee"`
 	Comment  string  `json:"comment"`

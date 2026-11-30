@@ -623,13 +623,12 @@ button { cursor: pointer; }
   .mt-row:hover, .mt-row.selected { background: rgba(110, 168, 254, 0.08); }
   .mt-label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mt-row.selected .mt-label { color: var(--text); }
-  .mt-bars { display: flex; flex-direction: column; gap: 2px; }
-  .mt-bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
-  .mt-bar i { display: block; height: 100%; border-radius: 2px; }
-  .mt-bar.photos i { background: var(--photo); }
-  .mt-bar.spend i { background: var(--spend); }
-  .mt-bar.msg i { background: var(--msg); }
-  .mt-bar.notes i { background: var(--notes); }
+  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 14px; }
+  .mt-burger i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); }
+  .mt-burger i.photos { background: var(--photo); }
+  .mt-burger i.spend { background: var(--spend); }
+  .mt-burger i.msg { background: var(--msg); }
+  .mt-burger i.notes { background: var(--notes); }
   .mt-count { font-size: 10px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
   .mt-count b { color: var(--text); font-weight: 600; }
   .mt-trip { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--trip); box-shadow: 0 0 6px var(--trip); vertical-align: middle; }

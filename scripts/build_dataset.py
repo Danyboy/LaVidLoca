@@ -123,6 +123,39 @@ def main():
         if "notes" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("notes")
 
+    # money is authoritative: the new all-time dump replaces any spend baked
+    # into the Immich base export, and adds transaction-only days.
+    money_by_day = money.get("by_day") or {}
+    for d in days.values():
+        md = money_by_day.get(d["date"])
+        if md:
+            d["spend"] = float(md.get("spend") or 0)
+            d["income"] = float(md.get("income") or 0)
+            d["tx_count"] = int(md.get("tx_count") or 0)
+            d["transactions"] = md.get("transactions") or []
+            if "bank" not in (d.get("prov") or []):
+                d.setdefault("prov", []).append("bank")
+        else:
+            d["spend"] = 0.0
+            d["income"] = 0.0
+            d["tx_count"] = 0
+            d["transactions"] = []
+    for ds, md in sorted(money_by_day.items()):
+        if ds in days:
+            continue
+        days[ds] = {
+            "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+            "city": None, "country": None, "country_key": None,
+            "place": None, "place_kind": None, "place_id": None,
+            "place_method": None, "place_confidence": None,
+            "lat": None, "lon": None, "device": None,
+            "spend": float(md.get("spend") or 0),
+            "income": float(md.get("income") or 0),
+            "tx_count": int(md.get("tx_count") or 0),
+            "transactions": md.get("transactions") or [],
+            "messages": 0, "notes": 0, "prov": ["bank"],
+        }
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")

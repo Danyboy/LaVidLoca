@@ -52,9 +52,10 @@ CREATE TABLE IF NOT EXISTS life_photos (
 CREATE TABLE IF NOT EXISTS life_transactions (
     id       bigserial PRIMARY KEY,
     day      date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
-    t        text,
-    amount   numeric(16,2) NOT NULL DEFAULT 0,
-    currency text,
+    t          text,
+    amount     numeric(16,2) NOT NULL DEFAULT 0,
+    amount_rub numeric(16,2) NOT NULL DEFAULT 0,
+    currency   text,
     category text,
     payee    text,
     comment  text
@@ -70,6 +71,8 @@ CREATE TABLE IF NOT EXISTS life_notes (
     tags    text[] NOT NULL DEFAULT '{}',
     source  text
 );
+
+ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 
 CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
 CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);

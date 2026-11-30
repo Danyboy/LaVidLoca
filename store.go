@@ -137,12 +137,12 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		day, _ := parseDate(d.Date)
 		for _, t := range d.Transactions {
 			txRows = append(txRows, []any{
-				day, t.T, t.Amount, t.Currency, t.Category, t.Payee, t.Comment,
+				day, t.T, t.Amount, t.AmountRub, t.Currency, t.Category, t.Payee, t.Comment,
 			})
 		}
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_transactions"}, []string{
-		"day", "t", "amount", "currency", "category", "payee", "comment",
+		"day", "t", "amount", "amount_rub", "currency", "category", "payee", "comment",
 	}, pgx.CopyFromRows(txRows)); err != nil {
 		return nil, err
 	}
@@ -264,7 +264,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	prows.Close()
 
 	trows, err := s.pool.Query(ctx, `
-		SELECT to_char(day,'YYYY-MM-DD'), coalesce(t,''), amount::float8,
+		SELECT to_char(day,'YYYY-MM-DD'), coalesce(t,''), amount::float8, amount_rub::float8,
 		       coalesce(currency,''), coalesce(category,''), coalesce(payee,''), coalesce(comment,'')
 		FROM life_transactions`)
 	if err != nil {
@@ -273,7 +273,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	for trows.Next() {
 		var t Transaction
 		var day string
-		if err := trows.Scan(&day, &t.T, &t.Amount, &t.Currency, &t.Category, &t.Payee, &t.Comment); err != nil {
+		if err := trows.Scan(&day, &t.T, &t.Amount, &t.AmountRub, &t.Currency, &t.Category, &t.Payee, &t.Comment); err != nil {
 			trows.Close()
 			return nil, err
 		}

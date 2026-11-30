@@ -19,6 +19,24 @@ import sys
 from collections import defaultdict
 from datetime import date, datetime
 
+# Approximate yearly RUB rates for mixed-currency exports. They are deliberately
+# rough; the UI labels the resulting balance as approximate.
+EUR_RUB = {2016: 75, 2017: 65, 2018: 70, 2019: 70, 2020: 75, 2021: 85,
+           2022: 85, 2023: 95, 2024: 100, 2025: 100, 2026: 100}
+USD_RUB = {2016: 67, 2017: 58, 2018: 65, 2019: 65, 2020: 72, 2021: 74,
+           2022: 70, 2023: 85, 2024: 92, 2025: 90, 2026: 90}
+
+
+def rub_rate(currency: str, year: int) -> float:
+    c = (currency or "RUB").upper()
+    if c == "RUB":
+        return 1.0
+    if c == "EUR":
+        return float(EUR_RUB.get(year, 100))
+    if c == "USD":
+        return float(USD_RUB.get(year, 90))
+    return 1.0
+
 
 def num(v) -> float:
     if v is None:
@@ -69,7 +87,8 @@ def row_to_tx(row, header):
     # column order used by all current exports
     ds = row[0].strip()
     dt = parse_date(ds)
-    if not dt:
+    if not dt or dt.year < 2000:
+        # 1970 rows in the dump are account-balance autocorrections
         return None
     category = row[1].strip() if len(row) > 1 else ""
     payee = row[2].strip() if len(row) > 2 else ""
@@ -83,11 +102,20 @@ def row_to_tx(row, header):
     created = row[10].strip() if len(row) > 10 else ""
     if outcome <= 0 and income <= 0:
         return None
+    # Internal transfers between own accounts (both legs in one row) and
+    # balance autocorrections are not income/spending.
+    if outcome > 0 and income > 0:
+        return None
+    if category == "Корректировка":
+        return None
     amount = outcome if outcome > 0 else -income
+    currency = (cur_out or cur_in or "RUB").upper()
+    amount_rub = amount * rub_rate(currency, dt.year)
     return {
         "date": dt.isoformat(),
         "amount": round(amount, 2),
-        "currency": cur_out or cur_in or "RUB",
+        "amount_rub": round(amount_rub, 2),
+        "currency": currency,
         "category": category,
         "payee": payee,
         "comment": comment,
@@ -120,6 +148,7 @@ def main():
                     [
                         tx["date"],
                         f"{tx['amount']:.2f}",
+                        tx["currency"],
                         tx["payee"],
                         tx["account"],
                         tx["created"],
@@ -137,15 +166,17 @@ def main():
     for tx in txs.values():
         d = by_day[tx["date"]]
         amt = tx["amount"]
-        if amt > 0:
-            d["spend"] += amt
+        amt_rub = tx["amount_rub"]
+        if amt_rub > 0:
+            d["spend"] += amt_rub
         else:
-            d["income"] += -amt
+            d["income"] += -amt_rub
         d["tx_count"] += 1
         d["transactions"].append(
             {
                 "t": (tx["created"] or "")[11:16] or "",
                 "amount": amt,
+                "amount_rub": amt_rub,
                 "currency": tx["currency"],
                 "category": tx["category"],
                 "payee": tx["payee"],
@@ -157,7 +188,7 @@ def main():
         d["spend"] = round(d["spend"], 2)
         d["income"] = round(d["income"], 2)
         d["net"] = round(d["spend"] - d["income"], 2)
-        d["transactions"].sort(key=lambda x: -abs(x["amount"]))
+        d["transactions"].sort(key=lambda x: -abs(x.get("amount_rub") or x["amount"]))
         d["transactions"] = d["transactions"][:10]
 
     out = {
@@ -166,7 +197,7 @@ def main():
             "transactions": len(txs),
             "from": min((tx["date"] for tx in txs.values()), default=None),
             "to": max((tx["date"] for tx in txs.values()), default=None),
-            "note": "2016–2021; за 2022 выписки нет",
+            "note": "2016–2026; внутренние переводы и корректировки исключены, EUR/USD пересчитаны в RUB по приблизительному курсу",
         },
         "by_day": dict(sorted(by_day.items())),
     }
