@@ -54,6 +54,15 @@
     postsList: $('#postsList'),
     videosBlock: $('#videosBlock'),
     videosList: $('#videosList'),
+    personModal: $('#personModal'),
+    personAvatar: $('#personAvatar'),
+    personName: $('#personName'),
+    personMeta: $('#personMeta'),
+    personStats: $('#personStats'),
+    personPhotosBlock: $('#personPhotosBlock'),
+    personPhotos: $('#personPhotos'),
+    personThreads: $('#personThreads'),
+    personMessages: $('#personMessages'),
     openSearch: $('#openSearch'),
     searchModal: $('#searchModal'),
     searchInput: $('#searchInput'),
@@ -296,20 +305,32 @@
     updateChrome();
   }
 
-  function shiftRange(dir) {
-    if (state.range.zoom === 'life') return;
-    const { from, zoom } = state.range;
+  function adjacentRange(range, dir) {
+    if (!range || range.zoom === 'life') return null;
+    const { from, zoom } = range;
+    if (zoom === 'year10' || zoom === 'year3') {
+      const years = zoom === 'year10' ? 10 : 3;
+      const from2 = Date.UTC(dateParts(from).y + dir * years, 0, 1);
+      const r = { from: from2, to: Date.UTC(dateParts(from2).y + years, 0, 1), zoom };
+      if (r.to <= state.minTs || r.from > state.maxTs + DAY) return null;
+      return r;
+    }
     let next;
-    if (zoom === 'year10') next = addYears(from, dir * 10);
-    else if (zoom === 'year3') next = addYears(from, dir * 3);
-    else if (zoom === 'year') next = addYears(from, dir);
+    if (zoom === 'year') next = addYears(from, dir);
     else if (zoom === 'quarter') next = addMonths(from, dir * 3);
     else if (zoom === 'month') next = addMonths(from, dir);
     else if (zoom === 'week') next = from + dir * 7 * DAY;
     else next = from + dir * DAY;
     const r = rangeFor(zoom, next);
-    if (r.to <= state.minTs || r.from > state.maxTs + DAY) return;
-    setRange(r.from, r.to, zoom);
+    if (r.to <= state.minTs || r.from > state.maxTs + DAY) return null;
+    return r;
+  }
+
+  function shiftRange(dir) {
+    if (state.range.zoom === 'life') return;
+    const r = adjacentRange(state.range, dir);
+    if (!r) return;
+    setRange(r.from, r.to, r.zoom);
     setSelected(pickDateInRange(r.from, r.to), { focus: true });
   }
 
@@ -335,8 +356,8 @@
 
   // ---------- buckets ----------
 
-  function buildBuckets() {
-    const { from, to, zoom } = state.range;
+  function buildBuckets(range = state.range) {
+    const { from, to, zoom } = range;
     const out = [];
     if (zoom === 'life') {
       const y0 = dateParts(from).y;
@@ -442,6 +463,7 @@
   function rebuild(fitMap) {
     state.buckets = buildBuckets();
     state.stats = state.buckets.map(aggregate);
+    state.mobileRows = mobileRowsFor(state.range);
     state.periodSpend = state.stats.reduce((a, s) => a + (s.spend || 0), 0);
     drawTimeline();
     renderMobile();
@@ -705,23 +727,29 @@
 
   // ---------- mobile list ----------
 
+  function mobileRowsFor(range) {
+    return buildBuckets(range).map((b) => ({ b, s: aggregate(b), range }));
+  }
+
   function renderMobile() {
-    if (!state.buckets.length) {
+    if (!state.mobileRows.length) {
       el.mobileTimeline.innerHTML = '';
       return;
     }
-    const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
-    const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
-    const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
-    const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
-    const maxT = Math.max(1, ...state.stats.map((s) => s.telegram));
-    const maxPs = Math.max(1, ...state.stats.map((s) => s.posts));
-    const maxV = Math.max(1, ...state.stats.map((s) => s.videos));
+    const maxP = Math.max(1, ...state.mobileRows.map((r) => r.s.photos));
+    const maxS = Math.max(1, ...state.mobileRows.map((r) => r.s.spend));
+    const maxM = Math.max(1, ...state.mobileRows.map((r) => r.s.messages));
+    const maxN = Math.max(1, ...state.mobileRows.map((r) => r.s.notes));
+    const maxT = Math.max(1, ...state.mobileRows.map((r) => r.s.telegram));
+    const maxPs = Math.max(1, ...state.mobileRows.map((r) => r.s.posts));
+    const maxV = Math.max(1, ...state.mobileRows.map((r) => r.s.videos));
     const rows = [];
     let lastPeriod = '';
-    state.buckets.forEach((b, i) => {
-      const s = state.stats[i];
-      const active = state.selected >= b.from && state.selected < b.to;
+    state.mobileRows.forEach((row, i) => {
+      const b = row.b;
+      const s = row.s;
+      const active = state.selected >= b.from && state.selected < b.to &&
+        state.range.from === row.range.from && state.range.to === row.range.to;
       const p = periodFor(b.from);
       if (p && p.id !== lastPeriod) {
         lastPeriod = p.id;
@@ -744,12 +772,36 @@
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
     });
+    if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[state.mobileRows.length - 1].range, 1)) {
+      rows.push('<div class="mt-more">дальше ↓</div>');
+    }
     el.mobileTimeline.innerHTML = rows.join('');
     if (state.scrollMobile) {
       const active = el.mobileTimeline.querySelector('.mt-row.selected');
       if (active) active.scrollIntoView({ block: 'nearest' });
       state.scrollMobile = false;
     }
+  }
+
+  function appendNextMobile() {
+    if (!state.mobileRows.length || state.range.zoom === 'life') return false;
+    const last = state.mobileRows[state.mobileRows.length - 1];
+    const next = adjacentRange(last.range, 1);
+    if (!next) return false;
+    const extra = mobileRowsFor(next);
+    if (!extra.length) return false;
+    const top = el.mobileTimeline.scrollTop;
+    state.mobileRows = state.mobileRows.concat(extra);
+    renderMobile();
+    el.mobileTimeline.scrollTop = top;
+    return true;
+  }
+
+  function maybeAppendMobile() {
+    const box = el.mobileTimeline;
+    if (!box || !box.clientHeight) return;
+    if (box.scrollTop + box.clientHeight < box.scrollHeight - 140) return;
+    if (appendNextMobile()) setTimeout(maybeAppendMobile, 80);
   }
 
   // ---------- selection / HUD / day ----------
@@ -1280,6 +1332,128 @@
     threadLoaded = [];
   }
 
+  // ---------- person profile ----------
+
+  let personData = null;
+  let personThreadRefs = [];
+
+  function personIdentityMatches(m, id) {
+    const platform = m.platform || 'vk';
+    if (platform !== id.platform) return false;
+    if (id.platform === 'vk') {
+      if (id.thread) return m.thread === id.thread;
+      return !id.person || m.person === id.person;
+    }
+    if (id.thread && m.thread !== id.thread) return false;
+    return !id.person || m.person === id.person;
+  }
+
+  function renderPerson(data) {
+    const p = data.person || {};
+    const msgs = data.messages || [];
+    personData = data;
+    const counts = p.counts || {};
+    const firstPhoto = (p.photo_items || [])[0];
+    el.personAvatar.innerHTML = firstPhoto
+      ? `<img src="/api/photo/${encodeURIComponent(firstPhoto.id)}?size=thumbnail" alt="">`
+      : esc((p.name || '?').slice(0, 1).toUpperCase());
+    el.personName.textContent = p.name || '—';
+    const meta = [];
+    if (p.birth_date) meta.push('р. ' + fmtRu(parseD(p.birth_date)));
+    if (p.from && p.to) meta.push(fmtRu(parseD(p.from)) + ' — ' + fmtRu(parseD(p.to)));
+    if ((p.immich || []).length) meta.push('Immich');
+    el.personMeta.textContent = meta.join(' · ');
+    const stats = [];
+    if (counts.vk) stats.push(`<span class="person-stat"><b>VK</b> ${counts.vk}</span>`);
+    if (counts.telegram) stats.push(`<span class="person-stat"><b>Telegram</b> ${counts.telegram}</span>`);
+    if (counts.photos) stats.push(`<span class="person-stat"><b>Фото</b> ${counts.photos}</span>`);
+    if (!stats.length) stats.push('<span class="person-stat">нет данных</span>');
+    el.personStats.innerHTML = stats.join('');
+
+    const photos = p.photo_items || [];
+    el.personPhotosBlock.style.display = photos.length ? '' : 'none';
+    el.personPhotos.innerHTML = photos.map((ph, i) =>
+      `<button type="button" class="person-photo" data-i="${i}" title="${esc(fmtRu(parseD(ph.date)))}">` +
+      `<img src="/api/photo/${encodeURIComponent(ph.id)}?size=thumbnail" alt="" loading="lazy"></button>`).join('');
+
+    personThreadRefs = [];
+    const seen = new Set();
+    const threads = [];
+    for (const id of p.identities || []) {
+      if (!id.thread) continue;
+      const key = `${id.platform}|${id.thread}|${id.person || ''}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const n = personThreadRefs.length;
+      personThreadRefs.push(id);
+      const label = id.platform === 'vk'
+        ? `VK · ${id.thread}`
+        : `Telegram · ${id.thread} · ${id.person || ''}`;
+      threads.push(`<button type="button" class="person-thread" data-i="${n}">` +
+        `<b>${esc(label)}</b><span>${id.count ? id.count + ' ' + plural(id.count, 'сообщение', 'сообщения', 'сообщений') : 'открыть переписку'}</span></button>`);
+    }
+    el.personThreads.innerHTML = threads.length ? threads.join('') : '<div class="person-loading">Переписок нет</div>';
+
+    el.personMessages.innerHTML = msgs.length ? msgs.slice(0, 40).map((m, i) =>
+      `<button type="button" class="person-msg" data-i="${i}">` +
+      `<span class="pm-meta">${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')} · ${esc(fmtD(parseD(m.date)))}` +
+      `${m.time ? ' · ' + esc(m.time) : ''} · ${esc(m.thread || '')}</span>${esc((m.text || '').slice(0, 180))}</button>`).join('')
+      : '<div class="person-loading">Сообщений нет</div>';
+  }
+
+  async function openPerson(id) {
+    el.personModal.hidden = false;
+    el.personName.textContent = '…';
+    el.personMeta.textContent = '';
+    el.personStats.innerHTML = '';
+    el.personPhotos.innerHTML = '';
+    el.personThreads.innerHTML = '<div class="person-loading">Загрузка…</div>';
+    el.personMessages.innerHTML = '';
+    try {
+      const res = await fetch('/api/person/' + encodeURIComponent(id));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderPerson(await res.json());
+    } catch (err) {
+      el.personThreads.innerHTML = `<div class="person-loading">Ошибка: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function closePerson() {
+    el.personModal.hidden = true;
+    personData = null;
+    personThreadRefs = [];
+  }
+
+  function openPersonThread(i) {
+    const id = personThreadRefs[i];
+    if (!id || !personData) return;
+    const msgs = personData.messages || [];
+    const m = msgs.find((x) => personIdentityMatches(x, id));
+    closePerson();
+    if (!m) return;
+    setSelected(parseD(m.date), { open: true });
+    setTimeout(() => openThread((m.platform || 'vk') + '|' + m.thread, m.date), 50);
+  }
+
+  function openPersonMessage(i) {
+    if (!personData) return;
+    const m = (personData.messages || [])[i];
+    if (!m) return;
+    closePerson();
+    setSelected(parseD(m.date), { open: true });
+    if (m.thread) setTimeout(() => openThread((m.platform || 'vk') + '|' + m.thread, m.date), 50);
+  }
+
+  function openPersonPhoto(i) {
+    if (!personData) return;
+    const ph = (personData.person.photo_items || [])[i];
+    if (!ph) return;
+    closePerson();
+    setSelected(parseD(ph.date), { open: true });
+    const day = state.byDate.get(ph.date);
+    setTimeout(() => openLightbox({ id: ph.id, t: '' }, day), 80);
+  }
+
   const moneyHidden = { total: false, spent: false };
   try {
     moneyHidden.total = localStorage.getItem('life.money.total') === '1';
@@ -1307,7 +1481,7 @@
   }
 
   function searchKindLabel(k) {
-    return { message: 'сообщение', note: 'заметка', post: 'пост', video: 'youtube', transaction: 'трата' }[k] || k;
+    return { person: 'человек', message: 'сообщение', note: 'заметка', post: 'пост', video: 'youtube', transaction: 'трата' }[k] || k;
   }
 
   function renderSearchResults(data) {
@@ -1349,6 +1523,11 @@
   function onSearchHit(i) {
     const r = searchData[i];
     if (!r) return;
+    if (r.kind === 'person') {
+      closeSearch();
+      openPerson(r.id);
+      return;
+    }
     closeSearch();
     setSelected(parseD(r.date), { open: true });
     if (r.kind === 'message' && r.thread) {
@@ -1706,6 +1885,20 @@
       const b = e.target.closest('.search-hit');
       if (b) onSearchHit(Number(b.dataset.i));
     });
+    el.personModal.addEventListener('click', (e) => { if (e.target === el.personModal) closePerson(); });
+    $('#personClose').addEventListener('click', closePerson);
+    el.personThreads.addEventListener('click', (e) => {
+      const b = e.target.closest('.person-thread');
+      if (b) openPersonThread(Number(b.dataset.i));
+    });
+    el.personMessages.addEventListener('click', (e) => {
+      const b = e.target.closest('.person-msg');
+      if (b) openPersonMessage(Number(b.dataset.i));
+    });
+    el.personPhotos.addEventListener('click', (e) => {
+      const b = e.target.closest('.person-photo');
+      if (b) openPersonPhoto(Number(b.dataset.i));
+    });
     el.openPlaces.addEventListener('click', openPlaceModal);
     $('#placeCancel').addEventListener('click', closePlaceModal);
     el.placeModal.addEventListener('click', (e) => { if (e.target === el.placeModal) closePlaceModal(); });
@@ -1780,8 +1973,21 @@
     el.mobileTimeline.addEventListener('click', (e) => {
       const row = e.target.closest('.mt-row');
       if (!row) return;
-      selectBucket(Number(row.dataset.i));
+      const item = state.mobileRows[Number(row.dataset.i)];
+      if (!item) return;
+      if (item.range.from !== state.range.from || item.range.to !== state.range.to) {
+        state.range = item.range;
+        state.scrollMobile = false;
+        rebuild(true);
+      }
+      const idx = state.buckets.findIndex((b) => b.from === item.b.from);
+      if (idx >= 0) selectBucket(idx);
     });
+    let mobileScrollTimer = 0;
+    el.mobileTimeline.addEventListener('scroll', () => {
+      clearTimeout(mobileScrollTimer);
+      mobileScrollTimer = setTimeout(maybeAppendMobile, 70);
+    }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -1797,7 +2003,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

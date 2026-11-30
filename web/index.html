@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=7">
 </head>
 <body>
 <div id="app">
@@ -140,6 +140,7 @@
       </div>
       <div id="searchFilters" class="search-filters">
         <button type="button" data-kind="all" class="active">Всё</button>
+        <button type="button" data-kind="people">Люди</button>
         <button type="button" data-kind="messages">Сообщения</button>
         <button type="button" data-kind="telegram">Telegram</button>
         <button type="button" data-kind="notes">Заметки</button>
@@ -196,6 +197,34 @@
     </form>
   </div>
 
+  <div id="personModal" class="modal" hidden>
+    <div class="modal-card person-card">
+      <div class="person-head">
+        <div id="personAvatar" class="person-avatar"></div>
+        <div class="person-title">
+          <h2 id="personName">—</h2>
+          <div id="personMeta" class="person-meta"></div>
+        </div>
+        <button id="personClose" class="ghost" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div id="personStats" class="person-stats"></div>
+      <div id="personPhotosBlock">
+        <h3>Фото</h3>
+        <div id="personPhotos" class="person-photos"></div>
+      </div>
+      <div class="person-columns">
+        <div>
+          <h3>Переписки</h3>
+          <div id="personThreads" class="person-threads"></div>
+        </div>
+        <div>
+          <h3>Последние сообщения</h3>
+          <div id="personMessages" class="person-messages"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="lightbox" class="lightbox" hidden>
     <button id="lightboxClose" type="button" aria-label="Закрыть">×</button>
     <img id="lightboxImg" alt="">
@@ -203,6 +232,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js"></script>
+<script src="/assets/app.js?v=7"></script>
 </body>
 </html>

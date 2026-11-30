@@ -5,6 +5,8 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -120,7 +122,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 
 	type savedPlace struct {
 		Day, Place, Kind, ID, City, Country, Key string
-		Lat, Lon                                  *float64
+		Lat, Lon                                 *float64
 	}
 	savedPlaces := []savedPlace{}
 	prows0, err := tx.Query(ctx, `
@@ -150,9 +152,10 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	devices, _ := json.Marshal(ds.Devices)
 	places, _ := json.Marshal(ds.Places)
 	trips, _ := json.Marshal(ds.Trips)
+	people, _ := json.Marshal(ds.People)
 	if _, err := tx.Exec(ctx,
-		`INSERT INTO life_config (id, meta, periods, devices, places, trips) VALUES (1,$1,$2,$3,$4,$5)`,
-		meta, periods, devices, places, trips); err != nil {
+		`INSERT INTO life_config (id, meta, periods, devices, places, trips, people) VALUES (1,$1,$2,$3,$4,$5,$6)`,
+		meta, periods, devices, places, trips, people); err != nil {
 		return nil, err
 	}
 
@@ -321,14 +324,15 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	return map[string]int{
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
 		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
+		"people": len(ds.People),
 	}, nil
 }
 
 func (s *Store) Load(ctx context.Context) (*Dataset, error) {
-	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON []byte
+	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON, peopleJSON []byte
 	err := s.pool.QueryRow(ctx,
-		`SELECT meta, periods, devices, places, trips FROM life_config WHERE id=1`).
-		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON)
+		`SELECT meta, periods, devices, places, trips, people FROM life_config WHERE id=1`).
+		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON, &peopleJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -346,6 +350,9 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		return nil, err
 	}
 	if err := json.Unmarshal(tripsJSON, &ds.Trips); err != nil {
+		return nil, err
+	}
+	if err := json.Unmarshal(peopleJSON, &ds.People); err != nil {
 		return nil, err
 	}
 
@@ -644,17 +651,78 @@ func (s *Store) SearchMessages(ctx context.Context, q, platform, from, to string
 	if limit <= 0 || limit > 300 {
 		limit = 100
 	}
-	rows, err := s.pool.Query(ctx, `
+	tokens := strings.Fields(strings.ToLower(q))
+	if len(tokens) == 0 {
+		return []Message{}, nil
+	}
+	args := []any{platform, from, to}
+	conds := []string{
+		"($1 = '' OR coalesce(platform,'vk') = $1)",
+		"($2 = '' OR day >= NULLIF($2,'')::date)",
+		"($3 = '' OR day <= NULLIF($3,'')::date)",
+	}
+	for _, t := range tokens {
+		pat := "(^|[^[:alnum:]_])" + regexp.QuoteMeta(t)
+		args = append(args, pat)
+		n := len(args)
+		conds = append(conds, fmt.Sprintf(
+			"(body ~* $%d OR person ~* $%d OR thread ~* $%d OR source ~* $%d)", n, n, n, n))
+	}
+	args = append(args, limit)
+	query := fmt.Sprintf(`
 		SELECT id, seq, coalesce(platform,'vk'), to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
 		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''), coalesce(body,''), coalesce(source,'')
 		FROM life_messages
-		WHERE ($1 = '' OR coalesce(platform,'vk') = $1)
-		  AND ($2 = '' OR day >= NULLIF($2,'')::date)
-		  AND ($3 = '' OR day <= NULLIF($3,'')::date)
-		  AND (body ILIKE '%' || $4 || '%' OR person ILIKE '%' || $4 || '%'
-		       OR thread ILIKE '%' || $4 || '%' OR source ILIKE '%' || $4 || '%')
+		WHERE %s
 		ORDER BY day DESC, sent_at DESC, seq DESC
-		LIMIT $5`, platform, from, to, q, limit)
+		LIMIT $%d`, strings.Join(conds, " AND "), len(args))
+	rows, err := s.pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	return s.scanMessages(rows)
+}
+
+// PersonMessages returns messages for a mapped person: a whole VK conversation
+// or one participant inside a Telegram chat.
+func (s *Store) PersonMessages(ctx context.Context, identities []PersonIdentity, limit int) ([]Message, error) {
+	if limit <= 0 || limit > 500 {
+		limit = 300
+	}
+	conds := []string{}
+	args := []any{}
+	for _, id := range identities {
+		switch id.Platform {
+		case "vk":
+			if id.Thread != "" {
+				args = append(args, id.Thread)
+				conds = append(conds, fmt.Sprintf("(coalesce(platform,'vk')='vk' AND thread=$%d)", len(args)))
+			} else if id.Person != "" {
+				args = append(args, id.Person)
+				conds = append(conds, fmt.Sprintf("(coalesce(platform,'vk')='vk' AND person=$%d)", len(args)))
+			}
+		case "telegram":
+			if id.Thread != "" && id.Person != "" {
+				args = append(args, id.Thread, id.Person)
+				conds = append(conds, fmt.Sprintf("(platform='telegram' AND thread=$%d AND person=$%d)", len(args)-1, len(args)))
+			} else if id.Person != "" {
+				args = append(args, id.Person)
+				conds = append(conds, fmt.Sprintf("(platform='telegram' AND person=$%d)", len(args)))
+			}
+		}
+	}
+	if len(conds) == 0 {
+		return []Message{}, nil
+	}
+	args = append(args, limit)
+	query := fmt.Sprintf(`
+		SELECT id, seq, coalesce(platform,'vk'), to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''), coalesce(body,''), coalesce(source,'')
+		FROM life_messages
+		WHERE %s
+		ORDER BY day DESC, sent_at DESC, seq DESC
+		LIMIT $%d`, strings.Join(conds, " OR "), len(args))
+	rows, err := s.pool.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}

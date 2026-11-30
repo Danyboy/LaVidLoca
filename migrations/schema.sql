@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS life_config (
     periods jsonb NOT NULL,
     devices jsonb NOT NULL,
     places  jsonb NOT NULL,
-    trips   jsonb NOT NULL
+    trips   jsonb NOT NULL,
+    people  jsonb NOT NULL DEFAULT '[]'::jsonb
 );
 
 CREATE TABLE IF NOT EXISTS life_days (
@@ -120,6 +121,7 @@ ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS platform text;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS telegram integer NOT NULL DEFAULT 0;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS videos integer NOT NULL DEFAULT 0;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS thread_counts jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE life_config ADD COLUMN IF NOT EXISTS people jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 

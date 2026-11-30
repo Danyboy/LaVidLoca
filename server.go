@@ -23,6 +23,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 const (
@@ -105,7 +107,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /login", s.handleLoginPage)
 	mux.HandleFunc("POST /login", s.handleLogin)
 	mux.HandleFunc("POST /logout", s.handleLogout)
-	mux.Handle("GET /assets/", http.StripPrefix("/assets/", http.FileServer(http.FS(s.assets))))
+	mux.Handle("GET /assets/", http.StripPrefix("/assets/", cacheAssets(http.FileServer(http.FS(s.assets)))))
 	mux.Handle("GET /api/bootstrap", s.requireAuth(http.HandlerFunc(s.handleBootstrap)))
 	mux.Handle("GET /api/day/{date}", s.requireAuth(http.HandlerFunc(s.handleDay)))
 	mux.Handle("GET /api/me", s.requireAuth(http.HandlerFunc(s.handleMe)))
@@ -116,8 +118,18 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
+	mux.Handle("GET /api/person/{id}", s.requireAuth(http.HandlerFunc(s.handlePerson)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
+}
+
+func cacheAssets(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Revalidate bundled assets so a deploy is picked up even when the
+		// mobile browser keeps an old copy in its HTTP cache.
+		w.Header().Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (s *Server) securityHeaders(next http.Handler) http.Handler {
@@ -578,6 +590,134 @@ func (s *Server) handleThread(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"messages": out})
 }
 
+func (s *Server) handlePerson(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if id == "" || len(id) > 100 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad id"})
+		return
+	}
+	var person *Person
+	for i := range s.ds.People {
+		if s.ds.People[i].ID == id {
+			person = &s.ds.People[i]
+			break
+		}
+	}
+	if person == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no person"})
+		return
+	}
+	msgs := []Message{}
+	if s.store != nil {
+		m, err := s.store.PersonMessages(r.Context(), person.Identities, 300)
+		if err != nil {
+			s.log.Error("person messages failed", "err", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "query failed"})
+			return
+		}
+		msgs = m
+	} else {
+		for _, d := range s.ds.Days {
+			for _, m := range d.MessageItems {
+				if personHasMessage(person, m) {
+					msgs = append(msgs, m)
+				}
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"person": person, "messages": msgs})
+}
+
+func personHasMessage(p *Person, m Message) bool {
+	for _, id := range p.Identities {
+		if id.Platform == "vk" {
+			if id.Thread != "" && m.Thread == id.Thread {
+				return true
+			}
+			if id.Thread == "" && id.Person != "" && m.Person == id.Person {
+				return true
+			}
+		}
+		if id.Platform == "telegram" && m.Thread == id.Thread {
+			if id.Person == "" || m.Person == id.Person {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func isWordRune(r rune) bool {
+	return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r)
+}
+
+// startsWord matches a token only at the beginning of a word, so "стас"
+// finds "Стас" but not "Анастасия".
+func startsWord(hay, token string) bool {
+	h := strings.ToLower(hay)
+	t := strings.ToLower(token)
+	if t == "" {
+		return true
+	}
+	for off := 0; off <= len(h)-len(t); {
+		i := strings.Index(h[off:], t)
+		if i < 0 {
+			return false
+		}
+		pos := off + i
+		if pos == 0 {
+			return true
+		}
+		prev, _ := utf8.DecodeLastRuneInString(h[:pos])
+		if !isWordRune(prev) {
+			return true
+		}
+		off = pos + len(t)
+	}
+	return false
+}
+
+func matchesWords(hay string, tokens []string) bool {
+	for _, t := range tokens {
+		if !startsWord(hay, t) {
+			return false
+		}
+	}
+	return true
+}
+
+func personMatches(p *Person, tokens []string) bool {
+	if matchesWords(p.Name, tokens) {
+		return true
+	}
+	for _, a := range p.Aliases {
+		if matchesWords(a, tokens) {
+			return true
+		}
+	}
+	return false
+}
+
+func personSnippet(p *Person) string {
+	parts := []string{}
+	if p.Counts.VK > 0 {
+		parts = append(parts, fmt.Sprintf("VK %d", p.Counts.VK))
+	}
+	if p.Counts.Telegram > 0 {
+		parts = append(parts, fmt.Sprintf("Telegram %d", p.Counts.Telegram))
+	}
+	if p.Counts.Photos > 0 {
+		parts = append(parts, fmt.Sprintf("фото %d", p.Counts.Photos))
+	}
+	if len(parts) == 0 {
+		parts = append(parts, "нет данных")
+	}
+	if p.From != "" && p.To != "" && len(p.From) >= 4 && len(p.To) >= 4 {
+		parts = append(parts, p.From[:4]+"–"+p.To[:4])
+	}
+	return strings.Join(parts, " · ")
+}
+
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	kind := r.URL.Query().Get("kind")
@@ -592,13 +732,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	tokens := strings.Fields(strings.ToLower(q))
 	match := func(hay string) bool {
-		h := strings.ToLower(hay)
-		for _, t := range tokens {
-			if !strings.Contains(h, t) {
-				return false
-			}
-		}
-		return true
+		return matchesWords(hay, tokens)
 	}
 	inRange := func(day string) bool {
 		if from != "" && day < from {
@@ -610,6 +744,22 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return true
 	}
 	results := []searchResult{}
+	personResults := []searchResult{}
+	if kind == "" || kind == "all" || kind == "people" {
+		for i := range s.ds.People {
+			p := &s.ds.People[i]
+			if !personMatches(p, tokens) {
+				continue
+			}
+			personResults = append(personResults, searchResult{
+				Kind: "person", ID: p.ID, Date: p.To, Title: p.Name,
+				Snippet: personSnippet(p), Person: p.Name, Source: "people",
+			})
+			if len(personResults) >= 20 {
+				break
+			}
+		}
+	}
 	// Messages live in Postgres (Telegram is too large for the bootstrap), so
 	// search them with SQL and merge with the in-memory notes/posts/videos.
 	if s.store != nil && (kind == "" || kind == "all" || kind == "messages" || kind == "telegram" || kind == "vk") {
@@ -706,6 +856,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		return results[i].Date > results[j].Date
 	})
+	results = append(personResults, results...)
 	if len(results) > limit {
 		results = results[:limit]
 	}

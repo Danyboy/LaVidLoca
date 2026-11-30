@@ -604,6 +604,41 @@ button { cursor: pointer; }
 .bubble.out { align-self: flex-end; background: rgba(110, 168, 254, 0.12); border: 1px solid rgba(110, 168, 254, 0.25); }
 .bubble .meta { color: var(--faint); font-size: 9px; margin-bottom: 2px; }
 .thread-hint { color: var(--faint); font-size: 10px; text-align: center; padding: 4px 0 8px; }
+
+/* person profile: conversations + Immich faces in one place */
+.person-card { width: min(760px, 100%); max-height: 88vh; overflow-y: auto; }
+.person-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.person-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #24324a, #111827); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: var(--accent); flex: 0 0 auto; overflow: hidden; }
+.person-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.person-title { flex: 1; min-width: 0; }
+.person-title h2 { margin: 0; font-size: 22px; }
+.person-meta { color: var(--faint); font-size: 11px; margin-top: 3px; }
+.person-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.person-stat { border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; font-size: 11px; color: var(--muted); }
+.person-stat b { color: var(--text); }
+.person-card h3 { margin: 14px 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.person-photos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.person-photo { padding: 0; border: 0; border-radius: 7px; overflow: hidden; background: #131a26; aspect-ratio: 1; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.person-photo:hover { outline: 2px solid var(--accent); }
+.person-photos-empty { color: var(--faint); font-size: 11px; padding: 8px 0; }
+.person-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; margin-top: 4px; }
+.person-threads { display: flex; flex-direction: column; gap: 5px; }
+.person-thread { text-align: left; border: 1px solid var(--line); background: rgba(255,255,255,.02); border-radius: 8px; padding: 8px 9px; color: var(--text); }
+.person-thread:hover { border-color: rgba(110,168,254,.35); background: rgba(110,168,254,.07); }
+.person-thread b { display: block; font-size: 11px; }
+.person-thread span { color: var(--faint); font-size: 10px; }
+.person-messages { display: flex; flex-direction: column; gap: 5px; max-height: 280px; overflow-y: auto; }
+.person-msg { text-align: left; border: 0; background: rgba(255,255,255,.025); border-radius: 8px; padding: 7px 8px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.person-msg:hover { background: rgba(110,168,254,.08); color: var(--text); }
+.person-msg .pm-meta { display: block; color: var(--faint); font-size: 9px; margin-bottom: 2px; }
+.person-loading { color: var(--faint); font-size: 12px; padding: 24px 0; text-align: center; }
+
+@media (max-width: 760px) {
+  .person-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .person-columns { grid-template-columns: 1fr; }
+  .person-messages { max-height: 220px; }
+}
 .msg { background: rgba(74, 222, 128, 0.04); border: 1px solid rgba(74, 222, 128, 0.16); border-radius: 9px; padding: 7px 9px; }
 .msg.out { background: rgba(110, 168, 254, 0.05); border-color: rgba(110, 168, 254, 0.18); }
 .msg summary { cursor: pointer; display: flex; align-items: baseline; gap: 6px; color: #d8f3e3; font-size: 12px; list-style: none; }
@@ -765,7 +800,7 @@ button { cursor: pointer; }
   .mt-row:hover, .mt-row.selected { background: rgba(110, 168, 254, 0.08); }
   .mt-label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mt-row.selected .mt-label { color: var(--text); }
-  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 20px; }
+  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 20px; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0 2px, transparent 2px 3px); }
   .mt-burger i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); }
   .mt-burger i.photos { background: var(--photo); }
   .mt-burger i.spend { background: var(--spend); }
@@ -776,5 +811,6 @@ button { cursor: pointer; }
   .mt-burger i.posts { background: var(--siteposts); }
   .mt-count { font-size: 10px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
   .mt-count b { color: var(--text); font-weight: 600; }
+  .mt-more { color: var(--faint); font-size: 10px; text-align: center; padding: 8px 0 4px; }
   .mt-trip { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--trip); box-shadow: 0 0 6px var(--trip); vertical-align: middle; }
 }

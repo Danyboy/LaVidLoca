@@ -68,52 +68,88 @@ type Message struct {
 	Source    string `json:"source"`
 }
 
+type PersonIdentity struct {
+	Platform string `json:"platform"`
+	Thread   string `json:"thread"`
+	Person   string `json:"person"`
+	Count    int    `json:"count,omitempty"`
+}
+
+type PersonPhoto struct {
+	ID   string `json:"id"`
+	Date string `json:"date"`
+}
+
+type ImmichPerson struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PersonCounts struct {
+	VK       int `json:"vk"`
+	Telegram int `json:"telegram"`
+	Photos   int `json:"photos"`
+}
+
+type Person struct {
+	ID         string           `json:"id"`
+	Name       string           `json:"name"`
+	Aliases    []string         `json:"aliases"`
+	BirthDate  string           `json:"birth_date,omitempty"`
+	Immich     []ImmichPerson   `json:"immich,omitempty"`
+	Identities []PersonIdentity `json:"identities,omitempty"`
+	Counts     PersonCounts     `json:"counts"`
+	From       string           `json:"from,omitempty"`
+	To         string           `json:"to,omitempty"`
+	PhotoItems []PersonPhoto    `json:"photo_items,omitempty"`
+}
+
 type Transaction struct {
 	T         string  `json:"t"`
 	Amount    float64 `json:"amount"`
 	AmountRub float64 `json:"amount_rub"`
 	Currency  string  `json:"currency"`
-	Category string  `json:"category"`
-	Payee    string  `json:"payee"`
-	Comment  string  `json:"comment"`
+	Category  string  `json:"category"`
+	Payee     string  `json:"payee"`
+	Comment   string  `json:"comment"`
 }
 
 type Day struct {
-	Date         string        `json:"date"`
-	PhotoCount   int           `json:"photo_count"`
-	VideoCount   int           `json:"video_count"`
-	Photos       []Photo       `json:"photos"`
-	City         string        `json:"city"`
-	Country      string        `json:"country"`
-	CountryKey   string        `json:"country_key"`
-	Place        string        `json:"place"`
-	PlaceKind    string        `json:"place_kind"`
-	PlaceID      string        `json:"place_id"`
-	PlaceMethod  string        `json:"place_method"`
-	PlaceConf    *float64      `json:"place_confidence"`
-	Lat          *float64      `json:"lat"`
-	Lon          *float64      `json:"lon"`
-	Device       string        `json:"device"`
-	Spend        float64       `json:"spend"`
-	Income       float64       `json:"income"`
-	TxCount      int           `json:"tx_count"`
-	Transactions []Transaction `json:"transactions"`
-	Messages     int           `json:"messages"`
-	Notes        int           `json:"notes"`
-	NoteItems    []Note        `json:"note_items,omitempty"`
-	MessageItems []Message     `json:"message_items,omitempty"`
+	Date         string         `json:"date"`
+	PhotoCount   int            `json:"photo_count"`
+	VideoCount   int            `json:"video_count"`
+	Photos       []Photo        `json:"photos"`
+	City         string         `json:"city"`
+	Country      string         `json:"country"`
+	CountryKey   string         `json:"country_key"`
+	Place        string         `json:"place"`
+	PlaceKind    string         `json:"place_kind"`
+	PlaceID      string         `json:"place_id"`
+	PlaceMethod  string         `json:"place_method"`
+	PlaceConf    *float64       `json:"place_confidence"`
+	Lat          *float64       `json:"lat"`
+	Lon          *float64       `json:"lon"`
+	Device       string         `json:"device"`
+	Spend        float64        `json:"spend"`
+	Income       float64        `json:"income"`
+	TxCount      int            `json:"tx_count"`
+	Transactions []Transaction  `json:"transactions"`
+	Messages     int            `json:"messages"`
+	Notes        int            `json:"notes"`
+	NoteItems    []Note         `json:"note_items,omitempty"`
+	MessageItems []Message      `json:"message_items,omitempty"`
 	ThreadCounts map[string]int `json:"thread_counts,omitempty"`
-	Telegram     int           `json:"telegram"`
-	Posts        int           `json:"posts"`
-	PostItems    []Post        `json:"post_items,omitempty"`
-	Videos       int           `json:"videos"`
-	VideoItems   []Video       `json:"video_items,omitempty"`
-	Balance      *float64      `json:"balance"`
-	BalanceKind  string        `json:"balance_kind"`
-	BalanceAsOf  string        `json:"balance_asof"`
-	Prov         []string      `json:"prov"`
-	TripID       string        `json:"trip_id,omitempty"`
-	TripTitle    string        `json:"trip_title,omitempty"`
+	Telegram     int            `json:"telegram"`
+	Posts        int            `json:"posts"`
+	PostItems    []Post         `json:"post_items,omitempty"`
+	Videos       int            `json:"videos"`
+	VideoItems   []Video        `json:"video_items,omitempty"`
+	Balance      *float64       `json:"balance"`
+	BalanceKind  string         `json:"balance_kind"`
+	BalanceAsOf  string         `json:"balance_asof"`
+	Prov         []string       `json:"prov"`
+	TripID       string         `json:"trip_id,omitempty"`
+	TripTitle    string         `json:"trip_title,omitempty"`
 }
 
 type Place struct {
@@ -164,20 +200,20 @@ type BankMeta struct {
 }
 
 type Meta struct {
-	Title       string    `json:"title"`
-	GeneratedAt string    `json:"generated_at"`
-	MinDate     string    `json:"min_date"`
-	MaxDate     string    `json:"max_date"`
-	PhotoTotal  int       `json:"photo_total"`
-	Days        int       `json:"days"`
-	Geocoded    int       `json:"geocoded_days"`
-	NotesTotal  int       `json:"notes_total"`
-	MessagesTotal int     `json:"messages_total"`
-	TelegramTotal int     `json:"telegram_total"`
-	PostsTotal    int     `json:"posts_total"`
-	VideosTotal   int     `json:"videos_total"`
-	Bank        *BankMeta `json:"bank"`
-	Source      string    `json:"source"`
+	Title         string    `json:"title"`
+	GeneratedAt   string    `json:"generated_at"`
+	MinDate       string    `json:"min_date"`
+	MaxDate       string    `json:"max_date"`
+	PhotoTotal    int       `json:"photo_total"`
+	Days          int       `json:"days"`
+	Geocoded      int       `json:"geocoded_days"`
+	NotesTotal    int       `json:"notes_total"`
+	MessagesTotal int       `json:"messages_total"`
+	TelegramTotal int       `json:"telegram_total"`
+	PostsTotal    int       `json:"posts_total"`
+	VideosTotal   int       `json:"videos_total"`
+	Bank          *BankMeta `json:"bank"`
+	Source        string    `json:"source"`
 }
 
 type Dataset struct {
@@ -186,6 +222,7 @@ type Dataset struct {
 	Devices []Device        `json:"devices"`
 	Places  []Place         `json:"places"`
 	Trips   []Trip          `json:"trips"`
+	People  []Person        `json:"people"`
 	Days    []Day           `json:"days"`
 	ByDate  map[string]*Day `json:"-"`
 }

@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--telegram", default="data/telegram.json")
     ap.add_argument("--youtube", default="data/youtube.json")
     ap.add_argument("--site", default="data/site_posts.json")
+    ap.add_argument("--people", default="data/people.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -60,6 +61,7 @@ def main():
     telegram = load(args.telegram) if args.telegram and os.path.exists(args.telegram) else {"messages": [], "meta": {}}
     youtube = load(args.youtube) if args.youtube and os.path.exists(args.youtube) else {"videos": [], "meta": {}}
     site = load(args.site) if args.site and os.path.exists(args.site) else {"posts": [], "meta": {}}
+    people = load(args.people) if args.people and os.path.exists(args.people) else {"people": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -358,6 +360,7 @@ def main():
 
     out_days = ordered
     base["days"] = out_days
+    base["people"] = people.get("people", [])
     dates = [d["date"] for d in out_days]
     meta = base.setdefault("meta", {})
     meta["min_date"] = min(dates) if dates else meta.get("min_date")
@@ -377,6 +380,8 @@ def main():
     meta["vk_source"] = vk.get("meta", {}).get("source")
     meta["posts_total"] = sum(d.get("posts") or 0 for d in out_days)
     meta["posts_source"] = posts.get("meta", {}).get("source")
+    meta["people_total"] = len(base["people"])
+    meta["people_source"] = people.get("meta", {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
