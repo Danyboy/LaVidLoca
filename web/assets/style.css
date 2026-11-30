@@ -1374,6 +1374,7 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
 .music-track.unavailable, .music-row.unavailable { opacity: 0.42; }
 @media (min-width: 861px) {
   #app.music-open { grid-template-rows: minmax(0, 1fr) 230px; }
+  #app.timeline-collapsed.music-open { grid-template-rows: minmax(0, 1fr) 36px; }
 }
 .story-controls #storyMusic { color: var(--music); }
 .story-controls #storyMusic[hidden] { display: none; }
