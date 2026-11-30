@@ -1133,6 +1133,36 @@
     }
   }
 
+  function topVisibleYear() {
+    const box = el.mobileTimeline;
+    if (!box || state.range.zoom !== 'year') return null;
+    const heads = [...box.querySelectorAll('.mt-year-head')];
+    if (!heads.length) return null;
+    const top = box.getBoundingClientRect().top;
+    let year = parseInt(heads[0].textContent, 10) || null;
+    for (const h of heads) {
+      if (h.getBoundingClientRect().top - top > 1) break;
+      year = parseInt(h.textContent, 10) || year;
+    }
+    return year;
+  }
+
+  // Keep the range label, period summary and arrows on the year that is
+  // currently under the sticky year header while the list is scrolled.
+  function syncMobileYear() {
+    if (state.range.zoom !== 'year' || document.body.classList.contains('story-mode')) return;
+    const year = topVisibleYear();
+    if (!year) return;
+    if (year === dateParts(state.range.from).y) return;
+    state.range = { from: Date.UTC(year, 0, 1), to: Date.UTC(year + 1, 0, 1), zoom: 'year' };
+    state.buckets = buildBuckets();
+    state.stats = state.buckets.map(aggregate);
+    state.periodSpend = state.stats.reduce((a, s) => a + (s.spend || 0), 0);
+    updateChrome();
+    updateMap(false, false);
+    renderHUD();
+  }
+
   // ---------- selection / HUD / day ----------
 
   function setSelected(ts, opts = {}) {
@@ -3272,7 +3302,10 @@
     let mobileScrollTimer = 0;
     el.mobileTimeline.addEventListener('scroll', () => {
       clearTimeout(mobileScrollTimer);
-      mobileScrollTimer = setTimeout(maybeAppendMobile, 70);
+      mobileScrollTimer = setTimeout(() => {
+        maybeAppendMobile();
+        syncMobileYear();
+      }, 70);
     }, { passive: true });
 
     document.addEventListener('keydown', (e) => {
