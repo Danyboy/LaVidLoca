@@ -1159,3 +1159,11 @@ body.story-mode .story-card {
 
 .settings-lang { display: flex; flex-direction: column; gap: 5px; color: var(--faint); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
 .settings-lang select { width: 100%; background: #0a0d13; border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 9px; color: var(--text); }
+
+/* unified monochrome scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.24); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.38); }
+::-webkit-scrollbar-corner { background: transparent; }

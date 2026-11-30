@@ -30,8 +30,10 @@
     'Сообщения': 'Messages', 'Заметки': 'Notes', 'Блоги': 'Blogs',
     'Книги': 'Books', 'КМ': 'KM', 'Тренировки': 'Workouts', 'Показано': 'Shown',
     'Движение': 'Movement', 'фото': 'photos', 'траты': 'spending',
-    'сообщения': 'messages', 'заметки': 'notes', 'блоги': 'blogs',
-    'книги': 'books', 'километры': 'distance', 'поездка': 'trip',
+    'сообщения': 'messages', 'сообщений': 'messages', 'заметки': 'notes', 'заметок': 'notes', 'блоги': 'blogs', 'блогов': 'blogs',
+    'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
+    'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
+    'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', 'Язык': 'Language', 'Language': 'Language',
     'Массово указать место': 'Bulk set place', 'Всё': 'All', 'Люди': 'People',
@@ -88,6 +90,7 @@
     'Предыдущий день': 'Previous day', 'Следующий день': 'Next day',
     'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
     'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
+    'Дом 121': 'Home 121', 'Питер': 'Piter', 'Школа 623': 'School 623', 'ИТМО': 'ITMO', 'Дача Полосы': 'Dacha Polosy', 'Приморский': 'Primorsky', 'Сиджес': 'Sitges', 'Бугры': 'Bugry',
     'читал': 'read', 'ЧИТАЛ': 'READ', 'движение': 'movement',
     'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
     'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
@@ -128,9 +131,10 @@
     s = s.replace(/(\d[\d\s]*)\s+месяц(?:а|ев|)/gi, (m, n) => `${n} month${num(n) === 1 ? '' : 's'}`);
     s = s.replace(/(\d[\d\s]*)\s+(?:год|года|лет)/gi, (m, n) => `${n} year${num(n) === 1 ? '' : 's'}`);
     s = s.replace(/(\d[\d\s]*)\s+км/gi, '$1 km');
-    s = s.replace(/(\d[\d\s]*)\s+мин\b/gi, '$1 min');
+    s = s.replace(/(\d[\d\s]*)\s+мин/gi, '$1 min');
     s = s.replace(/(\d[\d\s]*)\s+ккал/gi, '$1 kcal');
     s = s.replace(/(\d[\d\s]*)\s+из\s+(\d+)/gi, '$1 of $2');
+    s = s.replace(/^из\s+(\d+)$/i, 'of $1');
     s = s.replace(/(\d[\d\s]*)\s+результатов/gi, (m, n) => `${n} result${num(n) === 1 ? '' : 's'}`);
     s = s.replace(/р\.\s*([0-9])/g, 'b. $1');
     s = s.replace(/—\s*сейчас\b/gi, '— now');
@@ -144,7 +148,7 @@
     s = s.replace(/плавание/gi, 'swimming');
     s = s.replace(/бег/gi, 'running');
     s = s.replace(/на фото:/gi, 'in photo:');
-    s = s.replace(/\sвсего\b/gi, ' total');
+    s = s.replace(/\sвсего/gi, ' total');
     s = s.replace(/^Ошибка:/i, 'Error:');
     s = s.replace(/^Ошибка поиска:/i, 'Search error:');
     s = s.replace(/^Нет транзакций за день\./i, 'No transactions this day.');
@@ -196,6 +200,7 @@
     activePlace: '',
     bootParams: null,
     scrubExpanded: false,
+    quickPlacesExpanded: false,
   };
 
   const el = {
@@ -1195,9 +1200,17 @@
   function renderQuickPlaces() {
     if (!el.quickPlaces) return;
     const day = dayFor(state.selected);
-    el.quickPlaces.innerHTML = (state.ds.places || []).map((p) =>
+    const all = state.ds.places || [];
+    const primary = all.filter((p) => p.id === 'home_engelsa' || p.id === 'dacha_polosy');
+    const base = primary.length === 2 ? primary : all.slice(0, 2);
+    const shown = state.quickPlacesExpanded ? all : base;
+    let html = shown.map((p) =>
       `<button type="button" data-id="${esc(p.id)}" class="${day && day.place_id === p.id ? 'selected' : ''}">${esc(placeShort(p))}</button>`
     ).join('');
+    if (all.length > base.length || state.quickPlacesExpanded) {
+      html += `<button type="button" class="quick-more" data-more="1" title="${state.quickPlacesExpanded ? 'Hide places' : 'More places'}">${state.quickPlacesExpanded ? '×' : '…'}</button>`;
+    }
+    el.quickPlaces.innerHTML = html;
   }
 
   async function applyPlaceRange(from, to, placeId, onlyEmpty) {
@@ -2984,6 +2997,12 @@
       loadThreadMessages();
     });
     el.quickPlaces.addEventListener('click', (e) => {
+      const more = e.target.closest('button[data-more]');
+      if (more) {
+        state.quickPlacesExpanded = !state.quickPlacesExpanded;
+        renderQuickPlaces();
+        return;
+      }
       const b = e.target.closest('button[data-id]');
       if (!b) return;
       applyPlaceRange(fmtD(state.selected), fmtD(state.selected), b.dataset.id, false);
