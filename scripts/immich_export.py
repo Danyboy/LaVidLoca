@@ -344,10 +344,33 @@ def photo_obj(x):
     }
 
 
+def dominant_cluster(points, radius_m=50000):
+    """Pick the largest compact cluster of GPS points in a day.
+
+    Days can mix photos from several cities (wrong camera clock, imported
+    albums); averaging all points then lands in a random country such as
+    Romania. The dominant cluster is what the day actually shows.
+    """
+    if not points:
+        return []
+    best = []
+    for p in points:
+        cluster = [q for q in points if haversine(p[0], p[1], q[0], q[1]) <= radius_m]
+        if len(cluster) > len(best):
+            best = cluster
+    return best
+
+
+def cluster_center(points):
+    if not points:
+        return None, None
+    return (sum(p[0] for p in points) / len(points),
+            sum(p[1] for p in points) / len(points))
+
+
 def day_place(points, city, places):
     if points:
-        lat = sum(p[0] for p in points) / len(points)
-        lon = sum(p[1] for p in points) / len(points)
+        lat, lon = cluster_center(points)
         p = nearest_place(lat, lon, places)
         if p:
             return p, lat, lon
@@ -488,14 +511,24 @@ def main():
     for d in sorted(days_items):
         items = days_items[d]
         picked = pick_photos(items, next((r["per_day"] for r in ranges if r["from"] <= d < r["to"]), args.per_day))
-        cities = Counter(exif(x).get("city") for x in items if exif(x).get("city"))
-        countries = Counter(exif(x).get("country") for x in items if exif(x).get("country"))
         points = [
             (exif(x)["latitude"], exif(x)["longitude"])
             for x in items
             if exif(x).get("latitude") and exif(x).get("longitude")
         ]
-        place, lat, lon = day_place(points, None, places)
+        cluster = dominant_cluster(points)
+        clat, clon = cluster_center(cluster)
+        if cluster:
+            cluster_items = [
+                x for x in items
+                if exif(x).get("latitude") and exif(x).get("longitude")
+                and haversine(exif(x)["latitude"], exif(x)["longitude"], clat, clon) <= 50000
+            ]
+        else:
+            cluster_items = items
+        cities = Counter(exif(x).get("city") for x in cluster_items if exif(x).get("city"))
+        countries = Counter(exif(x).get("country") for x in cluster_items if exif(x).get("country"))
+        place, lat, lon = day_place(cluster, None, places)
         city = cities.most_common(1)[0][0] if cities else None
         country_raw = countries.most_common(1)[0][0] if countries else None
         if not city and points and not args.no_geocode:

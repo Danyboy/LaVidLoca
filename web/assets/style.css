@@ -319,16 +319,9 @@ button { cursor: pointer; }
 .hud-date { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-place { font-size: 13px; color: #c4cee0; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-doing { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hud-balance {
-  font-size: 10px;
-  color: var(--spend);
-  margin-top: 3px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hud-balance.flow { color: var(--muted); }
-.hud-balance:empty { display: none; }
+.hud-money { margin-top: 5px; line-height: 1.05; }
+.money-total { font-size: 18px; font-weight: 800; color: var(--msg); letter-spacing: -0.02em; }
+.money-spent { font-size: 12px; font-weight: 650; color: var(--spend); margin-top: 2px; }
 
 #topbar {
   position: absolute;
@@ -388,6 +381,25 @@ button { cursor: pointer; }
 .day-date { font-size: 20px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
 .day-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .only-mobile { display: none; }
+.panel-actions { display: flex; align-items: flex-start; gap: 6px; }
+
+.quick-places { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.quick-places button, .place-chips button {
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.quick-places button:hover, .place-chips button:hover { color: var(--text); border-color: var(--line-strong); }
+.place-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+.place-chips button.selected { color: #08101f; background: var(--accent); border-color: var(--accent); }
+.date-row { display: flex; gap: 10px; }
+.date-row label { flex: 1; }
+.check-row { display: flex; align-items: center; gap: 7px; text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); }
+.check-row input { width: auto; margin: 0; }
 
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
 .badge {
@@ -610,6 +622,8 @@ button { cursor: pointer; }
   .hud-date { font-size: 15px; }
   .hud-place { font-size: 11px; }
   .hud-doing { font-size: 10px; }
+  .money-total { font-size: 15px; }
+  .money-spent { font-size: 10px; }
   #topbar { top: 10px; right: 10px; gap: 6px; }
   .brand { display: none; }
   .top-actions { gap: 6px; }

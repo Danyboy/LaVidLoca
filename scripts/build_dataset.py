@@ -191,6 +191,34 @@ def main():
             "messages": 0, "notes": 0, "prov": ["bank"],
         }
 
+    # Childhood fallback for days without any place/city: home until 1995,
+    # then Saint Petersburg until 2013. Manual/bulk edits win.
+    home = next((p for p in (base.get("places") or []) if p.get("id") == "home_engelsa"), None)
+    spb = next((p for p in (base.get("places") or []) if p.get("id") == "spb_city"), None)
+    for d in days.values():
+        if d["date"] >= "2013-01-01":
+            continue
+        if d.get("place"):
+            continue
+        city = (d.get("city") or "").strip()
+        if city and city != "Санкт-Петербург":
+            continue
+        target = home if (d["date"] < "1995-01-01" and home) else spb
+        if not target:
+            continue
+        d["place"] = target.get("name")
+        d["place_kind"] = target.get("kind")
+        d["place_id"] = target.get("id")
+        d["place_method"] = "childhood_rule"
+        d["place_confidence"] = 0.35
+        d["city"] = target.get("city")
+        d["country"] = target.get("country")
+        d["country_key"] = "RU"
+        d["lat"] = target.get("lat")
+        d["lon"] = target.get("lon")
+        if "childhood" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("childhood")
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -208,8 +236,8 @@ def main():
             d["balance_kind"] = kind
             d["balance_asof"] = last_tx
         else:
-            d["balance"] = None
-            d["balance_kind"] = None
+            d["balance"] = 0.0
+            d["balance_kind"] = "account"
             d["balance_asof"] = None
 
     out_days = ordered

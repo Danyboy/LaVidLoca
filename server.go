@@ -113,6 +113,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/notes", s.requireAuth(http.HandlerFunc(s.handleNoteCreate)))
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
+	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -425,6 +426,75 @@ func contains(xs []string, v string) bool {
 		}
 	}
 	return false
+}
+
+type placeApplyRequest struct {
+	From      string `json:"from"`
+	To        string `json:"to"`
+	PlaceID   string `json:"place_id"`
+	OnlyEmpty bool   `json:"only_empty"`
+}
+
+func (s *Server) handleApplyPlace(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
+		return
+	}
+	var req placeApplyRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 10_000)).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		return
+	}
+	if !dateRe.MatchString(req.From) || !dateRe.MatchString(req.To) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad dates"})
+		return
+	}
+	if req.From > req.To {
+		req.From, req.To = req.To, req.From
+	}
+	var place *Place
+	for i := range s.ds.Places {
+		if s.ds.Places[i].ID == req.PlaceID {
+			place = &s.ds.Places[i]
+			break
+		}
+	}
+	if place == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "place not found"})
+		return
+	}
+	updated, err := s.store.SetPlaceRange(r.Context(), req.From, req.To, *place, req.OnlyEmpty)
+	if err != nil {
+		s.log.Error("apply place failed", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "apply failed"})
+		return
+	}
+	s.dataMu.Lock()
+	for i := range s.ds.Days {
+		d := &s.ds.Days[i]
+		if d.Date < req.From || d.Date > req.To {
+			continue
+		}
+		if req.OnlyEmpty && d.Place != "" {
+			continue
+		}
+		lat, lon, conf := place.Lat, place.Lon, 1.0
+		d.Place = place.Name
+		d.PlaceKind = place.Kind
+		d.PlaceID = place.ID
+		d.City = place.City
+		d.Country = place.Country
+		d.CountryKey = countryKey(place.Country)
+		d.Lat = &lat
+		d.Lon = &lon
+		d.PlaceMethod = "manual"
+		d.PlaceConf = &conf
+		if !contains(d.Prov, "manual") {
+			d.Prov = append(d.Prov, "manual")
+		}
+	}
+	s.dataMu.Unlock()
+	writeJSON(w, http.StatusOK, map[string]any{"updated": updated, "place": place})
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {

@@ -41,6 +41,28 @@ func OpenStore(ctx context.Context, url string) (*Store, error) {
 
 func (s *Store) Close() { s.pool.Close() }
 
+func countryKey(country string) string {
+	switch country {
+	case "Россия", "Russian Federation":
+		return "RU"
+	case "Испания", "Spain":
+		return "ES"
+	case "Франция", "France":
+		return "FR"
+	case "Германия", "Germany":
+		return "DE"
+	case "Финляндия", "Finland":
+		return "FI"
+	case "Сербия", "Serbia":
+		return "RS"
+	case "Чехия", "Czech Republic", "Czechia":
+		return "CZ"
+	case "Нидерланды", "Netherlands":
+		return "NL"
+	}
+	return ""
+}
+
 func parseDate(s string) (time.Time, error) {
 	return time.Parse("2006-01-02", s)
 }
@@ -95,6 +117,29 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		saved = append(saved, sn)
 	}
 	urows.Close()
+
+	type savedPlace struct {
+		Day, Place, Kind, ID, City, Country, Key string
+		Lat, Lon                                  *float64
+	}
+	savedPlaces := []savedPlace{}
+	prows0, err := tx.Query(ctx, `
+		SELECT to_char("date",'YYYY-MM-DD'), coalesce(place,''), coalesce(place_kind,''),
+		       coalesce(place_id,''), coalesce(city,''), coalesce(country,''), coalesce(country_key,''),
+		       lat, lon
+		FROM life_days WHERE place_method='manual'`)
+	if err != nil {
+		return nil, err
+	}
+	for prows0.Next() {
+		var sp savedPlace
+		if err := prows0.Scan(&sp.Day, &sp.Place, &sp.Kind, &sp.ID, &sp.City, &sp.Country, &sp.Key, &sp.Lat, &sp.Lon); err != nil {
+			prows0.Close()
+			return nil, err
+		}
+		savedPlaces = append(savedPlaces, sp)
+	}
+	prows0.Close()
 
 	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
@@ -217,6 +262,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 			return nil, err
 		}
 		if _, err := tx.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, sn.Day); err != nil {
+			return nil, err
+		}
+	}
+
+	for _, sp := range savedPlaces {
+		if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, sp.Day); err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(ctx, `
+			UPDATE life_days SET place=$2, place_kind=$3, place_id=$4, city=$5,
+				country=$6, country_key=$7, lat=$8, lon=$9,
+				place_method='manual', place_confidence=1,
+				prov=array_append(prov,'manual')
+			WHERE "date"=$1`,
+			sp.Day, sp.Place, sp.Kind, sp.ID, sp.City, sp.Country, sp.Key, sp.Lat, sp.Lon); err != nil {
 			return nil, err
 		}
 	}
@@ -436,4 +496,22 @@ func (s *Store) DeleteNote(ctx context.Context, id string) (string, error) {
 func (s *Store) updateNoteCount(ctx context.Context, day string) error {
 	_, err := s.pool.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, day)
 	return err
+}
+
+// SetPlaceRange applies a place to all days in [from,to]. When onlyEmpty is
+// true, days that already have a place are left untouched.
+func (s *Store) SetPlaceRange(ctx context.Context, from, to string, p Place, onlyEmpty bool) (int64, error) {
+	q := `UPDATE life_days SET place=$3, place_kind=$4, place_id=$5, city=$6,
+		country=$7, country_key=$8, lat=$9, lon=$10,
+		place_method='manual', place_confidence=1,
+		prov=array_append(prov,'manual')
+		WHERE "date" BETWEEN $1 AND $2`
+	if onlyEmpty {
+		q += ` AND (place IS NULL OR place='')`
+	}
+	res, err := s.pool.Exec(ctx, q, from, to, p.Name, p.Kind, p.ID, p.City, p.Country, countryKey(p.Country), p.Lat, p.Lon)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected(), nil
 }

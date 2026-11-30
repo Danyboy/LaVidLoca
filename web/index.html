@@ -29,7 +29,10 @@
       <div id="hudDate" class="hud-date">—</div>
       <div id="hudPlace" class="hud-place">—</div>
       <div id="hudDoing" class="hud-doing">—</div>
-      <div id="hudBalance" class="hud-balance"></div>
+      <div id="hudMoney" class="hud-money" title="Остаток и траты за выбранный период">
+        <div id="moneyTotal" class="money-total">—</div>
+        <div id="moneySpent" class="money-spent">—</div>
+      </div>
     </div>
   </header>
 
@@ -37,6 +40,7 @@
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
     <div class="top-actions">
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="openPlaces" class="ghost" type="button" title="Массово указать место">📍</button>
       <button id="btnLogout" class="ghost" type="button">Выйти</button>
     </div>
   </div>
@@ -46,8 +50,12 @@
       <div>
         <div id="dayDate" class="day-date">—</div>
         <div id="daySub" class="day-sub">—</div>
+        <div id="quickPlaces" class="quick-places"></div>
       </div>
-      <button id="dayClose" class="ghost only-mobile" type="button" aria-label="Закрыть">×</button>
+      <div class="panel-actions">
+        <button id="zoomDay" class="ghost small" type="button" title="Приблизить к точке">Приблизить</button>
+        <button id="dayClose" class="ghost only-mobile" type="button" aria-label="Закрыть">×</button>
+      </div>
     </div>
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
@@ -106,6 +114,22 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
+
+  <div id="placeModal" class="modal" hidden>
+    <form id="placeForm" class="modal-card">
+      <h2>Куда поставить?</h2>
+      <div id="placeChips" class="place-chips"></div>
+      <div class="date-row">
+        <label>С<input id="placeFrom" type="date"></label>
+        <label>По<input id="placeTo" type="date"></label>
+      </div>
+      <label class="check-row"><input id="placeOnlyEmpty" type="checkbox" checked> только где нет места</label>
+      <div class="modal-actions">
+        <button type="button" id="placeCancel" class="ghost">Отмена</button>
+        <button type="submit" class="primary">Применить</button>
+      </div>
+    </form>
+  </div>
 
   <div id="noteModal" class="modal" hidden>
     <form id="noteForm" class="modal-card">

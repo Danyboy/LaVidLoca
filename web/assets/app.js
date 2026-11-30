@@ -34,7 +34,16 @@
     hudDate: $('#hudDate'),
     hudPlace: $('#hudPlace'),
     hudDoing: $('#hudDoing'),
-    hudBalance: $('#hudBalance'),
+    moneyTotal: $('#moneyTotal'),
+    moneySpent: $('#moneySpent'),
+    quickPlaces: $('#quickPlaces'),
+    openPlaces: $('#openPlaces'),
+    placeModal: $('#placeModal'),
+    placeForm: $('#placeForm'),
+    placeChips: $('#placeChips'),
+    placeFrom: $('#placeFrom'),
+    placeTo: $('#placeTo'),
+    placeOnlyEmpty: $('#placeOnlyEmpty'),
     phoneModel: $('#phoneModel'),
     phone: $('#phone'),
     app: $('#app'),
@@ -130,6 +139,15 @@
     if (b === 1) return one;
     if (b >= 2 && b <= 4) return few;
     return many;
+  }
+
+  function moneyGTA(v) {
+    const a = Math.abs(v || 0);
+    let s;
+    if (a >= 1e6) s = (a / 1e6).toFixed(1).replace('.', ',') + ' млн';
+    else if (a >= 1e3) s = Math.round(a / 1e3) + ' тыс';
+    else s = Math.round(a).toString();
+    return (v < 0 ? '−' : '') + s + ' ₽';
   }
 
   function moneyShort(v) {
@@ -402,6 +420,7 @@
   function rebuild(fitMap) {
     state.buckets = buildBuckets();
     state.stats = state.buckets.map(aggregate);
+    state.periodSpend = state.stats.reduce((a, s) => a + (s.spend || 0), 0);
     drawTimeline();
     renderMobile();
     updateChrome();
@@ -741,11 +760,17 @@
     return best;
   }
 
-  function periodFor(ts) {
+  function periodsFor(ts) {
+    const out = [];
     for (const p of state.ds.periods || []) {
-      if (ts >= parseD(p.from) && ts < parseD(p.to)) return p;
+      if (ts >= parseD(p.from) && ts < parseD(p.to)) out.push(p);
     }
-    return null;
+    return out;
+  }
+
+  function periodFor(ts) {
+    const ps = periodsFor(ts);
+    return ps.length ? ps[ps.length - 1] : null;
   }
 
   function dayFor(ts) {
@@ -774,7 +799,9 @@
     el.phoneModel.textContent = dev ? dev.model : '—';
     el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
     el.hudDate.textContent = fmtRu(ts);
-    el.hudBalance.textContent = '';
+    const total = day && day.balance != null ? day.balance : 0;
+    el.moneyTotal.textContent = moneyGTA(total);
+    el.moneySpent.textContent = moneyGTA(state.periodSpend || 0);
     if (!day) {
       el.hudPlace.textContent = 'Нет данных о месте';
       el.hudDoing.textContent = 'нет данных';
@@ -786,28 +813,91 @@
     if (day.country) parts.push(day.country);
     el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
     el.hudDoing.textContent = doingFor(day);
-    if (day.balance != null) {
-      const kind = day.balance_kind || 'flow';
-      el.hudBalance.className = 'hud-balance ' + kind;
-      el.hudBalance.title = kind === 'account'
-        ? 'Приблизительный остаток по выпискам'
-        : 'Поток по выпискам с 2016; начальный остаток неизвестен';
-      let label = kind === 'account'
-        ? '≈ ' + money(day.balance) + ' на счёте'
-        : '≈ поток с 2016: ' + moneyShort(day.balance) + ' ₽';
-      if (day.balance_asof && day.balance_asof !== fmtD(ts)) {
-        const p = dateParts(parseD(day.balance_asof));
-        label += ` · ${String(p.d).padStart(2, '0')}.${String(p.m + 1).padStart(2, '0')}.${p.y}`;
+  }
+
+  let placeSelected = null;
+
+  function placeShort(p) {
+    const m = {
+      home_engelsa: 'Дом 121',
+      dacha_polosy: 'Дача',
+      school_623: 'Школа 623',
+      itmo: 'ИТМО',
+      rent_primorsky: 'Приморский',
+      sitges: 'Сиджес',
+      spb_city: 'Питер',
+      bugry: 'Бугры',
+    };
+    return m[p.id] || p.name;
+  }
+
+  function renderPlaceChips() {
+    if (!el.placeChips) return;
+    el.placeChips.innerHTML = (state.ds.places || []).map((p) =>
+      `<button type="button" data-id="${esc(p.id)}" class="${placeSelected === p.id ? 'selected' : ''}">${esc(placeShort(p))}</button>`
+    ).join('');
+  }
+
+  function renderQuickPlaces() {
+    if (!el.quickPlaces) return;
+    const day = dayFor(state.selected);
+    el.quickPlaces.innerHTML = (state.ds.places || []).map((p) =>
+      `<button type="button" data-id="${esc(p.id)}" class="${day && day.place_id === p.id ? 'selected' : ''}">${esc(placeShort(p))}</button>`
+    ).join('');
+  }
+
+  async function applyPlaceRange(from, to, placeId, onlyEmpty) {
+    const place = (state.ds.places || []).find((p) => p.id === placeId);
+    if (!place) return;
+    try {
+      const res = await fetch('/api/places/apply', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ from, to, place_id: placeId, only_empty: onlyEmpty }),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      for (const d of state.days) {
+        if (d.date < from || d.date > to) continue;
+        if (onlyEmpty && d.place) continue;
+        d.place = place.name;
+        d.place_kind = place.kind;
+        d.place_id = place.id;
+        d.city = place.city;
+        d.country = place.country;
+        d.country_key = place.country === 'Испания' ? 'ES' : 'RU';
+        d.lat = place.lat;
+        d.lon = place.lon;
+        d.place_method = 'manual';
+        d.place_confidence = 1;
+        d.prov = d.prov || [];
+        if (!d.prov.includes('manual')) d.prov.push('manual');
       }
-      el.hudBalance.textContent = label;
+      rebuild(false);
+      renderDay();
+      renderHUD();
+    } catch (err) {
+      alert('Не удалось применить место: ' + err.message);
     }
+  }
+
+  function openPlaceModal() {
+    placeSelected = null;
+    el.placeFrom.value = fmtD(state.selected);
+    el.placeTo.value = fmtD(state.selected);
+    el.placeOnlyEmpty.checked = true;
+    renderPlaceChips();
+    el.placeModal.hidden = false;
+  }
+
+  function closePlaceModal() {
+    el.placeModal.hidden = true;
   }
 
   function renderDay() {
     const date = fmtD(state.selected);
     const day = dayFor(state.selected);
     const dev = deviceFor(state.selected) || (day && day.device ? { model: day.device } : null);
-    const period = periodFor(state.selected);
+    const periods = periodsFor(state.selected);
 
     el.dayDate.textContent = fmtLong(state.selected);
 
@@ -819,9 +909,10 @@
       if (day.trip_title) sub.push(day.trip_title);
     }
     el.daySub.textContent = sub.join(' · ') || 'Нет данных о месте';
+    renderQuickPlaces();
 
     const badges = [];
-    if (period) badges.push(`<span class="badge period">${esc(period.title)}</span>`);
+    for (const p of periods) badges.push(`<span class="badge period">${esc(p.title)}</span>`);
     if (day && day.trip_id) badges.push(`<span class="badge trip">поездка</span>`);
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
@@ -1016,6 +1107,13 @@
     }
   }
 
+  function zoomToSelected() {
+    const day = dayFor(state.selected);
+    if (state.map && day && typeof day.lon === 'number' && typeof day.lat === 'number') {
+      state.map.flyTo({ center: [day.lon, day.lat], zoom: 11, duration: 700 });
+    }
+  }
+
   function openLightbox(photo, day) {
     el.lightboxImg.src = `/api/photo/${encodeURIComponent(photo.id)}?size=preview`;
     el.lightboxImg.alt = `${fmtD(state.selected)} ${photo.t || ''}`;
@@ -1118,6 +1216,7 @@
     }
     state.map = map;
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
     map.on('error', (e) => {
       if (e && e.error) console.warn('map error', e.error.message || e.error);
     });
@@ -1240,7 +1339,7 @@
       if (day && typeof day.lon === 'number') pts.push([day.lon, day.lat]);
       if (pts.length) {
         if (pts.length === 1) {
-          map.flyTo({ center: pts[0], zoom: 9, duration: 500 });
+          map.flyTo({ center: pts[0], zoom: 3.5, duration: 500 });
         } else {
           let minLon = pts[0][0], maxLon = pts[0][0], minLat = pts[0][1], maxLat = pts[0][1];
           for (const [lon, lat] of pts) {
@@ -1256,7 +1355,7 @@
       }
     }
     if (focus && day && typeof day.lon === 'number') {
-      map.flyTo({ center: [day.lon, day.lat], zoom: 11, duration: 650 });
+      map.flyTo({ center: [day.lon, day.lat], zoom: 3.5, duration: 650 });
     }
   }
 
@@ -1318,6 +1417,29 @@
     });
 
     $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
+    $('#zoomDay').addEventListener('click', zoomToSelected);
+    el.openPlaces.addEventListener('click', openPlaceModal);
+    $('#placeCancel').addEventListener('click', closePlaceModal);
+    el.placeModal.addEventListener('click', (e) => { if (e.target === el.placeModal) closePlaceModal(); });
+    el.placeChips.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-id]');
+      if (!b) return;
+      placeSelected = b.dataset.id;
+      renderPlaceChips();
+    });
+    el.quickPlaces.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-id]');
+      if (!b) return;
+      applyPlaceRange(fmtD(state.selected), fmtD(state.selected), b.dataset.id, false);
+    });
+    el.placeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!placeSelected) { alert('Выбери место'); return; }
+      const from = el.placeFrom.value;
+      const to = el.placeTo.value;
+      if (!from || !to) return;
+      applyPlaceRange(from, to, placeSelected, el.placeOnlyEmpty.checked).then(closePlaceModal);
+    });
     $('#addNote').addEventListener('click', () => openNoteModal(null));
     el.noteForm.addEventListener('submit', saveNote);
     $('#noteCancel').addEventListener('click', closeNoteModal);
@@ -1354,7 +1476,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); closePlaceModal(); el.dayPanel.classList.remove('open'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });
