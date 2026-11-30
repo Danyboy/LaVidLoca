@@ -417,8 +417,18 @@
 
   // ---------- boot ----------
 
+  function setAppHeight() {
+    const h = Math.max(
+      window.innerHeight || 0,
+      (window.visualViewport && window.visualViewport.height) || 0,
+      document.documentElement.clientHeight || 0
+    );
+    if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+
   async function boot() {
     document.documentElement.lang = LANG;
+    setAppHeight();
     state.bootParams = new URLSearchParams(location.search);
     let res;
     try {
@@ -2716,6 +2726,7 @@
     }
     if (!state.collapsed) {
       requestAnimationFrame(() => {
+        setAppHeight();
         drawTimeline();
         layoutLegend();
         positionSettingsMenu();
@@ -3249,10 +3260,17 @@
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });
 
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        setAppHeight();
+        if (state.map) state.map.resize();
+      });
+    }
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        setAppHeight();
         drawTimeline();
         layoutLegend();
         positionSettingsMenu();

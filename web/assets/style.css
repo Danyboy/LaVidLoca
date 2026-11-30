@@ -65,6 +65,8 @@ button { cursor: pointer; }
 #app {
   position: fixed;
   inset: 0;
+  height: var(--app-h, 100dvh);
+  min-height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 390px;
   grid-template-rows: minmax(0, 1fr) 196px;
@@ -749,7 +751,7 @@ button { cursor: pointer; }
 
 /* mobile */
 @media (max-width: 860px) {
-  #app { grid-template-columns: 1fr; grid-template-rows: 38vh minmax(0, 1fr); }
+  #app { grid-template-columns: 1fr; grid-template-rows: 38% minmax(0, 1fr); }
   #mapWrap { grid-column: 1; grid-row: 1; }
   #timeline { grid-column: 1; grid-row: 2; min-height: 0; padding: 6px 10px calc(10px + env(safe-area-inset-bottom)); }
   #app.timeline-collapsed { grid-template-rows: minmax(0, 1fr) 36px; }
