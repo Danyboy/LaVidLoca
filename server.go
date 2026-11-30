@@ -251,8 +251,10 @@ func (s *Server) handlePhoto(w http.ResponseWriter, r *http.Request) {
 	}
 	name := id + "_" + size + ".jpg"
 	path := filepath.Join(s.cfg.CacheDir, name)
+	ctPath := path + ".ct"
 	if st, err := os.Stat(path); err == nil && st.Size() > 0 {
-		serveFileWithCache(w, path, st.Size(), "image/jpeg")
+		ct := readContentType(ctPath, path)
+		serveFileWithCache(w, path, st.Size(), ct)
 		return
 	}
 	if s.cfg.ImmichKey == "" {
@@ -302,7 +304,24 @@ func (s *Server) handlePhoto(w http.ResponseWriter, r *http.Request) {
 	if ct == "" {
 		ct = "image/jpeg"
 	}
+	_ = os.WriteFile(ctPath, []byte(ct), 0o644)
 	serveFileWithCache(w, path, n, ct)
+}
+
+func readContentType(ctPath, path string) string {
+	if b, err := os.ReadFile(ctPath); err == nil {
+		if ct := strings.TrimSpace(string(b)); ct != "" {
+			return ct
+		}
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return "image/jpeg"
+	}
+	defer f.Close()
+	buf := make([]byte, 512)
+	n, _ := f.Read(buf)
+	return http.DetectContentType(buf[:n])
 }
 
 func serveFileWithCache(w http.ResponseWriter, path string, size int64, contentType string) {
