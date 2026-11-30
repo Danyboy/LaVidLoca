@@ -1565,7 +1565,7 @@
     const books = all.filter((b) => !q ||
       (b.title || '').toLowerCase().includes(q) ||
       (b.author || '').toLowerCase().includes(q))
-      .slice().sort((a, b) => (latestBookDate(b) || '9999').localeCompare(latestBookDate(a) || '9999'));
+      .slice().sort((a, b) => (latestBookDate(b) || '').localeCompare(latestBookDate(a) || ''));
     el.libraryStats.textContent = `${books.length} из ${all.length}`;
     if (!books.length) {
       el.libraryGrid.innerHTML = '<div class="search-empty">Книг пока нет — добавь первую.</div>';

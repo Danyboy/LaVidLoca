@@ -775,8 +775,7 @@ button { cursor: pointer; }
   #jumpDate { display: none; }
   #btnLogout { padding: 6px 8px; font-size: 11px; }
   .timeline-top { gap: 6px; }
-  .zooms { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .zooms::-webkit-scrollbar { display: none; }
+  .zooms { flex: 1 1 100%; flex-wrap: wrap; gap: 4px; overflow: visible; }
   .zooms button { padding: 4px 6px; font-size: 11px; white-space: nowrap; }
   .legend { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 5px 9px; font-size: 9px; white-space: nowrap; }
   .range-nav { flex: 1 1 100%; min-width: 0; justify-content: space-between; }
@@ -987,7 +986,7 @@ body.story-mode #dayPanel {
 @media (max-width: 860px) {
   .map-actions { left: 12px; right: auto; bottom: 12px; }
   .scrub { left: auto; right: 12px; bottom: 10px; transform: none; align-items: center; }
-  .scrub-track { width: 7px; height: min(210px, 52%); cursor: ns-resize; }
+  .scrub-track { width: 7px; height: 190px; cursor: ns-resize; }
   .scrub-fill { width: 100%; height: calc(var(--p) * 100%); bottom: auto; background: linear-gradient(180deg, #f472b6, #a78bfa, #6ea8fe); }
   .scrub-thumb { left: 50%; top: calc(var(--p) * 100%); transform: translate(-50%, -50%); }
   .scrub-label { left: auto; right: 17px; top: calc(var(--p) * 100%); bottom: auto; transform: translateY(-50%); }
