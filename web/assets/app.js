@@ -34,7 +34,7 @@
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
-    '♫ Аудио': '♫ Audio', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
+    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -307,6 +307,7 @@
     langSelect: $('#langSelect'),
     langLabel: $('#langLabel'),
     libraryBtn: $('#libraryBtn'),
+    audioBtn: $('#audioBtn'),
     libraryModal: $('#libraryModal'),
     librarySearch: $('#librarySearch'),
     libraryStats: $('#libraryStats'),
@@ -1922,6 +1923,7 @@
       openMusicModal('albums');
     });
     if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => openMusicModal('albums'));
+    if (el.audioBtn) el.audioBtn.addEventListener('click', () => openMusicModal('albums'));
     el.musicModalClose.addEventListener('click', closeMusicModal);
     el.musicModal.addEventListener('click', (e) => { if (e.target === el.musicModal) closeMusicModal(); });
     el.musicTabs.addEventListener('click', (e) => {
