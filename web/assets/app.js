@@ -1909,7 +1909,12 @@
   }
 
   function flyStory(day) {
-    if (!state.map || !state.mapReady) return;
+    if (!state.map) return;
+    if (!state.mapReady) {
+      clearTimeout(flyStory._t);
+      flyStory._t = setTimeout(() => flyStory(day), 400);
+      return;
+    }
     if (day && typeof day.lon === 'number' && typeof day.lat === 'number') {
       state.map.flyTo({
         center: [day.lon, day.lat],
