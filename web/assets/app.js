@@ -222,6 +222,7 @@
       queue: [], index: -1, current: null, playing: false,
       cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
       tab: 'albums', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumDetail: null,
+      libraryLimit: 400,
     },
   };
 
@@ -1882,22 +1883,26 @@
       ? state.musicLibrary.filter((x) => musicNorm((x.artist || '') + ' ' + (x.title || '')).includes(q))
       : state.musicLibrary.slice();
     state.music.libraryResults = items;
+    const playable = items.filter((x) => x.id).length;
     if (el.musicHint) {
       el.musicHint.textContent = q
-        ? `${items.length} ${LANG === 'en' ? 'matches' : 'совпадений'}`
-        : `${state.musicLibrary.length} ${LANG === 'en' ? 'playable tracks' : 'треков можно слушать'}`;
+        ? `${items.length} ${LANG === 'en' ? 'matches' : 'совпадений'} · ${playable} ${LANG === 'en' ? 'playable' : 'играет'}`
+        : `${items.length} ${LANG === 'en' ? 'tracks' : 'треков'} · ${playable} ${LANG === 'en' ? 'playable' : 'играет'}`;
     }
     if (!items.length) {
       el.musicResults.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Nothing found' : 'Ничего не найдено'}</div>`;
       return;
     }
-    const list = items.slice(0, 400);
+    const limit = state.music.libraryLimit || 400;
+    const list = items.slice(0, limit);
     el.musicResults.innerHTML = list.map((x, i) =>
-      `<button type="button" class="music-row" data-mi="${i}">` +
-      `<span class="music-row-play">▶</span>` +
+      `<button type="button" class="music-row${x.id ? '' : ' unresolved'}" data-mi="${i}">` +
+      `<span class="music-row-play">${x.id ? '▶' : '…'}</span>` +
       `<span class="music-row-name"><b>${esc(x.title || '')}</b><small>${esc(x.artist || '')}</small></span>` +
       `</button>`).join('') +
-      (items.length > list.length ? `<div class="music-hint">${LANG === 'en' ? 'Showing first 400 — refine the search' : 'Показаны первые 400 — уточните запрос'}</div>` : '');
+      (items.length > list.length
+        ? `<button type="button" class="music-load-more" data-more-tracks>${LANG === 'en' ? 'Show more' : 'Показать ещё'}</button>`
+        : '');
   }
 
   function initMusicModal() {
@@ -1928,6 +1933,7 @@
     el.musicSearch.addEventListener('input', () => {
       clearTimeout(musicSearchTimer);
       musicSearchTimer = setTimeout(() => {
+        state.music.libraryLimit = 400;
         if (state.music.tab === 'albums') {
           state.music.albumDetail = null;
           loadMusicAlbums(true);
@@ -1963,6 +1969,12 @@
       }
     });
     el.musicResults.addEventListener('click', (e) => {
+      const more = e.target.closest('[data-more-tracks]');
+      if (more) {
+        state.music.libraryLimit = (state.music.libraryLimit || 400) + 400;
+        renderMusicLibrary(el.musicSearch.value);
+        return;
+      }
       const b = e.target.closest('.music-row');
       if (!b) return;
       const item = state.music.libraryResults[+b.dataset.mi];
@@ -1970,8 +1982,14 @@
       b.classList.add('loading');
       playMusicTrack(item, state.music.libraryResults).finally(() => {
         b.classList.remove('loading');
-        if (!item.id) b.classList.add('unavailable');
-        else b.classList.remove('unavailable');
+        const glyph = b.querySelector('.music-row-play');
+        if (!item.id) {
+          b.classList.add('unavailable');
+          if (glyph) glyph.textContent = '—';
+        } else {
+          b.classList.remove('unavailable', 'unresolved');
+          if (glyph) glyph.textContent = '▶';
+        }
       });
     });
     if (el.dayMusicList) {

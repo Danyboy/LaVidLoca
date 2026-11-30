@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from collections import defaultdict
 from datetime import date
 import math
@@ -447,7 +448,24 @@ def main():
         if "music" not in (days[day].get("prov") or []):
             days[day].setdefault("prov", []).append("music")
     base["music"] = music_events
-    base["music_library"] = music.get("library", [])
+
+    def music_key(t):
+        artist = re.sub(r"[^\wА-Яа-яЁё]+", " ", (t.get("artist") or "").lower()).strip()
+        title = re.sub(r"[^\wА-Яа-яЁё]+", " ", (t.get("title") or "").lower()).strip()
+        return artist, title
+
+    raw_library = music.get("library", [])
+    vk_titles = music.get("vk_titles", [])
+    seen_music = set()
+    merged_library = []
+    for t in list(raw_library) + list(vk_titles):
+        key = music_key(t)
+        if not key[1] or key in seen_music:
+            continue
+        seen_music.add(key)
+        merged_library.append(t)
+    merged_library.sort(key=music_key)
+    base["music_library"] = merged_library
     base["music_meta"] = music.get("meta") or {}
 
     # approximate running balance from the bank exports
@@ -502,7 +520,7 @@ def main():
     meta["workouts_total"] = len(base.get("workouts") or [])
     meta["health_source"] = health.get("meta", {}).get("source")
     meta["music_total"] = len(music_events)
-    meta["music_library_total"] = len(music.get("library", []))
+    meta["music_library_total"] = len(base.get("music_library", []))
     meta["music_source"] = (music.get("meta") or {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
