@@ -25,10 +25,10 @@ import (
 )
 
 const (
-	cookieName   = "life_session"
-	sessionTTL   = 30 * 24 * time.Hour
-	maxLoginTry  = 10
-	loginWindow  = 5 * time.Minute
+	cookieName  = "life_session"
+	sessionTTL  = 30 * 24 * time.Hour
+	maxLoginTry = 10
+	loginWindow = 5 * time.Minute
 )
 
 var (

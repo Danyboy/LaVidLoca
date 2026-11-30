@@ -54,14 +54,14 @@ type Day struct {
 }
 
 type Place struct {
-	ID       string  `json:"id"`
-	Name     string  `json:"name"`
-	Kind     string  `json:"kind"`
-	Lat      float64 `json:"lat"`
-	Lon      float64 `json:"lon"`
-	RadiusM  float64 `json:"radius_m"`
-	City     string  `json:"city"`
-	Country  string  `json:"country"`
+	ID      string  `json:"id"`
+	Name    string  `json:"name"`
+	Kind    string  `json:"kind"`
+	Lat     float64 `json:"lat"`
+	Lon     float64 `json:"lon"`
+	RadiusM float64 `json:"radius_m"`
+	City    string  `json:"city"`
+	Country string  `json:"country"`
 }
 
 type Period struct {
@@ -111,13 +111,13 @@ type Meta struct {
 }
 
 type Dataset struct {
-	Meta    Meta              `json:"meta"`
-	Periods []Period          `json:"periods"`
-	Devices []Device          `json:"devices"`
-	Places  []Place           `json:"places"`
-	Trips   []Trip            `json:"trips"`
-	Days    []Day             `json:"days"`
-	ByDate  map[string]*Day   `json:"-"`
+	Meta    Meta            `json:"meta"`
+	Periods []Period        `json:"periods"`
+	Devices []Device        `json:"devices"`
+	Places  []Place         `json:"places"`
+	Trips   []Trip          `json:"trips"`
+	Days    []Day           `json:"days"`
+	ByDate  map[string]*Day `json:"-"`
 }
 
 func LoadDataset(path string) (*Dataset, error) {
