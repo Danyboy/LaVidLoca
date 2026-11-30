@@ -31,6 +31,7 @@
     suppressClick: false,
     activePlace: '',
     bootParams: null,
+    scrubExpanded: false,
   };
 
   const el = {
@@ -104,7 +105,6 @@
     timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
     playBtn: $('#playBtn'),
-    copyLink: $('#copyLink'),
     libraryBtn: $('#libraryBtn'),
     libraryModal: $('#libraryModal'),
     librarySearch: $('#librarySearch'),
@@ -119,6 +119,7 @@
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
     scrub: $('#scrub'),
+    scrubToggle: $('#scrubToggle'),
     scrubPreview: $('#scrubPreview'),
     scrubPhotos: $('#scrubPhotos'),
     scrubDate: $('#scrubDate'),
@@ -132,6 +133,7 @@
     storyDate: $('#storyDate'),
     storyEyebrow: $('#storyEyebrow'),
     storyPlace: $('#storyPlace'),
+    storyPeople: $('#storyPeople'),
     storyCollage: $('#storyCollage'),
     storyMessages: $('#storyMessages'),
     storyNotes: $('#storyNotes'),
@@ -1664,6 +1666,7 @@
     started: 0, elapsed: 0, duration: 5600, raf: 0, token: 0,
   };
   const storyCache = new Map();
+  const storyPeopleCache = new Map();
 
   function hasStory(day) {
     if (!day) return false;
@@ -1746,6 +1749,33 @@
     el.storyMessages.style.display = '';
   }
 
+  async function loadStoryPeople(day, token) {
+    const photos = storyPhotos(day).slice(0, 7);
+    if (!photos.length) { el.storyPeople.textContent = ''; return; }
+    const names = [];
+    const seen = new Set();
+    await Promise.all(photos.map(async (p) => {
+      let list = storyPeopleCache.get(p.id);
+      if (!list) {
+        try {
+          const res = await fetch('/api/photo/' + encodeURIComponent(p.id) + '/people');
+          if (res.ok) {
+            const data = await res.json();
+            list = data.names || [];
+          }
+        } catch (_) { list = []; }
+        if (!list) list = [];
+        storyPeopleCache.set(p.id, list);
+      }
+      for (const raw of list) {
+        const n = String(raw || '').trim();
+        if (n && !seen.has(n)) { seen.add(n); names.push(n); }
+      }
+    }));
+    if (token !== story.token) return;
+    el.storyPeople.textContent = names.length ? 'на фото: ' + names.join(', ') : '';
+  }
+
   function renderStory(i) {
     const day = story.queue[i];
     if (!day) { stopStory(); return; }
@@ -1803,8 +1833,10 @@
     story.token++;
     const token = story.token;
     story.duration = 5200 + Math.min(1800, msgs.length * 260 + (note ? 500 : 0) + txs.length * 120);
+    el.storyPeople.textContent = '';
     syncURL();
     if (msgs.length) enrichStoryMessages(day, token);
+    loadStoryPeople(day, token);
   }
 
   function storyTick(now) {
@@ -1849,7 +1881,7 @@
     story.paused = false;
     cancelAnimationFrame(story.raf);
     el.story.hidden = true;
-    el.scrub.hidden = false;
+    updateScrub();
     el.playBtn.textContent = '▶';
     el.playBtn.title = 'Смотреть жизнь';
     el.storyToggle.textContent = '⏸';
@@ -2102,25 +2134,6 @@
     }, 1800);
   }
 
-  async function copyCurrentLink() {
-    syncURL(true);
-    const url = location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('Ссылка скопирована');
-    } catch (_) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove();
-        showToast('Ссылка скопирована');
-      } catch (e) {
-        showToast('Не удалось скопировать');
-      }
-    }
-  }
-
   function applyBootParams() {
     const p = state.bootParams || new URLSearchParams();
     const date = p.get('date') || '';
@@ -2162,7 +2175,12 @@
       const p = scrubProgress();
       el.scrubLabel.textContent = p > 0.995 ? fmtRu(state.selected) : fmtDayMonth(state.selected) + ' ' + dateParts(state.selected).y;
     }
-    el.scrub.hidden = story.active;
+    const show = !!state.scrubExpanded && !story.active;
+    el.scrub.hidden = !show;
+    if (el.scrubToggle) {
+      el.scrubToggle.classList.toggle('active', show);
+      el.scrubToggle.setAttribute('aria-expanded', String(show));
+    }
   }
 
   function scrubPreview(day) {
@@ -2181,11 +2199,31 @@
     scrubPreview._t = setTimeout(() => { el.scrubPreview.hidden = true; el.scrub.classList.remove('has-preview'); }, 1600);
   }
 
+  const prefetched = new Set();
+
+  function prefetchAhead(ts) {
+    let days = 0;
+    for (const d of state.days) {
+      if (parseD(d.date) <= ts) continue;
+      if (!d.photos || !d.photos.length) continue;
+      for (const p of d.photos.slice(0, 5)) {
+        if (prefetched.has(p.id)) continue;
+        if (prefetched.size > 600) prefetched.clear();
+        prefetched.add(p.id);
+        const img = new Image();
+        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=thumb`;
+      }
+      days++;
+      if (days >= 4) break;
+    }
+  }
+
   function scrubTo(ts) {
     ts = Math.max(state.range.from, Math.min(state.range.to - DAY, ts));
     setSelected(ts, { focus: false, open: false });
     const day = dayFor(ts);
     scrubPreview(day);
+    prefetchAhead(ts);
     if (state.map && state.mapReady && day && typeof day.lon === 'number' && typeof day.lat === 'number') {
       state.map.easeTo({
         center: [day.lon, day.lat],
@@ -2226,7 +2264,13 @@
       const span = state.range.to - state.range.from;
       scrubTo(state.selected + dir * Math.max(DAY, span / 80));
     });
-    el.scrub.hidden = false;
+    updateScrub();
+  }
+
+  function setScrubExpanded(open) {
+    state.scrubExpanded = !!open;
+    updateScrub();
+    if (state.scrubExpanded) scrubPreview(dayFor(state.selected));
   }
 
   function applyCollapsed(collapsed, save = true) {
@@ -2485,8 +2529,8 @@
       if (story.active) toggleStory();
       else startStory();
     });
-    el.copyLink.addEventListener('click', copyCurrentLink);
     el.libraryBtn.addEventListener('click', openLibrary);
+    el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
     $('#libraryClose').addEventListener('click', closeLibrary);
     el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
     $('#libraryAdd').addEventListener('click', () => {

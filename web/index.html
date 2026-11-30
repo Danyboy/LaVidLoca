@@ -11,16 +11,14 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=20">
+  <link rel="stylesheet" href="/assets/style.css?v=21">
 </head>
 <body>
 <div id="app">
   <div id="mapWrap">
     <div id="map"></div>
     <div id="mapActions" class="map-actions">
-      <button id="playBtn" class="round-action" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
       <button id="libraryBtn" class="round-action" type="button" title="Библиотека" aria-label="Библиотека">📚</button>
-      <button id="copyLink" class="round-action" type="button" title="Скопировать ссылку" aria-label="Скопировать ссылку">⛓</button>
     </div>
     <div id="scrub" class="scrub" hidden>
       <div id="scrubPreview" class="scrub-preview" hidden>
@@ -63,9 +61,11 @@
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
     <div class="top-actions">
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
-      <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
       <button id="openPlaces" class="ghost" type="button" title="Массово указать место">⌖</button>
       <button id="btnLogout" class="ghost" type="button">Выйти</button>
+      <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
+      <button id="playBtn" class="ghost top-play" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
+      <button id="scrubToggle" class="scrub-toggle" type="button" title="Перемотка времени" aria-label="Перемотка времени" aria-expanded="false"></button>
     </div>
   </div>
 
@@ -297,11 +297,14 @@
     <div id="storyCard" class="story-card">
       <div class="story-visual">
         <div id="storyCollage" class="story-collage"></div>
+        <div class="story-overlay">
+          <div id="storyEyebrow" class="story-eyebrow"></div>
+          <h2 id="storyDate">—</h2>
+          <div id="storyPlace" class="story-place"></div>
+          <div id="storyPeople" class="story-people"></div>
+        </div>
       </div>
       <div class="story-copy">
-        <div id="storyEyebrow" class="story-eyebrow"></div>
-        <h2 id="storyDate">—</h2>
-        <div id="storyPlace" class="story-place"></div>
         <div id="storyMessages" class="story-messages"></div>
         <div id="storyNotes" class="story-notes"></div>
         <div id="storyBooks" class="story-books"></div>
@@ -319,6 +322,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=20"></script>
+<script src="/assets/app.js?v=21"></script>
 </body>
 </html>

@@ -112,6 +112,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/day/{date}", s.requireAuth(http.HandlerFunc(s.handleDay)))
 	mux.Handle("GET /api/me", s.requireAuth(http.HandlerFunc(s.handleMe)))
 	mux.Handle("GET /api/photo/{id}", s.requireAuth(http.HandlerFunc(s.handlePhoto)))
+	mux.Handle("GET /api/photo/{id}/people", s.requireAuth(http.HandlerFunc(s.handlePhotoPeople)))
 	mux.Handle("POST /api/notes", s.requireAuth(http.HandlerFunc(s.handleNoteCreate)))
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
@@ -946,6 +947,55 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"user": s.cfg.User})
+}
+
+func (s *Server) handlePhotoPeople(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if !photoIDRe.MatchString(id) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad id"})
+		return
+	}
+	if s.cfg.ImmichKey == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"names": []string{}})
+		return
+	}
+	url := fmt.Sprintf("%s/api/assets/%s", strings.TrimRight(s.cfg.ImmichURL, "/"), id)
+	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, url, nil)
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"names": []string{}})
+		return
+	}
+	req.Header.Set("x-api-key", s.cfg.ImmichKey)
+	resp, err := s.client.Do(req)
+	if err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"names": []string{}})
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		writeJSON(w, http.StatusOK, map[string]any{"names": []string{}})
+		return
+	}
+	var asset struct {
+		People []struct {
+			Name string `json:"name"`
+		} `json:"people"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&asset); err != nil {
+		writeJSON(w, http.StatusOK, map[string]any{"names": []string{}})
+		return
+	}
+	names := []string{}
+	seen := map[string]bool{}
+	for _, p := range asset.People {
+		name := strings.TrimSpace(p.Name)
+		if name == "" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		names = append(names, name)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"names": names})
 }
 
 func (s *Server) handlePhoto(w http.ResponseWriter, r *http.Request) {
