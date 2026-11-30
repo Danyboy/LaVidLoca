@@ -218,7 +218,7 @@
     dayMusic: [],
     music: {
       queue: [], index: -1, current: null, playing: false,
-      cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [],
+      cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
     },
   };
 
@@ -779,9 +779,10 @@
   function buildMusicIndex() {
     state.musicByDay = new Map();
     for (const ev of (state.ds && state.ds.music) || []) {
-      if (!ev || !ev.date) continue;
-      if (!state.musicByDay.has(ev.date)) state.musicByDay.set(ev.date, []);
-      state.musicByDay.get(ev.date).push(ev);
+      const day = ev && (ev.day || ev.date);
+      if (!day) continue;
+      if (!state.musicByDay.has(day)) state.musicByDay.set(day, []);
+      state.musicByDay.get(day).push(ev);
     }
     state.musicLibrary = (state.ds && state.ds.music_library) || [];
     state.music.cache = new Map();
@@ -1446,12 +1447,16 @@
       ? `<img class="music-cover" src="/api/music/cover/${encodeURIComponent(ev.cover)}?size=120" alt="" loading="lazy">`
       : `<span class="music-cover music-cover-empty">♪</span>`;
     const sub = [ev.artist, ev.year].filter(Boolean).join(' · ');
-    const source = [musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
+    const source = [ev.pre_birth ? (LANG === 'en' ? 'before birth' : 'до рождения') : musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
+    const pre = ev.pre_birth && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')
+      ? `<div class="music-event-pre">${LANG === 'en' ? 'Released' : 'Вышел'} ${esc(fmtLong(parseD(ev.date)))}</div>`
+      : '';
     return `<article class="music-event">` +
       `<div class="music-event-head">${cover}<div class="music-event-meta">` +
       `<div class="music-event-title">${esc(ev.title || ev.album || 'Музыка')}</div>` +
       (sub ? `<div class="music-event-sub">${esc(sub)}</div>` : '') +
       (source ? `<div class="music-event-kind">${esc(source)}</div>` : '') +
+      pre +
       `</div></div>` +
       (ev.text ? `<div class="music-event-text">${esc(ev.text)}</div>` : '') +
       `<div class="music-tracks">${shown.map((t, i) => musicTrackHTML(t, index, i)).join('')}</div>` +
@@ -1622,12 +1627,13 @@
       const dur = Number(a.duration) || 0;
       el.musicProgress.style.width = t && dur > 0 ? Math.min(100, (a.currentTime / dur) * 100) + '%' : '0%';
     }
-    document.querySelectorAll('#dayMusicList .music-track.playing').forEach((x) => x.classList.remove('playing'));
-    if (t) {
+    const highlightId = t ? (t.id || '') : '';
+    if (state.music.highlightId !== highlightId) {
+      state.music.highlightId = highlightId;
       document.querySelectorAll('#dayMusicList .music-track').forEach((x) => {
         const ev = state.dayMusic[+x.dataset.me];
         const tr = ev && ev.tracks && ev.tracks[+x.dataset.mt];
-        x.classList.toggle('playing', !!(tr && tr.id && tr.id === t.id));
+        x.classList.toggle('playing', !!(tr && tr.id && tr.id === highlightId));
       });
     }
   }

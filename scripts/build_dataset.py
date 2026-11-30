@@ -424,9 +424,18 @@ def main():
         ds = ev.get("date")
         if not ds:
             continue
-        if ds not in days:
-            days[ds] = {
-                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+        # The archive starts at the birth date. Releases that happened before
+        # it stay attached to the birthday page, with their true date kept.
+        day = ds
+        if birth and ds < birth:
+            day = birth
+            ev["day"] = day
+            ev["pre_birth"] = True
+        else:
+            ev["day"] = ds
+        if day not in days:
+            days[day] = {
+                "date": day, "photo_count": 0, "video_count": 0, "photos": [],
                 "city": None, "country": None, "country_key": None,
                 "place": None, "place_kind": None, "place_id": None,
                 "place_method": None, "place_confidence": None,
@@ -435,8 +444,8 @@ def main():
                 "messages": 0, "notes": 0, "videos": 0, "books": 0,
                 "prov": ["music"],
             }
-        if "music" not in (days[ds].get("prov") or []):
-            days[ds].setdefault("prov", []).append("music")
+        if "music" not in (days[day].get("prov") or []):
+            days[day].setdefault("prov", []).append("music")
     base["music"] = music_events
     base["music_library"] = music.get("library", [])
     base["music_meta"] = music.get("meta") or {}

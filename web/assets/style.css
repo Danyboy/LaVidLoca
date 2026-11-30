@@ -1377,3 +1377,4 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
 }
 .story-controls #storyMusic { color: var(--music); }
 .story-controls #storyMusic[hidden] { display: none; }
+.music-event-pre { margin-top: 2px; font-size: 10px; color: var(--faint); }
