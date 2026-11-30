@@ -1572,6 +1572,43 @@
       ` · ${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')}</b>${esc((m.text || '').slice(0, 240))}</div>`;
   }
 
+  async function enrichStoryMessages(day, token) {
+    const preview = (day.message_items || []).slice(0, 3);
+    if (!preview.length) return;
+    const picked = [];
+    const seenPeople = new Set();
+    for (const m of preview) {
+      const key = `${day.date}|${m.platform || 'vk'}|${m.thread || ''}`;
+      let arr = storyCache.get(key);
+      if (!arr) {
+        try {
+          const params = new URLSearchParams({
+            date: day.date, thread: m.thread || '', platform: m.platform || 'vk',
+          });
+          const res = await fetch('/api/thread?' + params.toString());
+          if (res.ok) {
+            const data = await res.json();
+            arr = data.messages || [];
+            storyCache.set(key, arr);
+          }
+        } catch (_) { /* keep preview */ }
+      }
+      const source = (arr && arr.length) ? arr.slice().reverse() : [m];
+      for (const x of source) {
+        const person = x.person || x.direction || '—';
+        if (seenPeople.has(person)) continue;
+        seenPeople.add(person);
+        picked.push(x);
+        if (picked.length >= 4) break;
+      }
+      if (picked.length >= 4) break;
+    }
+    if (token !== story.token || !story.active) return;
+    const msgs = picked.length ? picked : preview;
+    el.storyMessages.innerHTML = msgs.map(storyMessageHTML).join('');
+    el.storyMessages.style.display = '';
+  }
+
   function renderStory(i) {
     const day = story.queue[i];
     if (!day) { stopStory(); return; }
@@ -1609,7 +1646,7 @@
     const txs = (day.transactions || []).slice(0, 4);
     el.storyReceipt.style.display = txs.length ? '' : 'none';
     if (txs.length) {
-      const total = txs.reduce((a, t) => a + (t.amount || 0), 0);
+      const total = txs.reduce((a, t) => a + (typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0)), 0);
       el.storyReceipt.innerHTML = txs.map((t) =>
         `<div class="rline"><span>${esc(t.payee || t.category || '—')}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
         `<div class="rline"><span>итого за день</span><span>${esc(money(total))}</span></div>`;
@@ -1620,8 +1657,10 @@
     void el.storyCard.offsetWidth;
     el.storyCard.classList.add('enter');
     story.token++;
+    const token = story.token;
     story.duration = 5200 + Math.min(1800, msgs.length * 260 + (note ? 500 : 0) + txs.length * 120);
     syncURL();
+    if (msgs.length) enrichStoryMessages(day, token);
   }
 
   function storyTick(now) {
