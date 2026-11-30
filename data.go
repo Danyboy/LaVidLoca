@@ -104,6 +104,20 @@ type Person struct {
 	PhotoItems []PersonPhoto    `json:"photo_items,omitempty"`
 }
 
+type Workout struct {
+	ID          string  `json:"id"`
+	Date        string  `json:"date"`
+	Start       string  `json:"start"`
+	End         string  `json:"end"`
+	Time        string  `json:"time"`
+	Type        string  `json:"type"`
+	Name        string  `json:"name"`
+	DistanceKm  float64 `json:"distance_km"`
+	DurationMin int     `json:"duration_min"`
+	EnergyKcal  float64 `json:"energy_kcal"`
+	Source      string  `json:"source,omitempty"`
+}
+
 type BookRef struct {
 	ID     string `json:"id"`
 	Title  string `json:"title"`
@@ -164,6 +178,17 @@ type Day struct {
 	VideoItems   []Video        `json:"video_items,omitempty"`
 	Books        int            `json:"books"`
 	BookItems    []BookRef      `json:"book_items,omitempty"`
+	DistanceKm   float64        `json:"distance_km"`
+	WorkoutKm    float64        `json:"workout_km"`
+	WalkKm       float64        `json:"walk_km"`
+	HikeKm       float64        `json:"hike_km"`
+	RunKm        float64        `json:"run_km"`
+	BikeKm       float64        `json:"bike_km"`
+	SwimKm       float64        `json:"swim_km"`
+	OtherKm      float64        `json:"other_km"`
+	WorkoutMin   int            `json:"workout_minutes"`
+	WorkoutCount int            `json:"workout_count"`
+	WorkoutItems []Workout      `json:"workout_items,omitempty"`
 	Balance      *float64       `json:"balance"`
 	BalanceKind  string         `json:"balance_kind"`
 	BalanceAsOf  string         `json:"balance_asof"`
@@ -233,20 +258,24 @@ type Meta struct {
 	PostsTotal    int       `json:"posts_total"`
 	VideosTotal   int       `json:"videos_total"`
 	BooksTotal    int       `json:"books_total"`
+	DistanceKm    float64   `json:"distance_km"`
+	WorkoutKm     float64   `json:"workout_km"`
+	WorkoutsTotal int       `json:"workouts_total"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
 }
 
 type Dataset struct {
-	Meta    Meta            `json:"meta"`
-	Periods []Period        `json:"periods"`
-	Devices []Device        `json:"devices"`
-	Places  []Place         `json:"places"`
-	Trips   []Trip          `json:"trips"`
-	People  []Person        `json:"people"`
-	Books   []Book          `json:"books"`
-	Days    []Day           `json:"days"`
-	ByDate  map[string]*Day `json:"-"`
+	Meta     Meta            `json:"meta"`
+	Periods  []Period        `json:"periods"`
+	Devices  []Device        `json:"devices"`
+	Places   []Place         `json:"places"`
+	Trips    []Trip          `json:"trips"`
+	People   []Person        `json:"people"`
+	Books    []Book          `json:"books"`
+	Workouts []Workout       `json:"workouts"`
+	Days     []Day           `json:"days"`
+	ByDate   map[string]*Day `json:"-"`
 }
 
 func LoadDataset(path string) (*Dataset, error) {

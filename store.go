@@ -164,7 +164,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	prows0.Close()
 
-	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_videos, life_books, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
+	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_videos, life_books, life_workouts, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
 	}
 
@@ -202,14 +202,20 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 			day, d.PhotoCount, d.VideoCount, d.City, d.Country, d.CountryKey,
 			d.Place, d.PlaceKind, d.PlaceID, d.PlaceMethod, d.PlaceConf,
 			d.Lat, d.Lon, d.Device, d.Spend, d.Income, d.TxCount, d.Messages,
-			d.Notes, d.Telegram, d.Videos, threadCounts, d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
+			d.Notes, d.Telegram, d.Videos, threadCounts,
+			d.DistanceKm, d.WorkoutKm, d.WalkKm, d.HikeKm, d.RunKm,
+			d.BikeKm, d.SwimKm, d.OtherKm, d.WorkoutMin, d.WorkoutCount,
+			d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
 		})
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_days"}, []string{
 		"date", "photo_count", "video_count", "city", "country", "country_key",
 		"place", "place_kind", "place_id", "place_method", "place_confidence",
 		"lat", "lon", "device", "spend", "income", "tx_count", "messages",
-		"notes_count", "telegram", "videos", "thread_counts", "balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
+		"notes_count", "telegram", "videos", "thread_counts",
+		"distance_km", "workout_km", "walk_km", "hike_km", "run_km",
+		"bike_km", "swim_km", "other_km", "workout_minutes", "workout_count",
+		"balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
 	}, pgx.CopyFromRows(dayRows)); err != nil {
 		return nil, err
 	}
@@ -333,6 +339,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		}
 	}
 
+	workoutRows := make([][]any, 0, len(ds.Workouts))
+	for _, w := range ds.Workouts {
+		day, _ := parseDate(w.Date)
+		workoutRows = append(workoutRows, []any{
+			w.ID, day, noteTime(w.Start), noteTime(w.End), w.Time, w.Type, w.Name,
+			w.DistanceKm, w.DurationMin, w.EnergyKcal, w.Source,
+		})
+	}
+	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_workouts"}, []string{
+		"id", "day", "started_at", "ended_at", "at_time", "activity", "name",
+		"distance_km", "duration_min", "energy_kcal", "source",
+	}, pgx.CopyFromRows(workoutRows)); err != nil {
+		return nil, err
+	}
+
 	// Re-apply notes created in the UI, which are not part of the JSON import.
 	for _, sn := range saved {
 		if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, sn.Day); err != nil {
@@ -371,6 +392,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
 		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
 		"people": len(ds.People), "books": len(bookRows) + len(savedBooks),
+		"workouts": len(workoutRows),
 	}, nil
 }
 
@@ -428,6 +450,9 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		       coalesce(place,''), coalesce(place_kind,''), coalesce(place_id,''),
 		       coalesce(place_method,''), place_confidence, lat, lon, coalesce(device,''),
 		       spend::float8, income::float8, tx_count, messages, notes_count, telegram, videos, thread_counts,
+		       distance_km::float8, workout_km::float8, walk_km::float8, hike_km::float8,
+		       run_km::float8, bike_km::float8, swim_km::float8, other_km::float8,
+		       workout_minutes, workout_count,
 		       balance::float8, coalesce(balance_kind,''), to_char(balance_asof,'YYYY-MM-DD'),
 		       coalesce(trip_id,''), coalesce(trip_title,''), prov
 		FROM life_days ORDER BY "date"`)
@@ -444,6 +469,8 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 			&d.Place, &d.PlaceKind, &d.PlaceID,
 			&d.PlaceMethod, &d.PlaceConf, &d.Lat, &d.Lon, &d.Device,
 			&d.Spend, &d.Income, &d.TxCount, &d.Messages, &d.Notes, &d.Telegram, &d.Videos, &threadCountsJSON,
+			&d.DistanceKm, &d.WorkoutKm, &d.WalkKm, &d.HikeKm, &d.RunKm,
+			&d.BikeKm, &d.SwimKm, &d.OtherKm, &d.WorkoutMin, &d.WorkoutCount,
 			&d.Balance, &d.BalanceKind, &asof, &d.TripID, &d.TripTitle, &d.Prov,
 		); err != nil {
 			rows.Close()
@@ -619,6 +646,34 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	vrows.Close()
 
+	wrows, err := s.pool.Query(ctx, `
+		SELECT id, to_char(day,'YYYY-MM-DD'), coalesce(at_time,''), coalesce(activity,''),
+		       coalesce(name,''), distance_km::float8, duration_min, energy_kcal::float8,
+		       coalesce(source,''), started_at, ended_at
+		FROM life_workouts ORDER BY started_at`)
+	if err != nil {
+		return nil, err
+	}
+	for wrows.Next() {
+		var w Workout
+		var started, ended time.Time
+		if err := wrows.Scan(&w.ID, &w.Date, &w.Time, &w.Type, &w.Name,
+			&w.DistanceKm, &w.DurationMin, &w.EnergyKcal, &w.Source, &started, &ended); err != nil {
+			wrows.Close()
+			return nil, err
+		}
+		w.Start = started.UTC().Format(time.RFC3339)
+		w.End = ended.UTC().Format(time.RFC3339)
+		ds.Workouts = append(ds.Workouts, w)
+		if d := byDate[w.Date]; d != nil {
+			d.WorkoutItems = append(d.WorkoutItems, w)
+		}
+	}
+	if err := wrows.Err(); err != nil {
+		return nil, err
+	}
+	wrows.Close()
+
 	for _, b := range ds.Books {
 		for _, day := range b.Dates {
 			if d := byDate[day]; d != nil {
@@ -630,6 +685,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
 	ds.Meta.BooksTotal = len(ds.Books)
+	ds.Meta.WorkoutsTotal = len(ds.Workouts)
 	return &ds, nil
 }
 

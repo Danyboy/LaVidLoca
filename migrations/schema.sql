@@ -32,6 +32,16 @@ CREATE TABLE IF NOT EXISTS life_days (
     telegram         integer NOT NULL DEFAULT 0,
     videos           integer NOT NULL DEFAULT 0,
     thread_counts    jsonb NOT NULL DEFAULT '{}'::jsonb,
+    distance_km      numeric(10,3) NOT NULL DEFAULT 0,
+    workout_km       numeric(10,3) NOT NULL DEFAULT 0,
+    walk_km          numeric(10,3) NOT NULL DEFAULT 0,
+    hike_km          numeric(10,3) NOT NULL DEFAULT 0,
+    run_km           numeric(10,3) NOT NULL DEFAULT 0,
+    bike_km          numeric(10,3) NOT NULL DEFAULT 0,
+    swim_km          numeric(10,3) NOT NULL DEFAULT 0,
+    other_km         numeric(10,3) NOT NULL DEFAULT 0,
+    workout_minutes  integer NOT NULL DEFAULT 0,
+    workout_count    integer NOT NULL DEFAULT 0,
     balance          numeric(16,2),
     balance_kind     text,
     balance_asof     date,
@@ -93,6 +103,22 @@ CREATE TABLE IF NOT EXISTS life_books (
 
 CREATE INDEX IF NOT EXISTS life_books_dates_idx ON life_books USING GIN(dates);
 
+CREATE TABLE IF NOT EXISTS life_workouts (
+    id           text PRIMARY KEY,
+    day          date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    started_at   timestamptz,
+    ended_at     timestamptz,
+    at_time      text,
+    activity     text,
+    name         text,
+    distance_km  numeric(10,3) NOT NULL DEFAULT 0,
+    duration_min integer NOT NULL DEFAULT 0,
+    energy_kcal  numeric(10,1) NOT NULL DEFAULT 0,
+    source       text
+);
+
+CREATE INDEX IF NOT EXISTS life_workouts_day_idx ON life_workouts(day);
+
 CREATE TABLE IF NOT EXISTS life_videos (
     id        text PRIMARY KEY,
     day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
@@ -136,6 +162,16 @@ ALTER TABLE life_days ADD COLUMN IF NOT EXISTS telegram integer NOT NULL DEFAULT
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS videos integer NOT NULL DEFAULT 0;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS thread_counts jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE life_config ADD COLUMN IF NOT EXISTS people jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS distance_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS walk_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS hike_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS run_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS bike_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS swim_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS other_km numeric(10,3) NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_minutes integer NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_count integer NOT NULL DEFAULT 0;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 

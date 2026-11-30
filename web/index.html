@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=26">
+  <link rel="stylesheet" href="/assets/style.css?v=27">
 </head>
 <body>
 <div id="app">
@@ -87,6 +87,11 @@
     </div>
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
+    <div id="dayWorkoutBlock" style="display:none">
+      <h3>Движение</h3>
+      <div id="dayWorkoutSummary" class="workout-summary"></div>
+      <div id="dayWorkoutsList" class="workout-list"></div>
+    </div>
     <div id="dayBooksBlock" style="display:none">
       <h3>Книги</h3>
       <div id="dayBooksList" class="books-mini"></div>
@@ -142,6 +147,7 @@
         <span><i class="dot notes"></i>заметки</span>
         <span><i class="dot blogs"></i>блоги</span>
         <span><i class="dot books"></i>книги</span>
+        <span><i class="dot km"></i>километры</span>
         <span><i class="dot trip"></i>поездка</span>
       </div>
       <div class="range-nav">
@@ -306,6 +312,7 @@
       </div>
       <div class="story-copy">
         <div id="storyMessages" class="story-messages"></div>
+        <div id="storyWorkout" class="story-workout"></div>
         <div id="storyNotes" class="story-notes"></div>
         <div id="storyBooks" class="story-books"></div>
         <div id="storyReceipt" class="story-receipt"></div>
@@ -322,6 +329,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=26"></script>
+<script src="/assets/app.js?v=27"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--site", default="data/site_posts.json")
     ap.add_argument("--people", default="data/people.json")
     ap.add_argument("--books", default="data/books.json")
+    ap.add_argument("--health", default="data/health.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -64,6 +65,7 @@ def main():
     site = load(args.site) if args.site and os.path.exists(args.site) else {"posts": [], "meta": {}}
     people = load(args.people) if args.people and os.path.exists(args.people) else {"people": [], "meta": {}}
     books = load(args.books) if args.books and os.path.exists(args.books) else {"books": [], "meta": {}}
+    health = load(args.health) if args.health and os.path.exists(args.health) else {"days": [], "workouts": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -364,6 +366,35 @@ def main():
             d.setdefault("prov", []).append("books")
     base["books"] = books.get("books", [])
 
+    # Apple Health: daily distance, workout counts and sessions.
+    for hd in health.get("days", []):
+        ds = hd.get("date")
+        if not ds:
+            continue
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "videos": 0, "books": 0,
+                "distance_km": 0.0, "workout_count": 0, "prov": ["apple_health"],
+            }
+        d = days[ds]
+        for k in ("distance_km", "record_km", "workout_km", "walk_km", "hike_km",
+                  "run_km", "bike_km", "swim_km", "other_km"):
+            if k in hd:
+                d[k] = hd[k]
+        d["workout_minutes"] = int(hd.get("workout_minutes") or 0)
+        d["workout_count"] = int(hd.get("workout_count") or 0)
+        d["workout_items"] = [w for w in health.get("workouts", [])
+                              if w.get("date") == ds]
+        if "apple_health" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("apple_health")
+    base["workouts"] = health.get("workouts", [])
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -411,6 +442,10 @@ def main():
     meta["people_source"] = people.get("meta", {}).get("source")
     meta["books_total"] = len(base.get("books") or [])
     meta["books_source"] = books.get("meta", {}).get("source")
+    meta["distance_km"] = round(sum(d.get("distance_km") or 0 for d in out_days), 2)
+    meta["workout_km"] = round(sum(d.get("workout_km") or 0 for d in out_days), 2)
+    meta["workouts_total"] = len(base.get("workouts") or [])
+    meta["health_source"] = health.get("meta", {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

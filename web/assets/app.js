@@ -120,6 +120,9 @@
     bookNote: $('#bookNote'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
+    dayWorkoutBlock: $('#dayWorkoutBlock'),
+    dayWorkoutSummary: $('#dayWorkoutSummary'),
+    dayWorkoutsList: $('#dayWorkoutsList'),
     scrub: $('#scrub'),
     scrubToggle: $('#scrubToggle'),
     scrubPreview: $('#scrubPreview'),
@@ -138,6 +141,7 @@
     storyPeople: $('#storyPeople'),
     storyCollage: $('#storyCollage'),
     storyMessages: $('#storyMessages'),
+    storyWorkout: $('#storyWorkout'),
     storyNotes: $('#storyNotes'),
     storyBooks: $('#storyBooks'),
     storyReceipt: $('#storyReceipt'),
@@ -488,6 +492,8 @@
     let posts = 0;
     let videos = 0;
     let books = 0;
+    let km = 0;
+    let workoutCount = 0;
     let tx = 0;
     let picks = 0;
     let dayCount = 0;
@@ -507,6 +513,8 @@
       posts += d.posts || 0;
       videos += d.videos || 0;
       books += d.books || 0;
+      km += d.distance_km || 0;
+      workoutCount += d.workout_count || 0;
       tx += d.tx_count || 0;
       picks += d.photos ? d.photos.length : 0;
       if (d.trip_id) trip = d.trip_title || 'поездка';
@@ -519,7 +527,7 @@
     }
     return {
       photos, spend, messages: messages + telegram, telegram, notes,
-      blogs: posts + videos, posts, videos, books, tx, picks, dayCount, trip,
+      blogs: posts + videos, posts, videos, books, km, workoutCount, tx, picks, dayCount, trip,
       cities: [...cities], rep,
     };
   }
@@ -607,6 +615,7 @@
     const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
     const maxBl = Math.max(1, ...state.stats.map((s) => s.blogs));
     const maxB = Math.max(1, ...state.stats.map((s) => s.books));
+    const maxKm = Math.max(1, ...state.stats.map((s) => s.km));
     const metrics = [
       { key: 'photos', color: '#8bb8f8', max: maxP, log: true },
       { key: 'spend', color: '#f29e6b', max: maxS, log: true },
@@ -614,6 +623,7 @@
       { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
       { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
       { key: 'books', color: '#f5d76e', max: maxB, log: false },
+      { key: 'km', color: '#f48f8f', max: maxKm, log: true },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 22));
@@ -705,7 +715,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books + s.km, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -746,7 +756,7 @@
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
       `сообщений ${s.messages} · заметок ${s.notes} · блогов ${s.blogs}` +
-      ` · книг ${s.books}` +
+      ` · книг ${s.books} · ${Number(s.km).toFixed(1)} км` +
       (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
@@ -810,6 +820,7 @@
     const maxN = Math.max(1, ...state.mobileRows.map((r) => r.s.notes));
     const maxBl = Math.max(1, ...state.mobileRows.map((r) => r.s.blogs));
     const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
+    const maxKm = Math.max(1, ...state.mobileRows.map((r) => r.s.km));
     const rows = [];
     let lastPeriod = '';
     state.mobileRows.forEach((row, i) => {
@@ -832,12 +843,13 @@
         ['notes', s.notes / maxN],
         ['blogs', s.blogs / maxBl],
         ['books', s.books / maxB],
+        ['km', s.km / maxKm],
       ];
       const vsum = vals.reduce((a, x) => a + x[1], 0);
       const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
         `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
-        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books}`;
+        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ${Number(s.km).toFixed(1)} км`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
@@ -1087,6 +1099,8 @@
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
+    if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} км</span>`);
+    if (day && day.workout_count) badges.push(`<span class="badge">${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
 
@@ -1096,7 +1110,9 @@
       <div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>
       <div class="stat"><div class="k">Траты</div><div class="v">${spend ? money(spend) : '—'}</div></div>
       <div class="stat"><div class="k">Сообщения</div><div class="v">${day && (day.messages || day.telegram) ? (day.messages || 0) + (day.telegram || 0) : '—'}</div></div>
-      <div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`;
+      <div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>
+      <div class="stat"><div class="k">КМ</div><div class="v">${day && day.distance_km ? Number(day.distance_km).toFixed(1) : '—'}<small>за день</small></div></div>
+      <div class="stat"><div class="k">Тренировки</div><div class="v">${day && day.workout_count ? day.workout_count : '—'}<small>${day && day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`;
 
     el.photos.innerHTML = '';
     if (photos.length) {
@@ -1121,6 +1137,28 @@
       empty.className = 'empty';
       empty.textContent = day && (day.city || day.notes) ? 'Нет фото за этот день.' : 'Нет фото и данных о месте.';
       el.photos.appendChild(empty);
+    }
+
+    const dayWorkouts = (day && day.workout_items) || [];
+    const hasMovement = day && (day.distance_km || day.workout_count || day.workout_km);
+    el.dayWorkoutBlock.style.display = hasMovement ? '' : 'none';
+    if (hasMovement) {
+      const chips = [];
+      if (day.distance_km) chips.push(`${Number(day.distance_km).toFixed(1)} км всего`);
+      if (day.walk_km) chips.push(`ходьба ${Number(day.walk_km).toFixed(1)} км`);
+      if (day.hike_km) chips.push(`хайкинг ${Number(day.hike_km).toFixed(1)} км`);
+      if (day.run_km) chips.push(`бег ${Number(day.run_km).toFixed(1)} км`);
+      if (day.bike_km) chips.push(`велосипед ${Number(day.bike_km).toFixed(1)} км`);
+      if (day.swim_km) chips.push(`плавание ${Number(day.swim_km).toFixed(1)} км`);
+      if (day.workout_minutes) chips.push(`${day.workout_minutes} мин`);
+      if (day.workout_count) chips.push(`${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}`);
+      el.dayWorkoutSummary.innerHTML = chips.map((x) => `<span class="workout-chip">${esc(x)}</span>`).join('');
+      el.dayWorkoutsList.innerHTML = dayWorkouts.slice(0, 10).map((w) => {
+        const meta = [w.time, w.duration_min ? w.duration_min + ' мин' : '', w.energy_kcal ? Math.round(w.energy_kcal) + ' ккал' : ''].filter(Boolean).join(' · ');
+        return `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || 'Тренировка')}</span>` +
+          `<span class="wi-meta">${esc(meta)}</span>` +
+          `<span class="wi-km">${w.distance_km ? Number(w.distance_km).toFixed(1) + ' км' : ''}</span></div>`;
+      }).join('');
     }
 
     const dayBooks = (day && day.book_items) || [];
@@ -1670,7 +1708,7 @@
       (day.message_items && day.message_items.length) || day.messages || day.telegram ||
       (day.note_items && day.note_items.length) || day.notes ||
       (day.transactions && day.transactions.length) || (day.post_items && day.post_items.length) ||
-      (day.video_items && day.video_items.length) || day.books);
+      (day.video_items && day.video_items.length) || day.books || day.workout_count);
   }
 
   function storyQueue(start) {
@@ -1799,6 +1837,18 @@
     const msgs = (day.message_items || []).slice(0, 4);
     el.storyMessages.innerHTML = msgs.map(storyMessageHTML).join('');
     el.storyMessages.style.display = msgs.length ? '' : 'none';
+
+    const ws = (day.workout_items || []).slice(0, 4);
+    const hasMove = day.distance_km || ws.length;
+    el.storyWorkout.style.display = hasMove ? '' : 'none';
+    if (hasMove) {
+      const parts = [];
+      if (day.distance_km) parts.push(`${Number(day.distance_km).toFixed(1)} км`);
+      if (day.workout_minutes) parts.push(`${day.workout_minutes} мин`);
+      if (day.workout_count) parts.push(`${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}`);
+      const names = ws.map((w) => esc(w.name || w.type)).join(' · ');
+      el.storyWorkout.innerHTML = '<b>движение</b>' + esc(parts.join(' · ')) + (names ? '<br>' + names : '');
+    }
 
     const note = (day.note_items || [])[0];
     el.storyNotes.style.display = note ? '' : 'none';
@@ -2082,8 +2132,9 @@
           a.notes += s.notes || 0;
           a.blogs += s.blogs || 0;
           a.books += s.books || 0;
+          a.km += s.km || 0;
           return a;
-        }, { photos: 0, spend: 0, messages: 0, notes: 0, blogs: 0, books: 0 });
+        }, { photos: 0, spend: 0, messages: 0, notes: 0, blogs: 0, books: 0, km: 0 });
         const nf = new Intl.NumberFormat('ru-RU');
         const bits = [];
         if (zoom === 'year') bits.push('<b>12 месяцев</b>');
@@ -2102,6 +2153,7 @@
         if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);
         if (sum.blogs) bits.push(`<span><b>${nf.format(sum.blogs)}</b> ${plural(sum.blogs, 'блог', 'блога', 'блогов')}</span>`);
         if (sum.books) bits.push(`<span><b>${nf.format(sum.books)}</b> ${plural(sum.books, 'книга', 'книги', 'книг')}</span>`);
+        if (sum.km) bits.push(`<span><b>${sum.km.toFixed(1)}</b> км</span>`);
         el.periodSummary.innerHTML = bits.join('');
       }
     }
