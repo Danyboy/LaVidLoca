@@ -701,7 +701,12 @@
     el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
     el.hudDoing.textContent = doingFor(day);
     if (day.balance != null) {
-      let label = day.balance_kind === 'account'
+      const kind = day.balance_kind || 'flow';
+      el.hudBalance.className = 'hud-balance ' + kind;
+      el.hudBalance.title = kind === 'account'
+        ? 'Приблизительный остаток по выпискам'
+        : 'Поток по выпискам с 2016; начальный остаток неизвестен';
+      let label = kind === 'account'
         ? '≈ ' + money(day.balance) + ' на счёте'
         : '≈ поток с 2016: ' + moneyShort(day.balance) + ' ₽';
       if (day.balance_asof && day.balance_asof !== fmtD(ts)) {

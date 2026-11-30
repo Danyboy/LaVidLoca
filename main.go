@@ -79,7 +79,7 @@ func main() {
 			return
 		}
 
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		ctx, cancel = context.WithTimeout(context.Background(), 2*time.Minute)
 		ds, err = st.Load(ctx)
 		cancel()
 		if err != nil {
