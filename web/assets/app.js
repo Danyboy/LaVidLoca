@@ -797,8 +797,11 @@
       String(a.day || a.date || '').localeCompare(String(b.day || b.date || '')));
     const dayPlaylist = [];
     for (const ev of musicEvents) {
+      const day = ev.day || ev.date || '';
       for (const track of ev.tracks || []) {
-        if (track) dayPlaylist.push(track);
+        if (!track) continue;
+        track._day = day;
+        dayPlaylist.push(track);
       }
     }
     state.music.dayPlaylist = dayPlaylist;
@@ -1593,6 +1596,7 @@
         await a.play();
         return true;
       } catch (e) {
+        if (auto) continue;
         showToast('Нажмите ▶ ещё раз, чтобы включить');
         return false;
       }
@@ -1631,7 +1635,14 @@
     if (el.musicBar) el.musicBar.hidden = !t;
     if (el.app) el.app.classList.toggle('music-open', !!t);
     if (el.musicTitle) el.musicTitle.textContent = t ? t.title || 'Трек' : '—';
-    if (el.musicArtist) el.musicArtist.textContent = t ? [t.artist, t.album].filter(Boolean).join(' · ') : '';
+    if (el.musicArtist) {
+      const bits = t ? [t.artist, t.album].filter(Boolean) : [];
+      if (t && t._day && /^\d{4}-\d{2}-\d{2}$/.test(t._day)) {
+        const d = parseD(t._day);
+        bits.push(fmtDayMonth(d) + ' ' + dateParts(d).y);
+      }
+      el.musicArtist.textContent = bits.join(' · ');
+    }
     if (el.musicPlay) {
       el.musicPlay.textContent = playing ? '⏸' : '▶';
       el.musicPlay.title = playing ? 'Пауза' : 'Играть';
