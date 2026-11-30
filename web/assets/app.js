@@ -835,12 +835,12 @@
       const gx = bx + (bw - groupW) / 2;
       let y = pad.t + ih;
       let any = false;
-      for (let k = 0; k < metrics.length; k++) {
-        const m = metrics[k];
+      const present = metrics.filter((m) => (s[m.key] || 0) > 0);
+      const slotH = ih / Math.max(1, present.length);
+      for (const m of present) {
         const raw = s[m.key] || 0;
-        if (raw <= 0) continue;
         const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
-        const h = Math.max(1, ratio * (ih / metrics.length));
+        const h = Math.max(1, ratio * slotH);
         y -= h;
         ctx.fillStyle = m.color;
         ctx.globalAlpha = 0.92;
