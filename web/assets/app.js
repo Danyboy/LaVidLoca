@@ -211,6 +211,12 @@
     if (zoom === 'life') {
       return { from: state.minTs, to: state.maxTs + DAY, zoom };
     }
+    if (zoom === 'year10') {
+      return { from: Date.UTC(p.y - 9, 0, 1), to: Date.UTC(p.y + 1, 0, 1), zoom };
+    }
+    if (zoom === 'year3') {
+      return { from: Date.UTC(p.y - 2, 0, 1), to: Date.UTC(p.y + 1, 0, 1), zoom };
+    }
     if (zoom === 'year') {
       return { from: Date.UTC(p.y, 0, 1), to: Date.UTC(p.y + 1, 0, 1), zoom };
     }
@@ -260,7 +266,9 @@
     if (state.range.zoom === 'life') return;
     const { from, zoom } = state.range;
     let next;
-    if (zoom === 'year') next = addYears(from, dir);
+    if (zoom === 'year10') next = addYears(from, dir * 10);
+    else if (zoom === 'year3') next = addYears(from, dir * 3);
+    else if (zoom === 'year') next = addYears(from, dir);
     else if (zoom === 'quarter') next = addMonths(from, dir * 3);
     else if (zoom === 'month') next = addMonths(from, dir);
     else if (zoom === 'week') next = from + dir * 7 * DAY;
@@ -301,6 +309,21 @@
       const y1 = dateParts(to - 1).y;
       for (let y = y0; y <= y1; y++) {
         out.push({ from: Date.UTC(y, 0, 1), to: Date.UTC(y + 1, 0, 1), label: String(y) });
+      }
+    } else if (zoom === 'year10') {
+      const y0 = dateParts(from).y;
+      const y1 = dateParts(to - 1).y;
+      for (let y = y0; y <= y1; y++) {
+        out.push({ from: Date.UTC(y, 0, 1), to: Date.UTC(y + 1, 0, 1), label: String(y) });
+      }
+    } else if (zoom === 'year3') {
+      let cur = from;
+      while (cur < to) {
+        const p = dateParts(cur);
+        const q = Math.floor(p.m / 3);
+        const qend = Date.UTC(p.y, q * 3 + 3, 1);
+        out.push({ from: cur, to: Math.min(qend, to), label: `Q${q + 1} ${String(p.y).slice(2)}` });
+        cur = qend;
       }
     } else if (zoom === 'year') {
       const y = dateParts(from).y;
@@ -563,6 +586,8 @@
   function bucketTitle(b) {
     const { from, to, zoom } = state.range;
     if (zoom === 'life') return b.label;
+    if (zoom === 'year10') return b.label;
+    if (zoom === 'year3') return `${b.label} · ${dateParts(from).y}`;
     if (zoom === 'year') return `${b.label} ${dateParts(from).y}`;
     if (zoom === 'quarter') return `${b.label} — ${fmtDayMonth(to - DAY)}`;
     if (zoom === 'month') return `${b.label} ${MONTHS[dateParts(from).m]}`;
@@ -621,7 +646,7 @@
     const b = state.buckets[i];
     if (!b) return;
     const d = pickDateInBucket(b);
-    const next = { life: 'year', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
+    const next = { life: 'year10', year10: 'year3', year3: 'year', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
     if (next === state.range.zoom) {
       setSelected(d, { focus: true, open: true });
     } else {
@@ -1013,6 +1038,10 @@
     let label = '';
     if (zoom === 'life') {
       label = `${dateParts(from).y} — сейчас`;
+    } else if (zoom === 'year10') {
+      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 10 лет`;
+    } else if (zoom === 'year3') {
+      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 3 года`;
     } else if (zoom === 'year') {
       label = String(dateParts(from).y);
     } else if (zoom === 'quarter') {
@@ -1341,7 +1370,7 @@
   }
 
   function zoomStep(dir) {
-    const order = ['life', 'year', 'quarter', 'month', 'week', 'day'];
+    const order = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'week', 'day'];
     const i = order.indexOf(state.range.zoom);
     const next = order[Math.max(0, Math.min(order.length - 1, i + dir))];
     if (next !== state.range.zoom) setZoom(next, state.selected);
