@@ -37,7 +37,7 @@
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', 'Язык': 'Language', 'Language': 'Language',
     'Массово указать место': 'Bulk set place', '⌖ Массово указать место': '⌖ Bulk set place', 'Всё': 'All', 'Люди': 'People',
-    'Поиск': 'Search', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
+    'Поиск': 'Search', 'Поиск: текст, человек, тема, источник…': 'Search: text, person, topic, source…', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
     'Добавить книгу': 'Add book', 'Название': 'Title', 'Автор': 'Author',
     'Дата прочтения': 'Date read', 'Статус': 'Status', 'Заметка': 'Note',
     'Добавить': 'Add', 'Отмена': 'Cancel', 'Сохранить': 'Save',
@@ -847,13 +847,8 @@
         ctx.strokeRect(Math.round(gx) + 0.5, Math.round(y) + 0.5, Math.round(groupW) - 1, Math.round(pad.t + ih - y) - 1);
       }
       if (s.trip) {
-        ctx.beginPath();
-        ctx.fillStyle = '#7bd88f';
-        ctx.shadowColor = '#7bd88f';
-        ctx.shadowBlur = 7;
-        ctx.arc(bx + bw / 2, pad.t + 2, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#c4a7f5';
+        ctx.fillRect(bx + 2, pad.t + ih + 4, Math.max(2, bw - 4), 3);
       }
     }
 
@@ -1040,8 +1035,8 @@
         `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
         ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ${Number(s.km).toFixed(1)} км`;
-      rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
-        <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
+      rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
+        <div class="mt-label">${esc(label)}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
         <div class="mt-count"><b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -2044,7 +2039,7 @@
     if (!day) { stopStory(); return; }
     const ts = parseD(day.date);
     setSelected(ts, { focus: false, open: false });
-    flyStory(day);
+    setTimeout(() => { if (story.active && story.queue[story.i] === day) flyStory(day); }, 110);
 
     const photos = storyPhotos(day);
     const n = Math.min(7, photos.length);
@@ -2642,7 +2637,7 @@
         source: 'range',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
-          'circle-color': ['match', ['get', 'kind'], 'trip', '#7bd88f', 'home', '#8bb8f8', '#f29e6b'],
+          'circle-color': ['match', ['get', 'kind'], 'trip', '#c4a7f5', 'home', '#8bb8f8', '#f29e6b'],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
           'circle-stroke-color': '#0b0e14',
