@@ -11,15 +11,12 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=23">
+  <link rel="stylesheet" href="/assets/style.css?v=24">
 </head>
 <body>
 <div id="app">
   <div id="mapWrap">
     <div id="map"></div>
-    <div id="mapActions" class="map-actions">
-      <button id="libraryBtn" class="round-action" type="button" title="Библиотека" aria-label="Библиотека">📚</button>
-    </div>
     <div id="scrub" class="scrub" hidden>
       <div id="scrubPreview" class="scrub-preview" hidden>
         <div id="scrubPhotos" class="scrub-photos"></div>
@@ -60,12 +57,19 @@
   <div id="topbar">
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
     <div class="top-actions">
-      <input id="jumpDate" type="date" aria-label="Перейти к дате">
-      <button id="openPlaces" class="ghost" type="button" title="Массово указать место">⌖</button>
-      <button id="btnLogout" class="ghost" type="button">Выйти</button>
-      <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
-      <button id="playBtn" class="ghost top-play" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
-      <button id="scrubToggle" class="scrub-toggle" type="button" title="Перемотка времени" aria-label="Перемотка времени" aria-expanded="false"></button>
+      <button id="menuToggle" class="ghost menu-toggle" type="button" title="Меню" aria-label="Меню" aria-expanded="false">⋯</button>
+      <div id="topPrimary" class="top-primary">
+        <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
+        <button id="playBtn" class="ghost top-play" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
+        <button id="scrubToggle" class="scrub-toggle" type="button" title="Перемотка времени" aria-label="Перемотка времени" aria-expanded="false"></button>
+      </div>
+      <div id="topMenu" class="top-menu">
+        <div class="top-menu-head"><span>Меню</span><button id="menuClose" class="ghost" type="button" aria-label="Свернуть меню">×</button></div>
+        <input id="jumpDate" type="date" aria-label="Перейти к дате">
+        <button id="libraryBtn" class="ghost menu-item" type="button" title="Библиотека">📚 Библиотека</button>
+        <button id="openPlaces" class="ghost menu-item" type="button" title="Массово указать место">⌖ Места</button>
+        <button id="btnLogout" class="ghost menu-item" type="button">Выйти</button>
+      </div>
     </div>
   </div>
 
@@ -134,11 +138,9 @@
       <div class="legend" aria-hidden="true">
         <span><i class="dot photo"></i>фото</span>
         <span><i class="dot spend"></i>траты</span>
-        <span><i class="dot msg"></i>VK</span>
-        <span><i class="dot telegram"></i>telegram</span>
+        <span><i class="dot msg"></i>сообщения</span>
         <span><i class="dot notes"></i>заметки</span>
-        <span><i class="dot posts"></i>посты</span>
-        <span><i class="dot youtube"></i>youtube</span>
+        <span><i class="dot blogs"></i>блоги</span>
         <span><i class="dot books"></i>книги</span>
         <span><i class="dot trip"></i>поездка</span>
       </div>
@@ -166,10 +168,8 @@
         <button type="button" data-kind="all" class="active">Всё</button>
         <button type="button" data-kind="people">Люди</button>
         <button type="button" data-kind="messages">Сообщения</button>
-        <button type="button" data-kind="telegram">Telegram</button>
         <button type="button" data-kind="notes">Заметки</button>
-        <button type="button" data-kind="posts">Посты</button>
-        <button type="button" data-kind="youtube">YouTube</button>
+        <button type="button" data-kind="blogs">Блоги</button>
         <button type="button" data-kind="transactions">Траты</button>
       </div>
       <div id="searchMeta" class="search-meta"></div>
@@ -322,6 +322,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=23"></script>
+<script src="/assets/app.js?v=24"></script>
 </body>
 </html>

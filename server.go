@@ -892,7 +892,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 				})
 			}
 		}
-		if kind == "" || kind == "all" || kind == "posts" {
+		if kind == "" || kind == "all" || kind == "posts" || kind == "blogs" {
 			for _, p := range d.PostItems {
 				hay := p.Title + " " + p.Text + " " + p.Author + " " + p.Kind + " " + p.Platform + " vk " + p.Source
 				if !match(hay) {
@@ -905,7 +905,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 				})
 			}
 		}
-		if kind == "" || kind == "all" || kind == "youtube" {
+		if kind == "" || kind == "all" || kind == "youtube" || kind == "blogs" {
 			for _, v := range d.VideoItems {
 				hay := v.Title + " " + v.Text + " youtube " + v.Source
 				if !match(hay) {

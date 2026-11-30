@@ -105,6 +105,8 @@
     timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
     playBtn: $('#playBtn'),
+    menuToggle: $('#menuToggle'),
+    topMenu: $('#topMenu'),
     libraryBtn: $('#libraryBtn'),
     libraryModal: $('#libraryModal'),
     librarySearch: $('#librarySearch'),
@@ -515,7 +517,11 @@
         rep = t;
       }
     }
-    return { photos, spend, messages, telegram, notes, posts, videos, books, tx, picks, dayCount, trip, cities: [...cities], rep };
+    return {
+      photos, spend, messages: messages + telegram, telegram, notes,
+      blogs: posts + videos, posts, videos, books, tx, picks, dayCount, trip,
+      cities: [...cities], rep,
+    };
   }
 
   function rebuild(fitMap) {
@@ -599,19 +605,15 @@
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
     const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
-    const maxT = Math.max(1, ...state.stats.map((s) => s.telegram));
-    const maxPs = Math.max(1, ...state.stats.map((s) => s.posts));
-    const maxV = Math.max(1, ...state.stats.map((s) => s.videos));
+    const maxBl = Math.max(1, ...state.stats.map((s) => s.blogs));
     const maxB = Math.max(1, ...state.stats.map((s) => s.books));
     const metrics = [
-      { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
-      { key: 'spend', color: '#f5a524', max: maxS, log: true },
-      { key: 'messages', color: '#2dd4bf', max: maxM, log: false },
-      { key: 'telegram', color: '#38bdf8', max: maxT, log: false },
-      { key: 'notes', color: '#a78bfa', max: maxN, log: false },
-      { key: 'posts', color: '#f472b6', max: maxPs, log: false },
-      { key: 'videos', color: '#ef4444', max: maxV, log: false },
-      { key: 'books', color: '#fbbf24', max: maxB, log: false },
+      { key: 'photos', color: '#8bb8f8', max: maxP, log: true },
+      { key: 'spend', color: '#f4c56a', max: maxS, log: true },
+      { key: 'messages', color: '#7dd3c7', max: maxM, log: false },
+      { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
+      { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
+      { key: 'books', color: '#f3d27a', max: maxB, log: false },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 22));
@@ -646,8 +648,8 @@
       }
       if (s.trip) {
         ctx.beginPath();
-        ctx.fillStyle = '#22c55e';
-        ctx.shadowColor = '#22c55e';
+        ctx.fillStyle = '#7bd88f';
+        ctx.shadowColor = '#7bd88f';
         ctx.shadowBlur = 7;
         ctx.arc(bx + bw / 2, pad.t + 2, 3, 0, Math.PI * 2);
         ctx.fill();
@@ -703,7 +705,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.telegram + s.notes + s.posts + s.videos + s.books, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -743,8 +745,8 @@
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
-      `сообщений ${s.messages} · tg ${s.telegram} · заметок ${s.notes}` +
-      ` · постов ${s.posts} · youtube ${s.videos} · книг ${s.books}` +
+      `сообщений ${s.messages} · заметок ${s.notes} · блогов ${s.blogs}` +
+      ` · книг ${s.books}` +
       (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
@@ -806,9 +808,7 @@
     const maxS = Math.max(1, ...state.mobileRows.map((r) => r.s.spend));
     const maxM = Math.max(1, ...state.mobileRows.map((r) => r.s.messages));
     const maxN = Math.max(1, ...state.mobileRows.map((r) => r.s.notes));
-    const maxT = Math.max(1, ...state.mobileRows.map((r) => r.s.telegram));
-    const maxPs = Math.max(1, ...state.mobileRows.map((r) => r.s.posts));
-    const maxV = Math.max(1, ...state.mobileRows.map((r) => r.s.videos));
+    const maxBl = Math.max(1, ...state.mobileRows.map((r) => r.s.blogs));
     const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
     const rows = [];
     let lastPeriod = '';
@@ -829,17 +829,15 @@
         ['photos', s.photos ? Math.log1p(s.photos) / Math.log1p(maxP) : 0],
         ['spend', s.spend ? Math.log1p(s.spend) / Math.log1p(maxS) : 0],
         ['msg', s.messages / maxM],
-        ['telegram', s.telegram / maxT],
         ['notes', s.notes / maxN],
-        ['posts', s.posts / maxPs],
-        ['youtube', s.videos / maxV],
+        ['blogs', s.blogs / maxBl],
         ['books', s.books / maxB],
       ];
       const vsum = vals.reduce((a, x) => a + x[1], 0);
       const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
         `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
-      const tip = `фото ${s.photos} · VK ${s.messages} · telegram ${s.telegram}` +
-        ` · заметки ${s.notes} · посты ${s.posts} · youtube ${s.videos} · книги ${s.books}`;
+      const tip = `фото ${s.photos} · сообщения ${s.messages}` +
+        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books}`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
@@ -1820,10 +1818,11 @@
     const txs = (day.transactions || []).slice(0, 4);
     el.storyReceipt.style.display = txs.length ? '' : 'none';
     if (txs.length) {
-      const total = txs.reduce((a, t) => a + (typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0)), 0);
+      const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
+      const net = txs.reduce((a, t) => a - rub(t), 0);
       el.storyReceipt.innerHTML = txs.map((t) =>
         `<div class="rline"><span>${esc(t.payee || t.category || '—')}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
-        `<div class="rline"><span>итого за день</span><span>${esc(money(total))}</span></div>`;
+        `<div class="rline"><span>итого за день</span><span>${net > 0 ? '+' : ''}${esc(money(net))}</span></div>`;
     }
 
     el.storyProgress.style.transform = 'scaleX(0)';
@@ -1951,7 +1950,7 @@
   }
 
   function searchKindLabel(k) {
-    return { person: 'человек', message: 'сообщение', note: 'заметка', post: 'пост', video: 'youtube', transaction: 'трата' }[k] || k;
+    return { person: 'человек', message: 'сообщение', note: 'заметка', post: 'блог', video: 'блог', transaction: 'трата' }[k] || k;
   }
 
   function renderSearchResults(data) {
@@ -2081,13 +2080,12 @@
         const sum = state.stats.reduce((a, s) => {
           a.photos += s.photos || 0;
           a.spend += s.spend || 0;
-          a.messages += (s.messages || 0) + (s.telegram || 0);
+          a.messages += s.messages || 0;
           a.notes += s.notes || 0;
-          a.posts += s.posts || 0;
-          a.videos += s.videos || 0;
+          a.blogs += s.blogs || 0;
           a.books += s.books || 0;
           return a;
-        }, { photos: 0, spend: 0, messages: 0, notes: 0, posts: 0, videos: 0, books: 0 });
+        }, { photos: 0, spend: 0, messages: 0, notes: 0, blogs: 0, books: 0 });
         const nf = new Intl.NumberFormat('ru-RU');
         const bits = [];
         if (zoom === 'year') bits.push('<b>12 месяцев</b>');
@@ -2104,8 +2102,7 @@
         if (sum.spend) bits.push(`<span><b>${moneyShort(sum.spend)}</b> ₽</span>`);
         if (sum.messages) bits.push(`<span><b>${nf.format(sum.messages)}</b> ${plural(sum.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
         if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);
-        if (sum.posts) bits.push(`<span><b>${nf.format(sum.posts)}</b> ${plural(sum.posts, 'пост', 'поста', 'постов')}</span>`);
-        if (sum.videos) bits.push(`<span><b>${nf.format(sum.videos)}</b> youtube</span>`);
+        if (sum.blogs) bits.push(`<span><b>${nf.format(sum.blogs)}</b> ${plural(sum.blogs, 'блог', 'блога', 'блогов')}</span>`);
         if (sum.books) bits.push(`<span><b>${nf.format(sum.books)}</b> ${plural(sum.books, 'книга', 'книги', 'книг')}</span>`);
         el.periodSummary.innerHTML = bits.join('');
       }
@@ -2161,7 +2158,7 @@
     if (q.length >= 2) {
       el.searchInput.value = q;
       const kind = p.get('kind') || 'all';
-      if (['all', 'people', 'messages', 'telegram', 'notes', 'posts', 'youtube', 'transactions'].includes(kind)) {
+      if (['all', 'people', 'messages', 'telegram', 'notes', 'posts', 'youtube', 'blogs', 'transactions'].includes(kind)) {
         searchKind = kind;
         [...el.searchFilters.querySelectorAll('button')].forEach((x) => x.classList.toggle('active', x.dataset.kind === kind));
       }
@@ -2363,7 +2360,7 @@
         source: 'range',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
-          'circle-color': ['match', ['get', 'kind'], 'trip', '#22c55e', 'home', '#6ea8fe', '#f5a524'],
+          'circle-color': ['match', ['get', 'kind'], 'trip', '#7bd88f', 'home', '#8bb8f8', '#f4c56a'],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
           'circle-stroke-color': '#0b0e14',
@@ -2405,7 +2402,7 @@
         id: 'selected-halo',
         type: 'circle',
         source: 'selected',
-        paint: { 'circle-radius': 18, 'circle-color': '#a78bfa', 'circle-opacity': 0.18 },
+        paint: { 'circle-radius': 18, 'circle-color': '#c4b5fd', 'circle-opacity': 0.18 },
       });
       map.addLayer({
         id: 'selected-dot',
@@ -2415,7 +2412,7 @@
           'circle-radius': 6,
           'circle-color': '#ffffff',
           'circle-stroke-width': 2,
-          'circle-stroke-color': '#a78bfa',
+          'circle-stroke-color': '#c4b5fd',
         },
       });
       map.on('click', 'range-dots', (e) => {
@@ -2545,7 +2542,13 @@
       if (story.active) toggleStory();
       else startStory();
     });
-    el.libraryBtn.addEventListener('click', openLibrary);
+    const setTopMenu = (open) => {
+      el.topMenu.classList.toggle('open', !!open);
+      el.menuToggle.setAttribute('aria-expanded', String(!!open));
+    };
+    el.menuToggle.addEventListener('click', () => setTopMenu(!el.topMenu.classList.contains('open')));
+    $('#menuClose').addEventListener('click', () => setTopMenu(false));
+    el.libraryBtn.addEventListener('click', () => { setTopMenu(false); openLibrary(); });
     el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
     $('#libraryClose').addEventListener('click', closeLibrary);
     el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
