@@ -210,11 +210,17 @@ func (s *Server) handleMusicAlbums(w http.ResponseWriter, r *http.Request) {
 		albums = resp.AlbumList2.Album
 		hasMore = len(albums) == size
 	}
+	rawCount := len(albums)
 	out := make([]musicAlbum, 0, len(albums))
 	for _, a := range albums {
+		if strings.TrimSpace(a.Name) == "" {
+			continue
+		}
 		out = append(out, albumFromSubsonic(a))
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"albums": out, "hasMore": hasMore, "offset": offset})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"albums": out, "hasMore": hasMore, "offset": offset, "nextOffset": offset + rawCount,
+	})
 }
 
 func (s *Server) handleMusicAlbum(w http.ResponseWriter, r *http.Request) {

@@ -1430,6 +1430,16 @@
     return (LANG === 'en' ? en : ru)[kind] || kind || '';
   }
 
+  function musicTracksLabel(n) {
+    if (LANG === 'en') return `${n} track${n === 1 ? '' : 's'}`;
+    return `${n} ${plural(n, 'трек', 'трека', 'треков')}`;
+  }
+
+  function musicAlbumsLabel(n) {
+    if (LANG === 'en') return `${n} album${n === 1 ? '' : 's'}`;
+    return `${n} ${plural(n, 'альбом', 'альбома', 'альбомов')}`;
+  }
+
   function fmtDuration(sec) {
     const s = Math.max(0, Math.round(Number(sec) || 0));
     const m = Math.floor(s / 60);
@@ -1725,6 +1735,7 @@
   function openMusicModal(tab = 'albums') {
     if (story.active) stopStory();
     el.musicModal.hidden = false;
+    el.musicSearch.value = '';
     setMusicTab(tab);
     setTimeout(() => el.musicSearch.focus(), 30);
   }
@@ -1771,7 +1782,9 @@
       if (!res.ok) throw new Error('albums ' + res.status);
       const data = await res.json();
       state.music.albums = reset ? (data.albums || []) : state.music.albums.concat(data.albums || []);
-      state.music.albumOffset += (data.albums || []).length;
+      state.music.albumOffset = data.nextOffset != null
+        ? data.nextOffset
+        : state.music.albumOffset + (data.albums || []).length;
       state.music.albumHasMore = !!data.hasMore;
       renderMusicAlbums();
     } catch (e) {
@@ -1786,7 +1799,7 @@
     const cover = a.cover
       ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(a.cover)}?size=180" alt="" loading="lazy">`
       : `<span class="ma-cover ma-cover-empty">♪</span>`;
-    const bits = [a.artist, a.year, a.songCount ? `${a.songCount} ${LANG === 'en' ? 'tracks' : 'треков'}` : ''].filter(Boolean);
+    const bits = [a.artist, a.year, a.songCount ? musicTracksLabel(a.songCount) : ''].filter(Boolean);
     return `<button type="button" class="music-album-card" data-mid="${esc(a.id)}">${cover}` +
       `<span class="ma-meta"><b>${esc(a.name || '—')}</b><small>${esc(bits.join(' · '))}</small></span></button>`;
   }
@@ -1808,7 +1821,7 @@
         ? `<button type="button" class="music-load-more" data-more-albums>${LANG === 'en' ? 'Load more' : 'Показать ещё'}</button>`
         : '');
     if (el.musicHint) {
-      el.musicHint.textContent = `${albums.length} ${LANG === 'en' ? 'albums' : 'альбомов'}`;
+      el.musicHint.textContent = musicAlbumsLabel(albums.length);
     }
   }
 
@@ -1837,7 +1850,7 @@
     const cover = album.cover
       ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(album.cover)}?size=180" alt="">`
       : `<span class="ma-cover ma-cover-empty">♪</span>`;
-    const bits = [album.artist, album.year, `${tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}`].filter(Boolean);
+    const bits = [album.artist, album.year, musicTracksLabel(tracks.length)].filter(Boolean);
     el.musicAlbumDetail.innerHTML = `<div class="music-album-head">` +
       `<button type="button" class="music-back" data-album-back title="${LANG === 'en' ? 'Back' : 'Назад'}">←</button>` +
       cover +
@@ -1849,7 +1862,7 @@
         `<span class="music-track-name"><b>${esc(t.title || '')}</b><small>${esc(t.artist || '')}</small></span>` +
         `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span></button>`).join('') +
       `</div>`;
-    if (el.musicHint) el.musicHint.textContent = `${tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}`;
+    if (el.musicHint) el.musicHint.textContent = musicTracksLabel(tracks.length);
     const current = state.music.current;
     if (current && current.id) {
       el.musicAlbumDetail.querySelectorAll('.album-track').forEach((x) => {
@@ -1901,6 +1914,16 @@
       const b = e.target.closest('[data-mtab]');
       if (b) setMusicTab(b.dataset.mtab);
     });
+    const coverFallback = (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== 'IMG' || !img.classList.contains('ma-cover')) return;
+      const span = document.createElement('span');
+      span.className = 'ma-cover ma-cover-empty';
+      span.textContent = '♪';
+      img.replaceWith(span);
+    };
+    el.musicAlbumView.addEventListener('error', coverFallback, true);
+    el.musicAlbumDetail.addEventListener('error', coverFallback, true);
     let musicSearchTimer = 0;
     el.musicSearch.addEventListener('input', () => {
       clearTimeout(musicSearchTimer);
