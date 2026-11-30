@@ -7,6 +7,7 @@
   const SHORT_MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
   const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
   const WEEKDAYS_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const ZOOMS = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'week', 'day'];
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,6 +29,8 @@
     scrollMobile: false,
     collapsed: false,
     suppressClick: false,
+    activePlace: '',
+    bootParams: null,
   };
 
   const el = {
@@ -100,6 +103,26 @@
     collapsedRange: $('#collapsedRange'),
     timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
+    playBtn: $('#playBtn'),
+    copyLink: $('#copyLink'),
+    scrub: $('#scrub'),
+    scrubPreview: $('#scrubPreview'),
+    scrubPhotos: $('#scrubPhotos'),
+    scrubDate: $('#scrubDate'),
+    scrubText: $('#scrubText'),
+    scrubTrack: $('#scrubTrack'),
+    story: $('#story'),
+    storyCard: $('#storyCard'),
+    storyProgress: $('#storyProgress'),
+    storyToggle: $('#storyToggle'),
+    storyDate: $('#storyDate'),
+    storyEyebrow: $('#storyEyebrow'),
+    storyPlace: $('#storyPlace'),
+    storyCollage: $('#storyCollage'),
+    storyMessages: $('#storyMessages'),
+    storyNotes: $('#storyNotes'),
+    storyReceipt: $('#storyReceipt'),
+    toast: $('#toast'),
     lightbox: $('#lightbox'),
     lightboxImg: $('#lightboxImg'),
     lightboxCap: $('#lightboxCap'),
@@ -187,6 +210,7 @@
   // ---------- boot ----------
 
   async function boot() {
+    state.bootParams = new URLSearchParams(location.search);
     let res;
     try {
       res = await fetch('/api/bootstrap', { headers: { accept: 'application/json' } });
@@ -219,6 +243,17 @@
     state.maxTs = Math.max(dataMax, state.nowTs);
     state.selected = dataMax;
     state.range = { from: state.minTs, to: state.maxTs + DAY, zoom: 'life' };
+    const bootDate = state.bootParams.get('date') || '';
+    const bootZoom = state.bootParams.get('zoom') || '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(bootDate)) {
+      const ts = parseD(bootDate);
+      if (Number.isFinite(ts)) state.selected = clamp(ts);
+    }
+    if (ZOOMS.includes(bootZoom)) {
+      state.range = rangeFor(bootZoom, state.selected);
+    } else if (bootDate) {
+      state.range = rangeFor('month', state.selected);
+    }
 
     el.jumpDate.min = ds.meta.min_date;
     el.jumpDate.max = fmtD(state.nowTs);
@@ -237,6 +272,7 @@
     rebuild(true);
     renderDay();
     renderHUD();
+    applyBootParams();
   }
 
   function fail(msg) {
@@ -291,6 +327,7 @@
       renderHUD();
     }
     updateChrome();
+    syncURL();
   }
 
   function setZoom(zoom, anchor = state.selected) {
@@ -304,6 +341,7 @@
       renderHUD();
     }
     updateChrome();
+    syncURL();
   }
 
   function adjacentRange(range, dir) {
@@ -841,6 +879,7 @@
     updateChrome();
     updateMap(false, !!opts.focus);
     if (opts.open) el.dayPanel.classList.add('open');
+    syncURL();
   }
 
   function stepDay(dir) {
@@ -1426,6 +1465,7 @@
       const res = await fetch('/api/person/' + encodeURIComponent(id));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       renderPerson(await res.json());
+      syncURL();
     } catch (err) {
       el.personThreads.innerHTML = `<div class="person-loading">Ошибка: ${esc(err.message)}</div>`;
     }
@@ -1435,6 +1475,7 @@
     el.personModal.hidden = true;
     personData = null;
     personThreadRefs = [];
+    syncURL();
   }
 
   function openPersonThread(i) {
@@ -1479,6 +1520,200 @@
     renderHUD();
   }
 
+  // ---------- story / play mode ----------
+
+  const story = {
+    active: false, queue: [], i: 0, paused: false,
+    started: 0, elapsed: 0, duration: 5600, raf: 0, token: 0,
+  };
+  const storyCache = new Map();
+
+  function hasStory(day) {
+    if (!day) return false;
+    return !!(day.photo_count || (day.photos && day.photos.length) ||
+      (day.message_items && day.message_items.length) || day.messages || day.telegram ||
+      (day.note_items && day.note_items.length) || day.notes ||
+      (day.transactions && day.transactions.length) || (day.post_items && day.post_items.length) ||
+      (day.video_items && day.video_items.length));
+  }
+
+  function storyQueue(start) {
+    const out = [];
+    for (const day of state.days) {
+      if (parseD(day.date) < start) continue;
+      if (hasStory(day)) out.push(day);
+    }
+    return out;
+  }
+
+  function flyStory(day) {
+    if (!state.map || !state.mapReady) return;
+    if (day && typeof day.lon === 'number' && typeof day.lat === 'number') {
+      state.map.flyTo({
+        center: [day.lon, day.lat],
+        zoom: day.city ? 8.2 : 6.2,
+        duration: 2400,
+        curve: 1.5,
+        speed: 0.55,
+        easing: (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+      });
+    } else {
+      state.map.easeTo({ zoom: 2.8, duration: 1400 });
+    }
+  }
+
+  function storyPhotos(day) {
+    return (day.photos || []).slice(0, 7);
+  }
+
+  function storyMessageHTML(m) {
+    const out = m.direction === 'out';
+    return `<div class="story-msg${out ? ' out' : ''}"><b>${esc(m.person || (out ? 'я' : 'сообщение'))}` +
+      ` · ${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')}</b>${esc((m.text || '').slice(0, 240))}</div>`;
+  }
+
+  function renderStory(i) {
+    const day = story.queue[i];
+    if (!day) { stopStory(); return; }
+    const ts = parseD(day.date);
+    setSelected(ts, { focus: false, open: false });
+    flyStory(day);
+
+    const photos = storyPhotos(day);
+    const n = Math.min(7, photos.length);
+    el.storyCollage.className = 'story-collage' + (n ? ' n' + n : '');
+    el.storyCollage.innerHTML = n
+      ? photos.map((p, k) =>
+          `<img src="/api/photo/${encodeURIComponent(p.id)}?size=preview" alt="" loading="eager"` +
+          ` style="animation-delay:${k * 55}ms">`).join('')
+      : `<div class="story-no-photo">${esc(fmtRu(ts))}<br>${esc(day.place || day.city || 'нет фотографий')}</div>`;
+
+    el.storyEyebrow.textContent = day.trip_title ? 'поездка' : (day.place_kind === 'home' ? 'дом' : 'жизнь');
+    el.storyDate.textContent = fmtRu(ts);
+    const place = [];
+    if (day.place) place.push(day.place);
+    if (day.city && day.city !== day.place) place.push(day.city);
+    if (day.country) place.push(day.country);
+    el.storyPlace.textContent = place.join(' · ') || 'место неизвестно';
+
+    const msgs = (day.message_items || []).slice(0, 4);
+    el.storyMessages.innerHTML = msgs.map(storyMessageHTML).join('');
+    el.storyMessages.style.display = msgs.length ? '' : 'none';
+
+    const note = (day.note_items || [])[0];
+    el.storyNotes.style.display = note ? '' : 'none';
+    if (note) {
+      el.storyNotes.innerHTML = `<b>${esc(note.title || 'Заметка')}</b>${esc((note.text || '').slice(0, 220))}`;
+    }
+
+    const txs = (day.transactions || []).slice(0, 4);
+    el.storyReceipt.style.display = txs.length ? '' : 'none';
+    if (txs.length) {
+      const total = txs.reduce((a, t) => a + (t.amount || 0), 0);
+      el.storyReceipt.innerHTML = txs.map((t) =>
+        `<div class="rline"><span>${esc(t.payee || t.category || '—')}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+        `<div class="rline"><span>итого за день</span><span>${esc(money(total))}</span></div>`;
+    }
+
+    el.storyProgress.style.transform = 'scaleX(0)';
+    el.storyCard.classList.remove('enter');
+    void el.storyCard.offsetWidth;
+    el.storyCard.classList.add('enter');
+    story.token++;
+    story.duration = 5200 + Math.min(1800, msgs.length * 260 + (note ? 500 : 0) + txs.length * 120);
+    syncURL();
+  }
+
+  function storyTick(now) {
+    if (!story.active || story.paused) return;
+    story.elapsed = now - story.started;
+    const p = Math.min(1, story.elapsed / story.duration);
+    el.storyProgress.style.transform = `scaleX(${p})`;
+    if (p >= 1) { storyNext(); return; }
+    story.raf = requestAnimationFrame(storyTick);
+  }
+
+  function startStoryTicker() {
+    cancelAnimationFrame(story.raf);
+    story.started = performance.now() - story.elapsed;
+    story.raf = requestAnimationFrame(storyTick);
+  }
+
+  function startStory() {
+    if (story.active) { if (story.paused) toggleStory(); return; }
+    const queue = storyQueue(state.selected);
+    if (!queue.length) { showToast('Дальше нет дней с событиями'); return; }
+    story.active = true;
+    story.queue = queue;
+    story.i = 0;
+    story.paused = false;
+    story.elapsed = 0;
+    el.dayPanel.classList.remove('open');
+    el.story.hidden = false;
+    el.scrub.hidden = true;
+    el.playBtn.textContent = '⏸';
+    el.playBtn.title = 'Пауза';
+    document.body.classList.add('story-mode');
+    renderStory(0);
+    startStoryTicker();
+  }
+
+  function stopStory() {
+    if (!story.active) return;
+    story.active = false;
+    story.paused = false;
+    cancelAnimationFrame(story.raf);
+    el.story.hidden = true;
+    el.scrub.hidden = false;
+    el.playBtn.textContent = '▶';
+    el.playBtn.title = 'Смотреть жизнь';
+    document.body.classList.remove('story-mode');
+    syncURL();
+  }
+
+  function toggleStory() {
+    if (!story.active) { startStory(); return; }
+    story.paused = !story.paused;
+    el.storyToggle.textContent = story.paused ? '▶' : '⏸';
+    el.storyToggle.title = story.paused ? 'Продолжить' : 'Пауза';
+    el.playBtn.textContent = story.paused ? '▶' : '⏸';
+    if (story.paused) {
+      cancelAnimationFrame(story.raf);
+    } else {
+      startStoryTicker();
+    }
+    syncURL();
+  }
+
+  function storyNext() {
+    if (!story.active) return;
+    if (story.i + 1 >= story.queue.length) {
+      showToast('Это был весь архив');
+      stopStory();
+      return;
+    }
+    story.i++;
+    story.elapsed = 0;
+    renderStory(story.i);
+    if (story.paused) {
+      el.storyProgress.style.transform = 'scaleX(0)';
+    } else {
+      startStoryTicker();
+    }
+  }
+
+  function storyPrev() {
+    if (!story.active || story.i <= 0) return;
+    story.i--;
+    story.elapsed = 0;
+    renderStory(story.i);
+    if (story.paused) {
+      el.storyProgress.style.transform = 'scaleX(0)';
+    } else {
+      startStoryTicker();
+    }
+  }
+
   let searchKind = 'all';
   let searchTimer = 0;
   let searchData = [];
@@ -1487,10 +1722,12 @@
     el.searchModal.hidden = false;
     setTimeout(() => el.searchInput.focus(), 30);
     if (el.searchInput.value.trim().length >= 2) runSearch();
+    syncURL();
   }
 
   function closeSearch() {
     el.searchModal.hidden = true;
+    syncURL();
   }
 
   function searchKindLabel(k) {
@@ -1528,6 +1765,7 @@
       const res = await fetch('/api/search?' + params.toString());
       if (!res.ok) throw new Error('HTTP ' + res.status);
       renderSearchResults(await res.json());
+      syncURL();
     } catch (err) {
       el.searchMeta.textContent = 'Ошибка поиска: ' + err.message;
     }
@@ -1634,6 +1872,159 @@
         el.periodSummary.innerHTML = bits.join('');
       }
     }
+    updateScrub();
+  }
+
+  function syncURL() {
+    if (!state.ds) return;
+    const p = new URLSearchParams();
+    p.set('date', fmtD(state.selected));
+    if (state.range.zoom !== 'life') p.set('zoom', state.range.zoom);
+    const q = el.searchInput ? el.searchInput.value.trim() : '';
+    if (el.searchModal && !el.searchModal.hidden && q.length >= 2) {
+      p.set('q', q);
+      if (searchKind !== 'all') p.set('kind', searchKind);
+    }
+    if (personData && personData.person && personData.person.id && el.personModal && !el.personModal.hidden) {
+      p.set('person', personData.person.id);
+    }
+    if (state.activePlace) p.set('place', state.activePlace);
+    if (story.active) p.set('play', '1');
+    const qs = p.toString();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (_) { /* noop */ }
+  }
+
+  function showToast(text) {
+    if (!el.toast) return;
+    el.toast.textContent = text;
+    el.toast.hidden = false;
+    requestAnimationFrame(() => el.toast.classList.add('show'));
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => {
+      el.toast.classList.remove('show');
+      setTimeout(() => { el.toast.hidden = true; }, 220);
+    }, 1800);
+  }
+
+  async function copyCurrentLink() {
+    syncURL();
+    const url = location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Ссылка скопирована');
+    } catch (_) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        showToast('Ссылка скопирована');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+    }
+  }
+
+  function applyBootParams() {
+    const p = state.bootParams || new URLSearchParams();
+    const date = p.get('date') || '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const ts = parseD(date);
+      if (Number.isFinite(ts)) setSelected(clamp(ts), { open: true, focus: true });
+    }
+    const q = p.get('q') || '';
+    if (q.length >= 2) {
+      el.searchInput.value = q;
+      const kind = p.get('kind') || 'all';
+      if (['all', 'people', 'messages', 'telegram', 'notes', 'posts', 'youtube', 'transactions'].includes(kind)) {
+        searchKind = kind;
+        [...el.searchFilters.querySelectorAll('button')].forEach((x) => x.classList.toggle('active', x.dataset.kind === kind));
+      }
+      openSearch();
+      runSearch();
+    }
+    const person = p.get('person') || '';
+    if (person) openPerson(person);
+    const place = p.get('place') || '';
+    if (place) selectPlace(place, { date });
+    if (p.get('play') === '1') startStory();
+    syncURL();
+  }
+
+  // ---------- bottom scrubber ----------
+
+  function scrubProgress() {
+    const { from, to } = state.range;
+    return Math.max(0, Math.min(1, (state.selected - from) / Math.max(1, to - from)));
+  }
+
+  function updateScrub() {
+    if (!el.scrub) return;
+    el.scrub.style.setProperty('--p', scrubProgress().toFixed(5));
+    el.scrub.hidden = story.active;
+  }
+
+  function scrubPreview(day) {
+    if (!el.scrubPreview) return;
+    if (!day) { el.scrubPreview.hidden = true; return; }
+    el.scrubPhotos.innerHTML = ((day.photos || []).slice(0, 3)).map((p) =>
+      `<img src="/api/photo/${encodeURIComponent(p.id)}?size=thumbnail" alt="" loading="lazy">`).join('');
+    el.scrubDate.textContent = fmtLong(parseD(day.date));
+    const m = (day.message_items || [])[0];
+    const text = m ? `${m.person || 'сообщение'}: ${(m.text || '').slice(0, 90)}`
+      : (day.place || day.city || day.country || 'день без текста');
+    el.scrubText.textContent = text;
+    el.scrubPreview.hidden = false;
+    clearTimeout(scrubPreview._t);
+    scrubPreview._t = setTimeout(() => { el.scrubPreview.hidden = true; }, 1600);
+  }
+
+  function scrubTo(ts) {
+    ts = Math.max(state.range.from, Math.min(state.range.to - DAY, ts));
+    setSelected(ts, { focus: false, open: false });
+    const day = dayFor(ts);
+    scrubPreview(day);
+    if (state.map && state.mapReady && day && typeof day.lon === 'number' && typeof day.lat === 'number') {
+      state.map.easeTo({
+        center: [day.lon, day.lat],
+        zoom: Math.max(5.4, Math.min(8.2, state.map.getZoom())),
+        duration: 420,
+        easing: (t) => 1 - Math.pow(1 - t, 3),
+      });
+    }
+  }
+
+  function bindScrub() {
+    if (!el.scrubTrack) return;
+    let dragging = false;
+    const vertical = () => window.matchMedia('(max-width: 860px)').matches;
+    const move = (e) => {
+      const r = el.scrubTrack.getBoundingClientRect();
+      const p = vertical()
+        ? (e.clientY - r.top) / Math.max(1, r.height)
+        : (e.clientX - r.left) / Math.max(1, r.width);
+      const q = Math.max(0, Math.min(1, p));
+      const { from, to } = state.range;
+      scrubTo(from + q * (to - from));
+    };
+    el.scrubTrack.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      dragging = true;
+      try { el.scrubTrack.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      move(e);
+    });
+    el.scrubTrack.addEventListener('pointermove', (e) => { if (dragging) move(e); });
+    const end = () => { dragging = false; };
+    el.scrubTrack.addEventListener('pointerup', end);
+    el.scrubTrack.addEventListener('pointercancel', end);
+    el.scrubTrack.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const dir = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
+      const span = state.range.to - state.range.from;
+      scrubTo(state.selected + dir * Math.max(DAY, span / 80));
+    });
+    el.scrub.hidden = false;
   }
 
   function applyCollapsed(collapsed, save = true) {
@@ -1671,7 +2062,7 @@
       features: (state.ds.places || []).map((p) => ({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
-        properties: { name: p.name, kind: p.kind },
+        properties: { id: p.id, name: p.name, kind: p.kind },
       })),
     };
   }
@@ -1770,8 +2161,18 @@
         if (!f) return;
         setSelected(parseD(f.properties.date), { focus: true, open: true });
       });
+      map.on('click', 'place-dots', (e) => {
+        const f = e.features && e.features[0];
+        if (f && f.properties.id) selectPlace(f.properties.id);
+      });
+      map.on('click', 'place-labels', (e) => {
+        const f = e.features && e.features[0];
+        if (f && f.properties.id) selectPlace(f.properties.id);
+      });
       map.on('mouseenter', 'range-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'range-dots', () => { map.getCanvas().style.cursor = ''; });
+      map.on('mouseenter', 'place-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', 'place-dots', () => { map.getCanvas().style.cursor = ''; });
       updateMap(true, false);
       setTimeout(() => { map.resize(); map.triggerRepaint(); }, 120);
     });
@@ -1845,9 +2246,47 @@
     }
   }
 
+  function placeById(id) {
+    return (state.ds.places || []).find((p) => p.id === id) || null;
+  }
+
+  function selectPlace(id, opts = {}) {
+    const p = placeById(id);
+    if (!p) return;
+    state.activePlace = id;
+    let day = null;
+    for (let i = state.days.length - 1; i >= 0; i--) {
+      const d = state.days[i];
+      if (d.place_id === id || d.place === p.name) { day = d; break; }
+    }
+    if (opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)) {
+      setSelected(parseD(opts.date), { focus: false, open: true });
+    } else if (day) {
+      setSelected(parseD(day.date), { focus: false, open: true });
+    }
+    if (state.map && state.mapReady) {
+      state.map.flyTo({ center: [p.lon, p.lat], zoom: 11, duration: 900 });
+    } else {
+      setTimeout(() => {
+        if (state.map && state.mapReady) state.map.flyTo({ center: [p.lon, p.lat], zoom: 11, duration: 700 });
+      }, 900);
+    }
+    syncURL();
+  }
+
   // ---------- wiring ----------
 
   function wire() {
+    bindScrub();
+    el.playBtn.addEventListener('click', () => {
+      if (story.active) toggleStory();
+      else startStory();
+    });
+    el.copyLink.addEventListener('click', copyCurrentLink);
+    $('#storyClose').addEventListener('click', stopStory);
+    $('#storyToggle').addEventListener('click', toggleStory);
+    $('#storyPrev').addEventListener('click', storyPrev);
+    $('#storyNext').addEventListener('click', storyNext);
     document.querySelectorAll('#zooms button').forEach((b) => {
       b.addEventListener('click', () => setZoom(b.dataset.zoom, state.selected));
     });
@@ -2040,6 +2479,15 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         openSearch();
+        return;
+      }
+      if (e.key === 'Escape' && story.active) {
+        stopStory();
+        return;
+      }
+      if (e.key === ' ' && story.active && !(document.activeElement && /INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName))) {
+        e.preventDefault();
+        toggleStory();
         return;
       }
       if (e.key === 'Escape' && el.searchModal && !el.searchModal.hidden) {

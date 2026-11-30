@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=11">
+  <link rel="stylesheet" href="/assets/style.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -48,6 +48,22 @@
       <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
       <button id="openPlaces" class="ghost" type="button" title="Массово указать место">⌖</button>
       <button id="btnLogout" class="ghost" type="button">Выйти</button>
+    </div>
+  </div>
+
+  <div id="mapActions" class="map-actions">
+    <button id="playBtn" class="round-action" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
+    <button id="copyLink" class="round-action" type="button" title="Скопировать ссылку" aria-label="Скопировать ссылку">⛓</button>
+  </div>
+
+  <div id="scrub" class="scrub" hidden>
+    <div id="scrubPreview" class="scrub-preview" hidden>
+      <div id="scrubPhotos" class="scrub-photos"></div>
+      <div class="scrub-info"><b id="scrubDate">—</b><span id="scrubText"></span></div>
+    </div>
+    <div id="scrubTrack" class="scrub-track" role="slider" aria-label="Прокрутка времени" tabindex="0">
+      <div id="scrubFill" class="scrub-fill"></div>
+      <div id="scrubThumb" class="scrub-thumb"></div>
     </div>
   </div>
 
@@ -226,6 +242,34 @@
     </div>
   </div>
 
+  <div id="story" class="story" hidden>
+    <div class="story-vignette"></div>
+    <div class="story-top">
+      <div class="story-progress"><i id="storyProgress"></i></div>
+      <div class="story-controls">
+        <button id="storyPrev" type="button" title="Предыдущий день">‹</button>
+        <button id="storyToggle" type="button" title="Пауза">⏸</button>
+        <button id="storyNext" type="button" title="Следующий день">›</button>
+        <button id="storyClose" type="button" title="Закрыть">×</button>
+      </div>
+    </div>
+    <div id="storyCard" class="story-card">
+      <div class="story-visual">
+        <div id="storyCollage" class="story-collage"></div>
+      </div>
+      <div class="story-copy">
+        <div id="storyEyebrow" class="story-eyebrow"></div>
+        <h2 id="storyDate">—</h2>
+        <div id="storyPlace" class="story-place"></div>
+        <div id="storyMessages" class="story-messages"></div>
+        <div id="storyNotes" class="story-notes"></div>
+        <div id="storyReceipt" class="story-receipt"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
   <div id="lightbox" class="lightbox" hidden>
     <button id="lightboxClose" type="button" aria-label="Закрыть">×</button>
     <img id="lightboxImg" alt="">
@@ -233,6 +277,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=11"></script>
+<script src="/assets/app.js?v=12"></script>
 </body>
 </html>
