@@ -546,7 +546,7 @@ def main():
             "transactions": md.get("transactions") or [],
             "messages": 0,
             "notes": 0,
-            "prov": [p for p in ("gps" if points else None, "exif" if cities else None, "geocode" if (not cities and points) else None) if p],
+            "prov": [p for p in ("gps" if points else None, "exif" if cities else None, "geocode" if (not cities and points and not place) else None) if p],
         }
         out_days.append(day)
 
