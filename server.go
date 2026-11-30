@@ -338,7 +338,7 @@ func serveFileWithCache(w http.ResponseWriter, path string, size int64, contentT
 	defer f.Close()
 	w.Header().Set("Content-Type", contentType)
 	w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
-	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
 	_, _ = io.Copy(w, f)
 }
 
