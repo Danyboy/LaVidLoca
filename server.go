@@ -580,7 +580,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		if kind == "" || kind == "all" || kind == "messages" {
 			for _, m := range d.MessageItems {
-				hay := m.Text + " " + m.Person + " " + m.Thread + " " + m.Direction
+				hay := m.Text + " " + m.Person + " " + m.Thread + " " + m.Direction + " vk " + m.Source
 				if !match(hay) {
 					continue
 				}
@@ -593,7 +593,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		if kind == "" || kind == "all" || kind == "notes" {
 			for _, n := range d.NoteItems {
-				hay := n.Title + " " + n.Text + " " + strings.Join(n.Tags, " ") + " " + n.Source
+				hay := n.Title + " " + n.Text + " " + strings.Join(n.Tags, " ") + " evernote " + n.Source
 				if !match(hay) {
 					continue
 				}
@@ -606,7 +606,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		if kind == "" || kind == "all" || kind == "posts" {
 			for _, p := range d.PostItems {
-				hay := p.Title + " " + p.Text + " " + p.Author + " " + p.Kind + " " + p.Platform
+				hay := p.Title + " " + p.Text + " " + p.Author + " " + p.Kind + " " + p.Platform + " vk " + p.Source
 				if !match(hay) {
 					continue
 				}
@@ -619,7 +619,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		if kind == "" || kind == "all" || kind == "transactions" {
 			for _, t := range d.Transactions {
-				hay := t.Payee + " " + t.Category + " " + t.Comment
+				hay := t.Payee + " " + t.Category + " " + t.Comment + " bank"
 				if !match(hay) {
 					continue
 				}

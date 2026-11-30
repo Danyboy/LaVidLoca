@@ -351,8 +351,10 @@ button { cursor: pointer; }
 .hud-place { font-size: 13px; color: #c4cee0; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-doing { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hud-money { margin-top: 5px; line-height: 1.05; }
-.money-total { font-size: 18px; font-weight: 800; color: var(--msg); letter-spacing: -0.02em; }
-.money-spent { font-size: 12px; font-weight: 650; color: var(--spend); margin-top: 2px; }
+.money-total { font-size: 18px; font-weight: 800; color: var(--msg); letter-spacing: -0.02em; cursor: pointer; user-select: none; }
+.money-spent { font-size: 12px; font-weight: 650; color: var(--spend); margin-top: 2px; cursor: pointer; user-select: none; }
+.money-total.hidden-money, .money-spent.hidden-money { color: var(--faint); letter-spacing: 0.18em; }
+.money-total:focus-visible, .money-spent:focus-visible { outline: 1px dashed var(--accent); outline-offset: 3px; }
 
 #topbar {
   position: absolute;

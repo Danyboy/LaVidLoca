@@ -814,8 +814,12 @@
     el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
     el.hudDate.textContent = fmtRu(ts);
     const total = day && day.balance != null ? day.balance : 0;
-    el.moneyTotal.textContent = moneyGTA(total);
-    el.moneySpent.textContent = moneyGTA(state.periodSpend || 0);
+    el.moneyTotal.textContent = moneyHidden.total ? '•••' : moneyGTA(total);
+    el.moneySpent.textContent = moneyHidden.spent ? '•••' : moneyGTA(state.periodSpend || 0);
+    el.moneyTotal.classList.toggle('hidden-money', moneyHidden.total);
+    el.moneySpent.classList.toggle('hidden-money', moneyHidden.spent);
+    el.moneyTotal.title = (moneyHidden.total ? 'Показать' : 'Скрыть') + ' всего';
+    el.moneySpent.title = (moneyHidden.spent ? 'Показать' : 'Скрыть') + ' за день/период';
     if (!day) {
       el.hudPlace.textContent = 'Нет данных о месте';
       el.hudDoing.textContent = 'нет данных';
@@ -1209,6 +1213,18 @@
     threadDate = null;
   }
 
+  const moneyHidden = { total: false, spent: false };
+  try {
+    moneyHidden.total = localStorage.getItem('life.money.total') === '1';
+    moneyHidden.spent = localStorage.getItem('life.money.spent') === '1';
+  } catch (_) { /* noop */ }
+
+  function toggleMoney(which) {
+    moneyHidden[which] = !moneyHidden[which];
+    try { localStorage.setItem('life.money.' + which, moneyHidden[which] ? '1' : '0'); } catch (_) { /* noop */ }
+    renderHUD();
+  }
+
   let searchKind = 'all';
   let searchTimer = 0;
   let searchData = [];
@@ -1591,6 +1607,16 @@
     });
 
     $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
+    const moneyKey = (e, which) => {
+      if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleMoney(which);
+      }
+    };
+    el.moneyTotal.addEventListener('click', (e) => moneyKey(e, 'total'));
+    el.moneyTotal.addEventListener('keydown', (e) => moneyKey(e, 'total'));
+    el.moneySpent.addEventListener('click', (e) => moneyKey(e, 'spent'));
+    el.moneySpent.addEventListener('keydown', (e) => moneyKey(e, 'spent'));
     $('#zoomDay').addEventListener('click', zoomToSelected);
     el.openSearch.addEventListener('click', openSearch);
     $('#searchClose').addEventListener('click', closeSearch);

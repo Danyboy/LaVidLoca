@@ -468,7 +468,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	mrows.Close()
 
-	prows, err := s.pool.Query(ctx, `
+	postRowsQ, err := s.pool.Query(ctx, `
 		SELECT id, to_char(published,'YYYY-MM-DD'), coalesce(kind,''), coalesce(platform,''),
 		       coalesce(at_time,''), coalesce(author,''), coalesce(title,''), coalesce(body,''),
 		       coalesce(url,''), coalesce(source,'')
@@ -476,11 +476,11 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	if err != nil {
 		return nil, err
 	}
-	for prows.Next() {
+	for postRowsQ.Next() {
 		var p Post
 		var day string
-		if err := prows.Scan(&p.ID, &day, &p.Kind, &p.Platform, &p.Time, &p.Author, &p.Title, &p.Text, &p.URL, &p.Source); err != nil {
-			prows.Close()
+		if err := postRowsQ.Scan(&p.ID, &day, &p.Kind, &p.Platform, &p.Time, &p.Author, &p.Title, &p.Text, &p.URL, &p.Source); err != nil {
+			postRowsQ.Close()
 			return nil, err
 		}
 		p.Date = day
@@ -488,10 +488,10 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 			d.PostItems = append(d.PostItems, p)
 		}
 	}
-	if err := prows.Err(); err != nil {
+	if err := postRowsQ.Err(); err != nil {
 		return nil, err
 	}
-	prows.Close()
+	postRowsQ.Close()
 
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
