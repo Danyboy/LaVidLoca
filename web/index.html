@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=34">
+  <link rel="stylesheet" href="/assets/style.css?v=35">
 </head>
 <body>
 <div id="app">
@@ -28,11 +28,6 @@
         <div id="scrubLabel" class="scrub-label">—</div>
       </div>
     </div>
-  </div>
-  <div id="mapLegend" class="map-legend" aria-hidden="true">
-    <span><i class="dot home"></i>дома</span>
-    <span><i class="dot trip"></i>поездка</span>
-    <span><i class="dot other"></i>другое</span>
   </div>
 
   <header id="hud" aria-live="polite">
@@ -152,6 +147,9 @@
         <span><i class="dot books"></i>книги</span>
         <span><i class="dot km"></i>километры</span>
         <span><i class="dot trip"></i>поездка</span>
+        <span><i class="dot home"></i>дома</span>
+        <span><i class="dot other"></i>другое</span>
+        <button type="button" id="legendMore" class="legend-more" hidden>…</button>
       </div>
       <div class="range-nav">
         <button id="prev" class="ghost" type="button" aria-label="Назад">←</button>
@@ -332,6 +330,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=34"></script>
+<script src="/assets/app.js?v=35"></script>
 </body>
 </html>

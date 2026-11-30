@@ -208,6 +208,7 @@
     bootParams: null,
     scrubExpanded: false,
     quickPlacesExpanded: false,
+    legendExpanded: false,
   };
 
   const el = {
@@ -276,6 +277,8 @@
     tooltip: $('#tooltip'),
     mobileTimeline: $('#mobileTimeline'),
     rangeLabel: $('#rangeLabel'),
+    legend: $('.legend'),
+    legendMore: $('#legendMore'),
     periodSummary: $('#periodSummary'),
     collapsedRange: $('#collapsedRange'),
     timelineToggle: $('#timelineToggle'),
@@ -479,6 +482,7 @@
     if (el.langSelect) el.langSelect.value = LANG;
     if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
     localizeUI();
+    layoutLegend();
     if (LANG === 'en' && window.MutationObserver) {
       let t = 0;
       new MutationObserver(() => {
@@ -1404,7 +1408,7 @@
     el.videosBlock.style.display = 'none';
 
     const txs = (day && day.transactions) || [];
-    el.txBlock.style.display = '';
+    el.txBlock.style.display = txs.length ? '' : 'none';
     if (txs.length) {
       el.txList.innerHTML = txs.map((t) => {
         const neg = t.amount < 0;
@@ -1416,8 +1420,7 @@
         </div>`;
       }).join('');
     } else {
-      const note = state.ds.meta && state.ds.meta.bank ? ` Данные банка: ${esc(state.ds.meta.bank.note || '')}.` : '';
-      el.txList.innerHTML = `<div class="tx-empty">Нет транзакций за день.${note}</div>`;
+      el.txList.innerHTML = '';
     }
 
     const prov = [];
@@ -2387,6 +2390,24 @@
     updateScrub();
   }
 
+  function layoutLegend() {
+    if (!el.legend || !el.legendMore) return;
+    el.legend.classList.toggle('expanded', state.legendExpanded);
+    el.legendMore.textContent = state.legendExpanded ? '×' : '…';
+    if (state.legendExpanded) {
+      el.legendMore.hidden = false;
+      el.legend.classList.remove('has-more');
+      return;
+    }
+    el.legend.classList.remove('has-more');
+    el.legendMore.hidden = true;
+    requestAnimationFrame(() => {
+      const over = el.legend.scrollWidth > el.legend.clientWidth + 1;
+      el.legend.classList.toggle('has-more', over);
+      el.legendMore.hidden = !over;
+    });
+  }
+
   function syncURL(force = false) {
     if (!force) {
       clearTimeout(syncURL._t);
@@ -2579,6 +2600,7 @@
     if (!state.collapsed) {
       requestAnimationFrame(() => {
         drawTimeline();
+        layoutLegend();
         if (state.map) state.map.resize();
       });
     } else if (state.map) {
@@ -2828,6 +2850,10 @@
       setSettings(!el.settingsMenu.classList.contains('open'));
     });
     $('#settingsClose').addEventListener('click', () => setSettings(false));
+    el.legendMore.addEventListener('click', () => {
+      state.legendExpanded = !state.legendExpanded;
+      layoutLegend();
+    });
     el.langSelect.addEventListener('change', () => {
       try { localStorage.setItem('life.lang', el.langSelect.value); } catch (_) { /* noop */ }
       location.reload();
@@ -3094,6 +3120,7 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         drawTimeline();
+        layoutLegend();
         if (state.map) state.map.resize();
       }, 120);
     });
