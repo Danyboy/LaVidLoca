@@ -12,11 +12,30 @@ import json
 import os
 from collections import defaultdict
 from datetime import date
+import math
 
 
 def load(p):
     with open(p, encoding="utf-8") as f:
         return json.load(f)
+
+
+def haversine(lat1, lon1, lat2, lon2):
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def nearest_place(lat, lon, places):
+    best = None
+    for p in places:
+        d = haversine(lat, lon, p["lat"], p["lon"])
+        if d <= float(p.get("radius_m") or 500) and (best is None or d < best[0]):
+            best = (d, p)
+    return best[1] if best else None
 
 
 def main():
@@ -90,6 +109,17 @@ def main():
         if not d.get("lat") and ns[0].get("lat"):
             d["lat"] = ns[0]["lat"]
             d["lon"] = ns[0].get("lon")
+            p = nearest_place(d["lat"], d["lon"], base.get("places") or [])
+            if p:
+                d["place"] = p.get("name")
+                d["place_kind"] = p.get("kind")
+                d["place_id"] = p.get("id")
+                d["place_method"] = "note_gps"
+                d["place_confidence"] = 0.7
+                d["city"] = p.get("city")
+                d["country"] = p.get("country")
+                if "gps" not in (d.get("prov") or []):
+                    d.setdefault("prov", []).append("gps")
         if "notes" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("notes")
 

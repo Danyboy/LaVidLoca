@@ -100,6 +100,15 @@
   function money(v) {
     return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
   }
+  function plural(n, one, few, many) {
+    const a = Math.abs(n) % 100;
+    const b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b === 1) return one;
+    if (b >= 2 && b <= 4) return few;
+    return many;
+  }
+
   function moneyShort(v) {
     const a = Math.abs(v);
     const sign = v < 0 ? '−' : '';
@@ -740,8 +749,8 @@
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
-    if (day && day.messages) badges.push(`<span class="badge">${day.messages} сообщений</span>`);
-    if (day && day.notes) badges.push(`<span class="badge">${day.notes} заметок</span>`);
+    if (day && day.messages) badges.push(`<span class="badge">${day.messages} ${plural(day.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
+    if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
 
@@ -774,7 +783,7 @@
     } else {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = day && day.city ? 'За этот день фото не выбраны.' : 'Нет фото и данных о месте.';
+      empty.textContent = day && (day.city || day.notes) ? 'Нет фото за этот день.' : 'Нет фото и данных о месте.';
       el.photos.appendChild(empty);
     }
 
