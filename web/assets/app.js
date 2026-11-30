@@ -23,7 +23,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const EN_TEXT = {
-    'Жизнь': 'Life', 'жизнь': 'life', 'дом': 'home', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
+    'Жизнь': 'Life', 'жизнь': 'life', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
     'Квартал': 'Quarter', 'Месяц': 'Month', 'Неделя': 'Week', 'День': 'Day',
     'таймлайн': 'timeline', 'дома': 'home', 'поездка': 'trip', 'другое': 'other',
     'Дом': 'Home', 'Другое': 'Other', 'Фото': 'Photos', 'Траты': 'Spending',
@@ -36,7 +36,7 @@
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', 'Язык': 'Language', 'Language': 'Language',
-    'Массово указать место': 'Bulk set place', 'Всё': 'All', 'Люди': 'People',
+    'Массово указать место': 'Bulk set place', '⌖ Массово указать место': '⌖ Bulk set place', 'Всё': 'All', 'Люди': 'People',
     'Поиск': 'Search', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
     'Добавить книгу': 'Add book', 'Название': 'Title', 'Автор': 'Author',
     'Дата прочтения': 'Date read', 'Статус': 'Status', 'Заметка': 'Note',
@@ -82,7 +82,7 @@
     'Развернуть таймлайн': 'Expand timeline', 'Свернуть таймлайн': 'Collapse timeline',
     'Свернуть/развернуть таймлайн': 'Collapse/expand timeline', 'Назад': 'Back',
     'Вперёд': 'Forward', 'Показать': 'Show', 'Скрыть': 'Hide',
-    'Всего': 'Total', 'за день/период': 'for day/period',
+    'Всего': 'Total', 'за день/период': 'for day/period', 'за день': 'for the day',
     'Добавить книгу': 'Add book', 'Новая заметка': 'New note',
     'Ошибка:': 'Error:', 'Ошибка поиска:': 'Search error:',
     'Данные банка:': 'Bank data:', 'Нет транзакций за день.': 'No transactions this day.',
@@ -153,6 +153,13 @@
     s = s.replace(/^Ошибка поиска:/i, 'Search error:');
     s = s.replace(/^Нет транзакций за день\./i, 'No transactions this day.');
     s = s.replace(/^Данные банка:/i, 'Bank data:');
+    s = s.replace(/GPS из фото/gi, 'GPS from photos');
+    s = s.replace(/город из EXIF/gi, 'city from EXIF');
+    s = s.replace(/город по координатам/gi, 'city from coordinates');
+    s = s.replace(/место по соседнему дню \(предположение\)/gi, 'place from neighboring day (guess)');
+    s = s.replace(/банковская выписка/gi, 'bank statement');
+    s = s.replace(/VK \(старые выгрузки\)/gi, 'VK (old exports)');
+    s = s.replace(/устройство:/gi, 'device:');
     return leading + s + trailing;
   }
 
@@ -1036,7 +1043,7 @@
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
-        <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
+        <div class="mt-count"><b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
     });
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[state.mobileRows.length - 1].range, 1)) {
