@@ -352,6 +352,7 @@ func (s *Server) handleNoteDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	day, err := s.store.DeleteNote(r.Context(), id)
 	if err != nil {
+		s.log.Error("delete note failed", "id", id, "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "delete failed"})
 		return
 	}
