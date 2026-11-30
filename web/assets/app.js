@@ -210,6 +210,13 @@
     quickPlacesExpanded: false,
     mobileScrollTop: 0,
     legendExpanded: false,
+    musicByDay: new Map(),
+    musicLibrary: [],
+    dayMusic: [],
+    music: {
+      queue: [], index: -1, current: null, playing: false,
+      cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [],
+    },
   };
 
   const el = {
@@ -329,6 +336,25 @@
     storyWorkout: $('#storyWorkout'),
     storyNotes: $('#storyNotes'),
     storyBooks: $('#storyBooks'),
+    dayMusicBlock: $('#dayMusicBlock'),
+    dayMusicList: $('#dayMusicList'),
+    musicAllBtn: $('#musicAllBtn'),
+    musicBar: $('#musicBar'),
+    musicPrev: $('#musicPrev'),
+    musicPlay: $('#musicPlay'),
+    musicNext: $('#musicNext'),
+    musicClose: $('#musicClose'),
+    musicTitle: $('#musicTitle'),
+    musicArtist: $('#musicArtist'),
+    musicProgress: $('#musicProgress'),
+    musicAudio: $('#musicAudio'),
+    phonePlay: $('#phonePlay'),
+    musicModal: $('#musicModal'),
+    musicSearch: $('#musicSearch'),
+    musicResults: $('#musicResults'),
+    musicHint: $('#musicHint'),
+    musicModalClose: $('#musicModalClose'),
+    openMusic: $('#openMusic'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -451,6 +477,7 @@
     }
     const ds = await res.json();
     state.ds = ds;
+    buildMusicIndex();
     state.days = (ds.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
     for (const d of state.days) {
       state.byDate.set(d.date, d);
@@ -703,6 +730,7 @@
     let posts = 0;
     let videos = 0;
     let books = 0;
+    let music = 0;
     let km = 0;
     let workoutCount = 0;
     let tx = 0;
@@ -724,6 +752,7 @@
       posts += d.posts || 0;
       videos += d.videos || 0;
       books += d.books || 0;
+      music += (state.musicByDay.get(d.date) || []).length;
       km += d.distance_km || 0;
       workoutCount += d.workout_count || 0;
       tx += d.tx_count || 0;
@@ -738,9 +767,20 @@
     }
     return {
       photos, spend, messages: messages + telegram, telegram, notes,
-      blogs: posts + videos, posts, videos, books, km, workoutCount, tx, picks, dayCount, trip,
+      blogs: posts + videos, posts, videos, books, music, km, workoutCount, tx, picks, dayCount, trip,
       cities: [...cities], rep,
     };
+  }
+
+  function buildMusicIndex() {
+    state.musicByDay = new Map();
+    for (const ev of (state.ds && state.ds.music) || []) {
+      if (!ev || !ev.date) continue;
+      if (!state.musicByDay.has(ev.date)) state.musicByDay.set(ev.date, []);
+      state.musicByDay.get(ev.date).push(ev);
+    }
+    state.musicLibrary = (state.ds && state.ds.music_library) || [];
+    state.music.cache = new Map();
   }
 
   function rebuild(fitMap) {
@@ -826,6 +866,7 @@
     const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
     const maxBl = Math.max(1, ...state.stats.map((s) => s.blogs));
     const maxB = Math.max(1, ...state.stats.map((s) => s.books));
+    const maxMu = Math.max(1, ...state.stats.map((s) => s.music));
     const maxKm = Math.max(1, ...state.stats.map((s) => s.km));
     const metrics = [
       { key: 'photos', color: '#8bb8f8', max: maxP, log: true },
@@ -834,6 +875,7 @@
       { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
       { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
       { key: 'books', color: '#f5d76e', max: maxB, log: false },
+      { key: 'music', color: '#b8e986', max: maxMu, log: false },
       { key: 'km', color: '#f48f8f', max: maxKm, log: true },
     ];
 
@@ -866,6 +908,12 @@
         ctx.strokeStyle = 'rgba(255,255,255,0.10)';
         ctx.lineWidth = 1;
         ctx.strokeRect(Math.round(gx) + 0.5, Math.round(y) + 0.5, Math.round(groupW) - 1, Math.round(pad.t + ih - y) - 1);
+      }
+      if (s.music) {
+        ctx.fillStyle = '#b8e986';
+        ctx.beginPath();
+        ctx.arc(bx + bw / 2, pad.t + 5, 2.4, 0, Math.PI * 2);
+        ctx.fill();
       }
       if (s.trip) {
         ctx.fillStyle = '#c4a7f5';
@@ -921,7 +969,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books + s.km, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books + s.music + s.km, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -1026,6 +1074,7 @@
     const maxN = Math.max(1, ...state.mobileRows.map((r) => r.s.notes));
     const maxBl = Math.max(1, ...state.mobileRows.map((r) => r.s.blogs));
     const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
+    const maxMu = Math.max(1, ...state.mobileRows.map((r) => r.s.music));
     const maxKm = Math.max(1, ...state.mobileRows.map((r) => r.s.km));
     const rows = [];
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[0].range, -1)) {
@@ -1061,15 +1110,16 @@
         ['notes', s.notes / maxN],
         ['blogs', s.blogs / maxBl],
         ['books', s.books / maxB],
+        ['music', s.music / maxMu],
         ['km', s.km / maxKm],
       ];
       const vsum = vals.reduce((a, x) => a + x[1], 0);
       const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
         `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
-        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ${Number(s.km).toFixed(1)} км`;
+        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
-        <div class="mt-label">${esc(label)}</div>
+        <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
         <div class="mt-count"><b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -1242,9 +1292,12 @@
     const dev = deviceFor(ts) || (day && day.device ? { model: day.device } : null);
     const form = (dev && dev.form) || 'brick';
     const legacy = ['brick', 'pda', 'slim', 'slider', 'touch'].includes(form);
-    el.phone.className = 'phone ' + form + (legacy ? ' legacy' : '');
-    el.phoneModel.textContent = dev ? dev.model : '—';
-    el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
+    el.phone.className = 'phone ' + form + (legacy ? ' legacy' : '') + (state.music.current ? ' music-active' : '');
+    renderDayPhoneModel = dev ? dev.model : '—';
+    el.phoneModel.textContent = state.music.current ? (state.music.playing ? '♪' : 'Ⅱ') : renderDayPhoneModel;
+    el.phone.title = state.music.current
+      ? (state.music.playing ? 'Музыка: пауза' : 'Музыка: играть')
+      : (dev ? 'Телефон: ' + dev.model : 'Музыка');
     el.hudDate.textContent = fmtRu(ts);
     const total = day && day.balance != null ? day.balance : 0;
     el.moneyTotal.textContent = moneyHidden.total ? '•••' : moneyGTA(total);
@@ -1352,11 +1405,384 @@
     el.placeModal.hidden = true;
   }
 
+  // ---------- music ----------
+
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRqQCAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYACAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA=';
+
+  function musicNorm(s) {
+    return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  }
+
+  function musicKindLabel(kind) {
+    const ru = { album: 'релиз альбома', playlist: 'плейлист', release: 'релиз', mention: 'упоминание', post: 'пост' };
+    const en = { album: 'album release', playlist: 'playlist', release: 'release', mention: 'mention', post: 'post' };
+    return (LANG === 'en' ? en : ru)[kind] || kind || '';
+  }
+
+  function fmtDuration(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    return `${m}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function musicTrackHTML(t, evIndex, trIndex) {
+    const playable = !!t.id;
+    return `<button type="button" class="music-track${playable ? '' : ' unresolved'}" data-me="${evIndex}" data-mt="${trIndex}" title="${esc(t.artist || '')} — ${esc(t.title || '')}">` +
+      `<span class="music-track-play">${playable ? '▶' : '…'}</span>` +
+      `<span class="music-track-name"><b>${esc(t.title || 'Трек')}</b><small>${esc(t.artist || '')}${t.album ? ' · ' + esc(t.album) : ''}</small></span>` +
+      `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span>` +
+      `</button>`;
+  }
+
+  function musicEventHTML(ev, index) {
+    const tracks = ev.tracks || [];
+    const shown = tracks.length > 6 ? tracks.slice(0, 5) : tracks;
+    const rest = tracks.length - shown.length;
+    const cover = ev.cover
+      ? `<img class="music-cover" src="/api/music/cover/${encodeURIComponent(ev.cover)}?size=120" alt="" loading="lazy">`
+      : `<span class="music-cover music-cover-empty">♪</span>`;
+    const sub = [ev.artist, ev.year].filter(Boolean).join(' · ');
+    const source = [musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
+    return `<article class="music-event">` +
+      `<div class="music-event-head">${cover}<div class="music-event-meta">` +
+      `<div class="music-event-title">${esc(ev.title || ev.album || 'Музыка')}</div>` +
+      (sub ? `<div class="music-event-sub">${esc(sub)}</div>` : '') +
+      (source ? `<div class="music-event-kind">${esc(source)}</div>` : '') +
+      `</div></div>` +
+      (ev.text ? `<div class="music-event-text">${esc(ev.text)}</div>` : '') +
+      `<div class="music-tracks">${shown.map((t, i) => musicTrackHTML(t, index, i)).join('')}</div>` +
+      (rest > 0 ? `<details class="music-more"><summary>Ещё ${rest}</summary><div class="music-tracks">` +
+        tracks.slice(shown.length).map((t, i) => musicTrackHTML(t, index, shown.length + i)).join('') +
+        `</div></details>` : '') +
+      `</article>`;
+  }
+
+  function pickMusicMatch(songs, artist, title) {
+    const nt = musicNorm(title);
+    const na = musicNorm(artist);
+    let best = null;
+    let bestScore = -99;
+    for (const song of songs || []) {
+      const st = musicNorm(song.title);
+      const sa = musicNorm(song.artist);
+      if (!st) continue;
+      let score = 0;
+      if (st === nt) score = 8;
+      else if (nt && (st.includes(nt) || nt.includes(st))) score = 3;
+      else continue;
+      if (na) {
+        if (sa.includes(na) || na.includes(sa)) score += 5;
+        else score -= 3;
+      }
+      if (score > bestScore) { bestScore = score; best = song; }
+    }
+    return bestScore >= 8 ? best : null;
+  }
+
+  async function resolveMusicTrack(track) {
+    if (!track) return null;
+    if (track.id) return track;
+    const key = musicNorm(track.artist) + '|' + musicNorm(track.title);
+    if (state.music.cache.has(key)) return state.music.cache.get(key);
+    let songs = [];
+    try {
+      const res = await fetch('/api/music/search?q=' + encodeURIComponent(track.title || '') + '&artist=' + encodeURIComponent(track.artist || ''), {
+        headers: { accept: 'application/json' },
+      });
+      if (res.ok) songs = (await res.json()).songs || [];
+    } catch (e) {
+      songs = [];
+    }
+    const best = pickMusicMatch(songs, track.artist, track.title);
+    if (!best) {
+      state.music.cache.set(key, null);
+      return null;
+    }
+    track.id = best.id;
+    track.album = track.album || best.album || '';
+    track.duration = track.duration || best.duration || 0;
+    track.cover = track.cover || best.cover || '';
+    state.music.cache.set(key, track);
+    return track;
+  }
+
+  function unlockMusicAudio() {
+    if (state.music.unlocked) return;
+    state.music.unlocked = true;
+    const a = el.musicAudio;
+    try {
+      a.src = SILENT_WAV;
+      a.muted = true;
+      const p = a.play();
+      if (p && p.then) {
+        p.then(() => {
+          a.pause();
+          a.muted = false;
+          if (state.music.current) a.setAttribute('src', '/api/music/stream/' + encodeURIComponent(state.music.current.id));
+          else a.removeAttribute('src');
+        }).catch(() => { a.muted = false; });
+      }
+    } catch (e) { a.muted = false; }
+  }
+
+  function musicQueueIndex(track) {
+    const q = state.music.queue;
+    if (!q.length) return -1;
+    const byObject = q.indexOf(track);
+    if (byObject >= 0) return byObject;
+    if (track.id) {
+      const byId = q.findIndex((x) => x && x.id === track.id);
+      if (byId >= 0) return byId;
+    }
+    return 0;
+  }
+
+  async function musicPlayAt(index) {
+    const q = state.music.queue;
+    for (let i = index; i < q.length; i++) {
+      const track = await resolveMusicTrack(q[i]);
+      if (!track || !track.id) continue;
+      state.music.index = i;
+      state.music.current = track;
+      const a = el.musicAudio;
+      a.src = '/api/music/stream/' + encodeURIComponent(track.id);
+      updateMusicUI();
+      updateMediaSession();
+      try {
+        await a.play();
+        return true;
+      } catch (e) {
+        showToast('Нажмите ▶ ещё раз, чтобы включить');
+        return false;
+      }
+    }
+    return false;
+  }
+
+  async function playMusicTrack(track, queue) {
+    unlockMusicAudio();
+    const list = Array.isArray(queue) && queue.length ? queue : [track];
+    state.music.queue = list;
+    state.music.current = track;
+    state.music.index = musicQueueIndex(track);
+    updateMusicUI();
+    const ok = await musicPlayAt(Math.max(0, state.music.index));
+    if (!ok) {
+      state.music.current = null;
+      updateMusicUI();
+      showToast('Не нашёл этот трек в Navidrome');
+    }
+    if (ok) {
+      const row = el.musicModal && !el.musicModal.hidden ? el.musicResults.querySelector(`[data-track-id="${track.id}"]`) : null;
+      if (row) row.classList.add('playing');
+    }
+  }
+
+  function updateMusicUI() {
+    const a = el.musicAudio;
+    const t = state.music.current;
+    const playing = !!t && !a.paused;
+    state.music.playing = playing;
+    if (el.musicBar) el.musicBar.hidden = !t;
+    if (el.musicTitle) el.musicTitle.textContent = t ? t.title || 'Трек' : '—';
+    if (el.musicArtist) el.musicArtist.textContent = t ? [t.artist, t.album].filter(Boolean).join(' · ') : '';
+    if (el.musicPlay) {
+      el.musicPlay.textContent = playing ? '⏸' : '▶';
+      el.musicPlay.title = playing ? 'Пауза' : 'Играть';
+      el.musicPlay.setAttribute('aria-label', playing ? 'Пауза' : 'Играть');
+    }
+    if (el.phonePlay) {
+      el.phonePlay.hidden = !t;
+      el.phonePlay.textContent = playing ? '⏸' : '▶';
+      el.phonePlay.title = playing ? 'Пауза' : 'Играть';
+    }
+    if (el.phone) {
+      el.phone.classList.toggle('music-active', !!t);
+      el.phone.title = t ? (playing ? 'Музыка: пауза' : 'Музыка: играть') : 'Музыка';
+    }
+    if (el.phoneModel) {
+      if (t) el.phoneModel.textContent = playing ? '♪' : 'Ⅱ';
+      else if (renderDayPhoneModel) el.phoneModel.textContent = renderDayPhoneModel;
+    }
+    if (el.musicProgress) {
+      const dur = Number(a.duration) || 0;
+      el.musicProgress.style.width = t && dur > 0 ? Math.min(100, (a.currentTime / dur) * 100) + '%' : '0%';
+    }
+    document.querySelectorAll('#dayMusicList .music-track.playing').forEach((x) => x.classList.remove('playing'));
+    if (t) {
+      document.querySelectorAll('#dayMusicList .music-track').forEach((x) => {
+        const ev = state.dayMusic[+x.dataset.me];
+        const tr = ev && ev.tracks && ev.tracks[+x.dataset.mt];
+        x.classList.toggle('playing', !!(tr && tr.id && tr.id === t.id));
+      });
+    }
+  }
+
+  function toggleMusic() {
+    unlockMusicAudio();
+    const a = el.musicAudio;
+    if (!state.music.current) { openMusicModal(); return; }
+    if (a.paused) {
+      if (!a.src) { musicPlayAt(Math.max(0, state.music.index)); return; }
+      a.play().catch(() => showToast('Не удалось включить'));
+    } else {
+      a.pause();
+    }
+  }
+
+  function closeMusic() {
+    const a = el.musicAudio;
+    a.pause();
+    a.removeAttribute('src');
+    a.load();
+    state.music.current = null;
+    state.music.queue = [];
+    state.music.index = -1;
+    updateMusicUI();
+    updateMediaSession();
+  }
+
+  function musicStep(dir) {
+    if (!state.music.current) return;
+    unlockMusicAudio();
+    musicPlayAt(state.music.index + dir).then((ok) => {
+      if (!ok) showToast(dir > 0 ? 'Это был последний трек' : 'Это был первый трек');
+    });
+  }
+
+  function updateMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const t = state.music.current;
+    if (!t) { navigator.mediaSession.metadata = null; return; }
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.title || '',
+        artist: t.artist || '',
+        album: t.album || '',
+        artwork: t.cover ? [{ src: '/api/music/cover/' + encodeURIComponent(t.cover) + '?size=300', sizes: '300x300', type: 'image/jpeg' }] : [],
+      });
+    } catch (e) { /* older browsers */ }
+  }
+
+  function initMusicPlayer() {
+    const a = el.musicAudio;
+    if (!a) return;
+    a.addEventListener('play', updateMusicUI);
+    a.addEventListener('pause', updateMusicUI);
+    a.addEventListener('timeupdate', updateMusicUI);
+    a.addEventListener('ended', () => {
+      musicPlayAt(state.music.index + 1).then((ok) => { if (!ok) closeMusic(); });
+    });
+    a.addEventListener('error', () => {
+      if (state.music.current) showToast('Не удалось воспроизвести трек');
+    });
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler('play', () => a.play());
+        navigator.mediaSession.setActionHandler('pause', () => a.pause());
+        navigator.mediaSession.setActionHandler('nexttrack', () => musicStep(1));
+        navigator.mediaSession.setActionHandler('previoustrack', () => musicStep(-1));
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  function openMusicModal() {
+    if (story.active) stopStory();
+    el.musicModal.hidden = false;
+    if (!state.music.libraryLoaded) {
+      state.music.libraryLoaded = true;
+      renderMusicLibrary('');
+    }
+    setTimeout(() => el.musicSearch.focus(), 30);
+  }
+
+  function closeMusicModal() {
+    el.musicModal.hidden = true;
+  }
+
+  function renderMusicLibrary(query) {
+    if (!el.musicResults) return;
+    const q = musicNorm(query);
+    const items = q
+      ? state.musicLibrary.filter((x) => musicNorm((x.artist || '') + ' ' + (x.title || '')).includes(q))
+      : state.musicLibrary.slice();
+    state.music.libraryResults = items;
+    if (el.musicHint) {
+      el.musicHint.textContent = q
+        ? `${items.length} ${LANG === 'en' ? 'matches' : 'совпадений'}`
+        : `${state.musicLibrary.length} ${LANG === 'en' ? 'tracks from VK' : 'треков из VK'} · ${LANG === 'en' ? 'no add dates in the export' : 'дат добавления в выгрузке нет'}`;
+    }
+    if (!items.length) {
+      el.musicResults.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Nothing found' : 'Ничего не найдено'}</div>`;
+      return;
+    }
+    const list = items.slice(0, 400);
+    el.musicResults.innerHTML = list.map((x, i) =>
+      `<button type="button" class="music-row" data-mi="${i}">` +
+      `<span class="music-row-play">▶</span>` +
+      `<span class="music-row-name"><b>${esc(x.title || '')}</b><small>${esc(x.artist || '')}</small></span>` +
+      `</button>`).join('') +
+      (items.length > list.length ? `<div class="music-hint">${LANG === 'en' ? 'Showing first 400 — refine the search' : 'Показаны первые 400 — уточните запрос'}</div>` : '');
+  }
+
+  function initMusicModal() {
+    if (!el.musicModal) return;
+    el.openMusic.addEventListener('click', () => {
+      el.settingsMenu.classList.remove('open');
+      el.settingsBtn.setAttribute('aria-expanded', 'false');
+      openMusicModal();
+    });
+    if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', openMusicModal);
+    el.musicModalClose.addEventListener('click', closeMusicModal);
+    el.musicModal.addEventListener('click', (e) => { if (e.target === el.musicModal) closeMusicModal(); });
+    el.musicSearch.addEventListener('input', () => renderMusicLibrary(el.musicSearch.value));
+    el.musicResults.addEventListener('click', (e) => {
+      const b = e.target.closest('.music-row');
+      if (!b) return;
+      const item = state.music.libraryResults[+b.dataset.mi];
+      if (item) playMusicTrack(item, state.music.libraryResults);
+    });
+    if (el.dayMusicList) {
+      el.dayMusicList.addEventListener('click', (e) => {
+        const b = e.target.closest('.music-track');
+        if (!b) return;
+        const ev = state.dayMusic[+b.dataset.me];
+        const tr = ev && ev.tracks && ev.tracks[+b.dataset.mt];
+        if (!tr) return;
+        b.classList.add('loading');
+        playMusicTrack(tr, ev.tracks).finally(() => b.classList.remove('loading'));
+      });
+    }
+    el.musicPlay.addEventListener('click', toggleMusic);
+    el.musicPrev.addEventListener('click', () => musicStep(-1));
+    el.musicNext.addEventListener('click', () => musicStep(1));
+    el.musicClose.addEventListener('click', closeMusic);
+    if (el.phonePlay) {
+      el.phonePlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMusic();
+      });
+    }
+    if (el.phone) {
+      el.phone.setAttribute('role', 'button');
+      el.phone.setAttribute('tabindex', '0');
+      el.phone.addEventListener('click', () => toggleMusic());
+      el.phone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMusic(); }
+      });
+    }
+    initMusicPlayer();
+  }
+
+  let renderDayPhoneModel = '';
+
   function renderDay() {
     const date = fmtD(state.selected);
     const day = dayFor(state.selected);
     const dev = deviceFor(state.selected) || (day && day.device ? { model: day.device } : null);
     const periods = periodsFor(state.selected);
+    const musicEvents = state.musicByDay.get(date) || [];
+    state.dayMusic = musicEvents;
 
     el.dayDate.textContent = fmtLong(state.selected);
 
@@ -1383,6 +1809,7 @@
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
+    if (musicEvents.length) badges.push(`<span class="badge music">♪ ${musicEvents.length}</span>`);
     if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} км</span>`);
     if (day && day.workout_count) badges.push(`<span class="badge">${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
@@ -1449,6 +1876,9 @@
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
       `<button type="button" class="book-mini">${esc(b.title || 'Книга')}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
+
+    el.dayMusicBlock.style.display = musicEvents.length ? '' : 'none';
+    el.dayMusicList.innerHTML = musicEvents.map(musicEventHTML).join('');
 
     const noteItems = (day && day.note_items) || [];
     el.notesBlock.style.display = '';
@@ -3051,6 +3481,7 @@
 
   function wire() {
     bindScrub();
+    initMusicModal();
     el.playBtn.addEventListener('click', () => {
       if (story.active) toggleStory();
       else startStory();

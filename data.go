@@ -124,6 +124,30 @@ type BookRef struct {
 	Author string `json:"author,omitempty"`
 }
 
+type MusicTrack struct {
+	Artist   string `json:"artist"`
+	Title    string `json:"title"`
+	ID       string `json:"id,omitempty"`
+	Album    string `json:"album,omitempty"`
+	Duration int    `json:"duration,omitempty"`
+	Cover    string `json:"cover,omitempty"`
+}
+
+type MusicEvent struct {
+	ID     string       `json:"id"`
+	Date   string       `json:"date"`
+	Kind   string       `json:"kind"`
+	Artist string       `json:"artist"`
+	Title  string       `json:"title"`
+	Album  string       `json:"album,omitempty"`
+	Year   int          `json:"year,omitempty"`
+	Text   string       `json:"text,omitempty"`
+	URL    string       `json:"url,omitempty"`
+	Source string       `json:"source,omitempty"`
+	Cover  string       `json:"cover,omitempty"`
+	Tracks []MusicTrack `json:"tracks,omitempty"`
+}
+
 type Book struct {
 	ID      string   `json:"id"`
 	Title   string   `json:"title"`
@@ -266,16 +290,18 @@ type Meta struct {
 }
 
 type Dataset struct {
-	Meta     Meta            `json:"meta"`
-	Periods  []Period        `json:"periods"`
-	Devices  []Device        `json:"devices"`
-	Places   []Place         `json:"places"`
-	Trips    []Trip          `json:"trips"`
-	People   []Person        `json:"people"`
-	Books    []Book          `json:"books"`
-	Workouts []Workout       `json:"workouts"`
-	Days     []Day           `json:"days"`
-	ByDate   map[string]*Day `json:"-"`
+	Meta         Meta            `json:"meta"`
+	Periods      []Period        `json:"periods"`
+	Devices      []Device        `json:"devices"`
+	Places       []Place         `json:"places"`
+	Trips        []Trip          `json:"trips"`
+	People       []Person        `json:"people"`
+	Books        []Book          `json:"books"`
+	Workouts     []Workout       `json:"workouts"`
+	Music        []MusicEvent    `json:"music"`
+	MusicLibrary []MusicTrack    `json:"music_library"`
+	Days         []Day           `json:"days"`
+	ByDate       map[string]*Day `json:"-"`
 }
 
 func LoadDataset(path string) (*Dataset, error) {

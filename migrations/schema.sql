@@ -6,8 +6,13 @@ CREATE TABLE IF NOT EXISTS life_config (
     devices jsonb NOT NULL,
     places  jsonb NOT NULL,
     trips   jsonb NOT NULL,
-    people  jsonb NOT NULL DEFAULT '[]'::jsonb
+    people  jsonb NOT NULL DEFAULT '[]'::jsonb,
+    music   jsonb NOT NULL DEFAULT '[]'::jsonb,
+    music_library jsonb NOT NULL DEFAULT '[]'::jsonb
 );
+
+ALTER TABLE life_config ADD COLUMN IF NOT EXISTS music jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE life_config ADD COLUMN IF NOT EXISTS music_library jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE TABLE IF NOT EXISTS life_days (
     date             date PRIMARY KEY,

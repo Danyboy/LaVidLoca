@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--books", default="data/books.json")
     ap.add_argument("--health", default="data/health.json")
     ap.add_argument("--money", default="data/money.json")
+    ap.add_argument("--music", default="data/music.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -67,6 +68,7 @@ def main():
     books = load(args.books) if args.books and os.path.exists(args.books) else {"books": [], "meta": {}}
     health = load(args.health) if args.health and os.path.exists(args.health) else {"days": [], "workouts": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
+    music = load(args.music) if args.music and os.path.exists(args.music) else {"events": [], "library": []}
 
     # config is authoritative for places/periods/devices
     base["places"] = cfg.get("places", base.get("places", []))
@@ -415,6 +417,30 @@ def main():
             d.setdefault("prov", []).append("apple_health")
     base["workouts"] = health.get("workouts", [])
 
+    # Music: release events and playlists. Events are keyed by date; the
+    # library is a catalog of tracks from the VK music export.
+    music_events = music.get("events", [])
+    for ev in music_events:
+        ds = ev.get("date")
+        if not ds:
+            continue
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "videos": 0, "books": 0,
+                "prov": ["music"],
+            }
+        if "music" not in (days[ds].get("prov") or []):
+            days[ds].setdefault("prov", []).append("music")
+    base["music"] = music_events
+    base["music_library"] = music.get("library", [])
+    base["music_meta"] = music.get("meta") or {}
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -466,6 +492,9 @@ def main():
     meta["workout_km"] = round(sum(d.get("workout_km") or 0 for d in out_days), 2)
     meta["workouts_total"] = len(base.get("workouts") or [])
     meta["health_source"] = health.get("meta", {}).get("source")
+    meta["music_total"] = len(music_events)
+    meta["music_library_total"] = len(music.get("library", []))
+    meta["music_source"] = (music.get("meta") or {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

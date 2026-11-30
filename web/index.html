@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=57">
+  <link rel="stylesheet" href="/assets/style.css?v=58">
 </head>
 <body>
 <div id="app">
@@ -37,6 +37,7 @@
       <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
       <span class="phone-home"></span>
+      <button id="phonePlay" class="phone-play" type="button" title="Музыка" aria-label="Музыка" hidden>⏸</button>
     </div>
     <div class="when">
       <div id="hudDate" class="hud-date">—</div>
@@ -52,6 +53,7 @@
     <div id="settingsMenu" class="settings-menu">
       <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="openMusic" class="ghost settings-item" type="button">♫ Музыка</button>
       <button id="statsBtn" class="ghost settings-item" type="button">▥ Статистика</button>
       <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
       <label class="settings-lang"><span id="langLabel">Language</span>
@@ -96,6 +98,13 @@
       <h3>Книги</h3>
       <div id="dayBooksList" class="books-mini"></div>
     </div>
+    <div id="dayMusicBlock" style="display:none">
+      <div class="block-head">
+        <h3>Музыка</h3>
+        <button id="musicAllBtn" class="ghost small" type="button" title="Вся музыка VK">♫ Вся музыка</button>
+      </div>
+      <div id="dayMusicList" class="music-list"></div>
+    </div>
     <div id="notesBlock" style="display:none">
       <div class="block-head">
         <h3>Заметки</h3>
@@ -124,6 +133,14 @@
   </aside>
 
   <section id="timeline" aria-label="Таймлайн">
+    <div id="musicBar" class="music-bar" hidden>
+      <button id="musicPrev" class="music-ctrl" type="button" title="Предыдущий" aria-label="Предыдущий">⏮</button>
+      <button id="musicPlay" class="music-ctrl music-main" type="button" title="Пауза" aria-label="Пауза">⏸</button>
+      <button id="musicNext" class="music-ctrl" type="button" title="Следующий" aria-label="Следующий">⏭</button>
+      <div class="music-now"><b id="musicTitle">—</b><span id="musicArtist"></span></div>
+      <div class="music-progress" aria-hidden="true"><i id="musicProgress"></i></div>
+      <button id="musicClose" class="music-ctrl" type="button" title="Закрыть" aria-label="Закрыть">×</button>
+    </div>
     <button id="timelineToggle" class="timeline-toggle" type="button" title="Свернуть/развернуть таймлайн" aria-label="Свернуть таймлайн">⌄</button>
     <div id="collapsedLabel" class="collapsed-label">
       <span id="collapsedRange">—</span>
@@ -147,6 +164,7 @@
         <span><i class="dot notes"></i>заметки</span>
         <span><i class="dot blogs"></i>блоги</span>
         <span><i class="dot books"></i>книги</span>
+        <span><i class="dot music"></i>музыка</span>
         <span><i class="dot km"></i>километры</span>
         <span><i class="dot trip"></i>поездка</span>
         <span><i class="dot home"></i>дома</span>
@@ -167,6 +185,17 @@
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
 
+  <audio id="musicAudio" preload="none"></audio>
+  <div id="musicModal" class="modal" hidden>
+    <div class="modal-card music-card">
+      <div class="search-head">
+        <input id="musicSearch" type="search" placeholder="Найти песню или исполнителя…" autocomplete="off">
+        <button id="musicModalClose" class="ghost" type="button" title="Закрыть">×</button>
+      </div>
+      <div id="musicResults" class="music-results"></div>
+      <div id="musicHint" class="music-hint"></div>
+    </div>
+  </div>
   <div id="searchModal" class="modal" hidden>
     <div class="modal-card search-card">
       <div class="search-head">
@@ -346,6 +375,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=57"></script>
+<script src="/assets/app.js?v=58"></script>
 </body>
 </html>

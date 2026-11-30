@@ -40,15 +40,18 @@ var (
 )
 
 type Config struct {
-	Addr         string
-	DataPath     string
-	CacheDir     string
-	ImmichURL    string
-	ImmichKey    string
-	User         string
-	Password     string
-	Secret       string
-	CookieSecure bool
+	Addr          string
+	DataPath      string
+	CacheDir      string
+	ImmichURL     string
+	ImmichKey     string
+	NavidromeURL  string
+	NavidromeUser string
+	NavidromePass string
+	User          string
+	Password      string
+	Secret        string
+	CookieSecure  bool
 }
 
 type Server struct {
@@ -119,6 +122,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/books", s.requireAuth(http.HandlerFunc(s.handleBookCreate)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
+	mux.Handle("GET /api/music/search", s.requireAuth(http.HandlerFunc(s.handleMusicSearch)))
+	mux.Handle("GET /api/music/stream/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicStream)))
+	mux.Handle("GET /api/music/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicCover)))
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
 	mux.Handle("GET /api/person/{id}", s.requireAuth(http.HandlerFunc(s.handlePerson)))
 	mux.HandleFunc("GET /", s.handleIndex)
@@ -144,6 +150,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		"font-src 'self' data: https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org",
 		"worker-src 'self' blob:",
 		"child-src blob:",
+		"media-src 'self'",
 		"frame-ancestors 'none'",
 		"base-uri 'self'",
 	}, "; ")

@@ -174,9 +174,17 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	places, _ := json.Marshal(ds.Places)
 	trips, _ := json.Marshal(ds.Trips)
 	people, _ := json.Marshal(ds.People)
+	music, _ := json.Marshal(ds.Music)
+	if len(music) == 0 {
+		music = []byte("[]")
+	}
+	musicLibrary, _ := json.Marshal(ds.MusicLibrary)
+	if len(musicLibrary) == 0 {
+		musicLibrary = []byte("[]")
+	}
 	if _, err := tx.Exec(ctx,
-		`INSERT INTO life_config (id, meta, periods, devices, places, trips, people) VALUES (1,$1,$2,$3,$4,$5,$6)`,
-		meta, periods, devices, places, trips, people); err != nil {
+		`INSERT INTO life_config (id, meta, periods, devices, places, trips, people, music, music_library) VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8)`,
+		meta, periods, devices, places, trips, people, music, musicLibrary); err != nil {
 		return nil, err
 	}
 
@@ -392,15 +400,16 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
 		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
 		"people": len(ds.People), "books": len(bookRows) + len(savedBooks),
+		"music": len(ds.Music), "music_library": len(ds.MusicLibrary),
 		"workouts": len(workoutRows),
 	}, nil
 }
 
 func (s *Store) Load(ctx context.Context) (*Dataset, error) {
-	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON, peopleJSON []byte
+	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON, peopleJSON, musicJSON, musicLibraryJSON []byte
 	err := s.pool.QueryRow(ctx,
-		`SELECT meta, periods, devices, places, trips, people FROM life_config WHERE id=1`).
-		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON, &peopleJSON)
+		`SELECT meta, periods, devices, places, trips, people, music, music_library FROM life_config WHERE id=1`).
+		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON, &peopleJSON, &musicJSON, &musicLibraryJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -422,6 +431,16 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	if err := json.Unmarshal(peopleJSON, &ds.People); err != nil {
 		return nil, err
+	}
+	if len(musicJSON) > 0 {
+		if err := json.Unmarshal(musicJSON, &ds.Music); err != nil {
+			return nil, err
+		}
+	}
+	if len(musicLibraryJSON) > 0 {
+		if err := json.Unmarshal(musicLibraryJSON, &ds.MusicLibrary); err != nil {
+			return nil, err
+		}
 	}
 	bookRows, err := s.pool.Query(ctx, `
 		SELECT id, title, coalesce(author,''), coalesce(status,''), coalesce(source,''),

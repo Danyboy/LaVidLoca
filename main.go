@@ -103,15 +103,18 @@ func main() {
 	}
 
 	srv, err := NewServer(Config{
-		Addr:         *addr,
-		DataPath:     *dataPath,
-		CacheDir:     *cacheDir,
-		ImmichURL:    *immichURL,
-		ImmichKey:    os.Getenv("IMMICH_API_KEY"),
-		User:         user,
-		Password:     pass,
-		Secret:       secret,
-		CookieSecure: secureCookie,
+		Addr:          *addr,
+		DataPath:      *dataPath,
+		CacheDir:      *cacheDir,
+		ImmichURL:     *immichURL,
+		ImmichKey:     os.Getenv("IMMICH_API_KEY"),
+		NavidromeURL:  strings.TrimRight(os.Getenv("NAVIDROME_URL"), "/"),
+		NavidromeUser: os.Getenv("NAVIDROME_USER"),
+		NavidromePass: os.Getenv("NAVIDROME_PASS"),
+		User:          user,
+		Password:      pass,
+		Secret:        secret,
+		CookieSecure:  secureCookie,
 	}, ds, store, webFS, logger)
 	if err != nil {
 		logger.Error("init server", "err", err)
