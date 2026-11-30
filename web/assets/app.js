@@ -2718,6 +2718,7 @@
       requestAnimationFrame(() => {
         drawTimeline();
         layoutLegend();
+        positionSettingsMenu();
         if (state.map) state.map.resize();
       });
     } else if (state.map) {
@@ -2952,6 +2953,18 @@
 
   // ---------- wiring ----------
 
+  function positionSettingsMenu() {
+    if (!el.settingsMenu || !el.settingsMenu.classList.contains('open')) return;
+    const b = el.settingsBtn.getBoundingClientRect();
+    const w = el.settingsMenu.offsetWidth;
+    const h = el.settingsMenu.offsetHeight;
+    let left = Math.min(window.innerWidth - 10 - w, Math.max(10, b.right - w));
+    let top = b.bottom + 8;
+    if (top + h > window.innerHeight - 10) top = Math.max(10, b.top - h - 8);
+    el.settingsMenu.style.left = left + 'px';
+    el.settingsMenu.style.top = top + 'px';
+  }
+
   function wire() {
     bindScrub();
     el.playBtn.addEventListener('click', () => {
@@ -2961,6 +2974,7 @@
     const setSettings = (open) => {
       el.settingsMenu.classList.toggle('open', !!open);
       el.settingsBtn.setAttribute('aria-expanded', String(!!open));
+      if (open) setTimeout(positionSettingsMenu, 0);
     };
     el.settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3241,6 +3255,7 @@
       resizeTimer = setTimeout(() => {
         drawTimeline();
         layoutLegend();
+        positionSettingsMenu();
         if (state.map) state.map.resize();
       }, 120);
     });
