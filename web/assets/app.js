@@ -3301,7 +3301,7 @@
       });
     }
     let resizeTimer = 0;
-    window.addEventListener('resize', () => {
+    const onViewportChange = () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         setAppHeight();
@@ -3310,6 +3310,12 @@
         positionSettingsMenu();
         if (state.map) state.map.resize();
       }, 120);
+    };
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationschange', onViewportChange);
+    window.addEventListener('pageshow', () => setAppHeight());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) setAppHeight();
     });
   }
 
