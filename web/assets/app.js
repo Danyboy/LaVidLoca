@@ -470,7 +470,7 @@
     ctx.textAlign = 'center';
     const step = Math.max(1, Math.ceil(30 / bw));
     for (let i = 0; i < n; i++) {
-      if (i % step !== 0 && i !== n - 1) continue;
+      if (i % step !== 0) continue;
       const label = state.buckets[i].label;
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
