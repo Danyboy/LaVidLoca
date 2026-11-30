@@ -1819,7 +1819,7 @@
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
       const net = txs.reduce((a, t) => a - rub(t), 0);
       el.storyReceipt.innerHTML = txs.map((t) =>
-        `<div class="rline"><span>${esc(t.payee || t.category || '—')}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? 'поступление' : 'расход'))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
         `<div class="rline"><span>итого за день</span><span>${net > 0 ? '+' : ''}${esc(money(net))}</span></div>`;
     }
 
