@@ -1241,3 +1241,16 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
 
 /* no outlines anywhere in the UI */
 *, *::before, *::after { border: 0 !important; }
+
+
+/* keep timeline contents inside the viewport */
+#timeline, .timeline-top, .period-summary, .range-nav, .legend,
+.mobile-timeline, .mt-row, .mt-burger { min-width: 0; max-width: 100%; }
+#timeline { overflow-x: hidden; }
+@media (max-width: 860px) {
+  .timeline-top, .period-summary, .range-nav, .legend,
+  .mobile-timeline, .mt-row { width: 100%; }
+  .legend { flex: 1 1 100%; }
+  .mt-row { grid-template-columns: 82px minmax(0, 1fr) 46px; gap: 6px; }
+  .mt-count { font-size: 9px; }
+}

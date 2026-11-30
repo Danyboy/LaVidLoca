@@ -2447,7 +2447,7 @@
     const { from, to, zoom } = state.range;
     let label = '';
     if (zoom === 'life') {
-      label = `${dateParts(from).y} — сейчас`;
+      label = `${dateParts(from).y} — ${LANG === 'en' ? 'now' : 'сейчас'}`;
     } else if (zoom === 'year10') {
       label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 10 лет`;
     } else if (zoom === 'year3') {
