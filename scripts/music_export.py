@@ -193,6 +193,59 @@ def resolve_track(url: str, user: str, password: str, artist: str, title: str, c
     return found
 
 
+def fetch_playlist_library(url: str, user: str, password: str, names: list[str]) -> list[dict]:
+    """Use the user's Navidrome playlists as the playable library."""
+    resp = subsonic(url, user, password, "getPlaylists.view")
+    all_pls = (resp.get("playlists") or {}).get("playlist", [])
+    wanted = {n.lower() for n in names if n}
+    picked = [p for p in all_pls if (p.get("name") or "").lower() in wanted]
+    out = []
+    seen_ids = set()
+    seen_pairs = set()
+    for pl in picked:
+        detail = subsonic(url, user, password, "getPlaylist.view", id=pl.get("id", ""))
+        entries = (detail.get("playlist") or {}).get("entry", [])
+        for x in entries:
+            tid = x.get("id") or ""
+            key = (norm(x.get("artist", "")), norm(x.get("title", "")))
+            if not tid or tid in seen_ids or key in seen_pairs:
+                continue
+            seen_ids.add(tid)
+            seen_pairs.add(key)
+            out.append({
+                "artist": x.get("artist") or "",
+                "title": x.get("title") or "",
+                "id": tid,
+                "album": x.get("album") or "",
+                "duration": x.get("duration") or 0,
+                "cover": x.get("coverArt") or "",
+            })
+        print(f"  playlist {pl.get('name')}: {len(entries)} entries")
+    out.sort(key=lambda x: (norm(x["artist"]), norm(x["title"])))
+    return out
+
+
+def local_pick(index: dict, artist: str, title: str, album: str = "") -> dict | None:
+    nt = norm(title)
+    na = norm(artist)
+    nal = norm(album)
+    candidates = index.get(nt) or []
+    if not candidates:
+        return None
+    good = []
+    for c in candidates:
+        sa = norm(c.get("artist", ""))
+        if na and (na in sa or sa in na):
+            good.append(c)
+    if not good:
+        return None
+    if nal:
+        for c in good:
+            if norm(c.get("album", "")) == nal:
+                return c
+    return good[0]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vk-dir", default="data/vk")
@@ -202,10 +255,12 @@ def main() -> None:
     ap.add_argument("--navidrome-url", default=os.environ.get("NAVIDROME_URL", "https://music.example.com"))
     ap.add_argument("--user", default=os.environ.get("NAVIDROME_USER", ""))
     ap.add_argument("--pass", dest="password", default=os.environ.get("NAVIDROME_PASS", ""))
+    ap.add_argument("--playlists", default="vk,site-all")
     ap.add_argument("--no-resolve", action="store_true")
     args = ap.parse_args()
 
-    library = vk_library(args.vk_dir)
+    vk_titles = vk_library(args.vk_dir)
+    library = vk_titles
     if os.path.exists(args.messages):
         msgs = json.load(open(args.messages, encoding="utf-8")).get("messages", [])
     else:
@@ -220,6 +275,17 @@ def main() -> None:
     cache: dict = {}
     if resolve:
         print(f"resolving tracks via {args.navidrome_url} ...")
+        try:
+            names = [n.strip() for n in args.playlists.split(",") if n.strip()]
+            pl_lib = fetch_playlist_library(args.navidrome_url, args.user, args.password, names)
+            if pl_lib:
+                library = pl_lib
+                print(f"  navidrome library: {len(library)} playable tracks")
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! playlist library failed: {e}")
+    lib_index: dict = {}
+    for item in library:
+        lib_index.setdefault(norm(item.get("title", "")), []).append(item)
     for ev in events:
         tracks = ev.get("tracks") or []
         # Playlists can contain hundreds of tracks. They are matched to
@@ -227,14 +293,24 @@ def main() -> None:
         ev_resolve = resolve
         for t in tracks:
             if ev_resolve:
-                found = resolve_track(args.navidrome_url, args.user, args.password,
-                                      t.get("artist", ""), t.get("title", ""), cache,
-                                      t.get("album") or ev.get("album") or "")
+                found = local_pick(lib_index, t.get("artist", ""), t.get("title", ""),
+                                   t.get("album") or ev.get("album") or "")
+                if not found:
+                    hit = resolve_track(args.navidrome_url, args.user, args.password,
+                                        t.get("artist", ""), t.get("title", ""), cache,
+                                        t.get("album") or ev.get("album") or "")
+                    if hit:
+                        found = {
+                            "id": hit.get("id") or "",
+                            "album": hit.get("album") or "",
+                            "duration": hit.get("duration") or 0,
+                            "coverArt": hit.get("coverArt") or "",
+                        }
                 if found:
                     t["id"] = found.get("id") or ""
                     t["album"] = found.get("album") or t.get("album", "")
                     t["duration"] = found.get("duration") or 0
-                    t["cover"] = found.get("coverArt") or ""
+                    t["cover"] = found.get("coverArt") or found.get("cover") or ""
         if not ev.get("cover"):
             for t in tracks:
                 if t.get("cover"):
@@ -250,10 +326,12 @@ def main() -> None:
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "events": len(events),
             "library": len(library),
+            "vk_titles": len(vk_titles),
             "navidrome": args.navidrome_url if resolve else "",
         },
         "events": events,
         "library": library,
+        "vk_titles": vk_titles,
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

@@ -330,6 +330,7 @@
     storyCard: $('#storyCard'),
     storyProgress: $('#storyProgress'),
     storyToggle: $('#storyToggle'),
+    storyMusic: $('#storyMusic'),
     storyDate: $('#storyDate'),
     storyEyebrow: $('#storyEyebrow'),
     storyPlace: $('#storyPlace'),
@@ -1604,6 +1605,11 @@
       el.phonePlay.textContent = playing ? '⏸' : '▶';
       el.phonePlay.title = playing ? 'Пауза' : 'Играть';
     }
+    if (el.storyMusic) {
+      el.storyMusic.hidden = !t;
+      el.storyMusic.textContent = playing ? '⏸' : '▶';
+      el.storyMusic.title = playing ? 'Пауза' : 'Играть';
+    }
     if (el.phone) {
       el.phone.classList.toggle('music-active', !!t);
       el.phone.title = t ? (playing ? 'Музыка: пауза' : 'Музыка: играть') : 'Музыка';
@@ -1777,6 +1783,7 @@
     el.musicPrev.addEventListener('click', () => musicStep(-1));
     el.musicNext.addEventListener('click', () => musicStep(1));
     el.musicClose.addEventListener('click', closeMusic);
+    if (el.storyMusic) el.storyMusic.addEventListener('click', toggleMusic);
     if (el.phonePlay) {
       el.phonePlay.addEventListener('click', (e) => {
         e.stopPropagation();
