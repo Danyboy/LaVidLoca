@@ -134,18 +134,20 @@ type MusicTrack struct {
 }
 
 type MusicEvent struct {
-	ID     string       `json:"id"`
-	Date   string       `json:"date"`
-	Kind   string       `json:"kind"`
-	Artist string       `json:"artist"`
-	Title  string       `json:"title"`
-	Album  string       `json:"album,omitempty"`
-	Year   int          `json:"year,omitempty"`
-	Text   string       `json:"text,omitempty"`
-	URL    string       `json:"url,omitempty"`
-	Source string       `json:"source,omitempty"`
-	Cover  string       `json:"cover,omitempty"`
-	Tracks []MusicTrack `json:"tracks,omitempty"`
+	ID       string       `json:"id"`
+	Date     string       `json:"date"`
+	Day      string       `json:"day,omitempty"`
+	PreBirth bool         `json:"pre_birth,omitempty"`
+	Kind     string       `json:"kind"`
+	Artist   string       `json:"artist"`
+	Title    string       `json:"title"`
+	Album    string       `json:"album,omitempty"`
+	Year     int          `json:"year,omitempty"`
+	Text     string       `json:"text,omitempty"`
+	URL      string       `json:"url,omitempty"`
+	Source   string       `json:"source,omitempty"`
+	Cover    string       `json:"cover,omitempty"`
+	Tracks   []MusicTrack `json:"tracks,omitempty"`
 }
 
 type Book struct {
