@@ -888,7 +888,7 @@
       { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
       { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
       { key: 'books', color: '#f5d76e', max: maxB, log: false },
-      { key: 'music', color: '#b8e986', max: maxMu, log: false },
+      { key: 'music', color: '#cfd6e2', max: maxMu, log: false },
       { key: 'km', color: '#f48f8f', max: maxKm, log: true },
     ];
 
@@ -923,7 +923,7 @@
         ctx.strokeRect(Math.round(gx) + 0.5, Math.round(y) + 0.5, Math.round(groupW) - 1, Math.round(pad.t + ih - y) - 1);
       }
       if (s.music) {
-        ctx.fillStyle = '#b8e986';
+        ctx.fillStyle = '#cfd6e2';
         ctx.beginPath();
         ctx.arc(bx + bw / 2, pad.t + 5, 2.4, 0, Math.PI * 2);
         ctx.fill();
