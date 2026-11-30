@@ -50,6 +50,14 @@
     threadMessages: $('#threadMessages'),
     threadPrev: $('#threadPrev'),
     threadNext: $('#threadNext'),
+    postsBlock: $('#postsBlock'),
+    postsList: $('#postsList'),
+    openSearch: $('#openSearch'),
+    searchModal: $('#searchModal'),
+    searchInput: $('#searchInput'),
+    searchFilters: $('#searchFilters'),
+    searchMeta: $('#searchMeta'),
+    searchResults: $('#searchResults'),
     phoneModel: $('#phoneModel'),
     phone: $('#phone'),
     app: $('#app'),
@@ -925,6 +933,7 @@
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
     if (day && day.messages) badges.push(`<span class="badge">${day.messages} ${plural(day.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
+    if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
 
@@ -985,6 +994,16 @@
         `<span class="msg-person">${esc(threadName(key))}</span>` +
         `<span class="msg-count">${arr.length} ${plural(arr.length, 'сообщение', 'сообщения', 'сообщений')}</span>` +
         `<span class="msg-preview">${esc((last.text || '').slice(0, 90))}</span></button>`;
+    }).join('');
+
+    const posts = (day && day.post_items) || [];
+    el.postsBlock.style.display = posts.length ? '' : 'none';
+    el.postsList.innerHTML = posts.map((p) => {
+      const kind = p.kind === 'comment' ? 'комментарий' : 'пост';
+      const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">открыть</a>` : '';
+      return `<article class="post"><div class="post-head"><span class="post-kind">${esc(kind)}</span>` +
+        `<b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.time || '')}</small></div>` +
+        `<div class="post-text">${esc(p.text || '')}</div>${link}</article>`;
     }).join('');
 
     const txs = (day && day.transactions) || [];
@@ -1188,6 +1207,73 @@
     el.threadModal.hidden = true;
     threadKey = null;
     threadDate = null;
+  }
+
+  let searchKind = 'all';
+  let searchTimer = 0;
+  let searchData = [];
+
+  function openSearch() {
+    el.searchModal.hidden = false;
+    setTimeout(() => el.searchInput.focus(), 30);
+    if (el.searchInput.value.trim().length >= 2) runSearch();
+  }
+
+  function closeSearch() {
+    el.searchModal.hidden = true;
+  }
+
+  function searchKindLabel(k) {
+    return { message: 'сообщение', note: 'заметка', post: 'пост', transaction: 'трата' }[k] || k;
+  }
+
+  function renderSearchResults(data) {
+    searchData = data.results || [];
+    const q = el.searchInput.value.trim();
+    el.searchMeta.textContent = q ? `${searchData.length} результатов · ${q}` : 'Введите минимум 2 символа';
+    if (!searchData.length) {
+      el.searchResults.innerHTML = q ? '<div class="search-empty">Ничего не найдено</div>' : '';
+      return;
+    }
+    el.searchResults.innerHTML = searchData.map((r, i) => {
+      const date = r.date ? fmtRu(parseD(r.date)) : '';
+      return `<button type="button" class="search-hit" data-i="${i}">
+        <span class="search-kind">${esc(searchKindLabel(r.kind))}</span>
+        <span class="search-title">${esc(r.title || r.person || '—')}</span>
+        <span class="search-date">${esc(date)}${r.time ? ' · ' + esc(r.time) : ''}</span>
+        <span class="search-snippet">${esc(r.snippet || '')}</span>
+      </button>`;
+    }).join('');
+  }
+
+  async function runSearch() {
+    const q = el.searchInput.value.trim();
+    if (q.length < 2) {
+      el.searchResults.innerHTML = '';
+      el.searchMeta.textContent = 'Введите минимум 2 символа';
+      return;
+    }
+    const params = new URLSearchParams({ q, kind: searchKind, limit: '80' });
+    try {
+      const res = await fetch('/api/search?' + params.toString());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderSearchResults(await res.json());
+    } catch (err) {
+      el.searchMeta.textContent = 'Ошибка поиска: ' + err.message;
+    }
+  }
+
+  function onSearchHit(i) {
+    const r = searchData[i];
+    if (!r) return;
+    closeSearch();
+    setSelected(parseD(r.date), { open: true });
+    if (r.kind === 'message' && r.thread) {
+      setTimeout(() => openThread(r.thread, r.date), 50);
+    } else if (r.kind === 'note') {
+      const n = noteById(r.id);
+      if (n) setTimeout(() => openNoteModal(n), 50);
+    }
   }
 
   function zoomToSelected() {
@@ -1506,6 +1592,24 @@
 
     $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
     $('#zoomDay').addEventListener('click', zoomToSelected);
+    el.openSearch.addEventListener('click', openSearch);
+    $('#searchClose').addEventListener('click', closeSearch);
+    el.searchModal.addEventListener('click', (e) => { if (e.target === el.searchModal) closeSearch(); });
+    el.searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 220);
+    });
+    el.searchFilters.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-kind]');
+      if (!b) return;
+      searchKind = b.dataset.kind;
+      [...el.searchFilters.querySelectorAll('button')].forEach((x) => x.classList.toggle('active', x === b));
+      runSearch();
+    });
+    el.searchResults.addEventListener('click', (e) => {
+      const b = e.target.closest('.search-hit');
+      if (b) onSearchHit(Number(b.dataset.i));
+    });
     el.openPlaces.addEventListener('click', openPlaceModal);
     $('#placeCancel').addEventListener('click', closePlaceModal);
     el.placeModal.addEventListener('click', (e) => { if (e.target === el.placeModal) closePlaceModal(); });
@@ -1580,11 +1684,20 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+        return;
+      }
+      if (e.key === 'Escape' && el.searchModal && !el.searchModal.hidden) {
+        closeSearch();
+        return;
+      }
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

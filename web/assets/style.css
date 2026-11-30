@@ -492,7 +492,7 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-#txBlock h3, #notesBlock h3, #messagesBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
+#txBlock h3, #notesBlock h3, #messagesBlock h3, #postsBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
 .tx-list { display: flex; flex-direction: column; gap: 1px; }
 .tx {
   display: grid;
@@ -561,6 +561,31 @@ button { cursor: pointer; }
 .thread-head #threadNext { margin-left: auto; }
 .thread-messages { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
 .thread-empty { color: var(--faint); font-size: 12px; padding: 20px 0; text-align: center; }
+
+.posts-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.post { background: rgba(110, 168, 254, .05); border: 1px solid rgba(110, 168, 254, .18); border-radius: 9px; padding: 9px 10px; }
+.post-head { display: flex; align-items: baseline; gap: 7px; color: var(--muted); font-size: 10px; }
+.post-kind { color: #bfdbfe; background: rgba(110, 168, 254, .12); border-radius: 999px; padding: 1px 6px; text-transform: uppercase; letter-spacing: .05em; }
+.post-head b { color: #dbeafe; font-size: 12px; font-weight: 600; }
+.post-head small { margin-left: auto; color: var(--faint); }
+.post-text { margin-top: 6px; color: #cbd5e1; font-size: 12px; line-height: 1.5; white-space: pre-wrap; max-height: 240px; overflow: auto; }
+.post-link { display: inline-block; margin-top: 6px; color: var(--accent); font-size: 11px; }
+
+.search-card { width: min(680px, 100%); max-height: 84vh; display: flex; flex-direction: column; }
+.search-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+.search-head input { flex: 1; margin: 0; font-size: 15px; padding: 10px 12px; }
+.search-filters { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.search-filters button { border: 1px solid var(--line); background: transparent; color: var(--faint); border-radius: 999px; padding: 3px 9px; font-size: 11px; }
+.search-filters button.active { color: #08101f; background: var(--accent); border-color: var(--accent); }
+.search-meta { color: var(--faint); font-size: 10px; margin-bottom: 6px; }
+.search-results { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.search-hit { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 8px; text-align: left; padding: 8px 9px; border: 1px solid transparent; border-radius: 8px; background: rgba(255,255,255,.02); color: var(--text); }
+.search-hit:hover { background: rgba(110, 168, 254, .08); border-color: rgba(110, 168, 254, .25); }
+.search-kind { font-size: 9px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); }
+.search-date { font-size: 10px; color: var(--faint); text-align: right; }
+.search-title { font-size: 12px; font-weight: 650; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-snippet { grid-column: 1 / -1; font-size: 11px; color: var(--muted); line-height: 1.45; }
+.search-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 24px 0; }
 .bubble { max-width: 82%; padding: 7px 9px; border-radius: 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
 .bubble.in { align-self: flex-start; background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.2); }
 .bubble.out { align-self: flex-end; background: rgba(110, 168, 254, 0.12); border: 1px solid rgba(110, 168, 254, 0.25); }
@@ -668,7 +693,7 @@ button { cursor: pointer; }
   }
   .panel.open { transform: translateY(0); }
   .only-mobile { display: inline-flex; }
-  #hud { top: 10px; left: 10px; padding: 8px 10px; gap: 9px; max-width: calc(100% - 86px); border-radius: 13px; }
+  #hud { top: 10px; left: 10px; padding: 8px 10px; gap: 9px; max-width: calc(100% - 124px); border-radius: 13px; }
   .map-legend { left: 10px; top: 118px; font-size: 9px; padding: 5px 7px; }
   .maplibregl-ctrl-bottom-left { top: 64px; left: auto; right: 10px; bottom: auto; }
   .phone { width: 34px; height: 62px; border-radius: 8px; }

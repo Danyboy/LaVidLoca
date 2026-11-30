@@ -141,7 +141,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	prows0.Close()
 
-	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
+	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
 	}
 
@@ -250,6 +250,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		return nil, err
 	}
 
+	postRows := make([][]any, 0)
+	for _, d := range ds.Days {
+		day, _ := parseDate(d.Date)
+		for _, p := range d.PostItems {
+			postRows = append(postRows, []any{
+				p.ID, day, p.Kind, p.Platform, day, p.Time, p.Author, p.Title, p.Text, p.URL, p.Source,
+			})
+		}
+	}
+	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_posts"}, []string{
+		"id", "day", "kind", "platform", "published", "at_time", "author", "title", "body", "url", "source",
+	}, pgx.CopyFromRows(postRows)); err != nil {
+		return nil, err
+	}
+
 	// Re-apply notes created in the UI, which are not part of the JSON import.
 	for _, sn := range saved {
 		if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, sn.Day); err != nil {
@@ -286,7 +301,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	return map[string]int{
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
-		"notes": len(noteRows), "messages": len(msgRows),
+		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows),
 	}, nil
 }
 
@@ -452,6 +467,31 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		return nil, err
 	}
 	mrows.Close()
+
+	prows, err := s.pool.Query(ctx, `
+		SELECT id, to_char(published,'YYYY-MM-DD'), coalesce(kind,''), coalesce(platform,''),
+		       coalesce(at_time,''), coalesce(author,''), coalesce(title,''), coalesce(body,''),
+		       coalesce(url,''), coalesce(source,'')
+		FROM life_posts ORDER BY published`)
+	if err != nil {
+		return nil, err
+	}
+	for prows.Next() {
+		var p Post
+		var day string
+		if err := prows.Scan(&p.ID, &day, &p.Kind, &p.Platform, &p.Time, &p.Author, &p.Title, &p.Text, &p.URL, &p.Source); err != nil {
+			prows.Close()
+			return nil, err
+		}
+		p.Date = day
+		if d := byDate[day]; d != nil {
+			d.PostItems = append(d.PostItems, p)
+		}
+	}
+	if err := prows.Err(); err != nil {
+		return nil, err
+	}
+	prows.Close()
 
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)

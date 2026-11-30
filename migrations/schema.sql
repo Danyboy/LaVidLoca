@@ -73,6 +73,20 @@ CREATE TABLE IF NOT EXISTS life_messages (
     source    text
 );
 
+CREATE TABLE IF NOT EXISTS life_posts (
+    id        text PRIMARY KEY,
+    day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    kind      text,
+    platform  text,
+    published date,
+    at_time   text,
+    author    text,
+    title     text,
+    body      text,
+    url       text,
+    source    text
+);
+
 CREATE TABLE IF NOT EXISTS life_notes (
     id      text PRIMARY KEY,
     day     date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
@@ -88,6 +102,7 @@ ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) 
 
 CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
 CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);
+CREATE INDEX IF NOT EXISTS life_posts_day_idx ON life_posts(day);
 CREATE INDEX IF NOT EXISTS life_messages_day_idx ON life_messages(day);
 CREATE INDEX IF NOT EXISTS life_notes_day_idx ON life_notes(day);
 CREATE INDEX IF NOT EXISTS life_notes_created_idx ON life_notes(created);

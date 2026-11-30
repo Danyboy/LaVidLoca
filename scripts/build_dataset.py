@@ -43,6 +43,7 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--notes", default="data/notes.json")
     ap.add_argument("--vk", default="data/vk.json")
+    ap.add_argument("--posts", default="data/vk_posts.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -52,6 +53,7 @@ def main():
     cfg = load(args.config)
     notes = load(args.notes) if args.notes and os.path.exists(args.notes) else {"notes": [], "meta": {}}
     vk = load(args.vk) if args.vk and os.path.exists(args.vk) else {"messages": [], "meta": {}}
+    posts = load(args.posts) if args.posts and os.path.exists(args.posts) else {"posts": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -158,6 +160,40 @@ def main():
         if "vk" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("vk")
 
+    # VK posts/comments
+    posts_by_day = defaultdict(list)
+    for p in posts.get("posts", []):
+        if p.get("date"):
+            posts_by_day[p["date"]].append(p)
+    for ds, ps in posts_by_day.items():
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "posts": 0, "prov": ["vk_posts"],
+            }
+        d = days[ds]
+        ps = sorted(ps, key=lambda p: (p.get("time") or "", p.get("id") or ""))
+        d["posts"] = len(ps)
+        d["post_items"] = [
+            {
+                "id": p["id"], "kind": p.get("kind") or "post",
+                "platform": p.get("platform") or "VK",
+                "date": p.get("date"), "time": p.get("time") or "",
+                "author": p.get("author") or "",
+                "title": p.get("title") or "",
+                "text": (p.get("text") or "")[:10000],
+                "url": p.get("url") or "", "source": p.get("source") or "",
+            }
+            for p in ps
+        ]
+        if "vk_posts" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("vk_posts")
+
     # money is authoritative: the new all-time dump replaces any spend baked
     # into the Immich base export, and adds transaction-only days.
     money_by_day = money.get("by_day") or {}
@@ -252,6 +288,8 @@ def main():
     meta["notes_source"] = notes.get("meta", {}).get("source")
     meta["messages_total"] = sum(d.get("messages") or 0 for d in out_days)
     meta["vk_source"] = vk.get("meta", {}).get("source")
+    meta["posts_total"] = sum(d.get("posts") or 0 for d in out_days)
+    meta["posts_source"] = posts.get("meta", {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

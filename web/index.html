@@ -45,6 +45,7 @@
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
     <div class="top-actions">
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
       <button id="openPlaces" class="ghost" type="button" title="Массово указать место">⌖</button>
       <button id="btnLogout" class="ghost" type="button">Выйти</button>
     </div>
@@ -74,6 +75,10 @@
     <div id="messagesBlock" style="display:none">
       <h3>Сообщения</h3>
       <div id="messagesList" class="messages-list"></div>
+    </div>
+    <div id="postsBlock" style="display:none">
+      <h3>Посты</h3>
+      <div id="postsList" class="posts-list"></div>
     </div>
     <div id="photos" class="photos"></div>
     <div id="txBlock">
@@ -119,6 +124,24 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
+
+  <div id="searchModal" class="modal" hidden>
+    <div class="modal-card search-card">
+      <div class="search-head">
+        <input id="searchInput" type="search" placeholder="Поиск: текст, человек, тема, источник…" autocomplete="off">
+        <button id="searchClose" class="ghost" type="button" title="Закрыть">×</button>
+      </div>
+      <div id="searchFilters" class="search-filters">
+        <button type="button" data-kind="all" class="active">Всё</button>
+        <button type="button" data-kind="messages">Сообщения</button>
+        <button type="button" data-kind="notes">Заметки</button>
+        <button type="button" data-kind="posts">Посты</button>
+        <button type="button" data-kind="transactions">Траты</button>
+      </div>
+      <div id="searchMeta" class="search-meta"></div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
 
   <div id="threadModal" class="modal" hidden>
     <div class="modal-card thread-card">

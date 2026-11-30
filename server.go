@@ -114,6 +114,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
+	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -495,6 +496,151 @@ func (s *Server) handleApplyPlace(w http.ResponseWriter, r *http.Request) {
 	}
 	s.dataMu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{"updated": updated, "place": place})
+}
+
+type searchResult struct {
+	Kind     string  `json:"kind"`
+	ID       string  `json:"id"`
+	Date     string  `json:"date"`
+	Time     string  `json:"time"`
+	Title    string  `json:"title"`
+	Snippet  string  `json:"snippet"`
+	Person   string  `json:"person"`
+	Thread   string  `json:"thread"`
+	Source   string  `json:"source"`
+	Amount   float64 `json:"amount,omitempty"`
+	Currency string  `json:"currency,omitempty"`
+}
+
+func snippetAround(text, q string) string {
+	r := []rune(text)
+	lower := strings.ToLower(text)
+	idx := strings.Index(lower, strings.ToLower(q))
+	if idx < 0 {
+		if len(r) > 160 {
+			return string(r[:160]) + "…"
+		}
+		return text
+	}
+	// idx is byte-based; approximate by rune count before it
+	runeIdx := len([]rune(text[:idx]))
+	start := runeIdx - 50
+	if start < 0 {
+		start = 0
+	}
+	end := runeIdx + 110
+	if end > len(r) {
+		end = len(r)
+	}
+	out := string(r[start:end])
+	if start > 0 {
+		out = "…" + out
+	}
+	if end < len(r) {
+		out += "…"
+	}
+	return out
+}
+
+func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	kind := r.URL.Query().Get("kind")
+	from, to := r.URL.Query().Get("from"), r.URL.Query().Get("to")
+	limit := 80
+	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 && n <= 200 {
+		limit = n
+	}
+	if len([]rune(q)) < 2 {
+		writeJSON(w, http.StatusOK, map[string]any{"results": []any{}, "query": q})
+		return
+	}
+	tokens := strings.Fields(strings.ToLower(q))
+	match := func(hay string) bool {
+		h := strings.ToLower(hay)
+		for _, t := range tokens {
+			if !strings.Contains(h, t) {
+				return false
+			}
+		}
+		return true
+	}
+	inRange := func(day string) bool {
+		if from != "" && day < from {
+			return false
+		}
+		if to != "" && day > to {
+			return false
+		}
+		return true
+	}
+	results := []searchResult{}
+	for _, d := range s.ds.Days {
+		if !inRange(d.Date) {
+			continue
+		}
+		if kind == "" || kind == "all" || kind == "messages" {
+			for _, m := range d.MessageItems {
+				hay := m.Text + " " + m.Person + " " + m.Thread + " " + m.Direction
+				if !match(hay) {
+					continue
+				}
+				results = append(results, searchResult{
+					Kind: "message", ID: m.ID, Date: d.Date, Time: m.Time,
+					Title: m.Person, Snippet: snippetAround(m.Text, q),
+					Person: m.Person, Thread: m.Thread, Source: m.Source,
+				})
+			}
+		}
+		if kind == "" || kind == "all" || kind == "notes" {
+			for _, n := range d.NoteItems {
+				hay := n.Title + " " + n.Text + " " + strings.Join(n.Tags, " ") + " " + n.Source
+				if !match(hay) {
+					continue
+				}
+				results = append(results, searchResult{
+					Kind: "note", ID: n.ID, Date: d.Date, Time: n.Time,
+					Title: n.Title, Snippet: snippetAround(n.Text, q),
+					Source: n.Source,
+				})
+			}
+		}
+		if kind == "" || kind == "all" || kind == "posts" {
+			for _, p := range d.PostItems {
+				hay := p.Title + " " + p.Text + " " + p.Author + " " + p.Kind + " " + p.Platform
+				if !match(hay) {
+					continue
+				}
+				results = append(results, searchResult{
+					Kind: "post", ID: p.ID, Date: d.Date, Time: p.Time,
+					Title: p.Title, Snippet: snippetAround(p.Text, q),
+					Person: p.Author, Source: p.Source,
+				})
+			}
+		}
+		if kind == "" || kind == "all" || kind == "transactions" {
+			for _, t := range d.Transactions {
+				hay := t.Payee + " " + t.Category + " " + t.Comment
+				if !match(hay) {
+					continue
+				}
+				results = append(results, searchResult{
+					Kind: "transaction", Date: d.Date, Time: t.T,
+					Title: t.Payee, Snippet: snippetAround(t.Category+" "+t.Comment, q),
+					Source: "bank", Amount: t.Amount, Currency: t.Currency,
+				})
+			}
+		}
+	}
+	sort.SliceStable(results, func(i, j int) bool {
+		if results[i].Date == results[j].Date {
+			return results[i].Kind < results[j].Kind
+		}
+		return results[i].Date > results[j].Date
+	})
+	if len(results) > limit {
+		results = results[:limit]
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"results": results, "query": q, "count": len(results)})
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
