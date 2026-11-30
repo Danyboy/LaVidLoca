@@ -1796,13 +1796,19 @@
     }
   }
 
+  function albumDisplayName(name) {
+    let n = String(name || '').replace(/^!\s*/, '').trim();
+    if (!n || n === '?' || n === '[Unknown Album]') return LANG === 'en' ? 'Untitled album' : 'Без названия';
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
   function albumCardHTML(a) {
     const cover = a.cover
       ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(a.cover)}?size=180" alt="" loading="lazy">`
       : `<span class="ma-cover ma-cover-empty">♪</span>`;
     const bits = [a.artist, a.year, a.songCount ? musicTracksLabel(a.songCount) : ''].filter(Boolean);
     return `<button type="button" class="music-album-card" data-mid="${esc(a.id)}">${cover}` +
-      `<span class="ma-meta"><b>${esc(a.name || '—')}</b><small>${esc(bits.join(' · '))}</small></span></button>`;
+      `<span class="ma-meta"><b>${esc(albumDisplayName(a.name))}</b><small>${esc(bits.join(' · '))}</small></span></button>`;
   }
 
   function renderMusicAlbums() {
@@ -1813,7 +1819,10 @@
     el.musicAlbumDetail.hidden = true;
     const albums = state.music.albums;
     if (!albums.length) {
-      el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'No albums found' : 'Альбомы не найдены'}</div>`;
+      el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'No albums found' : 'Альбомы не найдены'}</div>` +
+        (state.music.albumHasMore
+          ? `<button type="button" class="music-load-more" data-more-albums>${LANG === 'en' ? 'Load more' : 'Показать ещё'}</button>`
+          : '');
       if (el.musicHint) el.musicHint.textContent = '';
       return;
     }
@@ -1855,7 +1864,7 @@
     el.musicAlbumDetail.innerHTML = `<div class="music-album-head">` +
       `<button type="button" class="music-back" data-album-back title="${LANG === 'en' ? 'Back' : 'Назад'}">←</button>` +
       cover +
-      `<div class="music-album-meta"><b>${esc(album.name || '—')}</b><small>${esc(bits.join(' · '))}</small></div>` +
+      `<div class="music-album-meta"><b>${esc(albumDisplayName(album.name))}</b><small>${esc(bits.join(' · '))}</small></div>` +
       `<button type="button" class="music-album-play" data-album-play>▶ ${LANG === 'en' ? 'Play' : 'Слушать'}</button>` +
       `</div><div class="music-tracks">` +
       tracks.map((t, i) => `<button type="button" class="music-track album-track" data-at="${i}">` +
