@@ -1,0 +1,1024 @@
+(() => {
+  'use strict';
+
+  const DAY = 86400000;
+  const HOUR = 3600000;
+  const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const SHORT_MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const WEEKDAYS_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const state = {
+    ds: null,
+    days: [],
+    byDate: new Map(),
+    selected: 0,
+    minTs: 0,
+    maxTs: 0,
+    range: { from: 0, to: 0, zoom: 'life' },
+    buckets: [],
+    stats: [],
+    hover: -1,
+    map: null,
+    mapReady: false,
+    geom: null,
+    scrollMobile: false,
+  };
+
+  const el = {
+    hudDate: $('#hudDate'),
+    hudPlace: $('#hudPlace'),
+    hudDoing: $('#hudDoing'),
+    phoneModel: $('#phoneModel'),
+    phone: $('#phone'),
+    dayPanel: $('#dayPanel'),
+    dayDate: $('#dayDate'),
+    daySub: $('#daySub'),
+    dayBadge: $('#dayBadge'),
+    stats: $('#stats'),
+    photos: $('#photos'),
+    txList: $('#txList'),
+    txBlock: $('#txBlock'),
+    prov: $('#prov'),
+    bars: $('#bars'),
+    canvasWrap: $('#canvasWrap'),
+    tooltip: $('#tooltip'),
+    mobileTimeline: $('#mobileTimeline'),
+    rangeLabel: $('#rangeLabel'),
+    jumpDate: $('#jumpDate'),
+    lightbox: $('#lightbox'),
+    lightboxImg: $('#lightboxImg'),
+    lightboxCap: $('#lightboxCap'),
+  };
+
+  // ---------- dates ----------
+
+  function parseD(s) {
+    const p = String(s).split('-').map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]);
+  }
+  function fmtD(ts) {
+    return new Date(ts).toISOString().slice(0, 10);
+  }
+  function dateParts(ts) {
+    const d = new Date(ts);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay() };
+  }
+  function fmtRu(ts) {
+    const p = dateParts(ts);
+    return `${p.d} ${MONTHS[p.m]} ${p.y}`;
+  }
+  function fmtLong(ts) {
+    const p = dateParts(ts);
+    return `${p.d} ${MONTHS[p.m]} ${p.y}, ${WEEKDAYS[p.wd]}`;
+  }
+  function fmtDayMonth(ts) {
+    const p = dateParts(ts);
+    return `${p.d} ${SHORT_MONTHS[p.m]}`;
+  }
+  function addMonths(ts, n) {
+    const p = dateParts(ts);
+    return Date.UTC(p.y, p.m + n, 1);
+  }
+  function addYears(ts, n) {
+    return Date.UTC(dateParts(ts).y + n, 0, 1);
+  }
+  function clamp(ts) {
+    return Math.max(state.minTs, Math.min(state.maxTs, ts));
+  }
+  function money(v) {
+    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
+  }
+  function moneyShort(v) {
+    if (v >= 1e6) return (v / 1e6).toFixed(1).replace('.', ',') + ' млн';
+    if (v >= 1e3) return Math.round(v / 1e3) + ' тыс';
+    return Math.round(v) + '';
+  }
+
+  // ---------- boot ----------
+
+  async function boot() {
+    let res;
+    try {
+      res = await fetch('/api/bootstrap', { headers: { accept: 'application/json' } });
+    } catch (e) {
+      fail('Не удалось загрузить данные.');
+      return;
+    }
+    if (res.status === 401) {
+      location.href = '/login';
+      return;
+    }
+    if (!res.ok) {
+      fail('Сервер вернул ошибку ' + res.status + '.');
+      return;
+    }
+    const ds = await res.json();
+    state.ds = ds;
+    state.days = (ds.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    for (const d of state.days) {
+      state.byDate.set(d.date, d);
+      if (!d.photos) d.photos = [];
+    }
+    if (!state.days.length) {
+      fail('В данных пока нет дней.');
+      return;
+    }
+    state.minTs = parseD(ds.meta.min_date || state.days[0].date);
+    state.maxTs = parseD(ds.meta.max_date || state.days[state.days.length - 1].date);
+    state.selected = state.maxTs;
+    state.range = { from: state.minTs, to: state.maxTs + DAY, zoom: 'life' };
+
+    el.jumpDate.min = ds.meta.min_date;
+    el.jumpDate.max = ds.meta.max_date;
+    el.jumpDate.value = fmtD(state.selected);
+
+    wire();
+    initMap();
+    rebuild(true);
+    renderDay();
+    renderHUD();
+  }
+
+  function fail(msg) {
+    el.dayDate.textContent = 'Ошибка';
+    el.daySub.textContent = msg;
+    el.dayBadge.innerHTML = '';
+    el.stats.innerHTML = '';
+    el.photos.innerHTML = `<div class="empty">${esc(msg)}</div>`;
+    el.txList.innerHTML = '';
+  }
+
+  // ---------- ranges ----------
+
+  function rangeFor(zoom, anchor) {
+    const p = dateParts(anchor);
+    if (zoom === 'life') {
+      return { from: state.minTs, to: state.maxTs + DAY, zoom };
+    }
+    if (zoom === 'year') {
+      return { from: Date.UTC(p.y, 0, 1), to: Date.UTC(p.y + 1, 0, 1), zoom };
+    }
+    if (zoom === 'quarter') {
+      const q = Math.floor(p.m / 3) * 3;
+      return { from: Date.UTC(p.y, q, 1), to: Date.UTC(p.y, q + 3, 1), zoom };
+    }
+    if (zoom === 'month') {
+      return { from: Date.UTC(p.y, p.m, 1), to: Date.UTC(p.y, p.m + 1, 1), zoom };
+    }
+    if (zoom === 'week') {
+      const dow = (p.wd + 6) % 7;
+      const from = Date.UTC(p.y, p.m, p.d - dow);
+      return { from, to: from + 7 * DAY, zoom };
+    }
+    // day
+    const from = Date.UTC(p.y, p.m, p.d);
+    return { from, to: from + DAY, zoom };
+  }
+
+  function setRange(from, to, zoom) {
+    state.range = { from, to, zoom };
+    rebuild(true);
+    if (state.selected < from || state.selected >= to) {
+      state.selected = pickDateInRange(from, to);
+      renderDay();
+      renderHUD();
+    }
+    updateChrome();
+  }
+
+  function setZoom(zoom, anchor = state.selected) {
+    const r = rangeFor(zoom, anchor);
+    state.range = r;
+    rebuild(true);
+    if (state.selected < r.from || state.selected >= r.to) {
+      state.selected = pickDateInRange(r.from, r.to);
+      renderDay();
+      renderHUD();
+    }
+    updateChrome();
+  }
+
+  function shiftRange(dir) {
+    if (state.range.zoom === 'life') return;
+    const { from, zoom } = state.range;
+    let next;
+    if (zoom === 'year') next = addYears(from, dir);
+    else if (zoom === 'quarter') next = addMonths(from, dir * 3);
+    else if (zoom === 'month') next = addMonths(from, dir);
+    else if (zoom === 'week') next = from + dir * 7 * DAY;
+    else next = from + dir * DAY;
+    const r = rangeFor(zoom, next);
+    if (r.to <= state.minTs || r.from > state.maxTs + DAY) return;
+    setRange(r.from, r.to, zoom);
+    setSelected(pickDateInRange(r.from, r.to), { focus: true });
+  }
+
+  function pickDateInRange(from, to) {
+    let best = null;
+    let score = -1;
+    for (const d of state.days) {
+      const t = parseD(d.date);
+      if (t < from || t >= to) continue;
+      const s = (d.photo_count || 0) * 2 + (d.tx_count || 0) + (d.photos ? d.photos.length : 0);
+      if (s > score) {
+        score = s;
+        best = d;
+      }
+    }
+    if (best) return parseD(best.date);
+    return Math.floor((from + to) / 2 / DAY) * DAY;
+  }
+
+  function pickDateInBucket(b) {
+    return pickDateInRange(b.from, b.to);
+  }
+
+  // ---------- buckets ----------
+
+  function buildBuckets() {
+    const { from, to, zoom } = state.range;
+    const out = [];
+    if (zoom === 'life') {
+      const y0 = dateParts(from).y;
+      const y1 = dateParts(to - 1).y;
+      for (let y = y0; y <= y1; y++) {
+        out.push({ from: Date.UTC(y, 0, 1), to: Date.UTC(y + 1, 0, 1), label: String(y) });
+      }
+    } else if (zoom === 'year') {
+      const y = dateParts(from).y;
+      for (let m = 0; m < 12; m++) {
+        out.push({ from: Date.UTC(y, m, 1), to: Date.UTC(y, m + 1, 1), label: SHORT_MONTHS[m] });
+      }
+    } else if (zoom === 'quarter') {
+      let cur = from;
+      while (cur < to) {
+        const end = Math.min(cur + 7 * DAY, to);
+        out.push({ from: cur, to: end, label: fmtDayMonth(cur) });
+        cur = end;
+      }
+    } else if (zoom === 'month') {
+      let cur = from;
+      while (cur < to) {
+        out.push({ from: cur, to: Math.min(cur + DAY, to), label: String(dateParts(cur).d) });
+        cur += DAY;
+      }
+    } else if (zoom === 'week') {
+      let cur = from;
+      while (cur < to) {
+        const p = dateParts(cur);
+        out.push({
+          from: cur,
+          to: Math.min(cur + DAY, to),
+          label: `${WEEKDAYS_SHORT[p.wd]} ${p.d}`,
+        });
+        cur += DAY;
+      }
+    } else {
+      for (let h = 0; h < 24; h++) {
+        out.push({
+          from: from + h * HOUR,
+          to: from + (h + 1) * HOUR,
+          label: String(h).padStart(2, '0'),
+        });
+      }
+    }
+    return out;
+  }
+
+  function aggregate(b) {
+    let photos = 0;
+    let spend = 0;
+    let messages = 0;
+    let notes = 0;
+    let tx = 0;
+    let picks = 0;
+    let dayCount = 0;
+    let trip = null;
+    const cities = new Set();
+    for (const d of state.days) {
+      const t = parseD(d.date);
+      if (t < b.from || t >= b.to) continue;
+      dayCount++;
+      photos += d.photo_count || 0;
+      spend += d.spend || 0;
+      messages += d.messages || 0;
+      notes += d.notes || 0;
+      tx += d.tx_count || 0;
+      picks += d.photos ? d.photos.length : 0;
+      if (d.trip_id) trip = d.trip_title || 'поездка';
+      if (d.city) cities.add(d.city);
+    }
+    return { photos, spend, messages, notes, tx, picks, dayCount, trip, cities: [...cities] };
+  }
+
+  function rebuild(fitMap) {
+    state.buckets = buildBuckets();
+    state.stats = state.buckets.map(aggregate);
+    drawTimeline();
+    renderMobile();
+    updateChrome();
+    updateMap(!!fitMap, false);
+  }
+
+  // ---------- timeline canvas ----------
+
+  function drawTimeline() {
+    const canvas = el.bars;
+    const wrap = el.canvasWrap;
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const pad = { l: 9, r: 9, t: 24, b: 24 };
+    const W = rect.width;
+    const H = rect.height;
+    const iw = W - pad.l - pad.r;
+    const ih = H - pad.t - pad.b;
+    const { from, to } = state.range;
+    const span = Math.max(1, to - from);
+    const xFor = (ts) => pad.l + ((ts - from) / span) * iw;
+    const n = state.buckets.length;
+    if (!n) return;
+    const bw = iw / n;
+    state.geom = { pad, iw, ih, bw, W, H };
+
+    // period bands
+    for (const p of state.ds.periods || []) {
+      const a = parseD(p.from);
+      const b = parseD(p.to);
+      const x0 = Math.max(pad.l, xFor(Math.max(a, from)));
+      const x1 = Math.min(pad.l + iw, xFor(Math.min(b, to)));
+      if (x1 <= x0) continue;
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = p.color || '#6ea8fe';
+      ctx.fillRect(x0, pad.t - 18, x1 - x0, ih + 18);
+      ctx.globalAlpha = 1;
+      if (x1 - x0 > 52) {
+        ctx.fillStyle = p.color || '#6ea8fe';
+        ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'left';
+        ctx.fillText(p.title, x0 + 4, 12);
+      }
+    }
+
+    // vertical grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round(pad.l + i * bw) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + ih);
+      ctx.stroke();
+    }
+
+    // baseline
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ih + 0.5);
+    ctx.lineTo(pad.l + iw, pad.t + ih + 0.5);
+    ctx.stroke();
+
+    const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
+    const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
+    const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
+    const metrics = [
+      { key: 'photos', color: '#6ea8fe', max: maxP, log: false },
+      { key: 'spend', color: '#f5a524', max: maxS, log: true },
+      { key: 'messages', color: '#4ade80', max: maxM, log: false },
+    ];
+
+    const groupW = Math.max(2, Math.min(bw * 0.64, 30));
+    const barW = Math.max(1, (groupW - 2) / 3);
+
+    for (let i = 0; i < n; i++) {
+      const s = state.stats[i];
+      const bx = pad.l + i * bw;
+      if (state.hover === i) {
+        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        ctx.fillRect(bx, pad.t - 18, bw, ih + 18);
+      }
+      const gx = bx + (bw - groupW) / 2;
+      for (let k = 0; k < metrics.length; k++) {
+        const m = metrics[k];
+        const raw = s[m.key] || 0;
+        if (raw <= 0) continue;
+        const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
+        const h = Math.max(1.5, ratio * ih);
+        ctx.fillStyle = m.color;
+        ctx.globalAlpha = 0.92;
+        ctx.fillRect(gx + k * (barW + 1), pad.t + ih - h, barW, h);
+        ctx.globalAlpha = 1;
+      }
+      if (s.trip) {
+        ctx.beginPath();
+        ctx.fillStyle = '#ff5d73';
+        ctx.shadowColor = '#ff5d73';
+        ctx.shadowBlur = 7;
+        ctx.arc(bx + bw / 2, pad.t + 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    // selected line
+    if (state.selected >= from && state.selected < to) {
+      const x = Math.round(xFor(state.selected + DAY / 2)) + 0.5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t - 8);
+      ctx.lineTo(x, pad.t + ih);
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(x - 4, pad.t - 12);
+      ctx.lineTo(x + 4, pad.t - 12);
+      ctx.lineTo(x, pad.t - 6);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // axis labels
+    ctx.fillStyle = '#66718a';
+    ctx.font = '10px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center';
+    const step = Math.max(1, Math.ceil(30 / bw));
+    for (let i = 0; i < n; i++) {
+      if (i % step !== 0 && i !== n - 1) continue;
+      const label = state.buckets[i].label;
+      ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
+    }
+
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages, 0);
+    if (total === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'center';
+      ctx.fillText('Нет данных за этот период', pad.l + iw / 2, pad.t + ih / 2);
+    }
+  }
+
+  function bucketTitle(b) {
+    const { from, to, zoom } = state.range;
+    if (zoom === 'life') return b.label;
+    if (zoom === 'year') return `${b.label} ${dateParts(from).y}`;
+    if (zoom === 'quarter') return `${b.label} — ${fmtDayMonth(to - DAY)}`;
+    if (zoom === 'month') return `${b.label} ${MONTHS[dateParts(from).m]}`;
+    if (zoom === 'week') return `${b.label} · ${fmtDayMonth(from)}`;
+    return `${b.label}:00 · ${fmtRu(from)}`;
+  }
+
+  function onCanvasMove(e) {
+    const g = state.geom;
+    if (!g) return;
+    const rect = el.bars.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const i = Math.floor((x - g.pad.l) / g.bw);
+    if (i < 0 || i >= state.buckets.length) {
+      onCanvasLeave();
+      return;
+    }
+    if (state.hover !== i) {
+      state.hover = i;
+      drawTimeline();
+    }
+    const s = state.stats[i];
+    const wrapRect = el.canvasWrap.getBoundingClientRect();
+    el.tooltip.innerHTML =
+      `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
+      `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
+      `сообщений ${s.messages}` +
+      (s.trip ? ` · <span style="color:#ff8a9a">${esc(s.trip)}</span>` : '');
+    el.tooltip.hidden = false;
+    const tw = el.tooltip.offsetWidth;
+    let left = e.clientX - wrapRect.left;
+    left = Math.max(tw / 2 + 4, Math.min(wrapRect.width - tw / 2 - 4, left));
+    el.tooltip.style.left = left + 'px';
+    el.tooltip.style.top = Math.max(24, e.clientY - wrapRect.top - 8) + 'px';
+  }
+
+  function onCanvasLeave() {
+    if (state.hover !== -1) {
+      state.hover = -1;
+      drawTimeline();
+    }
+    el.tooltip.hidden = true;
+  }
+
+  function onCanvasClick(e) {
+    const g = state.geom;
+    if (!g) return;
+    const rect = el.bars.getBoundingClientRect();
+    const i = Math.floor((e.clientX - rect.left - g.pad.l) / g.bw);
+    if (i >= 0 && i < state.buckets.length) selectBucket(i);
+  }
+
+  function selectBucket(i) {
+    const b = state.buckets[i];
+    if (!b) return;
+    const d = pickDateInBucket(b);
+    const next = { life: 'year', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
+    if (next === state.range.zoom) {
+      setSelected(d, { focus: true, open: true });
+    } else {
+      setZoom(next, d);
+      setSelected(d, { focus: true, open: true });
+    }
+  }
+
+  // ---------- mobile list ----------
+
+  function renderMobile() {
+    if (!state.buckets.length) {
+      el.mobileTimeline.innerHTML = '';
+      return;
+    }
+    const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
+    const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
+    const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
+    const sel = fmtD(state.selected);
+    const rows = state.buckets.map((b, i) => {
+      const s = state.stats[i];
+      const active = state.selected >= b.from && state.selected < b.to;
+      const label = state.range.zoom === 'life'
+        ? b.label
+        : state.range.zoom === 'year'
+          ? b.label
+          : state.range.zoom === 'quarter'
+            ? b.label
+            : state.range.zoom === 'month'
+              ? b.label
+              : b.label;
+      return `<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
+        <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
+        <div class="mt-bars">
+          <div class="mt-bar photos"><i style="width:${(s.photos / maxP) * 100}%"></i></div>
+          <div class="mt-bar spend"><i style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i></div>
+          <div class="mt-bar msg"><i style="width:${(s.messages / maxM) * 100}%"></i></div>
+        </div>
+        <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
+      </div>`;
+    });
+    el.mobileTimeline.innerHTML = rows.join('');
+    if (state.scrollMobile) {
+      const active = el.mobileTimeline.querySelector('.mt-row.selected');
+      if (active) active.scrollIntoView({ block: 'nearest' });
+      state.scrollMobile = false;
+    }
+  }
+
+  // ---------- selection / HUD / day ----------
+
+  function setSelected(ts, opts = {}) {
+    ts = clamp(ts);
+    const { from, to } = state.range;
+    if (ts < from || ts >= to) {
+      const span = to - from;
+      let nf = from;
+      while (ts < nf) nf -= span;
+      while (ts >= nf + span) nf += span;
+      state.range.from = nf;
+      state.range.to = nf + span;
+      rebuild(false);
+    }
+    state.selected = ts;
+    el.jumpDate.value = fmtD(ts);
+    drawTimeline();
+    renderMobile();
+    renderDay();
+    renderHUD();
+    updateChrome();
+    updateMap(false, !!opts.focus);
+    if (opts.open) el.dayPanel.classList.add('open');
+  }
+
+  function stepDay(dir) {
+    const ts = clamp(state.selected + dir * DAY);
+    setSelected(ts, { focus: true });
+    state.scrollMobile = true;
+    renderMobile();
+  }
+
+  function deviceFor(ts) {
+    let best = null;
+    for (const d of state.ds.devices || []) {
+      const a = parseD(d.from);
+      const b = parseD(d.to);
+      if (ts >= a && ts <= b && (!best || a >= parseD(best.from))) best = d;
+    }
+    return best;
+  }
+
+  function periodFor(ts) {
+    for (const p of state.ds.periods || []) {
+      if (ts >= parseD(p.from) && ts < parseD(p.to)) return p;
+    }
+    return null;
+  }
+
+  function dayFor(ts) {
+    return state.byDate.get(fmtD(ts)) || null;
+  }
+
+  function doingFor(day) {
+    if (!day) return 'нет данных';
+    if (day.trip_id) return 'в поездке' + (day.trip_title ? ' · ' + day.trip_title : '');
+    const k = day.place_kind;
+    if (k === 'home') return 'дома';
+    if (k === 'rent') return 'в аренде';
+    if (k === 'dacha') return 'на даче';
+    if (k === 'school') return 'в школе';
+    if (k === 'university') return 'в университете';
+    if (k === 'city') return 'в городе';
+    return 'нет данных';
+  }
+
+  function renderHUD() {
+    const day = dayFor(state.selected);
+    const dev = day && day.device ? { model: day.device } : deviceFor(state.selected);
+    el.phoneModel.textContent = dev ? dev.model : '—';
+    el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
+    el.hudDate.textContent = fmtRu(state.selected);
+    if (!day) {
+      el.hudPlace.textContent = 'Нет данных о месте';
+      el.hudDoing.textContent = 'нет данных';
+      return;
+    }
+    const parts = [];
+    if (day.place) parts.push(day.place);
+    if (day.city && day.city !== day.place) parts.push(day.city);
+    if (day.country) parts.push(day.country);
+    el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
+    el.hudDoing.textContent = doingFor(day);
+  }
+
+  function renderDay() {
+    const date = fmtD(state.selected);
+    const day = dayFor(state.selected);
+    const dev = day && day.device ? { model: day.device } : deviceFor(state.selected);
+    const period = periodFor(state.selected);
+
+    el.dayDate.textContent = fmtLong(state.selected);
+
+    const sub = [];
+    if (day) {
+      if (day.place) sub.push(day.place);
+      if (day.city && day.city !== day.place) sub.push(day.city);
+      if (day.country) sub.push(day.country);
+      if (day.trip_title) sub.push(day.trip_title);
+    }
+    el.daySub.textContent = sub.join(' · ') || 'Нет данных о месте';
+
+    const badges = [];
+    if (period) badges.push(`<span class="badge period">${esc(period.title)}</span>`);
+    if (day && day.trip_id) badges.push(`<span class="badge trip">поездка</span>`);
+    if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
+    if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
+    if (day && day.messages) badges.push(`<span class="badge">${day.messages} сообщений</span>`);
+    if (day && day.notes) badges.push(`<span class="badge">${day.notes} заметок</span>`);
+    if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
+    el.dayBadge.innerHTML = badges.join('');
+
+    const photos = (day && day.photos) || [];
+    const spend = day ? day.spend || 0 : 0;
+    el.stats.innerHTML = `
+      <div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>
+      <div class="stat"><div class="k">Траты</div><div class="v">${spend ? money(spend) : '—'}</div></div>
+      <div class="stat"><div class="k">Сообщения</div><div class="v">${day && day.messages ? day.messages : '—'}</div></div>
+      <div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`;
+
+    el.photos.innerHTML = '';
+    if (photos.length) {
+      for (const p of photos) {
+        const fig = document.createElement('figure');
+        fig.className = 'photo';
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.alt = `${date} ${p.t || ''}`.trim();
+        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=thumb`;
+        img.addEventListener('error', () => { fig.style.display = 'none'; });
+        const cap = document.createElement('figcaption');
+        cap.textContent = `${p.t || ''}${p.city ? ' · ' + p.city : ''}`;
+        fig.appendChild(img);
+        fig.appendChild(cap);
+        fig.addEventListener('click', () => openLightbox(p, day));
+        el.photos.appendChild(fig);
+      }
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = day && day.city ? 'За этот день фото не выбраны.' : 'Нет фото и данных о месте.';
+      el.photos.appendChild(empty);
+    }
+
+    const txs = (day && day.transactions) || [];
+    el.txBlock.style.display = '';
+    if (txs.length) {
+      el.txList.innerHTML = txs.map((t) => {
+        const neg = t.amount < 0;
+        const amt = neg ? '+' + money(-t.amount) : '−' + money(t.amount);
+        return `<div class="tx">
+          <div class="time">${esc(t.t || '')}</div>
+          <div class="what">${esc(t.payee || t.category || '—')}<small>${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>
+          <div class="amt${neg ? ' income' : ''}">${amt}</div>
+        </div>`;
+      }).join('');
+    } else {
+      const note = state.ds.meta && state.ds.meta.bank ? ` Банк: ${esc(state.ds.meta.bank.note || '')}.` : '';
+      el.txList.innerHTML = `<div class="tx-empty">Нет транзакций за день.${note}</div>`;
+    }
+
+    const prov = [];
+    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', bank: 'банковская выписка' };
+    for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
+    if (photos.length && !prov.includes('Immich')) prov.push('Immich');
+    if (dev) prov.push('устройство: ' + dev.model);
+    el.prov.innerHTML = '<span>Источник:</span> ' + (prov.length ? esc(prov.join(' · ')) : 'нет данных');
+  }
+
+  function openLightbox(photo, day) {
+    el.lightboxImg.src = `/api/photo/${encodeURIComponent(photo.id)}?size=preview`;
+    el.lightboxImg.alt = `${fmtD(state.selected)} ${photo.t || ''}`;
+    el.lightboxCap.textContent = [fmtRu(state.selected), photo.t, day && day.city ? day.city : ''].filter(Boolean).join(' · ');
+    el.lightbox.hidden = false;
+  }
+
+  function closeLightbox() {
+    el.lightbox.hidden = true;
+    el.lightboxImg.src = '';
+  }
+
+  // ---------- chrome ----------
+
+  function updateChrome() {
+    document.querySelectorAll('#zooms button').forEach((b) => {
+      b.classList.toggle('active', b.dataset.zoom === state.range.zoom);
+    });
+    const { from, to, zoom } = state.range;
+    let label = '';
+    if (zoom === 'life') {
+      label = `${dateParts(from).y} — ${dateParts(to - 1).y}`;
+    } else if (zoom === 'year') {
+      label = String(dateParts(from).y);
+    } else if (zoom === 'quarter') {
+      label = `${'I II III IV'.split(' ')[Math.floor(dateParts(from).m / 3)]} кв. ${dateParts(from).y}`;
+    } else if (zoom === 'month') {
+      label = `${MONTHS[dateParts(from).m]} ${dateParts(from).y}`;
+    } else if (zoom === 'week') {
+      label = `${fmtDayMonth(from)} — ${fmtDayMonth(to - DAY)}`;
+    } else {
+      label = fmtRu(from);
+    }
+    el.rangeLabel.textContent = label;
+  }
+
+  // ---------- map ----------
+
+  function emptyFC() {
+    return { type: 'FeatureCollection', features: [] };
+  }
+
+  function placesFC() {
+    return {
+      type: 'FeatureCollection',
+      features: (state.ds.places || []).map((p) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+        properties: { name: p.name, kind: p.kind },
+      })),
+    };
+  }
+
+  function initMap() {
+    if (!window.maplibregl) return;
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      center: [30.3, 55.0],
+      zoom: 2.6,
+      minZoom: 1,
+      maxZoom: 16,
+      attributionControl: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+    });
+    state.map = map;
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    map.on('error', (e) => {
+      if (e && e.error) console.warn('map error', e.error.message || e.error);
+    });
+    map.on('load', () => {
+      state.mapReady = true;
+      map.addSource('range', { type: 'geojson', data: emptyFC() });
+      map.addLayer({
+        id: 'range-dots',
+        type: 'circle',
+        source: 'range',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
+          'circle-color': ['case', ['get', 'trip'], '#ff5d73', '#6ea8fe'],
+          'circle-opacity': 0.72,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#0b0e14',
+        },
+      });
+      map.addSource('places', { type: 'geojson', data: placesFC() });
+      map.addLayer({
+        id: 'place-dots',
+        type: 'circle',
+        source: 'places',
+        paint: {
+          'circle-radius': 4,
+          'circle-color': '#f8fafc',
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#0b0e14',
+        },
+      });
+      map.addLayer({
+        id: 'place-labels',
+        type: 'symbol',
+        source: 'places',
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': ['Open Sans Regular'],
+          'text-size': 11,
+          'text-offset': [0, 1.1],
+          'text-anchor': 'top',
+          'text-allow-overlap': false,
+        },
+        paint: {
+          'text-color': '#c7d2e4',
+          'text-halo-color': '#0b0e14',
+          'text-halo-width': 1.4,
+        },
+      });
+      map.addSource('selected', { type: 'geojson', data: emptyFC() });
+      map.addLayer({
+        id: 'selected-halo',
+        type: 'circle',
+        source: 'selected',
+        paint: { 'circle-radius': 18, 'circle-color': '#ff5d73', 'circle-opacity': 0.12 },
+      });
+      map.addLayer({
+        id: 'selected-dot',
+        type: 'circle',
+        source: 'selected',
+        paint: {
+          'circle-radius': 6,
+          'circle-color': '#ff5d73',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+      map.on('click', 'range-dots', (e) => {
+        const f = e.features && e.features[0];
+        if (!f) return;
+        setSelected(parseD(f.properties.date), { focus: true, open: true });
+      });
+      map.on('mouseenter', 'range-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', 'range-dots', () => { map.getCanvas().style.cursor = ''; });
+      updateMap(true, false);
+    });
+  }
+
+  function updateMap(fit, focus) {
+    const map = state.map;
+    if (!map || !state.mapReady) return;
+    const { from, to } = state.range;
+    const features = [];
+    for (const d of state.days) {
+      if (typeof d.lat !== 'number' || typeof d.lon !== 'number') continue;
+      const t = parseD(d.date);
+      if (t < from || t >= to) continue;
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [d.lon, d.lat] },
+        properties: { date: d.date, trip: !!d.trip_id, photos: d.photo_count || 0 },
+      });
+      if (features.length >= 800) break;
+    }
+    const src = map.getSource('range');
+    if (src) src.setData({ type: 'FeatureCollection', features });
+
+    const day = dayFor(state.selected);
+    const sel = day && typeof day.lat === 'number' && typeof day.lon === 'number'
+      ? {
+          type: 'FeatureCollection',
+          features: [{
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [day.lon, day.lat] },
+            properties: { date: day.date },
+          }],
+        }
+      : emptyFC();
+    const ssrc = map.getSource('selected');
+    if (ssrc) ssrc.setData(sel);
+
+    if (fit) {
+      const pts = features.map((f) => f.geometry.coordinates);
+      if (day && typeof day.lon === 'number') pts.push([day.lon, day.lat]);
+      if (pts.length) {
+        if (pts.length === 1) {
+          map.flyTo({ center: pts[0], zoom: 9, duration: 500 });
+        } else {
+          let minLon = pts[0][0], maxLon = pts[0][0], minLat = pts[0][1], maxLat = pts[0][1];
+          for (const [lon, lat] of pts) {
+            minLon = Math.min(minLon, lon); maxLon = Math.max(maxLon, lon);
+            minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
+          }
+          map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
+            padding: { top: 120, bottom: 40, left: 50, right: 50 },
+            maxZoom: 9,
+            duration: 600,
+          });
+        }
+      }
+    }
+    if (focus && day && typeof day.lon === 'number') {
+      map.flyTo({ center: [day.lon, day.lat], zoom: 11, duration: 650 });
+    }
+  }
+
+  // ---------- wiring ----------
+
+  function wire() {
+    document.querySelectorAll('#zooms button').forEach((b) => {
+      b.addEventListener('click', () => setZoom(b.dataset.zoom, state.selected));
+    });
+    $('#prev').addEventListener('click', () => shiftRange(-1));
+    $('#next').addEventListener('click', () => shiftRange(1));
+
+    el.jumpDate.addEventListener('change', () => {
+      if (!el.jumpDate.value) return;
+      const ts = parseD(el.jumpDate.value);
+      if (!Number.isFinite(ts)) return;
+      setZoom('month', ts);
+      setSelected(ts, { focus: true, open: true });
+    });
+
+    $('#btnLogout').addEventListener('click', async () => {
+      try {
+        await fetch('/logout', { method: 'POST' });
+      } catch (_) { /* noop */ }
+      location.href = '/login';
+    });
+
+    $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
+    $('#lightboxClose').addEventListener('click', closeLightbox);
+    el.lightbox.addEventListener('click', (e) => {
+      if (e.target === el.lightbox) closeLightbox();
+    });
+
+    el.bars.addEventListener('mousemove', onCanvasMove);
+    el.bars.addEventListener('mouseleave', onCanvasLeave);
+    el.bars.addEventListener('click', onCanvasClick);
+
+    el.mobileTimeline.addEventListener('click', (e) => {
+      const row = e.target.closest('.mt-row');
+      if (!row) return;
+      selectBucket(Number(row.dataset.i));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
+      else if (e.key === 'Escape') { closeLightbox(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        drawTimeline();
+        if (state.map) state.map.resize();
+      }, 120);
+    });
+  }
+
+  function zoomStep(dir) {
+    const order = ['life', 'year', 'quarter', 'month', 'week', 'day'];
+    const i = order.indexOf(state.range.zoom);
+    const next = order[Math.max(0, Math.min(order.length - 1, i + dir))];
+    if (next !== state.range.zoom) setZoom(next, state.selected);
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+})();

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title>life — карта жизни</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="map"></div>
+
+  <header id="hud" aria-live="polite">
+    <div class="phone" id="phone" title="Телефон эпохи">
+      <div class="phone-screen"><span id="phoneModel">—</span></div>
+    </div>
+    <div class="when">
+      <div id="hudDate" class="hud-date">—</div>
+      <div id="hudPlace" class="hud-place">—</div>
+      <div id="hudDoing" class="hud-doing">—</div>
+    </div>
+  </header>
+
+  <div id="topbar">
+    <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
+    <div class="top-actions">
+      <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="btnLogout" class="ghost" type="button">Выйти</button>
+    </div>
+  </div>
+
+  <aside id="dayPanel" class="panel" aria-label="День">
+    <div class="panel-head">
+      <div>
+        <div id="dayDate" class="day-date">—</div>
+        <div id="daySub" class="day-sub">—</div>
+      </div>
+      <button id="dayClose" class="ghost only-mobile" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div id="dayBadge" class="badges"></div>
+    <div id="stats" class="stats"></div>
+    <div id="photos" class="photos"></div>
+    <div id="txBlock">
+      <h3>Траты</h3>
+      <div id="txList" class="tx-list"></div>
+    </div>
+    <div id="prov" class="prov"></div>
+  </aside>
+
+  <section id="timeline" aria-label="Таймлайн">
+    <div class="timeline-top">
+      <div class="zooms" id="zooms">
+        <button type="button" data-zoom="life">Жизнь</button>
+        <button type="button" data-zoom="year">Год</button>
+        <button type="button" data-zoom="quarter">Квартал</button>
+        <button type="button" data-zoom="month">Месяц</button>
+        <button type="button" data-zoom="week">Неделя</button>
+        <button type="button" data-zoom="day">День</button>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="dot photo"></i>фото</span>
+        <span><i class="dot spend"></i>траты</span>
+        <span><i class="dot msg"></i>сообщения</span>
+        <span><i class="dot trip"></i>поездка</span>
+      </div>
+      <div class="range-nav">
+        <button id="prev" class="ghost" type="button" aria-label="Назад">←</button>
+        <span id="rangeLabel">—</span>
+        <button id="next" class="ghost" type="button" aria-label="Вперёд">→</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="bars"></canvas>
+      <div id="tooltip" class="tooltip" hidden></div>
+    </div>
+    <div id="mobileTimeline" class="mobile-timeline"></div>
+  </section>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button id="lightboxClose" type="button" aria-label="Закрыть">×</button>
+    <img id="lightboxImg" alt="">
+    <div id="lightboxCap"></div>
+  </div>
+</div>
+<script src="/assets/vendor/maplibre-gl.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

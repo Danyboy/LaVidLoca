@@ -1,0 +1,147 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"time"
+)
+
+type Photo struct {
+	ID       string   `json:"id"`
+	T        string   `json:"t"`
+	W        int      `json:"w"`
+	H        int      `json:"h"`
+	Lat      *float64 `json:"lat"`
+	Lon      *float64 `json:"lon"`
+	City     string   `json:"city"`
+	Favorite bool     `json:"favorite"`
+	Video    bool     `json:"video"`
+}
+
+type Transaction struct {
+	T        string  `json:"t"`
+	Amount   float64 `json:"amount"`
+	Currency string  `json:"currency"`
+	Category string  `json:"category"`
+	Payee    string  `json:"payee"`
+	Comment  string  `json:"comment"`
+}
+
+type Day struct {
+	Date         string        `json:"date"`
+	PhotoCount   int           `json:"photo_count"`
+	VideoCount   int           `json:"video_count"`
+	Photos       []Photo       `json:"photos"`
+	City         string        `json:"city"`
+	Country      string        `json:"country"`
+	CountryKey   string        `json:"country_key"`
+	Place        string        `json:"place"`
+	PlaceKind    string        `json:"place_kind"`
+	PlaceID      string        `json:"place_id"`
+	Lat          *float64      `json:"lat"`
+	Lon          *float64      `json:"lon"`
+	Device       string        `json:"device"`
+	Spend        float64       `json:"spend"`
+	Income       float64       `json:"income"`
+	TxCount      int           `json:"tx_count"`
+	Transactions []Transaction `json:"transactions"`
+	Messages     int           `json:"messages"`
+	Notes        int           `json:"notes"`
+	Prov         []string      `json:"prov"`
+	TripID       string        `json:"trip_id,omitempty"`
+	TripTitle    string        `json:"trip_title,omitempty"`
+}
+
+type Place struct {
+	ID       string  `json:"id"`
+	Name     string  `json:"name"`
+	Kind     string  `json:"kind"`
+	Lat      float64 `json:"lat"`
+	Lon      float64 `json:"lon"`
+	RadiusM  float64 `json:"radius_m"`
+	City     string  `json:"city"`
+	Country  string  `json:"country"`
+}
+
+type Period struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+	Color string `json:"color"`
+}
+
+type Device struct {
+	Model string `json:"model"`
+	From  string `json:"from"`
+	To    string `json:"to"`
+	Kind  string `json:"kind"`
+}
+
+type Trip struct {
+	ID         string   `json:"id"`
+	Title      string   `json:"title"`
+	From       string   `json:"from"`
+	To         string   `json:"to"`
+	Countries  []string `json:"countries"`
+	Cities     []string `json:"cities"`
+	PhotoCount int      `json:"photo_count"`
+	Days       int      `json:"days"`
+}
+
+type BankMeta struct {
+	Files        int    `json:"files"`
+	Transactions int    `json:"transactions"`
+	From         string `json:"from"`
+	To           string `json:"to"`
+	Note         string `json:"note"`
+}
+
+type Meta struct {
+	Title       string    `json:"title"`
+	GeneratedAt string    `json:"generated_at"`
+	MinDate     string    `json:"min_date"`
+	MaxDate     string    `json:"max_date"`
+	PhotoTotal  int       `json:"photo_total"`
+	Days        int       `json:"days"`
+	Geocoded    int       `json:"geocoded_days"`
+	Bank        *BankMeta `json:"bank"`
+	Source      string    `json:"source"`
+}
+
+type Dataset struct {
+	Meta    Meta              `json:"meta"`
+	Periods []Period          `json:"periods"`
+	Devices []Device          `json:"devices"`
+	Places  []Place           `json:"places"`
+	Trips   []Trip            `json:"trips"`
+	Days    []Day             `json:"days"`
+	ByDate  map[string]*Day   `json:"-"`
+}
+
+func LoadDataset(path string) (*Dataset, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var ds Dataset
+	if err := json.Unmarshal(b, &ds); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	ds.ByDate = make(map[string]*Day, len(ds.Days))
+	for i := range ds.Days {
+		d := &ds.Days[i]
+		ds.ByDate[d.Date] = d
+		if _, err := time.Parse("2006-01-02", d.Date); err != nil {
+			return nil, fmt.Errorf("bad date %q in dataset", d.Date)
+		}
+	}
+	if ds.Meta.MinDate == "" {
+		ds.Meta.MinDate = "1991-01-01"
+	}
+	if ds.Meta.MaxDate == "" {
+		ds.Meta.MaxDate = time.Now().Format("2006-01-02")
+	}
+	return &ds, nil
+}
