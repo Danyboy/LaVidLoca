@@ -74,6 +74,18 @@ def main():
     base["devices"] = cfg.get("devices", base.get("devices", []))
 
     days = {d["date"]: d for d in base.get("days", [])}
+    birth = cfg.get("birth_date")
+    if birth and birth not in days:
+        days[birth] = {
+            "date": birth, "photo_count": 0, "video_count": 0, "photos": [],
+            "city": None, "country": None, "country_key": None,
+            "place": None, "place_kind": None, "place_id": None,
+            "place_method": None, "place_confidence": None,
+            "lat": None, "lon": None, "device": None,
+            "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+            "messages": 0, "notes": 0, "videos": 0, "books": 0,
+            "distance_km": 0.0, "workout_count": 0, "prov": ["birth"],
+        }
     notes_by_day = defaultdict(list)
     for n in notes.get("notes", []):
         notes_by_day[n["date"]].append(n)

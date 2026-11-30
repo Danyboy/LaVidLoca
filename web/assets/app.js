@@ -23,7 +23,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const EN_TEXT = {
-    'Жизнь': 'Life', 'жизнь': 'life', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
+    'Жизнь': 'Life', 'жизнь': 'life', 'Рождение': 'Birth', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
     'Квартал': 'Quarter', 'Месяц': 'Month', 'Неделя': 'Week', 'День': 'Day',
     'таймлайн': 'timeline', 'дома': 'home', 'поездка': 'trip', 'другое': 'other',
     'Дом': 'Home', 'Другое': 'Other', 'Фото': 'Photos', 'Траты': 'Spending',
@@ -1290,6 +1290,7 @@
     const badges = [];
     for (const p of periods) badges.push(`<span class="badge period">${esc(p.title)}</span>`);
     if (day && day.trip_id) badges.push(`<span class="badge trip">поездка</span>`);
+    if (day && (day.prov || []).includes('birth')) badges.push(`<span class="badge">Рождение</span>`);
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
@@ -1427,7 +1428,7 @@
     }
 
     const prov = [];
-    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
+    const map = { birth: 'Рождение', gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push('устройство: ' + dev.model);
