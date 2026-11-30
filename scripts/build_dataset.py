@@ -322,6 +322,8 @@ def main():
     spb = next((p for p in (base.get("places") or []) if p.get("id") == "spb_city"), None)
     real_place_methods = {"gps", "exif", "album", "manual", "note_gps", "place"}
     for d in days.values():
+        if "birth" in (d.get("prov") or []):
+            continue
         if d["date"] >= "2013-01-01":
             continue
         method = d.get("place_method")
