@@ -453,6 +453,17 @@ button { cursor: pointer; }
     border-radius: 8px;
     cursor: pointer;
   }
+  .mt-period-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 6px 4px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--faint);
+  }
+  .mt-period-head i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
   .mt-row:hover, .mt-row.selected { background: rgba(110, 168, 254, 0.08); }
   .mt-label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mt-row.selected .mt-label { color: var(--text); }

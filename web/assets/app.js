@@ -564,14 +564,20 @@
     const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
-    const sel = fmtD(state.selected);
-    const rows = state.buckets.map((b, i) => {
+    const rows = [];
+    let lastPeriod = '';
+    state.buckets.forEach((b, i) => {
       const s = state.stats[i];
       const active = state.selected >= b.from && state.selected < b.to;
+      const p = periodFor(b.from);
+      if (p && p.id !== lastPeriod) {
+        lastPeriod = p.id;
+        rows.push(`<div class="mt-period-head"><i style="background:${esc(p.color)}"></i>${esc(p.title)}</div>`);
+      }
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
         : b.label;
-      return `<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
+      rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-bars">
           <div class="mt-bar photos"><i style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i></div>
@@ -579,7 +585,7 @@
           <div class="mt-bar msg"><i style="width:${(s.messages / maxM) * 100}%"></i></div>
         </div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
-      </div>`;
+      </div>`);
     });
     el.mobileTimeline.innerHTML = rows.join('');
     if (state.scrollMobile) {
