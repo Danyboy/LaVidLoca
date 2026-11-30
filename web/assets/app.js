@@ -761,13 +761,13 @@
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-burger">
-          <i class="photos" style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i>
-          <i class="spend" style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i>
-          <i class="msg" style="width:${(s.messages / maxM) * 100}%"></i>
-          <i class="telegram" style="width:${(s.telegram / maxT) * 100}%"></i>
-          <i class="notes" style="width:${(s.notes / maxN) * 100}%"></i>
-          <i class="posts" style="width:${(s.posts / maxPs) * 100}%"></i>
-          <i class="youtube" style="width:${(s.videos / maxV) * 100}%"></i>
+          <i class="mt-photos" style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i>
+          <i class="mt-spend" style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i>
+          <i class="mt-msg" style="width:${(s.messages / maxM) * 100}%"></i>
+          <i class="mt-telegram" style="width:${(s.telegram / maxT) * 100}%"></i>
+          <i class="mt-notes" style="width:${(s.notes / maxN) * 100}%"></i>
+          <i class="mt-posts" style="width:${(s.posts / maxPs) * 100}%"></i>
+          <i class="mt-youtube" style="width:${(s.videos / maxV) * 100}%"></i>
         </div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
