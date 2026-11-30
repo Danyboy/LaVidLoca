@@ -134,8 +134,8 @@ def subsonic(url: str, user: str, password: str, method: str, **params) -> dict:
     return resp
 
 
-def pick_song(songs: list[dict], artist: str, title: str) -> dict | None:
-    nt, na = norm(title), norm(artist)
+def pick_song(songs: list[dict], artist: str, title: str, album: str = "") -> dict | None:
+    nt, na, nal = norm(title), norm(artist), norm(album)
     best = None
     best_score = -99
     for s in songs:
@@ -153,14 +153,16 @@ def pick_song(songs: list[dict], artist: str, title: str) -> dict | None:
                 score += 5
             else:
                 score -= 3
+        if nal and norm(s.get("album", "")) == nal:
+            score += 4
         if score > best_score:
             best_score = score
             best = s
     return best if best_score >= 8 else None
 
 
-def resolve_track(url: str, user: str, password: str, artist: str, title: str, cache: dict) -> dict | None:
-    key = (norm(artist), norm(title))
+def resolve_track(url: str, user: str, password: str, artist: str, title: str, cache: dict, album: str = "") -> dict | None:
+    key = (norm(artist), norm(title), norm(album))
     if key in cache:
         return cache[key]
     words = [w for w in re.split(r"[^\wА-Яа-яЁё-]+", title) if len(w) >= 4]
@@ -184,7 +186,7 @@ def resolve_track(url: str, user: str, password: str, artist: str, title: str, c
             print(f"  ! search failed {artist} — {title}: {e}")
             continue
         songs = (resp.get("searchResult3") or {}).get("song", [])
-        found = pick_song(songs, artist, title)
+        found = pick_song(songs, artist, title, album)
         if found:
             break
     cache[key] = found
@@ -222,11 +224,12 @@ def main() -> None:
         tracks = ev.get("tracks") or []
         # Playlists can contain hundreds of tracks. They are matched to
         # Navidrome on demand in the browser, one click at a time.
-        ev_resolve = resolve and ev.get("kind") != "playlist"
+        ev_resolve = resolve
         for t in tracks:
             if ev_resolve:
                 found = resolve_track(args.navidrome_url, args.user, args.password,
-                                      t.get("artist", ""), t.get("title", ""), cache)
+                                      t.get("artist", ""), t.get("title", ""), cache,
+                                      t.get("album") or ev.get("album") or "")
                 if found:
                     t["id"] = found.get("id") or ""
                     t["album"] = found.get("album") or t.get("album", "")

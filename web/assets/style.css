@@ -1371,3 +1371,4 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .music-event { padding: 8px; }
   .music-cover { width: 38px; height: 38px; }
 }
+.music-track.unavailable, .music-row.unavailable { opacity: 0.42; }

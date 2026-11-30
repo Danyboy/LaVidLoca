@@ -1507,7 +1507,7 @@
   }
 
   function unlockMusicAudio() {
-    if (state.music.unlocked) return;
+    if (state.music.unlocked || state.music.current) return;
     state.music.unlocked = true;
     const a = el.musicAudio;
     try {
@@ -1744,7 +1744,12 @@
       const b = e.target.closest('.music-row');
       if (!b) return;
       const item = state.music.libraryResults[+b.dataset.mi];
-      if (item) playMusicTrack(item, state.music.libraryResults);
+      if (!item) return;
+      b.classList.add('loading');
+      playMusicTrack(item, state.music.libraryResults).finally(() => {
+        b.classList.remove('loading');
+        if (!item.id) b.classList.add('unavailable');
+      });
     });
     if (el.dayMusicList) {
       el.dayMusicList.addEventListener('click', (e) => {
@@ -1754,7 +1759,14 @@
         const tr = ev && ev.tracks && ev.tracks[+b.dataset.mt];
         if (!tr) return;
         b.classList.add('loading');
-        playMusicTrack(tr, ev.tracks).finally(() => b.classList.remove('loading'));
+        playMusicTrack(tr, ev.tracks).finally(() => {
+          b.classList.remove('loading');
+          if (!tr.id) {
+            b.classList.add('unavailable');
+            const glyph = b.querySelector('.music-track-play');
+            if (glyph) glyph.textContent = '—';
+          }
+        });
       });
     }
     el.musicPlay.addEventListener('click', toggleMusic);
