@@ -105,6 +105,19 @@
     jumpDate: $('#jumpDate'),
     playBtn: $('#playBtn'),
     copyLink: $('#copyLink'),
+    libraryBtn: $('#libraryBtn'),
+    libraryModal: $('#libraryModal'),
+    librarySearch: $('#librarySearch'),
+    libraryStats: $('#libraryStats'),
+    libraryGrid: $('#libraryGrid'),
+    bookForm: $('#bookForm'),
+    bookTitle: $('#bookTitle'),
+    bookAuthor: $('#bookAuthor'),
+    bookDate: $('#bookDate'),
+    bookStatus: $('#bookStatus'),
+    bookNote: $('#bookNote'),
+    dayBooksBlock: $('#dayBooksBlock'),
+    dayBooksList: $('#dayBooksList'),
     scrub: $('#scrub'),
     scrubPreview: $('#scrubPreview'),
     scrubPhotos: $('#scrubPhotos'),
@@ -469,6 +482,7 @@
     let notes = 0;
     let posts = 0;
     let videos = 0;
+    let books = 0;
     let tx = 0;
     let picks = 0;
     let dayCount = 0;
@@ -487,6 +501,7 @@
       notes += d.notes || 0;
       posts += d.posts || 0;
       videos += d.videos || 0;
+      books += d.books || 0;
       tx += d.tx_count || 0;
       picks += d.photos ? d.photos.length : 0;
       if (d.trip_id) trip = d.trip_title || 'поездка';
@@ -497,7 +512,7 @@
         rep = t;
       }
     }
-    return { photos, spend, messages, telegram, notes, posts, videos, tx, picks, dayCount, trip, cities: [...cities], rep };
+    return { photos, spend, messages, telegram, notes, posts, videos, books, tx, picks, dayCount, trip, cities: [...cities], rep };
   }
 
   function rebuild(fitMap) {
@@ -584,6 +599,7 @@
     const maxT = Math.max(1, ...state.stats.map((s) => s.telegram));
     const maxPs = Math.max(1, ...state.stats.map((s) => s.posts));
     const maxV = Math.max(1, ...state.stats.map((s) => s.videos));
+    const maxB = Math.max(1, ...state.stats.map((s) => s.books));
     const metrics = [
       { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
       { key: 'spend', color: '#f5a524', max: maxS, log: true },
@@ -592,6 +608,7 @@
       { key: 'notes', color: '#a78bfa', max: maxN, log: false },
       { key: 'posts', color: '#f472b6', max: maxPs, log: false },
       { key: 'videos', color: '#ef4444', max: maxV, log: false },
+      { key: 'books', color: '#fbbf24', max: maxB, log: false },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 22));
@@ -683,7 +700,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.telegram + s.notes + s.posts + s.videos, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.telegram + s.notes + s.posts + s.videos + s.books, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -789,6 +806,7 @@
     const maxT = Math.max(1, ...state.mobileRows.map((r) => r.s.telegram));
     const maxPs = Math.max(1, ...state.mobileRows.map((r) => r.s.posts));
     const maxV = Math.max(1, ...state.mobileRows.map((r) => r.s.videos));
+    const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
     const rows = [];
     let lastPeriod = '';
     state.mobileRows.forEach((row, i) => {
@@ -812,12 +830,13 @@
         ['notes', s.notes / maxN],
         ['posts', s.posts / maxPs],
         ['youtube', s.videos / maxV],
+        ['books', s.books / maxB],
       ];
       const vsum = vals.reduce((a, x) => a + x[1], 0);
       const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
         `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
       const tip = `фото ${s.photos} · VK ${s.messages} · telegram ${s.telegram}` +
-        ` · заметки ${s.notes} · посты ${s.posts} · youtube ${s.videos}`;
+        ` · заметки ${s.notes} · посты ${s.posts} · youtube ${s.videos} · книги ${s.books}`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
@@ -1066,6 +1085,7 @@
     if (day && day.videos) badges.push(`<span class="badge">${day.videos} YouTube</span>`);
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
+    if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
 
@@ -1101,6 +1121,11 @@
       empty.textContent = day && (day.city || day.notes) ? 'Нет фото за этот день.' : 'Нет фото и данных о месте.';
       el.photos.appendChild(empty);
     }
+
+    const dayBooks = (day && day.book_items) || [];
+    el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
+    el.dayBooksList.innerHTML = dayBooks.map((b) =>
+      `<button type="button" class="book-mini">${esc(b.title || 'Книга')}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
 
     const noteItems = (day && day.note_items) || [];
     el.notesBlock.style.display = '';
@@ -1522,6 +1547,115 @@
     renderHUD();
   }
 
+  // ---------- library ----------
+
+  function bookStatusLabel(s) {
+    return { read: 'прочитано', reading: 'читаю', want: 'хочу прочитать' }[s] || 'книга';
+  }
+
+  function latestBookDate(b) {
+    const dates = (b.dates || []).slice().sort();
+    return dates.length ? dates[dates.length - 1] : '';
+  }
+
+  function renderLibrary() {
+    if (!el.libraryGrid) return;
+    const all = (state.ds && state.ds.books) || [];
+    const q = (el.librarySearch.value || '').trim().toLowerCase();
+    const books = all.filter((b) => !q ||
+      (b.title || '').toLowerCase().includes(q) ||
+      (b.author || '').toLowerCase().includes(q))
+      .slice().sort((a, b) => (latestBookDate(b) || '9999').localeCompare(latestBookDate(a) || '9999'));
+    el.libraryStats.textContent = `${books.length} из ${all.length}`;
+    if (!books.length) {
+      el.libraryGrid.innerHTML = '<div class="search-empty">Книг пока нет — добавь первую.</div>';
+      return;
+    }
+    el.libraryGrid.innerHTML = books.map((b) => {
+      const dates = (b.dates || []).slice().sort();
+      const cover = b.cover
+        ? `<img src="/api/photo/${encodeURIComponent(b.cover)}?size=thumbnail" alt="" loading="lazy">`
+        : esc((b.title || '?').slice(0, 1).toUpperCase());
+      return `<div class="book-card" data-book="${esc(b.id)}">` +
+        `<div class="book-cover">${cover}</div>` +
+        `<div class="book-body"><div class="book-title">${esc(b.title || 'Без названия')}</div>` +
+        `<div class="book-author">${esc(b.author || 'автор неизвестен')}</div>` +
+        `<div class="book-dates">${dates.length ? dates.map((d) =>
+          `<button type="button" class="book-date" data-book="${esc(b.id)}" data-date="${esc(d)}">${esc(fmtD(parseD(d)))}</button>`).join('')
+          : '<span class="book-date">без даты</span>'}</div>` +
+        `<div class="book-status">${esc(bookStatusLabel(b.status))}</div></div></div>`;
+    }).join('');
+  }
+
+  function openLibrary() {
+    if (story.active) stopStory();
+    el.libraryModal.hidden = false;
+    el.bookForm.hidden = true;
+    renderLibrary();
+    syncURL();
+  }
+
+  function closeLibrary() {
+    el.libraryModal.hidden = true;
+    syncURL();
+  }
+
+  function openBook(id, date) {
+    const b = ((state.ds && state.ds.books) || []).find((x) => x.id === id);
+    if (!b) return;
+    const d = date || latestBookDate(b);
+    if (!d) {
+      showToast('У книги нет даты — можно добавить дату в библиотеке');
+      return;
+    }
+    closeLibrary();
+    setZoom('month', parseD(d));
+    setSelected(parseD(d), { open: true, focus: true });
+  }
+
+  async function addBook(e) {
+    e.preventDefault();
+    const title = el.bookTitle.value.trim();
+    if (!title) return;
+    const date = el.bookDate.value || '';
+    const day = date ? state.byDate.get(date) : null;
+    const cover = day && day.photos && day.photos[0] ? day.photos[0].id : '';
+    const body = {
+      title,
+      author: el.bookAuthor.value.trim(),
+      date,
+      status: el.bookStatus.value,
+      note: el.bookNote.value.trim(),
+      cover,
+    };
+    try {
+      const res = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const book = await res.json();
+      if (!state.ds.books) state.ds.books = [];
+      state.ds.books.push(book);
+      for (const d of book.dates || []) {
+        const x = state.byDate.get(d);
+        if (x) {
+          x.books = (x.books || 0) + 1;
+          if (!x.book_items) x.book_items = [];
+          x.book_items.push({ id: book.id, title: book.title, author: book.author });
+        }
+      }
+      rebuild(false);
+      el.bookForm.reset();
+      el.bookForm.hidden = true;
+      renderLibrary();
+      showToast('Книга добавлена');
+    } catch (err) {
+      showToast('Не удалось добавить книгу');
+    }
+  }
+
   // ---------- story / play mode ----------
 
   const story = {
@@ -1536,7 +1670,7 @@
       (day.message_items && day.message_items.length) || day.messages || day.telegram ||
       (day.note_items && day.note_items.length) || day.notes ||
       (day.transactions && day.transactions.length) || (day.post_items && day.post_items.length) ||
-      (day.video_items && day.video_items.length));
+      (day.video_items && day.video_items.length) || day.books);
   }
 
   function storyQueue(start) {
@@ -1895,8 +2029,9 @@
           a.notes += s.notes || 0;
           a.posts += s.posts || 0;
           a.videos += s.videos || 0;
+          a.books += s.books || 0;
           return a;
-        }, { photos: 0, spend: 0, messages: 0, notes: 0, posts: 0, videos: 0 });
+        }, { photos: 0, spend: 0, messages: 0, notes: 0, posts: 0, videos: 0, books: 0 });
         const nf = new Intl.NumberFormat('ru-RU');
         const bits = [];
         if (zoom === 'year') bits.push('<b>12 месяцев</b>');
@@ -1915,6 +2050,7 @@
         if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);
         if (sum.posts) bits.push(`<span><b>${nf.format(sum.posts)}</b> ${plural(sum.posts, 'пост', 'поста', 'постов')}</span>`);
         if (sum.videos) bits.push(`<span><b>${nf.format(sum.videos)}</b> youtube</span>`);
+        if (sum.books) bits.push(`<span><b>${nf.format(sum.books)}</b> ${plural(sum.books, 'книга', 'книги', 'книг')}</span>`);
         el.periodSummary.innerHTML = bits.join('');
       }
     }
@@ -1941,6 +2077,7 @@
     }
     if (state.activePlace) p.set('place', state.activePlace);
     if (story.active) p.set('play', '1');
+    if (el.libraryModal && !el.libraryModal.hidden) p.set('library', '1');
     const qs = p.toString();
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (_) { /* noop */ }
   }
@@ -1999,6 +2136,7 @@
     const place = p.get('place') || '';
     if (place) selectPlace(place, { date });
     if (p.get('play') === '1') startStory();
+    if (p.get('library') === '1') openLibrary();
     syncURL(true);
   }
 
@@ -2340,6 +2478,26 @@
       else startStory();
     });
     el.copyLink.addEventListener('click', copyCurrentLink);
+    el.libraryBtn.addEventListener('click', openLibrary);
+    $('#libraryClose').addEventListener('click', closeLibrary);
+    el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
+    $('#libraryAdd').addEventListener('click', () => {
+      el.bookForm.hidden = !el.bookForm.hidden;
+      if (!el.bookForm.hidden) el.bookTitle.focus();
+    });
+    $('#bookCancel').addEventListener('click', () => { el.bookForm.hidden = true; });
+    el.bookForm.addEventListener('submit', addBook);
+    el.librarySearch.addEventListener('input', renderLibrary);
+    el.libraryGrid.addEventListener('click', (e) => {
+      const d = e.target.closest('.book-date[data-date]');
+      if (d) { e.stopPropagation(); openBook(d.dataset.book, d.dataset.date); return; }
+      const card = e.target.closest('.book-card');
+      if (card) openBook(card.dataset.book);
+    });
+    el.dayBooksList.addEventListener('click', (e) => {
+      const b = e.target.closest('.book-mini');
+      if (b) { openLibrary(); }
+    });
     $('#storyClose').addEventListener('click', stopStory);
     $('#storyToggle').addEventListener('click', toggleStory);
     $('#storyPrev').addEventListener('click', storyPrev);

@@ -79,6 +79,20 @@ CREATE TABLE IF NOT EXISTS life_messages (
     source    text
 );
 
+CREATE TABLE IF NOT EXISTS life_books (
+    id        text PRIMARY KEY,
+    title     text NOT NULL,
+    author    text,
+    status    text,
+    source    text,
+    note      text,
+    cover     text,
+    dates     text[] NOT NULL DEFAULT '{}',
+    created   timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS life_books_dates_idx ON life_books USING GIN(dates);
+
 CREATE TABLE IF NOT EXISTS life_videos (
     id        text PRIMARY KEY,
     day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,

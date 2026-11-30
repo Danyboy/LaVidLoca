@@ -104,6 +104,24 @@ type Person struct {
 	PhotoItems []PersonPhoto    `json:"photo_items,omitempty"`
 }
 
+type BookRef struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Author string `json:"author,omitempty"`
+}
+
+type Book struct {
+	ID      string   `json:"id"`
+	Title   string   `json:"title"`
+	Author  string   `json:"author,omitempty"`
+	Status  string   `json:"status,omitempty"`
+	Source  string   `json:"source,omitempty"`
+	Note    string   `json:"note,omitempty"`
+	Cover   string   `json:"cover,omitempty"`
+	Dates   []string `json:"dates,omitempty"`
+	Created string   `json:"created,omitempty"`
+}
+
 type Transaction struct {
 	T         string  `json:"t"`
 	Amount    float64 `json:"amount"`
@@ -144,6 +162,8 @@ type Day struct {
 	PostItems    []Post         `json:"post_items,omitempty"`
 	Videos       int            `json:"videos"`
 	VideoItems   []Video        `json:"video_items,omitempty"`
+	Books        int            `json:"books"`
+	BookItems    []BookRef      `json:"book_items,omitempty"`
 	Balance      *float64       `json:"balance"`
 	BalanceKind  string         `json:"balance_kind"`
 	BalanceAsOf  string         `json:"balance_asof"`
@@ -212,6 +232,7 @@ type Meta struct {
 	TelegramTotal int       `json:"telegram_total"`
 	PostsTotal    int       `json:"posts_total"`
 	VideosTotal   int       `json:"videos_total"`
+	BooksTotal    int       `json:"books_total"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
 }
@@ -223,6 +244,7 @@ type Dataset struct {
 	Places  []Place         `json:"places"`
 	Trips   []Trip          `json:"trips"`
 	People  []Person        `json:"people"`
+	Books   []Book          `json:"books"`
 	Days    []Day           `json:"days"`
 	ByDate  map[string]*Day `json:"-"`
 }

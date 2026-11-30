@@ -120,6 +120,27 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	urows.Close()
 
+	type savedBook struct {
+		ID, Title, Author, Status, Note, Cover string
+		Dates                                  []string
+	}
+	savedBooks := []savedBook{}
+	brows, err := tx.Query(ctx, `
+		SELECT id, title, coalesce(author,''), coalesce(status,''), coalesce(note,''), coalesce(cover,''), dates
+		FROM life_books WHERE source='user'`)
+	if err != nil {
+		return nil, err
+	}
+	for brows.Next() {
+		var b savedBook
+		if err := brows.Scan(&b.ID, &b.Title, &b.Author, &b.Status, &b.Note, &b.Cover, &b.Dates); err != nil {
+			brows.Close()
+			return nil, err
+		}
+		savedBooks = append(savedBooks, b)
+	}
+	brows.Close()
+
 	type savedPlace struct {
 		Day, Place, Kind, ID, City, Country, Key string
 		Lat, Lon                                 *float64
@@ -143,7 +164,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	prows0.Close()
 
-	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_videos, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
+	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_videos, life_books, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
 	}
 
@@ -287,6 +308,31 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		return nil, err
 	}
 
+	bookRows := make([][]any, 0, len(ds.Books))
+	for _, b := range ds.Books {
+		dates := b.Dates
+		if dates == nil {
+			dates = []string{}
+		}
+		bookRows = append(bookRows, []any{
+			b.ID, b.Title, b.Author, b.Status, b.Source, b.Note, b.Cover, dates, noteTime(b.Created),
+		})
+	}
+	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_books"}, []string{
+		"id", "title", "author", "status", "source", "note", "cover", "dates", "created",
+	}, pgx.CopyFromRows(bookRows)); err != nil {
+		return nil, err
+	}
+	// Preserve books added in the UI.
+	for _, b := range savedBooks {
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO life_books (id, title, author, status, source, note, cover, dates)
+			VALUES ($1,$2,$3,$4,'user',$5,$6,$7)`,
+			b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, b.Dates); err != nil {
+			return nil, err
+		}
+	}
+
 	// Re-apply notes created in the UI, which are not part of the JSON import.
 	for _, sn := range saved {
 		if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, sn.Day); err != nil {
@@ -324,7 +370,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	return map[string]int{
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
 		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
-		"people": len(ds.People),
+		"people": len(ds.People), "books": len(bookRows) + len(savedBooks),
 	}, nil
 }
 
@@ -355,6 +401,26 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	if err := json.Unmarshal(peopleJSON, &ds.People); err != nil {
 		return nil, err
 	}
+	bookRows, err := s.pool.Query(ctx, `
+		SELECT id, title, coalesce(author,''), coalesce(status,''), coalesce(source,''),
+		       coalesce(note,''), coalesce(cover,''), dates,
+		       to_char(created,'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+		FROM life_books ORDER BY created, title`)
+	if err != nil {
+		return nil, err
+	}
+	for bookRows.Next() {
+		var b Book
+		if err := bookRows.Scan(&b.ID, &b.Title, &b.Author, &b.Status, &b.Source, &b.Note, &b.Cover, &b.Dates, &b.Created); err != nil {
+			bookRows.Close()
+			return nil, err
+		}
+		ds.Books = append(ds.Books, b)
+	}
+	if err := bookRows.Err(); err != nil {
+		return nil, err
+	}
+	bookRows.Close()
 
 	rows, err := s.pool.Query(ctx, `
 		SELECT to_char("date",'YYYY-MM-DD'), photo_count, video_count,
@@ -553,12 +619,32 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	vrows.Close()
 
+	for _, b := range ds.Books {
+		for _, day := range b.Dates {
+			if d := byDate[day]; d != nil {
+				d.Books++
+				d.BookItems = append(d.BookItems, BookRef{ID: b.ID, Title: b.Title, Author: b.Author})
+			}
+		}
+	}
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
 	return &ds, nil
 }
 
 // SaveNote inserts or updates a user-created note and keeps the day counter in sync.
+func (s *Store) SaveBook(ctx context.Context, b Book) error {
+	dates := b.Dates
+	if dates == nil {
+		dates = []string{}
+	}
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO life_books (id, title, author, status, source, note, cover, dates)
+		VALUES ($1,$2,$3,$4,'user',$5,$6,$7)`,
+		b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, dates)
+	return err
+}
+
 func (s *Store) SaveNote(ctx context.Context, n Note) error {
 	day := n.Created
 	if len(day) >= 10 {

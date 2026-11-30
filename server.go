@@ -115,6 +115,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/notes", s.requireAuth(http.HandlerFunc(s.handleNoteCreate)))
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
+	mux.Handle("POST /api/books", s.requireAuth(http.HandlerFunc(s.handleBookCreate)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
@@ -309,6 +310,86 @@ func (s *Server) noteFromRequest(r *http.Request, id string) (Note, error) {
 		Tags:    tags,
 		Source:  "user",
 	}, nil
+}
+
+type bookRequest struct {
+	Title  string   `json:"title"`
+	Author string   `json:"author"`
+	Status string   `json:"status"`
+	Note   string   `json:"note"`
+	Cover  string   `json:"cover"`
+	Date   string   `json:"date"`
+	Dates  []string `json:"dates"`
+}
+
+func (s *Server) handleBookCreate(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
+		return
+	}
+	var req bookRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad json"})
+		return
+	}
+	title := strings.TrimSpace(req.Title)
+	if title == "" || len([]rune(title)) > 300 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "title is required"})
+		return
+	}
+	dates := []string{}
+	seen := map[string]bool{}
+	for _, d := range append(req.Dates, req.Date) {
+		d = strings.TrimSpace(d)
+		if !dateRe.MatchString(d) || seen[d] {
+			continue
+		}
+		seen[d] = true
+		dates = append(dates, d)
+	}
+	sort.Strings(dates)
+	status := strings.TrimSpace(req.Status)
+	if status == "" {
+		status = "read"
+	}
+	b := Book{
+		ID: "bk_" + randHex(8), Title: title, Author: strings.TrimSpace(req.Author),
+		Status: status, Source: "user", Note: strings.TrimSpace(req.Note), Cover: strings.TrimSpace(req.Cover),
+		Dates: dates, Created: time.Now().UTC().Format(time.RFC3339),
+	}
+	if err := s.store.SaveBook(r.Context(), b); err != nil {
+		s.log.Error("save book failed", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save failed"})
+		return
+	}
+	s.attachBook(b)
+	writeJSON(w, http.StatusOK, b)
+}
+
+func (s *Server) attachBook(b Book) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	s.ds.Books = append(s.ds.Books, b)
+	s.ds.Meta.BooksTotal++
+	for _, date := range b.Dates {
+		d := s.ds.ByDate[date]
+		if d == nil {
+			d = &Day{Date: date, Photos: []Photo{}, Transactions: []Transaction{}, NoteItems: []Note{}}
+			s.ds.Days = append(s.ds.Days, *d)
+			sort.Slice(s.ds.Days, func(i, j int) bool { return s.ds.Days[i].Date < s.ds.Days[j].Date })
+			s.ds.Meta.Days = len(s.ds.Days)
+			s.ds.ByDate = make(map[string]*Day, len(s.ds.Days))
+			for i := range s.ds.Days {
+				s.ds.ByDate[s.ds.Days[i].Date] = &s.ds.Days[i]
+			}
+			d = s.ds.ByDate[date]
+		}
+		d.BookItems = append(d.BookItems, BookRef{ID: b.ID, Title: b.Title, Author: b.Author})
+		d.Books = len(d.BookItems)
+		if !contains(d.Prov, "books") {
+			d.Prov = append(d.Prov, "books")
+		}
+	}
 }
 
 func (s *Server) handleNoteCreate(w http.ResponseWriter, r *http.Request) {

@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--youtube", default="data/youtube.json")
     ap.add_argument("--site", default="data/site_posts.json")
     ap.add_argument("--people", default="data/people.json")
+    ap.add_argument("--books", default="data/books.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -62,6 +63,7 @@ def main():
     youtube = load(args.youtube) if args.youtube and os.path.exists(args.youtube) else {"videos": [], "meta": {}}
     site = load(args.site) if args.site and os.path.exists(args.site) else {"posts": [], "meta": {}}
     people = load(args.people) if args.people and os.path.exists(args.people) else {"people": [], "meta": {}}
+    books = load(args.books) if args.books and os.path.exists(args.books) else {"books": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -337,6 +339,31 @@ def main():
         if counts:
             d["thread_counts"] = dict(counts)
 
+    # Books: attach reading dates to days and keep the library record.
+    books_by_day = defaultdict(list)
+    for b in books.get("books", []):
+        for ds in sorted(set(b.get("dates") or [])):
+            if len(ds) == 10:
+                books_by_day[ds].append(b)
+    for ds, bs in books_by_day.items():
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "videos": 0, "books": 0, "prov": ["books"],
+            }
+        d = days[ds]
+        d["books"] = len(bs)
+        d["book_items"] = [{"id": b["id"], "title": b.get("title") or "",
+                            "author": b.get("author") or ""} for b in bs]
+        if "books" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("books")
+    base["books"] = books.get("books", [])
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -382,6 +409,8 @@ def main():
     meta["posts_source"] = posts.get("meta", {}).get("source")
     meta["people_total"] = len(base["people"])
     meta["people_source"] = people.get("meta", {}).get("source")
+    meta["books_total"] = len(base.get("books") or [])
+    meta["books_source"] = books.get("meta", {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

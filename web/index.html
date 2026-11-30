@@ -11,11 +11,29 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=17">
+  <link rel="stylesheet" href="/assets/style.css?v=18">
 </head>
 <body>
 <div id="app">
-  <div id="map"></div>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div id="mapActions" class="map-actions">
+      <button id="playBtn" class="round-action" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
+      <button id="libraryBtn" class="round-action" type="button" title="Библиотека" aria-label="Библиотека">▤</button>
+      <button id="copyLink" class="round-action" type="button" title="Скопировать ссылку" aria-label="Скопировать ссылку">⛓</button>
+    </div>
+    <div id="scrub" class="scrub" hidden>
+      <div id="scrubPreview" class="scrub-preview" hidden>
+        <div id="scrubPhotos" class="scrub-photos"></div>
+        <div class="scrub-info"><b id="scrubDate">—</b><span id="scrubText"></span></div>
+      </div>
+      <div id="scrubTrack" class="scrub-track" role="slider" aria-label="Прокрутка времени" tabindex="0">
+        <div id="scrubFill" class="scrub-fill"></div>
+        <div id="scrubThumb" class="scrub-thumb"></div>
+        <div id="scrubLabel" class="scrub-label">—</div>
+      </div>
+    </div>
+  </div>
   <div id="mapLegend" class="map-legend" aria-hidden="true">
     <span><i class="dot home"></i>дома</span>
     <span><i class="dot trip"></i>поездка</span>
@@ -51,23 +69,6 @@
     </div>
   </div>
 
-  <div id="mapActions" class="map-actions">
-    <button id="playBtn" class="round-action" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
-    <button id="copyLink" class="round-action" type="button" title="Скопировать ссылку" aria-label="Скопировать ссылку">⛓</button>
-  </div>
-
-  <div id="scrub" class="scrub" hidden>
-    <div id="scrubPreview" class="scrub-preview" hidden>
-      <div id="scrubPhotos" class="scrub-photos"></div>
-      <div class="scrub-info"><b id="scrubDate">—</b><span id="scrubText"></span></div>
-    </div>
-    <div id="scrubTrack" class="scrub-track" role="slider" aria-label="Прокрутка времени" tabindex="0">
-      <div id="scrubFill" class="scrub-fill"></div>
-      <div id="scrubThumb" class="scrub-thumb"></div>
-      <div id="scrubLabel" class="scrub-label">—</div>
-    </div>
-  </div>
-
   <aside id="dayPanel" class="panel" aria-label="День">
     <div class="panel-head">
       <div>
@@ -82,6 +83,10 @@
     </div>
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
+    <div id="dayBooksBlock" style="display:none">
+      <h3>Книги</h3>
+      <div id="dayBooksList" class="books-mini"></div>
+    </div>
     <div id="notesBlock" style="display:none">
       <div class="block-head">
         <h3>Заметки</h3>
@@ -134,6 +139,7 @@
         <span><i class="dot notes"></i>заметки</span>
         <span><i class="dot posts"></i>посты</span>
         <span><i class="dot youtube"></i>youtube</span>
+        <span><i class="dot books"></i>книги</span>
         <span><i class="dot trip"></i>поездка</span>
       </div>
       <div class="range-nav">
@@ -243,6 +249,40 @@
     </div>
   </div>
 
+  <div id="libraryModal" class="modal" hidden>
+    <div class="modal-card library-card">
+      <div class="library-head">
+        <h2>Библиотека</h2>
+        <button id="libraryAdd" class="ghost small" type="button" title="Добавить книгу">＋</button>
+        <button id="libraryClose" class="ghost" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="library-tools">
+        <input id="librarySearch" type="search" placeholder="Найти книгу или автора" autocomplete="off">
+        <span id="libraryStats" class="library-stats"></span>
+      </div>
+      <div id="libraryGrid" class="library-grid"></div>
+      <form id="bookForm" class="book-form" hidden>
+        <label>Название<input id="bookTitle" maxlength="300" required placeholder="Как называется книга"></label>
+        <label>Автор<input id="bookAuthor" maxlength="200" placeholder="Автор"></label>
+        <div class="book-form-row">
+          <label>Дата прочтения<input id="bookDate" type="date"></label>
+          <label>Статус
+            <select id="bookStatus">
+              <option value="read">прочитано</option>
+              <option value="reading">читаю</option>
+              <option value="want">хочу прочитать</option>
+            </select>
+          </label>
+        </div>
+        <label>Заметка<textarea id="bookNote" rows="2" placeholder="Мысли о книге"></textarea></label>
+        <div class="modal-actions">
+          <button type="button" id="bookCancel" class="ghost">Отмена</button>
+          <button type="submit" class="primary">Добавить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="story" class="story" hidden>
     <div class="story-vignette"></div>
     <div class="story-top">
@@ -278,6 +318,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=17"></script>
+<script src="/assets/app.js?v=18"></script>
 </body>
 </html>
