@@ -1047,7 +1047,7 @@
       if (byMonth) {
         const year = dateParts(b.from).y;
         if (year !== lastYear) {
-          rows.push(`<div class="mt-year-head">${year}</div><div class="mt-year-sep"></div>`);
+          rows.push(`<div class="mt-year-head">${year}</div>`);
           lastYear = year;
         }
       }
