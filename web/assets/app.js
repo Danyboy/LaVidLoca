@@ -2401,11 +2401,11 @@
     }
     el.legend.classList.remove('has-more');
     el.legendMore.hidden = true;
-    requestAnimationFrame(() => {
+    setTimeout(() => {
       const over = el.legend.scrollWidth > el.legend.clientWidth + 1;
       el.legend.classList.toggle('has-more', over);
       el.legendMore.hidden = !over;
-    });
+    }, 0);
   }
 
   function syncURL(force = false) {
