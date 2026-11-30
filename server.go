@@ -115,6 +115,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
+	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -507,7 +508,9 @@ type searchResult struct {
 	Snippet  string  `json:"snippet"`
 	Person   string  `json:"person"`
 	Thread   string  `json:"thread"`
+	Platform string  `json:"platform"`
 	Source   string  `json:"source"`
+	URL      string  `json:"url,omitempty"`
 	Amount   float64 `json:"amount,omitempty"`
 	Currency string  `json:"currency,omitempty"`
 }
@@ -542,6 +545,39 @@ func snippetAround(text, q string) string {
 	return out
 }
 
+func (s *Server) handleThread(w http.ResponseWriter, r *http.Request) {
+	day := r.URL.Query().Get("date")
+	thread := r.URL.Query().Get("thread")
+	platform := r.URL.Query().Get("platform")
+	if platform == "" {
+		platform = "vk"
+	}
+	if !dateRe.MatchString(day) || thread == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad params"})
+		return
+	}
+	if s.store != nil {
+		msgs, err := s.store.MessagesForThread(r.Context(), day, thread, platform)
+		if err != nil {
+			s.log.Error("thread query failed", "err", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "query failed"})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"messages": msgs})
+		return
+	}
+	d := s.ds.ByDate[day]
+	out := []Message{}
+	if d != nil {
+		for _, m := range d.MessageItems {
+			if m.Thread == thread && (m.Platform == platform || (m.Platform == "" && platform == "vk")) {
+				out = append(out, m)
+			}
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"messages": out})
+}
+
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	kind := r.URL.Query().Get("kind")
@@ -574,11 +610,31 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return true
 	}
 	results := []searchResult{}
+	// Messages live in Postgres (Telegram is too large for the bootstrap), so
+	// search them with SQL and merge with the in-memory notes/posts/videos.
+	if s.store != nil && (kind == "" || kind == "all" || kind == "messages" || kind == "telegram" || kind == "vk") {
+		platform := ""
+		if kind == "telegram" {
+			platform = "telegram"
+		} else if kind == "vk" {
+			platform = "vk"
+		}
+		msgs, err := s.store.SearchMessages(r.Context(), q, platform, from, to, limit)
+		if err == nil {
+			for _, m := range msgs {
+				results = append(results, searchResult{
+					Kind: "message", ID: m.ID, Date: m.Date, Time: m.Time,
+					Title: m.Person, Snippet: snippetAround(m.Text, q),
+					Person: m.Person, Thread: m.Thread, Platform: m.Platform, Source: m.Source,
+				})
+			}
+		}
+	}
 	for _, d := range s.ds.Days {
 		if !inRange(d.Date) {
 			continue
 		}
-		if kind == "" || kind == "all" || kind == "messages" {
+		if s.store == nil && (kind == "" || kind == "all" || kind == "messages") {
 			for _, m := range d.MessageItems {
 				hay := m.Text + " " + m.Person + " " + m.Thread + " " + m.Direction + " vk " + m.Source
 				if !match(hay) {
@@ -587,7 +643,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 				results = append(results, searchResult{
 					Kind: "message", ID: m.ID, Date: d.Date, Time: m.Time,
 					Title: m.Person, Snippet: snippetAround(m.Text, q),
-					Person: m.Person, Thread: m.Thread, Source: m.Source,
+					Person: m.Person, Thread: m.Thread, Platform: m.Platform, Source: m.Source,
 				})
 			}
 		}
@@ -613,7 +669,20 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 				results = append(results, searchResult{
 					Kind: "post", ID: p.ID, Date: d.Date, Time: p.Time,
 					Title: p.Title, Snippet: snippetAround(p.Text, q),
-					Person: p.Author, Source: p.Source,
+					Person: p.Author, Platform: p.Platform, Source: p.Source, URL: p.URL,
+				})
+			}
+		}
+		if kind == "" || kind == "all" || kind == "youtube" {
+			for _, v := range d.VideoItems {
+				hay := v.Title + " " + v.Text + " youtube " + v.Source
+				if !match(hay) {
+					continue
+				}
+				results = append(results, searchResult{
+					Kind: "video", ID: v.ID, Date: d.Date, Time: v.Time,
+					Title: v.Title, Snippet: snippetAround(v.Text, q),
+					Platform: v.Platform, Source: v.Source, URL: v.URL,
 				})
 			}
 		}

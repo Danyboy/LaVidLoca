@@ -13,6 +13,9 @@
   --msg: #2dd4bf;
   --trip: #22c55e;
   --notes: #a78bfa;
+  --telegram: #38bdf8;
+  --youtube: #ef4444;
+  --siteposts: #f472b6;
   --accent: #6ea8fe;
   --radius: 14px;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, sans-serif;
@@ -141,7 +144,7 @@ button { cursor: pointer; }
 .zooms button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
 .zooms button.active { color: var(--text); background: rgba(110, 168, 254, 0.14); border-color: rgba(110, 168, 254, 0.35); }
 
-.legend { display: flex; gap: 12px; color: var(--muted); font-size: 11px; margin-left: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 11px; margin-left: auto; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
 .dot.photo { background: var(--photo); }
@@ -149,6 +152,9 @@ button { cursor: pointer; }
 .dot.msg { background: var(--msg); }
 .dot.home { background: var(--photo); }
 .dot.other { background: var(--spend); }
+.dot.telegram { background: var(--telegram); }
+.dot.youtube { background: var(--youtube); }
+.dot.posts { background: var(--siteposts); }
 .dot.notes { background: var(--notes); }
 .dot.trip { background: var(--trip); box-shadow: 0 0 8px var(--trip); }
 
@@ -494,7 +500,7 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-#txBlock h3, #notesBlock h3, #messagesBlock h3, #postsBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
+#txBlock h3, #notesBlock h3, #messagesBlock h3, #postsBlock h3, #videosBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
 .tx-list { display: flex; flex-direction: column; gap: 1px; }
 .tx {
   display: grid;
@@ -572,6 +578,11 @@ button { cursor: pointer; }
 .post-head small { margin-left: auto; color: var(--faint); }
 .post-text { margin-top: 6px; color: #cbd5e1; font-size: 12px; line-height: 1.5; white-space: pre-wrap; max-height: 240px; overflow: auto; }
 .post-link { display: inline-block; margin-top: 6px; color: var(--accent); font-size: 11px; }
+.videos-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.video-card { display: flex; gap: 8px; padding: 7px; border: 1px solid rgba(239, 68, 68, .22); background: rgba(239, 68, 68, .04); border-radius: 9px; color: var(--text); text-decoration: none; }
+.video-card img { width: 92px; height: 52px; object-fit: cover; border-radius: 6px; background: #1a202c; flex: 0 0 auto; }
+.video-card .vt { font-size: 12px; line-height: 1.35; }
+.video-card .vd { color: var(--faint); font-size: 10px; margin-top: 3px; }
 
 .search-card { width: min(680px, 100%); max-height: 84vh; display: flex; flex-direction: column; }
 .search-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
@@ -754,12 +765,15 @@ button { cursor: pointer; }
   .mt-row:hover, .mt-row.selected { background: rgba(110, 168, 254, 0.08); }
   .mt-label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mt-row.selected .mt-label { color: var(--text); }
-  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 14px; }
+  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 20px; }
   .mt-burger i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); }
   .mt-burger i.photos { background: var(--photo); }
   .mt-burger i.spend { background: var(--spend); }
   .mt-burger i.msg { background: var(--msg); }
   .mt-burger i.notes { background: var(--notes); }
+  .mt-burger i.telegram { background: var(--telegram); }
+  .mt-burger i.youtube { background: var(--youtube); }
+  .mt-burger i.posts { background: var(--siteposts); }
   .mt-count { font-size: 10px; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; }
   .mt-count b { color: var(--text); font-weight: 600; }
   .mt-trip { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--trip); box-shadow: 0 0 6px var(--trip); vertical-align: middle; }

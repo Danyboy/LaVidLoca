@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS life_days (
     tx_count         integer NOT NULL DEFAULT 0,
     messages         integer NOT NULL DEFAULT 0,
     notes_count      integer NOT NULL DEFAULT 0,
+    telegram         integer NOT NULL DEFAULT 0,
+    videos           integer NOT NULL DEFAULT 0,
     balance          numeric(16,2),
     balance_kind     text,
     balance_asof     date,
@@ -64,6 +66,7 @@ CREATE TABLE IF NOT EXISTS life_transactions (
 CREATE TABLE IF NOT EXISTS life_messages (
     id        text PRIMARY KEY,
     seq       integer NOT NULL DEFAULT 0,
+    platform  text,
     day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
     sent_at   timestamptz,
     at_time   text,
@@ -71,6 +74,18 @@ CREATE TABLE IF NOT EXISTS life_messages (
     person    text,
     direction text,
     body      text,
+    source    text
+);
+
+CREATE TABLE IF NOT EXISTS life_videos (
+    id        text PRIMARY KEY,
+    day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    platform  text,
+    at_time   text,
+    title     text,
+    body      text,
+    url       text,
+    thumbnail text,
     source    text
 );
 
@@ -100,6 +115,9 @@ CREATE TABLE IF NOT EXISTS life_notes (
 );
 
 ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
+ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS platform text;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS telegram integer NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS videos integer NOT NULL DEFAULT 0;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 
@@ -107,5 +125,6 @@ CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
 CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);
 CREATE INDEX IF NOT EXISTS life_posts_day_idx ON life_posts(day);
 CREATE INDEX IF NOT EXISTS life_messages_day_idx ON life_messages(day);
+CREATE INDEX IF NOT EXISTS life_videos_day_idx ON life_videos(day);
 CREATE INDEX IF NOT EXISTS life_notes_day_idx ON life_notes(day);
 CREATE INDEX IF NOT EXISTS life_notes_created_idx ON life_notes(created);

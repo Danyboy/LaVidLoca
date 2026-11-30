@@ -44,6 +44,9 @@ def main():
     ap.add_argument("--notes", default="data/notes.json")
     ap.add_argument("--vk", default="data/vk.json")
     ap.add_argument("--posts", default="data/vk_posts.json")
+    ap.add_argument("--telegram", default="data/telegram.json")
+    ap.add_argument("--youtube", default="data/youtube.json")
+    ap.add_argument("--site", default="data/site_posts.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -54,6 +57,9 @@ def main():
     notes = load(args.notes) if args.notes and os.path.exists(args.notes) else {"notes": [], "meta": {}}
     vk = load(args.vk) if args.vk and os.path.exists(args.vk) else {"messages": [], "meta": {}}
     posts = load(args.posts) if args.posts and os.path.exists(args.posts) else {"posts": [], "meta": {}}
+    telegram = load(args.telegram) if args.telegram and os.path.exists(args.telegram) else {"messages": [], "meta": {}}
+    youtube = load(args.youtube) if args.youtube and os.path.exists(args.youtube) else {"videos": [], "meta": {}}
+    site = load(args.site) if args.site and os.path.exists(args.site) else {"posts": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -147,7 +153,7 @@ def main():
         d["messages"] = len(ms)
         d["message_items"] = [
             {
-                "id": m["id"], "seq": m.get("seq", 0),
+                "id": m["id"], "seq": m.get("seq", 0), "platform": "vk",
                 "date": m.get("date") or ds,
                 "time": m.get("time") or "",
                 "sent_at": m.get("sent_at") or "",
@@ -162,9 +168,72 @@ def main():
         if "vk" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("vk")
 
-    # VK posts/comments
+    # Telegram messages
+    tg_by_day = defaultdict(list)
+    for m in telegram.get("messages", []):
+        if m.get("date"):
+            tg_by_day[m["date"]].append(m)
+    for ds, ms in tg_by_day.items():
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "telegram": 0, "prov": ["telegram"],
+            }
+        d = days[ds]
+        ms = sorted(ms, key=lambda m: (m.get("sent_at") or "", m.get("seq", 0)))
+        d["telegram"] = len(ms)
+        items = d.setdefault("message_items", [])
+        items.extend({
+            "id": m["id"], "seq": m.get("seq", 0), "platform": "telegram",
+            "date": m.get("date") or ds,
+            "time": m.get("time") or "",
+            "sent_at": m.get("sent_at") or "",
+            "thread": m.get("thread") or "",
+            "person": m.get("person") or "",
+            "direction": m.get("direction") or "in",
+            "text": (m.get("text") or "")[:4000],
+            "source": m.get("source") or "telegram",
+        } for m in ms)
+        items.sort(key=lambda m: (m.get("sent_at") or "", m.get("seq", 0)))
+        if "telegram" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("telegram")
+
+    # YouTube videos
+    yt_by_day = defaultdict(list)
+    for v in youtube.get("videos", []):
+        if v.get("date"):
+            yt_by_day[v["date"]].append(v)
+    for ds, vs in yt_by_day.items():
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "videos": 0, "prov": ["youtube"],
+            }
+        d = days[ds]
+        vs = sorted(vs, key=lambda v: (v.get("time") or "", v.get("id") or ""))
+        d["videos"] = len(vs)
+        d["video_items"] = [{
+            "id": v["id"], "platform": "youtube", "date": v.get("date"),
+            "time": v.get("time") or "", "title": v.get("title") or "",
+            "text": (v.get("text") or "")[:4000], "url": v.get("url") or "",
+            "thumbnail": v.get("thumbnail") or "", "source": v.get("source") or "youtube",
+        } for v in vs]
+        if "youtube" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("youtube")
+
+    # VK + site posts/comments
     posts_by_day = defaultdict(list)
-    for p in posts.get("posts", []):
+    for p in (posts.get("posts", []) + site.get("posts", [])):
         if p.get("date"):
             posts_by_day[p["date"]].append(p)
     for ds, ps in posts_by_day.items():
@@ -176,7 +245,7 @@ def main():
                 "place_method": None, "place_confidence": None,
                 "lat": None, "lon": None, "device": None,
                 "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
-                "messages": 0, "notes": 0, "posts": 0, "prov": ["vk_posts"],
+                "messages": 0, "notes": 0, "posts": 0, "videos": 0, "prov": ["vk_posts"],
             }
         d = days[ds]
         ps = sorted(ps, key=lambda p: (p.get("time") or "", p.get("id") or ""))
@@ -288,7 +357,13 @@ def main():
     meta["notes_total"] = sum(d.get("notes") or 0 for d in out_days)
     meta["bank"] = money.get("meta") or meta.get("bank")
     meta["notes_source"] = notes.get("meta", {}).get("source")
-    meta["messages_total"] = sum(d.get("messages") or 0 for d in out_days)
+    meta["telegram_total"] = sum(d.get("telegram") or 0 for d in out_days)
+    meta["telegram_source"] = telegram.get("meta", {}).get("source")
+    meta["videos_total"] = sum(d.get("videos") or 0 for d in out_days)
+    meta["youtube_source"] = youtube.get("meta", {}).get("source")
+    meta["site_total"] = len(site.get("posts", []))
+    meta["site_source"] = site.get("meta", {}).get("source")
+    meta["messages_total"] = sum(d.get("messages") or 0 for d in out_days) + sum(d.get("telegram") or 0 for d in out_days)
     meta["vk_source"] = vk.get("meta", {}).get("source")
     meta["posts_total"] = sum(d.get("posts") or 0 for d in out_days)
     meta["posts_source"] = posts.get("meta", {}).get("source")

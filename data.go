@@ -42,9 +42,22 @@ type Post struct {
 	Source   string `json:"source"`
 }
 
+type Video struct {
+	ID        string `json:"id"`
+	Platform  string `json:"platform"`
+	Date      string `json:"date"`
+	Time      string `json:"time"`
+	Title     string `json:"title"`
+	Text      string `json:"text"`
+	URL       string `json:"url"`
+	Thumbnail string `json:"thumbnail"`
+	Source    string `json:"source"`
+}
+
 type Message struct {
 	ID        string `json:"id"`
 	Seq       int    `json:"seq"`
+	Platform  string `json:"platform"`
 	Date      string `json:"date"`
 	Time      string `json:"time"`
 	SentAt    string `json:"sent_at"`
@@ -89,8 +102,11 @@ type Day struct {
 	Notes        int           `json:"notes"`
 	NoteItems    []Note        `json:"note_items,omitempty"`
 	MessageItems []Message     `json:"message_items,omitempty"`
+	Telegram     int           `json:"telegram"`
 	Posts        int           `json:"posts"`
 	PostItems    []Post        `json:"post_items,omitempty"`
+	Videos       int           `json:"videos"`
+	VideoItems   []Video       `json:"video_items,omitempty"`
 	Balance      *float64      `json:"balance"`
 	BalanceKind  string        `json:"balance_kind"`
 	BalanceAsOf  string        `json:"balance_asof"`
@@ -156,7 +172,9 @@ type Meta struct {
 	Geocoded    int       `json:"geocoded_days"`
 	NotesTotal  int       `json:"notes_total"`
 	MessagesTotal int     `json:"messages_total"`
+	TelegramTotal int     `json:"telegram_total"`
 	PostsTotal    int     `json:"posts_total"`
+	VideosTotal   int     `json:"videos_total"`
 	Bank        *BankMeta `json:"bank"`
 	Source      string    `json:"source"`
 }

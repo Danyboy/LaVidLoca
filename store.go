@@ -141,7 +141,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	prows0.Close()
 
-	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
+	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_posts, life_videos, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
 	}
 
@@ -174,14 +174,14 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 			day, d.PhotoCount, d.VideoCount, d.City, d.Country, d.CountryKey,
 			d.Place, d.PlaceKind, d.PlaceID, d.PlaceMethod, d.PlaceConf,
 			d.Lat, d.Lon, d.Device, d.Spend, d.Income, d.TxCount, d.Messages,
-			d.Notes, d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
+			d.Notes, d.Telegram, d.Videos, d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
 		})
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_days"}, []string{
 		"date", "photo_count", "video_count", "city", "country", "country_key",
 		"place", "place_kind", "place_id", "place_method", "place_confidence",
 		"lat", "lon", "device", "spend", "income", "tx_count", "messages",
-		"notes_count", "balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
+		"notes_count", "telegram", "videos", "balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
 	}, pgx.CopyFromRows(dayRows)); err != nil {
 		return nil, err
 	}
@@ -240,12 +240,12 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		day, _ := parseDate(d.Date)
 		for _, m := range d.MessageItems {
 			msgRows = append(msgRows, []any{
-				m.ID, m.Seq, day, noteTime(m.SentAt), m.Time, m.Thread, m.Person, m.Direction, m.Text, m.Source,
+				m.ID, m.Seq, m.Platform, day, noteTime(m.SentAt), m.Time, m.Thread, m.Person, m.Direction, m.Text, m.Source,
 			})
 		}
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_messages"}, []string{
-		"id", "seq", "day", "sent_at", "at_time", "thread", "person", "direction", "body", "source",
+		"id", "seq", "platform", "day", "sent_at", "at_time", "thread", "person", "direction", "body", "source",
 	}, pgx.CopyFromRows(msgRows)); err != nil {
 		return nil, err
 	}
@@ -262,6 +262,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_posts"}, []string{
 		"id", "day", "kind", "platform", "published", "at_time", "author", "title", "body", "url", "source",
 	}, pgx.CopyFromRows(postRows)); err != nil {
+		return nil, err
+	}
+
+	videoRows := make([][]any, 0)
+	for _, d := range ds.Days {
+		day, _ := parseDate(d.Date)
+		for _, v := range d.VideoItems {
+			videoRows = append(videoRows, []any{
+				v.ID, day, v.Platform, v.Time, v.Title, v.Text, v.URL, v.Thumbnail, v.Source,
+			})
+		}
+	}
+	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_videos"}, []string{
+		"id", "day", "platform", "at_time", "title", "body", "url", "thumbnail", "source",
+	}, pgx.CopyFromRows(videoRows)); err != nil {
 		return nil, err
 	}
 
@@ -301,7 +316,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	return map[string]int{
 		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
-		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows),
+		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
 	}, nil
 }
 
@@ -335,7 +350,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		       coalesce(city,''), coalesce(country,''), coalesce(country_key,''),
 		       coalesce(place,''), coalesce(place_kind,''), coalesce(place_id,''),
 		       coalesce(place_method,''), place_confidence, lat, lon, coalesce(device,''),
-		       spend::float8, income::float8, tx_count, messages, notes_count,
+		       spend::float8, income::float8, tx_count, messages, notes_count, telegram, videos,
 		       balance::float8, coalesce(balance_kind,''), to_char(balance_asof,'YYYY-MM-DD'),
 		       coalesce(trip_id,''), coalesce(trip_title,''), prov
 		FROM life_days ORDER BY "date"`)
@@ -350,7 +365,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 			&d.City, &d.Country, &d.CountryKey,
 			&d.Place, &d.PlaceKind, &d.PlaceID,
 			&d.PlaceMethod, &d.PlaceConf, &d.Lat, &d.Lon, &d.Device,
-			&d.Spend, &d.Income, &d.TxCount, &d.Messages, &d.Notes,
+			&d.Spend, &d.Income, &d.TxCount, &d.Messages, &d.Notes, &d.Telegram, &d.Videos,
 			&d.Balance, &d.BalanceKind, &asof, &d.TripID, &d.TripTitle, &d.Prov,
 		); err != nil {
 			rows.Close()
@@ -443,10 +458,17 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	nrows.Close()
 
 	mrows, err := s.pool.Query(ctx, `
-		SELECT id, seq, to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		SELECT id, seq, coalesce(platform,'vk'), to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
 		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''),
 		       coalesce(body,''), coalesce(source,'')
-		FROM life_messages ORDER BY sent_at, seq`)
+		FROM (
+			SELECT *, row_number() OVER (
+				PARTITION BY day, thread, coalesce(platform,'vk')
+				ORDER BY sent_at DESC, seq DESC
+			) AS rn
+			FROM life_messages
+		) x WHERE rn <= 20
+		ORDER BY day, sent_at, seq`)
 	if err != nil {
 		return nil, err
 	}
@@ -454,7 +476,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		var m Message
 		var day string
 		var sent time.Time
-		if err := mrows.Scan(&m.ID, &m.Seq, &day, &sent, &m.Time, &m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
+		if err := mrows.Scan(&m.ID, &m.Seq, &m.Platform, &day, &sent, &m.Time, &m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
 			mrows.Close()
 			return nil, err
 		}
@@ -493,6 +515,30 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		return nil, err
 	}
 	postRowsQ.Close()
+
+	vrows, err := s.pool.Query(ctx, `
+		SELECT id, to_char(day,'YYYY-MM-DD'), coalesce(platform,'youtube'), coalesce(at_time,''),
+		       coalesce(title,''), coalesce(body,''), coalesce(url,''), coalesce(thumbnail,''), coalesce(source,'')
+		FROM life_videos ORDER BY day`)
+	if err != nil {
+		return nil, err
+	}
+	for vrows.Next() {
+		var v Video
+		var day string
+		if err := vrows.Scan(&v.ID, &day, &v.Platform, &v.Time, &v.Title, &v.Text, &v.URL, &v.Thumbnail, &v.Source); err != nil {
+			vrows.Close()
+			return nil, err
+		}
+		v.Date = day
+		if d := byDate[day]; d != nil {
+			d.VideoItems = append(d.VideoItems, v)
+		}
+	}
+	if err := vrows.Err(); err != nil {
+		return nil, err
+	}
+	vrows.Close()
 
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
@@ -555,4 +601,56 @@ func (s *Store) SetPlaceRange(ctx context.Context, from, to string, p Place, onl
 		return 0, err
 	}
 	return res.RowsAffected(), nil
+}
+
+func (s *Store) scanMessages(rows pgx.Rows) ([]Message, error) {
+	defer rows.Close()
+	out := []Message{}
+	for rows.Next() {
+		var m Message
+		var day string
+		var sent time.Time
+		if err := rows.Scan(&m.ID, &m.Seq, &m.Platform, &day, &sent, &m.Time,
+			&m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
+			return nil, err
+		}
+		m.Date = day
+		m.SentAt = sent.UTC().Format(time.RFC3339)
+		out = append(out, m)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) MessagesForThread(ctx context.Context, day, thread, platform string) ([]Message, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT id, seq, coalesce(platform,'vk'), to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''), coalesce(body,''), coalesce(source,'')
+		FROM life_messages
+		WHERE day=$1 AND thread=$2 AND coalesce(platform,'vk')=$3
+		ORDER BY sent_at, seq`, day, thread, platform)
+	if err != nil {
+		return nil, err
+	}
+	return s.scanMessages(rows)
+}
+
+func (s *Store) SearchMessages(ctx context.Context, q, platform, from, to string, limit int) ([]Message, error) {
+	if limit <= 0 || limit > 300 {
+		limit = 100
+	}
+	rows, err := s.pool.Query(ctx, `
+		SELECT id, seq, coalesce(platform,'vk'), to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''), coalesce(body,''), coalesce(source,'')
+		FROM life_messages
+		WHERE ($1 = '' OR coalesce(platform,'vk') = $1)
+		  AND ($2 = '' OR day >= NULLIF($2,'')::date)
+		  AND ($3 = '' OR day <= NULLIF($3,'')::date)
+		  AND (body ILIKE '%' || $4 || '%' OR person ILIKE '%' || $4 || '%'
+		       OR thread ILIKE '%' || $4 || '%' OR source ILIKE '%' || $4 || '%')
+		ORDER BY day DESC, sent_at DESC, seq DESC
+		LIMIT $5`, platform, from, to, q, limit)
+	if err != nil {
+		return nil, err
+	}
+	return s.scanMessages(rows)
 }

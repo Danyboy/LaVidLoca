@@ -52,6 +52,8 @@
     threadNext: $('#threadNext'),
     postsBlock: $('#postsBlock'),
     postsList: $('#postsList'),
+    videosBlock: $('#videosBlock'),
+    videosList: $('#videosList'),
     openSearch: $('#openSearch'),
     searchModal: $('#searchModal'),
     searchInput: $('#searchInput'),
@@ -402,7 +404,10 @@
     let photos = 0;
     let spend = 0;
     let messages = 0;
+    let telegram = 0;
     let notes = 0;
+    let posts = 0;
+    let videos = 0;
     let tx = 0;
     let picks = 0;
     let dayCount = 0;
@@ -417,7 +422,10 @@
       photos += d.photo_count || 0;
       spend += d.spend || 0;
       messages += d.messages || 0;
+      telegram += d.telegram || 0;
       notes += d.notes || 0;
+      posts += d.posts || 0;
+      videos += d.videos || 0;
       tx += d.tx_count || 0;
       picks += d.photos ? d.photos.length : 0;
       if (d.trip_id) trip = d.trip_title || 'поездка';
@@ -428,7 +436,7 @@
         rep = t;
       }
     }
-    return { photos, spend, messages, notes, tx, picks, dayCount, trip, cities: [...cities], rep };
+    return { photos, spend, messages, telegram, notes, posts, videos, tx, picks, dayCount, trip, cities: [...cities], rep };
   }
 
   function rebuild(fitMap) {
@@ -511,11 +519,17 @@
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
     const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
+    const maxT = Math.max(1, ...state.stats.map((s) => s.telegram));
+    const maxPs = Math.max(1, ...state.stats.map((s) => s.posts));
+    const maxV = Math.max(1, ...state.stats.map((s) => s.videos));
     const metrics = [
       { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
       { key: 'spend', color: '#f5a524', max: maxS, log: true },
       { key: 'messages', color: '#2dd4bf', max: maxM, log: false },
+      { key: 'telegram', color: '#38bdf8', max: maxT, log: false },
       { key: 'notes', color: '#a78bfa', max: maxN, log: false },
+      { key: 'posts', color: '#f472b6', max: maxPs, log: false },
+      { key: 'videos', color: '#ef4444', max: maxV, log: false },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 22));
@@ -607,7 +621,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.telegram + s.notes + s.posts + s.videos, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -647,7 +661,8 @@
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
-      `сообщений ${s.messages} · заметок ${s.notes}` +
+      `сообщений ${s.messages} · tg ${s.telegram} · заметок ${s.notes}` +
+      ` · постов ${s.posts} · youtube ${s.videos}` +
       (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
@@ -699,6 +714,9 @@
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
     const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
+    const maxT = Math.max(1, ...state.stats.map((s) => s.telegram));
+    const maxPs = Math.max(1, ...state.stats.map((s) => s.posts));
+    const maxV = Math.max(1, ...state.stats.map((s) => s.videos));
     const rows = [];
     let lastPeriod = '';
     state.buckets.forEach((b, i) => {
@@ -718,7 +736,10 @@
           <i class="photos" style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i>
           <i class="spend" style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i>
           <i class="msg" style="width:${(s.messages / maxM) * 100}%"></i>
+          <i class="telegram" style="width:${(s.telegram / maxT) * 100}%"></i>
           <i class="notes" style="width:${(s.notes / maxN) * 100}%"></i>
+          <i class="posts" style="width:${(s.posts / maxPs) * 100}%"></i>
+          <i class="youtube" style="width:${(s.videos / maxV) * 100}%"></i>
         </div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -935,7 +956,9 @@
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
-    if (day && day.messages) badges.push(`<span class="badge">${day.messages} ${plural(day.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
+    if (day && (day.messages + (day.telegram || 0))) badges.push(`<span class="badge">${(day.messages || 0) + (day.telegram || 0)} ${plural((day.messages || 0) + (day.telegram || 0), 'сообщение', 'сообщения', 'сообщений')}</span>`);
+    if (day && day.telegram) badges.push(`<span class="badge">${day.telegram} telegram</span>`);
+    if (day && day.videos) badges.push(`<span class="badge">${day.videos} YouTube</span>`);
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
@@ -946,7 +969,7 @@
     el.stats.innerHTML = `
       <div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>
       <div class="stat"><div class="k">Траты</div><div class="v">${spend ? money(spend) : '—'}</div></div>
-      <div class="stat"><div class="k">Сообщения</div><div class="v">${day && day.messages ? day.messages : '—'}</div></div>
+      <div class="stat"><div class="k">Сообщения</div><div class="v">${day && (day.messages || day.telegram) ? (day.messages || 0) + (day.telegram || 0) : '—'}</div></div>
       <div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`;
 
     el.photos.innerHTML = '';
@@ -988,7 +1011,7 @@
     el.messagesBlock.style.display = msgs.length ? '' : 'none';
     const groups = new Map();
     for (const m of msgs) {
-      const key = m.thread || m.person || '—';
+      const key = (m.platform || 'vk') + '|' + (m.thread || m.person || '—');
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(m);
     }
@@ -1010,6 +1033,15 @@
         `<div class="post-text">${esc(p.text || '')}</div>${link}</article>`;
     }).join('');
 
+    const vids = (day && day.video_items) || [];
+    el.videosBlock.style.display = vids.length ? '' : 'none';
+    el.videosList.innerHTML = vids.map((v) => {
+      const img = v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : '';
+      const date = v.date ? fmtD(parseD(v.date)) : '';
+      return `<a class="video-card" href="${esc(v.url)}" target="_blank" rel="noopener">${img}` +
+        `<div><div class="vt">${esc(v.title || 'YouTube')}</div><div class="vd">${esc(date)}${v.time ? ' · ' + esc(v.time) : ''}</div></div></a>`;
+    }).join('');
+
     const txs = (day && day.transactions) || [];
     el.txBlock.style.display = '';
     if (txs.length) {
@@ -1028,7 +1060,7 @@
     }
 
     const prov = [];
-    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)' };
+    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push('устройство: ' + dev.model);
@@ -1145,6 +1177,9 @@
 
   let threadKey = null;
   let threadDate = null;
+  let threadPlatform = 'vk';
+  let threadRaw = '';
+  let threadLoaded = [];
   let threadNameMap = null;
 
   function buildThreadNames() {
@@ -1162,18 +1197,37 @@
   }
 
   function threadName(key) {
+    const i = key.indexOf('|');
+    const platform = i >= 0 ? key.slice(0, i) : 'vk';
+    const raw = i >= 0 ? key.slice(i + 1) : key;
+    if (platform === 'telegram') return raw;
     if (!threadNameMap) threadNameMap = buildThreadNames();
-    const c = threadNameMap[key];
+    const c = threadNameMap[raw];
     if (c) {
       const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
       if (best) return best[0];
     }
-    return key;
+    return raw;
   }
 
   function threadMsgsOn(dateStr) {
     const d = state.byDate.get(dateStr);
-    return ((d && d.message_items) || []).filter((m) => (m.thread || m.person) === threadKey);
+    return ((d && d.message_items) || []).filter((m) =>
+      (m.platform || 'vk') === threadPlatform && (m.thread || m.person) === threadRaw);
+  }
+
+  async function loadThreadMessages() {
+    if (!threadRaw || !threadDate) return;
+    try {
+      const params = new URLSearchParams({ date: threadDate, thread: threadRaw, platform: threadPlatform });
+      const res = await fetch('/api/thread?' + params.toString());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      threadLoaded = data.messages || [];
+    } catch (_) {
+      threadLoaded = threadMsgsOn(threadDate);
+    }
+    renderThread();
   }
 
   function findThreadDay(dir) {
@@ -1189,7 +1243,7 @@
 
   function renderThread() {
     if (!threadKey || !threadDate) return;
-    const msgs = threadMsgsOn(threadDate);
+    const msgs = threadLoaded || [];
     el.threadPerson.textContent = threadName(threadKey);
     el.threadDate.textContent = fmtLong(parseD(threadDate)) + ' · ' + msgs.length + ' ' + plural(msgs.length, 'сообщение', 'сообщения', 'сообщений');
     const hasTime = msgs.some((m) => m.time);
@@ -1208,15 +1262,21 @@
 
   function openThread(key, dateStr) {
     threadKey = key;
+    const i = key.indexOf('|');
+    threadPlatform = i >= 0 ? key.slice(0, i) : 'vk';
+    threadRaw = i >= 0 ? key.slice(i + 1) : key;
     threadDate = dateStr;
+    threadLoaded = threadMsgsOn(dateStr);
     el.threadModal.hidden = false;
     renderThread();
+    loadThreadMessages();
   }
 
   function closeThread() {
     el.threadModal.hidden = true;
     threadKey = null;
     threadDate = null;
+    threadLoaded = [];
   }
 
   const moneyHidden = { total: false, spent: false };
@@ -1246,7 +1306,7 @@
   }
 
   function searchKindLabel(k) {
-    return { message: 'сообщение', note: 'заметка', post: 'пост', transaction: 'трата' }[k] || k;
+    return { message: 'сообщение', note: 'заметка', post: 'пост', video: 'youtube', transaction: 'трата' }[k] || k;
   }
 
   function renderSearchResults(data) {
@@ -1291,7 +1351,10 @@
     closeSearch();
     setSelected(parseD(r.date), { open: true });
     if (r.kind === 'message' && r.thread) {
-      setTimeout(() => openThread(r.thread, r.date), 50);
+      const key = (r.platform || 'vk') + '|' + r.thread;
+      setTimeout(() => openThread(key, r.date), 50);
+    } else if (r.kind === 'video' && r.url) {
+      window.open(r.url, '_blank', 'noopener');
     } else if (r.kind === 'note') {
       const n = noteById(r.id);
       if (n) setTimeout(() => openNoteModal(n), 50);
@@ -1662,14 +1725,18 @@
       if (!d) return;
       threadDate = d;
       setSelected(parseD(d), { open: true });
+      threadLoaded = threadMsgsOn(d);
       renderThread();
+      loadThreadMessages();
     });
     el.threadNext.addEventListener('click', () => {
       const d = findThreadDay(1);
       if (!d) return;
       threadDate = d;
       setSelected(parseD(d), { open: true });
+      threadLoaded = threadMsgsOn(d);
       renderThread();
+      loadThreadMessages();
     });
     el.quickPlaces.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-id]');
