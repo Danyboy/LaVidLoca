@@ -1563,18 +1563,22 @@
     unlockMusicAudio();
     const list = Array.isArray(queue) && queue.length ? queue : [track];
     state.music.queue = list;
-    state.music.current = track;
     state.music.index = musicQueueIndex(track);
-    updateMusicUI();
-    const ok = await musicPlayAt(Math.max(0, state.music.index));
-    if (!ok) {
-      state.music.current = null;
-      updateMusicUI();
+    const resolved = await resolveMusicTrack(track);
+    if (!resolved || !resolved.id) {
       showToast('Не нашёл этот трек в Navidrome');
+      updateMusicUI();
+      return;
     }
-    if (ok) {
-      const row = el.musicModal && !el.musicModal.hidden ? el.musicResults.querySelector(`[data-track-id="${track.id}"]`) : null;
-      if (row) row.classList.add('playing');
+    state.music.current = resolved;
+    const a = el.musicAudio;
+    a.src = '/api/music/stream/' + encodeURIComponent(resolved.id);
+    updateMusicUI();
+    updateMediaSession();
+    try {
+      await a.play();
+    } catch (e) {
+      showToast('Нажмите ▶ ещё раз, чтобы включить');
     }
   }
 
