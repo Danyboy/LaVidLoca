@@ -1221,3 +1221,20 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .stats-card { max-height: 92vh; }
   .stats-years { max-height: 28vh; }
 }
+
+
+/* timeline range arrows: no outline */
+#prev, #next {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 5px 8px;
+}
+#prev:hover, #next:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+/* larger mobile data burgers */
+@media (max-width: 860px) {
+  .mt-burger { height: 18px; border-radius: 5px; }
+  .mt-row { padding-top: 9px; padding-bottom: 9px; }
+}
