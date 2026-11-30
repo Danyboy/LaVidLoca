@@ -1168,7 +1168,7 @@
     if (!threadKey || !threadDate) return;
     const msgs = threadMsgsOn(threadDate);
     el.threadPerson.textContent = threadName(threadKey);
-    el.threadDate.textContent = fmtLong(parseD(threadDate)) + ' · ' + msgs.length + ' сообщений';
+    el.threadDate.textContent = fmtLong(parseD(threadDate)) + ' · ' + msgs.length + ' ' + plural(msgs.length, 'сообщение', 'сообщения', 'сообщений');
     el.threadMessages.innerHTML = msgs.length ? msgs.map((m) => {
       const out = m.direction === 'out';
       return `<div class="bubble ${out ? 'out' : 'in'}"><div class="meta">${esc(m.person || '')}${m.time ? ' · ' + esc(m.time) : ''}</div>${esc(m.text || '')}</div>`;

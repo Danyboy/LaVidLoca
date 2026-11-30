@@ -79,8 +79,14 @@ def parse_file(path):
             cur = {"date": d, "name": html.unescape(m.group(4).strip()), "lines": []}
             continue
         if cur is not None:
-            if line.strip():
-                cur["lines"].append(html.unescape(line))
+            sline = line.strip()
+            if not sline:
+                continue
+            if (sline.startswith("VK ©") or sline.startswith("Attach")
+                    or sline.startswith("PhotoVideoAudio")
+                    or sline in {"English", "Log Out", "New Message", "ВКонтакте", "User Mihaylov"}):
+                continue
+            cur["lines"].append(html.unescape(line))
     flush()
     return out
 
