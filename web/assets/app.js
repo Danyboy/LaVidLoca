@@ -398,7 +398,7 @@
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
     const metrics = [
-      { key: 'photos', color: '#6ea8fe', max: maxP, log: false },
+      { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
       { key: 'spend', color: '#f5a524', max: maxS, log: true },
       { key: 'messages', color: '#4ade80', max: maxM, log: false },
     ];
@@ -562,7 +562,7 @@
       return `<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-bars">
-          <div class="mt-bar photos"><i style="width:${(s.photos / maxP) * 100}%"></i></div>
+          <div class="mt-bar photos"><i style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i></div>
           <div class="mt-bar spend"><i style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i></div>
           <div class="mt-bar msg"><i style="width:${(s.messages / maxM) * 100}%"></i></div>
         </div>
