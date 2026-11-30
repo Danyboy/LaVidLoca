@@ -1770,6 +1770,7 @@
       playMusicTrack(item, state.music.libraryResults).finally(() => {
         b.classList.remove('loading');
         if (!item.id) b.classList.add('unavailable');
+        else b.classList.remove('unavailable');
       });
     });
     if (el.dayMusicList) {
@@ -1782,10 +1783,17 @@
         b.classList.add('loading');
         playMusicTrack(tr, ev.tracks).finally(() => {
           b.classList.remove('loading');
+          const glyph = b.querySelector('.music-track-play');
           if (!tr.id) {
             b.classList.add('unavailable');
-            const glyph = b.querySelector('.music-track-play');
             if (glyph) glyph.textContent = '—';
+          } else {
+            b.classList.remove('unresolved', 'unavailable');
+            if (glyph) glyph.textContent = '▶';
+            const small = b.querySelector('.music-track-name small');
+            if (small) small.textContent = [tr.artist, tr.album].filter(Boolean).join(' · ');
+            const dur = b.querySelector('.music-track-dur');
+            if (dur && tr.duration) dur.textContent = fmtDuration(tr.duration);
           }
         });
       });
