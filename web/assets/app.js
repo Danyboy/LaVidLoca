@@ -674,7 +674,7 @@
       return;
     }
     const parts = [];
-    if (day.place) parts.push(day.place);
+    if (day.place) parts.push((day.place_method === 'neighbour' ? '≈ ' : '') + day.place);
     if (day.city && day.city !== day.place) parts.push(day.city);
     if (day.country) parts.push(day.country);
     el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
@@ -691,7 +691,7 @@
 
     const sub = [];
     if (day) {
-      if (day.place) sub.push(day.place);
+      if (day.place) sub.push((day.place_method === 'neighbour' ? '≈ ' : '') + day.place);
       if (day.city && day.city !== day.place) sub.push(day.city);
       if (day.country) sub.push(day.country);
       if (day.trip_title) sub.push(day.trip_title);
@@ -701,6 +701,7 @@
     const badges = [];
     if (period) badges.push(`<span class="badge period">${esc(period.title)}</span>`);
     if (day && day.trip_id) badges.push(`<span class="badge trip">поездка</span>`);
+    if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
     if (day && day.messages) badges.push(`<span class="badge">${day.messages} сообщений</span>`);
@@ -759,7 +760,7 @@
     }
 
     const prov = [];
-    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', bank: 'банковская выписка' };
+    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push('устройство: ' + dev.model);

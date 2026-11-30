@@ -509,6 +509,18 @@ def main():
             country_raw = country_raw or place.get("country")
         country_key, country = country_norm(country_raw)
         city = city_ru(city)
+        if place:
+            place_method = "gps" if points else "place"
+            place_conf = 0.9 if points else 0.7
+        elif city:
+            place_method = "exif" if cities else ("geocode" if points else "gps")
+            place_conf = 0.75 if cities else 0.55
+        elif points:
+            place_method = "gps"
+            place_conf = 0.5
+        else:
+            place_method = None
+            place_conf = None
         dev = device_for(d, devices)
         md = money_by_day.get(d.isoformat()) or {}
         photos = [photo_obj(x) for x in picked]
@@ -523,6 +535,8 @@ def main():
             "place": (place or {}).get("name") or city,
             "place_kind": (place or {}).get("kind") or ("city" if city else None),
             "place_id": (place or {}).get("id"),
+            "place_method": place_method,
+            "place_confidence": place_conf,
             "lat": lat,
             "lon": lon,
             "device": (dev or {}).get("model"),
@@ -556,6 +570,8 @@ def main():
                 "place": None,
                 "place_kind": None,
                 "place_id": None,
+                "place_method": None,
+                "place_confidence": None,
                 "lat": None,
                 "lon": None,
                 "device": (device_for(d, devices) or {}).get("model"),
@@ -569,6 +585,43 @@ def main():
             }
         )
     out_days.sort(key=lambda x: x["date"])
+
+    # Guess places for photo days without GPS/city from nearby days. This is
+    # explicitly marked as a guess; it never overwrites a known place.
+    def fill_neighbours(days, max_gap=4):
+        for i, d in enumerate(days):
+            if not d.get("photo_count") or d.get("city") or d.get("place"):
+                continue
+            best = None
+            for j in range(max(0, i - max_gap), min(len(days), i + max_gap + 1)):
+                if j == i:
+                    continue
+                n = days[j]
+                if not n.get("city") and not n.get("place"):
+                    continue
+                if n["date"][:4] != d["date"][:4]:
+                    continue
+                dist = abs(j - i)
+                # prefer a stable place (home/rent/dacha) over a one-off city
+                score = dist - (2 if n.get("place_kind") in ("home", "rent", "dacha") else 0)
+                if best is None or score < best[0]:
+                    best = (score, n)
+            if best:
+                n = best[1]
+                d["city"] = n.get("city")
+                d["country"] = n.get("country")
+                d["country_key"] = n.get("country_key")
+                d["place"] = n.get("place")
+                d["place_kind"] = n.get("place_kind")
+                d["place_id"] = n.get("place_id")
+                d["place_method"] = "neighbour"
+                d["place_confidence"] = 0.4
+                d["lat"] = n.get("lat")
+                d["lon"] = n.get("lon")
+                if "neighbour" not in d.setdefault("prov", []):
+                    d["prov"].append("neighbour")
+
+    fill_neighbours(out_days)
 
     # trips: days outside the year's home country
     by_year = defaultdict(Counter)

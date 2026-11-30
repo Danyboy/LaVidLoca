@@ -39,6 +39,8 @@ type Day struct {
 	Place        string        `json:"place"`
 	PlaceKind    string        `json:"place_kind"`
 	PlaceID      string        `json:"place_id"`
+	PlaceMethod  string        `json:"place_method"`
+	PlaceConf    *float64      `json:"place_confidence"`
 	Lat          *float64      `json:"lat"`
 	Lon          *float64      `json:"lon"`
 	Device       string        `json:"device"`
