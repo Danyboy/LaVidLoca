@@ -35,7 +35,7 @@
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
-    'Настройки': 'Settings', 'Язык': 'Language', 'Language': 'Language',
+    'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
     'Массово указать место': 'Bulk set place', '⌖ Массово указать место': '⌖ Bulk set place', 'Всё': 'All', 'Люди': 'People',
     'Поиск': 'Search', 'Поиск: текст, человек, тема, источник…': 'Search: text, person, topic, source…', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
     'Добавить книгу': 'Add book', 'Название': 'Title', 'Автор': 'Author',
@@ -286,6 +286,9 @@
     playBtn: $('#playBtn'),
     settingsBtn: $('#settingsBtn'),
     settingsMenu: $('#settingsMenu'),
+    statsModal: $('#statsModal'),
+    statsGrid: $('#statsGrid'),
+    statsYears: $('#statsYears'),
     langSelect: $('#langSelect'),
     langLabel: $('#langLabel'),
     libraryBtn: $('#libraryBtn'),
@@ -1880,6 +1883,111 @@
     }
   }
 
+  // ---------- statistics ----------
+
+  function statsLabels() {
+    const en = LANG === 'en';
+    return {
+      days: en ? 'Days' : 'Дней', photos: en ? 'Photos' : 'Фото',
+      distance: en ? 'Distance' : 'Дистанция', workouts: en ? 'Workouts' : 'Тренировки',
+      messages: en ? 'Messages' : 'Сообщения', notes: en ? 'Notes' : 'Заметки',
+      blogs: en ? 'Blogs' : 'Блоги', videos: en ? 'Videos' : 'Видео',
+      books: en ? 'Books' : 'Книги', people: en ? 'People' : 'Люди',
+      trips: en ? 'Trips' : 'Поездки', spend: en ? 'Spent' : 'Потрачено',
+      balance: en ? 'Balance' : 'Баланс', cities: en ? 'Cities' : 'Города',
+      countries: en ? 'Countries' : 'Страны', period: en ? 'Period' : 'Период',
+      selected: en ? 'selected' : 'выбрано', total: en ? 'total' : 'всего',
+      year: en ? 'Year' : 'Год', km: en ? 'Km' : 'Км',
+      title: en ? 'Statistics' : 'Статистика',
+      sub: en ? 'All data and kilometres in one place' : 'Все данные и километры в одном месте',
+      byYear: en ? 'By year' : 'По годам',
+    };
+  }
+
+  function renderStats() {
+    const L = statsLabels();
+    const days = state.days || [];
+    const meta = (state.ds && state.ds.meta) || {};
+    const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU');
+    const sum = days.reduce((a, d) => {
+      a.photos += d.photo_count || 0;
+      a.selected += (d.photos || []).length;
+      a.km += d.distance_km || 0;
+      a.workouts += d.workout_count || 0;
+      a.messages += (d.messages || 0) + (d.telegram || 0);
+      a.notes += d.notes || 0;
+      a.blogs += (d.posts || 0) + (d.videos || 0);
+      a.videos += d.videos || 0;
+      a.books += d.books || 0;
+      a.spend += d.spend || 0;
+      return a;
+    }, { photos: 0, selected: 0, km: 0, workouts: 0, messages: 0, notes: 0, blogs: 0, videos: 0, books: 0, spend: 0 });
+    const countries = new Set(days.map((d) => d.country).filter(Boolean));
+    const cities = new Set(days.map((d) => d.city).filter(Boolean));
+    const last = days[days.length - 1];
+    const first = days[0];
+    const tile = (k, v, s = '') => `<div class="stats-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>`;
+    const distance = meta.distance_km || sum.km;
+    const workouts = meta.workouts_total || sum.workouts;
+    const books = (state.ds.books || []).length || sum.books;
+    const people = (state.ds.people || []).length;
+    const trips = (state.ds.trips || []).length;
+    const money = (v) => new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
+    const tiles = [
+      tile(L.days, nf.format(days.length), first && last ? `${first.date} — ${last.date}` : ''),
+      tile(L.photos, nf.format(sum.photos), `${nf.format(sum.selected)} ${L.selected}`),
+      tile(L.distance, `${nf.format(Math.round(distance))} km`, `${nf.format(Math.round(meta.workout_km || 0))} km ${L.workouts.toLowerCase()}`),
+      tile(L.workouts, nf.format(workouts), `${nf.format(sum.messages)} ${L.messages.toLowerCase()}`),
+      tile(L.messages, nf.format(sum.messages)),
+      tile(L.notes, nf.format(sum.notes)),
+      tile(L.blogs, nf.format(sum.blogs), `${nf.format(sum.videos)} ${L.videos.toLowerCase()}`),
+      tile(L.books, nf.format(books)),
+      tile(L.people, nf.format(people)),
+      tile(L.trips, nf.format(trips)),
+      tile(L.spend, money(sum.spend), meta.bank && meta.bank.transactions ? `${nf.format(meta.bank.transactions)} tx` : ''),
+      tile(L.balance, last && last.balance != null ? money(last.balance) : '—'),
+      tile(L.cities, nf.format(cities.size)),
+      tile(L.countries, nf.format(countries.size)),
+    ];
+    el.statsGrid.innerHTML = tiles.join('');
+    el.statsModal.querySelector('h2').textContent = L.title;
+    el.statsModal.querySelector('h3').textContent = L.byYear;
+    const sub = el.statsModal.querySelector('#statsSub');
+    if (sub) sub.textContent = L.sub;
+    const byYear = new Map();
+    for (const d of days) {
+      const y = (d.date || '').slice(0, 4);
+      if (!y) continue;
+      const a = byYear.get(y) || { photos: 0, km: 0, workouts: 0, messages: 0, blogs: 0, books: 0, spend: 0 };
+      a.photos += d.photo_count || 0;
+      a.km += d.distance_km || 0;
+      a.workouts += d.workout_count || 0;
+      a.messages += (d.messages || 0) + (d.telegram || 0);
+      a.blogs += (d.posts || 0) + (d.videos || 0);
+      a.books += d.books || 0;
+      a.spend += d.spend || 0;
+      byYear.set(y, a);
+    }
+    const rows = [...byYear.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    el.statsYears.innerHTML = `<table class="stats-table"><thead><tr><th>${esc(L.year)}</th><th>${esc(L.photos)}</th><th>${esc(L.km)}</th><th>${esc(L.workouts)}</th><th>${esc(L.messages)}</th><th>${esc(L.books)}</th><th>${esc(L.spend)}</th></tr></thead><tbody>` +
+      rows.map(([y, a]) => `<tr><td>${esc(y)}</td><td>${nf.format(a.photos)}</td><td>${nf.format(Math.round(a.km))}</td><td>${nf.format(a.workouts)}</td><td>${nf.format(a.messages)}</td><td>${nf.format(a.books)}</td><td>${money(a.spend)}</td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function openStats() {
+    if (story.active) stopStory();
+    el.statsModal.hidden = false;
+    renderStats();
+    el.settingsMenu.classList.remove('open');
+    el.settingsBtn.setAttribute('aria-expanded', 'false');
+    syncURL();
+  }
+
+  function closeStats() {
+    el.statsModal.hidden = true;
+    syncURL();
+  }
+
   // ---------- story / play mode ----------
 
   const story = {
@@ -2434,6 +2542,7 @@
     if (state.activePlace) p.set('place', state.activePlace);
     if (story.active) p.set('play', '1');
     if (el.libraryModal && !el.libraryModal.hidden) p.set('library', '1');
+    if (el.statsModal && !el.statsModal.hidden) p.set('stats', '1');
     const qs = p.toString();
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (_) { /* noop */ }
   }
@@ -2474,6 +2583,7 @@
     if (place) selectPlace(place, { date });
     if (p.get('play') === '1') startStory();
     if (p.get('library') === '1') openLibrary();
+    if (p.get('stats') === '1') openStats();
     syncURL(true);
   }
 
@@ -2636,7 +2746,7 @@
     try {
       map = new maplibregl.Map({
         container: 'map',
-        style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        style: 'https://tiles.openfreemap.org/styles/dark',
         center: [30.3, 55.0],
         zoom: 2.6,
         minZoom: 1,
@@ -2870,6 +2980,9 @@
       }
     });
     el.libraryBtn.addEventListener('click', openLibrary);
+    $('#statsBtn').addEventListener('click', openStats);
+    $('#statsClose').addEventListener('click', closeStats);
+    el.statsModal.addEventListener('click', (e) => { if (e.target === el.statsModal) closeStats(); });
     el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
     $('#libraryClose').addEventListener('click', closeLibrary);
     el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
@@ -3115,7 +3228,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

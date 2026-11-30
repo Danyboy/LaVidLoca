@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=38">
+  <link rel="stylesheet" href="/assets/style.css?v=39">
 </head>
 <body>
 <div id="app">
@@ -51,6 +51,7 @@
     <div id="settingsMenu" class="settings-menu">
       <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="statsBtn" class="ghost settings-item" type="button">▥ Статистика</button>
       <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
       <label class="settings-lang"><span id="langLabel">Language</span>
         <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
@@ -290,6 +291,20 @@
     </div>
   </div>
 
+  <div id="statsModal" class="modal" hidden>
+    <div class="modal-card stats-card">
+      <div class="stats-head">
+        <div><h2>Statistics</h2><div id="statsSub" class="stats-sub"></div></div>
+        <button id="statsClose" class="ghost" type="button" aria-label="Close">×</button>
+      </div>
+      <div id="statsGrid" class="stats-grid"></div>
+      <div class="stats-years-wrap">
+        <h3>By year</h3>
+        <div id="statsYears" class="stats-years"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="story" class="story" hidden>
     <div class="story-vignette"></div>
     <div class="story-top">
@@ -330,6 +345,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=38"></script>
+<script src="/assets/app.js?v=39"></script>
 </body>
 </html>
