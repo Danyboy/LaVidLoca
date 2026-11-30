@@ -640,7 +640,7 @@
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
       `сообщений ${s.messages} · заметок ${s.notes}` +
-      (s.trip ? ` · <span style="color:#ff8a9a">${esc(s.trip)}</span>` : '');
+      (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
     let left = e.clientX - wrapRect.left;
@@ -800,7 +800,7 @@
     const day = dayFor(ts);
     const dev = deviceFor(ts) || (day && day.device ? { model: day.device } : null);
     const form = (dev && dev.form) || 'brick';
-    const legacy = ['brick', 'pda', 'slim', 'slider', 'touch', 'rugged'].includes(form);
+    const legacy = ['brick', 'pda', 'slim', 'slider', 'touch'].includes(form);
     el.phone.className = 'phone ' + form + (legacy ? ' legacy' : '');
     el.phoneModel.textContent = dev ? dev.model : '—';
     el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';

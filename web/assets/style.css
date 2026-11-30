@@ -670,6 +670,7 @@ button { cursor: pointer; }
   .only-mobile { display: inline-flex; }
   #hud { top: 10px; left: 10px; padding: 8px 10px; gap: 9px; max-width: calc(100% - 86px); border-radius: 13px; }
   .map-legend { left: 10px; top: 118px; font-size: 9px; padding: 5px 7px; }
+  .maplibregl-ctrl-bottom-left { top: 64px; left: auto; right: 10px; bottom: auto; }
   .phone { width: 34px; height: 62px; border-radius: 8px; }
   .phone.iphone { width: 33px; height: 66px; border-radius: 10px; }
   .phone.legacy { width: 29px; height: 52px; }
