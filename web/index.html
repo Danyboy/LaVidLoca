@@ -52,8 +52,15 @@
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
     <div id="notesBlock" style="display:none">
-      <h3>Заметки</h3>
+      <div class="block-head">
+        <h3>Заметки</h3>
+        <button id="addNote" class="ghost small" type="button" title="Новая заметка">＋</button>
+      </div>
       <div id="notesList" class="notes-list"></div>
+    </div>
+    <div id="messagesBlock" style="display:none">
+      <h3>Сообщения</h3>
+      <div id="messagesList" class="messages-list"></div>
     </div>
     <div id="photos" class="photos"></div>
     <div id="txBlock">
@@ -97,6 +104,19 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
+
+  <div id="noteModal" class="modal" hidden>
+    <form id="noteForm" class="modal-card">
+      <h2 id="noteModalTitle">Новая заметка</h2>
+      <label>Заголовок<input id="noteTitle" maxlength="200" placeholder="О чём это"></label>
+      <label>Текст<textarea id="noteText" rows="7" placeholder="Текст заметки"></textarea></label>
+      <label>Теги<input id="noteTags" placeholder="через запятую"></label>
+      <div class="modal-actions">
+        <button type="button" id="noteCancel" class="ghost">Отмена</button>
+        <button type="submit" class="primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
 
   <div id="lightbox" class="lightbox" hidden>
     <button id="lightboxClose" type="button" aria-label="Закрыть">×</button>

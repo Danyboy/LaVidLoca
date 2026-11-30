@@ -112,7 +112,7 @@ func main() {
 		Password:     pass,
 		Secret:       secret,
 		CookieSecure: secureCookie,
-	}, ds, webFS, logger)
+	}, ds, store, webFS, logger)
 	if err != nil {
 		logger.Error("init server", "err", err)
 		os.Exit(1)

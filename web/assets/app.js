@@ -46,6 +46,14 @@
     photos: $('#photos'),
     notesBlock: $('#notesBlock'),
     notesList: $('#notesList'),
+    messagesBlock: $('#messagesBlock'),
+    messagesList: $('#messagesList'),
+    noteModal: $('#noteModal'),
+    noteForm: $('#noteForm'),
+    noteModalTitle: $('#noteModalTitle'),
+    noteTitle: $('#noteTitle'),
+    noteText: $('#noteText'),
+    noteTags: $('#noteTags'),
     txList: $('#txList'),
     txBlock: $('#txBlock'),
     prov: $('#prov'),
@@ -832,12 +840,22 @@
     }
 
     const noteItems = (day && day.note_items) || [];
-    el.notesBlock.style.display = noteItems.length ? '' : 'none';
+    el.notesBlock.style.display = '';
     el.notesList.innerHTML = noteItems.map((n) => {
       const tags = (n.tags && n.tags.length)
         ? `<div class="tags">${n.tags.map(esc).join(' · ')}</div>` : '';
-      return `<details class="note"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
-        `<div class="note-text">${esc(n.text || '')}</div>${tags}</details>`;
+      return `<details class="note" data-id="${esc(n.id)}"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
+        `<div class="note-text">${esc(n.text || '')}</div>${tags}` +
+        `<div class="note-actions"><button type="button" class="note-edit" data-id="${esc(n.id)}">✎</button><button type="button" class="note-del" data-id="${esc(n.id)}">×</button></div></details>`;
+    }).join('');
+
+    const msgs = (day && day.message_items) || [];
+    el.messagesBlock.style.display = msgs.length ? '' : 'none';
+    el.messagesList.innerHTML = msgs.map((m) => {
+      const dir = m.direction === 'out' ? '→' : '←';
+      return `<details class="msg ${m.direction === 'out' ? 'out' : 'in'}">` +
+        `<summary><b>${esc(m.person || '—')}</b><span class="dir">${dir}</span><small>${esc(m.time || '')}</small></summary>` +
+        `<div class="msg-text">${esc(m.text || '')}</div></details>`;
     }).join('');
 
     const txs = (day && day.transactions) || [];
@@ -858,11 +876,119 @@
     }
 
     const prov = [];
-    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote' };
+    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push('устройство: ' + dev.model);
     el.prov.innerHTML = '<span>Источник:</span> ' + (prov.length ? esc(prov.join(' · ')) : 'нет данных');
+  }
+
+  let noteEditing = null;
+
+  function nowHM() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function noteById(id) {
+    for (const d of state.days) {
+      const n = (d.note_items || []).find((x) => x.id === id);
+      if (n) return n;
+    }
+    return null;
+  }
+
+  function openNoteModal(note) {
+    noteEditing = note || null;
+    el.noteModalTitle.textContent = note ? 'Редактировать заметку' : 'Новая заметка';
+    el.noteTitle.value = note ? (note.title || '') : '';
+    el.noteText.value = note ? (note.text || '') : '';
+    el.noteTags.value = note && note.tags ? note.tags.join(', ') : '';
+    el.noteModal.hidden = false;
+    setTimeout(() => el.noteTitle.focus(), 30);
+  }
+
+  function closeNoteModal() {
+    el.noteModal.hidden = true;
+    noteEditing = null;
+  }
+
+  function applyNoteLocal(note) {
+    const date = (note.created || '').slice(0, 10);
+    let day = state.byDate.get(date);
+    if (!day) {
+      day = {
+        date, photo_count: 0, video_count: 0, photos: [], city: null, country: null,
+        country_key: null, place: null, place_kind: null, place_id: null,
+        place_method: null, place_confidence: null, lat: null, lon: null,
+        device: null, spend: 0, income: 0, tx_count: 0, transactions: [],
+        messages: 0, notes: 0, note_items: [], prov: ['notes'],
+      };
+      state.days.push(day);
+      state.days.sort((a, b) => a.date.localeCompare(b.date));
+      state.byDate = new Map(state.days.map((d) => [d.date, d]));
+      day = state.byDate.get(date);
+    }
+    day.note_items = day.note_items || [];
+    const i = day.note_items.findIndex((n) => n.id === note.id);
+    if (i >= 0) day.note_items[i] = note;
+    else day.note_items.push(note);
+    day.note_items.sort((a, b) => (a.created || '').localeCompare(b.created || ''));
+    day.notes = day.note_items.length;
+    if (!day.prov) day.prov = [];
+    if (!day.prov.includes('notes')) day.prov.push('notes');
+    rebuild(false);
+    renderDay();
+    renderHUD();
+  }
+
+  async function saveNote(e) {
+    e.preventDefault();
+    const text = el.noteText.value.trim();
+    if (!text) return;
+    const tags = el.noteTags.value.split(',').map((x) => x.trim()).filter(Boolean);
+    const payload = {
+      date: noteEditing ? noteEditing.created.slice(0, 10) : fmtD(state.selected),
+      time: noteEditing ? (noteEditing.time || '12:00') : nowHM(),
+      title: el.noteTitle.value.trim(),
+      text,
+      tags,
+    };
+    const url = noteEditing ? '/api/notes/' + encodeURIComponent(noteEditing.id) : '/api/notes';
+    try {
+      const res = await fetch(url, {
+        method: noteEditing ? 'PATCH' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const note = await res.json();
+      applyNoteLocal(note);
+      closeNoteModal();
+    } catch (err) {
+      alert('Не удалось сохранить заметку: ' + err.message);
+    }
+  }
+
+  async function deleteNote(id) {
+    if (!confirm('Удалить заметку?')) return;
+    try {
+      const res = await fetch('/api/notes/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (!res.ok && res.status !== 204) throw new Error('HTTP ' + res.status);
+      for (const d of state.days) {
+        const before = (d.note_items || []).length;
+        d.note_items = (d.note_items || []).filter((n) => n.id !== id);
+        if (d.note_items.length !== before) {
+          d.notes = d.note_items.length;
+          break;
+        }
+      }
+      rebuild(false);
+      renderDay();
+      renderHUD();
+    } catch (err) {
+      alert('Не удалось удалить: ' + err.message);
+    }
   }
 
   function openLightbox(photo, day) {
@@ -1163,6 +1289,22 @@
     });
 
     $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
+    $('#addNote').addEventListener('click', () => openNoteModal(null));
+    el.noteForm.addEventListener('submit', saveNote);
+    $('#noteCancel').addEventListener('click', closeNoteModal);
+    el.noteModal.addEventListener('click', (e) => { if (e.target === el.noteModal) closeNoteModal(); });
+    el.notesList.addEventListener('click', (e) => {
+      const edit = e.target.closest('.note-edit');
+      const del = e.target.closest('.note-del');
+      if (edit) {
+        e.preventDefault();
+        const n = noteById(edit.dataset.id);
+        if (n) openNoteModal(n);
+      } else if (del) {
+        e.preventDefault();
+        deleteNote(del.dataset.id);
+      }
+    });
     $('#lightboxClose').addEventListener('click', closeLightbox);
     el.lightbox.addEventListener('click', (e) => {
       if (e.target === el.lightbox) closeLightbox();
@@ -1183,7 +1325,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); el.dayPanel.classList.remove('open'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

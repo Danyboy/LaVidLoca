@@ -72,7 +72,31 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 
-	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
+	type savedNote struct {
+		Day string
+		N   Note
+	}
+	saved := []savedNote{}
+	urows, err := tx.Query(ctx, `
+		SELECT id, to_char(day,'YYYY-MM-DD'), created, coalesce(at_time,''),
+		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,'')
+		FROM life_notes WHERE source='user'`)
+	if err != nil {
+		return nil, err
+	}
+	for urows.Next() {
+		var sn savedNote
+		var created time.Time
+		if err := urows.Scan(&sn.N.ID, &sn.Day, &created, &sn.N.Time, &sn.N.Title, &sn.N.Text, &sn.N.Tags, &sn.N.Source); err != nil {
+			urows.Close()
+			return nil, err
+		}
+		sn.N.Created = created.UTC().Format(time.RFC3339)
+		saved = append(saved, sn)
+	}
+	urows.Close()
+
+	if _, err := tx.Exec(ctx, `TRUNCATE life_photos, life_transactions, life_notes, life_messages, life_days, life_config RESTART IDENTITY CASCADE`); err != nil {
 		return nil, err
 	}
 
@@ -166,11 +190,43 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		return nil, err
 	}
 
+	msgRows := make([][]any, 0)
+	for _, d := range ds.Days {
+		day, _ := parseDate(d.Date)
+		for _, m := range d.MessageItems {
+			msgRows = append(msgRows, []any{
+				m.ID, day, noteTime(m.SentAt), m.Time, m.Thread, m.Person, m.Direction, m.Text, m.Source,
+			})
+		}
+	}
+	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_messages"}, []string{
+		"id", "day", "sent_at", "at_time", "thread", "person", "direction", "body", "source",
+	}, pgx.CopyFromRows(msgRows)); err != nil {
+		return nil, err
+	}
+
+	// Re-apply notes created in the UI, which are not part of the JSON import.
+	for _, sn := range saved {
+		if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, sn.Day); err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,'user')`,
+			sn.N.ID, sn.Day, noteTime(sn.N.Created), sn.N.Time, sn.N.Title, sn.N.Text, sn.N.Tags); err != nil {
+			return nil, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, sn.Day); err != nil {
+			return nil, err
+		}
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
 	}
 	return map[string]int{
-		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows), "notes": len(noteRows),
+		"days": len(ds.Days), "photos": len(photoRows), "transactions": len(txRows),
+		"notes": len(noteRows), "messages": len(msgRows),
 	}, nil
 }
 
@@ -311,7 +367,73 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	nrows.Close()
 
+	mrows, err := s.pool.Query(ctx, `
+		SELECT id, to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''),
+		       coalesce(body,''), coalesce(source,'')
+		FROM life_messages ORDER BY sent_at`)
+	if err != nil {
+		return nil, err
+	}
+	for mrows.Next() {
+		var m Message
+		var day string
+		var sent time.Time
+		if err := mrows.Scan(&m.ID, &day, &sent, &m.Time, &m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
+			mrows.Close()
+			return nil, err
+		}
+		m.SentAt = sent.UTC().Format(time.RFC3339)
+		if d := byDate[day]; d != nil {
+			d.MessageItems = append(d.MessageItems, m)
+		}
+	}
+	if err := mrows.Err(); err != nil {
+		return nil, err
+	}
+	mrows.Close()
+
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
 	return &ds, nil
+}
+
+// SaveNote inserts or updates a user-created note and keeps the day counter in sync.
+func (s *Store) SaveNote(ctx context.Context, n Note) error {
+	day := n.Created
+	if len(day) >= 10 {
+		day = day[:10]
+	}
+	tags := n.Tags
+	if tags == nil {
+		tags = []string{}
+	}
+	if _, err := s.pool.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, day); err != nil {
+		return err
+	}
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source)
+		VALUES ($1,$2,$3,$4,$5,$6,$7,'user')
+		ON CONFLICT (id) DO UPDATE SET
+			day = EXCLUDED.day, created = EXCLUDED.created, at_time = EXCLUDED.at_time,
+			title = EXCLUDED.title, body = EXCLUDED.body, tags = EXCLUDED.tags, source = 'user'`,
+		n.ID, day, noteTime(n.Created), n.Time, n.Title, n.Text, tags)
+	if err != nil {
+		return err
+	}
+	return s.updateNoteCount(ctx, day)
+}
+
+func (s *Store) DeleteNote(ctx context.Context, id string) (string, error) {
+	var day string
+	err := s.pool.QueryRow(ctx, `DELETE FROM life_notes WHERE id=$1 RETURNING to_char(day,'YYYY-MM-DD')`, id).Scan(&day)
+	if err != nil {
+		return "", err
+	}
+	return day, s.updateNoteCount(ctx, day)
+}
+
+func (s *Store) updateNoteCount(ctx context.Context, day string) error {
+	_, err := s.pool.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, day)
+	return err
 }

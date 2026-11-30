@@ -42,6 +42,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--notes", default="data/notes.json")
+    ap.add_argument("--vk", default="data/vk.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
@@ -50,6 +51,7 @@ def main():
     base = load(args.base)
     cfg = load(args.config)
     notes = load(args.notes) if args.notes and os.path.exists(args.notes) else {"notes": [], "meta": {}}
+    vk = load(args.vk) if args.vk and os.path.exists(args.vk) else {"messages": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
 
     # config is authoritative for places/periods/devices
@@ -123,6 +125,39 @@ def main():
         if "notes" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("notes")
 
+    # VK text dumps: full count per day, a short list for the day panel.
+    msgs_by_day = defaultdict(list)
+    for m in vk.get("messages", []):
+        msgs_by_day[m["date"]].append(m)
+    for ds, ms in msgs_by_day.items():
+        if ds not in days:
+            days[ds] = {
+                "date": ds, "photo_count": 0, "video_count": 0, "photos": [],
+                "city": None, "country": None, "country_key": None,
+                "place": None, "place_kind": None, "place_id": None,
+                "place_method": None, "place_confidence": None,
+                "lat": None, "lon": None, "device": None,
+                "spend": 0.0, "income": 0.0, "tx_count": 0, "transactions": [],
+                "messages": 0, "notes": 0, "prov": ["vk"],
+            }
+        d = days[ds]
+        ms = sorted(ms, key=lambda m: (m.get("sent_at") or "", m.get("id") or ""))
+        d["messages"] = len(ms)
+        d["message_items"] = [
+            {
+                "id": m["id"], "time": m.get("time") or "",
+                "sent_at": m.get("sent_at") or "",
+                "thread": m.get("thread") or "",
+                "person": m.get("person") or "",
+                "direction": m.get("direction") or "in",
+                "text": (m.get("text") or "")[:4000],
+                "source": m.get("source") or "vk",
+            }
+            for m in ms[:12]
+        ]
+        if "vk" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("vk")
+
     # money is authoritative: the new all-time dump replaces any spend baked
     # into the Immich base export, and adds transaction-only days.
     money_by_day = money.get("by_day") or {}
@@ -188,6 +223,8 @@ def main():
     meta["notes_total"] = sum(d.get("notes") or 0 for d in out_days)
     meta["bank"] = money.get("meta") or meta.get("bank")
     meta["notes_source"] = notes.get("meta", {}).get("source")
+    meta["messages_total"] = sum(d.get("messages") or 0 for d in out_days)
+    meta["vk_source"] = vk.get("meta", {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

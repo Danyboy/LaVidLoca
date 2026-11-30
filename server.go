@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -51,6 +52,8 @@ type Config struct {
 type Server struct {
 	cfg       Config
 	ds        *Dataset
+	store     *Store
+	dataMu    sync.Mutex
 	assets    fs.FS
 	indexHTML []byte
 	loginHTML []byte
@@ -61,7 +64,7 @@ type Server struct {
 	attempts map[string][]time.Time
 }
 
-func NewServer(cfg Config, ds *Dataset, webFS fs.FS, logger *slog.Logger) (*Server, error) {
+func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.Logger) (*Server, error) {
 	index, err := fs.ReadFile(webFS, "index.html")
 	if err != nil {
 		return nil, err
@@ -80,6 +83,7 @@ func NewServer(cfg Config, ds *Dataset, webFS fs.FS, logger *slog.Logger) (*Serv
 	return &Server{
 		cfg:       cfg,
 		ds:        ds,
+		store:     store,
 		assets:    assets,
 		indexHTML: index,
 		loginHTML: login,
@@ -106,6 +110,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/day/{date}", s.requireAuth(http.HandlerFunc(s.handleDay)))
 	mux.Handle("GET /api/me", s.requireAuth(http.HandlerFunc(s.handleMe)))
 	mux.Handle("GET /api/photo/{id}", s.requireAuth(http.HandlerFunc(s.handlePhoto)))
+	mux.Handle("POST /api/notes", s.requireAuth(http.HandlerFunc(s.handleNoteCreate)))
+	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
+	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -238,6 +245,185 @@ func (s *Server) handleDay(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, max-age=30")
 	writeJSON(w, http.StatusOK, d)
+}
+
+type noteRequest struct {
+	Date  string   `json:"date"`
+	Time  string   `json:"time"`
+	Title string   `json:"title"`
+	Text  string   `json:"text"`
+	Tags  []string `json:"tags"`
+}
+
+var noteIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+
+func (s *Server) noteFromRequest(r *http.Request, id string) (Note, error) {
+	var req noteRequest
+	if err := json.NewDecoder(io.LimitReader(r.Body, 200_000)).Decode(&req); err != nil {
+		return Note{}, err
+	}
+	if !dateRe.MatchString(req.Date) {
+		return Note{}, fmt.Errorf("bad date")
+	}
+	if req.Time == "" {
+		req.Time = "12:00"
+	}
+	if !regexp.MustCompile(`^\d{2}:\d{2}$`).MatchString(req.Time) {
+		return Note{}, fmt.Errorf("bad time")
+	}
+	title := strings.TrimSpace(req.Title)
+	if title == "" {
+		title = "Заметка"
+	}
+	var tags []string
+	for _, t := range req.Tags {
+		t = strings.TrimSpace(t)
+		if t != "" && len(tags) < 20 {
+			tags = append(tags, t)
+		}
+	}
+	if tags == nil {
+		tags = []string{}
+	}
+	return Note{
+		ID:      id,
+		Time:    req.Time,
+		Created: req.Date + "T" + req.Time + ":00Z",
+		Title:   title,
+		Text:    req.Text,
+		Tags:    tags,
+		Source:  "user",
+	}, nil
+}
+
+func (s *Server) handleNoteCreate(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
+		return
+	}
+	id := "u_" + randHex(8)
+	n, err := s.noteFromRequest(r, id)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := s.store.SaveNote(r.Context(), n); err != nil {
+		s.log.Error("save note failed", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save failed"})
+		return
+	}
+	s.upsertNote(n)
+	writeJSON(w, http.StatusCreated, n)
+}
+
+func (s *Server) handleNoteUpdate(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
+		return
+	}
+	id := r.PathValue("id")
+	if !noteIDRe.MatchString(id) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad id"})
+		return
+	}
+	n, err := s.noteFromRequest(r, id)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if err := s.store.SaveNote(r.Context(), n); err != nil {
+		s.log.Error("update note failed", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save failed"})
+		return
+	}
+	s.upsertNote(n)
+	writeJSON(w, http.StatusOK, n)
+}
+
+func (s *Server) handleNoteDelete(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
+		return
+	}
+	id := r.PathValue("id")
+	if !noteIDRe.MatchString(id) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad id"})
+		return
+	}
+	day, err := s.store.DeleteNote(r.Context(), id)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "delete failed"})
+		return
+	}
+	s.removeNote(id, day)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) upsertNote(n Note) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	date := n.Created
+	if len(date) >= 10 {
+		date = date[:10]
+	}
+	d := s.ds.ByDate[date]
+	if d == nil {
+		d = &Day{Date: date, Photos: []Photo{}, Transactions: []Transaction{}, NoteItems: []Note{}}
+		s.ds.Days = append(s.ds.Days, *d)
+		sort.Slice(s.ds.Days, func(i, j int) bool { return s.ds.Days[i].Date < s.ds.Days[j].Date })
+		s.ds.Meta.Days = len(s.ds.Days)
+		s.ds.ByDate = make(map[string]*Day, len(s.ds.Days))
+		for i := range s.ds.Days {
+			s.ds.ByDate[s.ds.Days[i].Date] = &s.ds.Days[i]
+		}
+		d = s.ds.ByDate[date]
+	}
+	found := false
+	for i := range d.NoteItems {
+		if d.NoteItems[i].ID == n.ID {
+			d.NoteItems[i] = n
+			found = true
+			break
+		}
+	}
+	if !found {
+		d.NoteItems = append(d.NoteItems, n)
+		s.ds.Meta.NotesTotal++
+	}
+	sort.Slice(d.NoteItems, func(i, j int) bool { return d.NoteItems[i].Created < d.NoteItems[j].Created })
+	d.Notes = len(d.NoteItems)
+	if !contains(d.Prov, "notes") {
+		d.Prov = append(d.Prov, "notes")
+	}
+}
+
+func (s *Server) removeNote(id, day string) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	d := s.ds.ByDate[day]
+	if d == nil {
+		return
+	}
+	out := d.NoteItems[:0]
+	for _, n := range d.NoteItems {
+		if n.ID != id {
+			out = append(out, n)
+		}
+	}
+	if len(out) != len(d.NoteItems) {
+		s.ds.Meta.NotesTotal--
+	}
+	d.NoteItems = out
+	d.Notes = len(out)
+}
+
+func contains(xs []string, v string) bool {
+	for _, x := range xs {
+		if x == v {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {

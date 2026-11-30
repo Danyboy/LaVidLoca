@@ -29,6 +29,17 @@ type Note struct {
 	Source  string   `json:"source"`
 }
 
+type Message struct {
+	ID        string `json:"id"`
+	Time      string `json:"time"`
+	SentAt    string `json:"sent_at"`
+	Thread    string `json:"thread"`
+	Person    string `json:"person"`
+	Direction string `json:"direction"`
+	Text      string `json:"text"`
+	Source    string `json:"source"`
+}
+
 type Transaction struct {
 	T         string  `json:"t"`
 	Amount    float64 `json:"amount"`
@@ -62,6 +73,7 @@ type Day struct {
 	Messages     int           `json:"messages"`
 	Notes        int           `json:"notes"`
 	NoteItems    []Note        `json:"note_items,omitempty"`
+	MessageItems []Message     `json:"message_items,omitempty"`
 	Balance      *float64      `json:"balance"`
 	BalanceKind  string        `json:"balance_kind"`
 	BalanceAsOf  string        `json:"balance_asof"`
@@ -126,6 +138,7 @@ type Meta struct {
 	Days        int       `json:"days"`
 	Geocoded    int       `json:"geocoded_days"`
 	NotesTotal  int       `json:"notes_total"`
+	MessagesTotal int     `json:"messages_total"`
 	Bank        *BankMeta `json:"bank"`
 	Source      string    `json:"source"`
 }

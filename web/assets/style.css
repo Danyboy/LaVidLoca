@@ -449,7 +449,7 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-#txBlock h3, #notesBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
+#txBlock h3, #notesBlock h3, #messagesBlock h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); margin: 0 0 8px; }
 .tx-list { display: flex; flex-direction: column; gap: 1px; }
 .tx {
   display: grid;
@@ -467,6 +467,9 @@ button { cursor: pointer; }
 .tx .amt.income { color: var(--msg); }
 .tx-empty { color: var(--faint); font-size: 12px; padding: 8px 0; }
 
+.block-head { display: flex; align-items: center; justify-content: space-between; }
+.block-head h3 { margin: 0 0 8px; }
+.ghost.small { padding: 2px 8px; font-size: 13px; line-height: 1.4; }
 .notes-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .note { background: rgba(167, 139, 250, 0.06); border: 1px solid rgba(167, 139, 250, 0.22); border-radius: 9px; padding: 8px 10px; }
 .note summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; color: #ddd6fe; font-size: 12px; list-style: none; }
@@ -474,6 +477,28 @@ button { cursor: pointer; }
 .note summary small { color: var(--faint); font-size: 10px; margin-left: auto; }
 .note-text { color: #cbd5e1; font-size: 12px; line-height: 1.55; white-space: pre-wrap; max-height: 260px; overflow: auto; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(167, 139, 250, 0.18); }
 .note .tags { margin-top: 6px; color: var(--faint); font-size: 10px; }
+.note-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 5px; }
+.note-actions button { border: 1px solid var(--line); background: transparent; color: var(--faint); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
+.note-actions button:hover { color: var(--text); border-color: var(--line-strong); }
+
+.modal { position: fixed; inset: 0; z-index: 90; background: rgba(4, 6, 10, .8); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal[hidden] { display: none; }
+.modal-card { width: min(520px, 100%); background: #0f131b; border: 1px solid var(--line-strong); border-radius: 14px; padding: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); }
+.modal-card h2 { margin: 0 0 14px; font-size: 18px; }
+.modal-card label { display: block; margin-bottom: 10px; color: var(--faint); font-size: 10px; text-transform: uppercase; letter-spacing: .07em; }
+.modal-card input, .modal-card textarea { display: block; width: 100%; margin-top: 5px; background: #0a0d13; border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 10px; color: var(--text); outline: none; resize: vertical; }
+.modal-card input:focus, .modal-card textarea:focus { border-color: rgba(110, 168, 254, .65); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.modal-actions .primary { width: auto; padding: 9px 18px; }
+.messages-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.msg { background: rgba(74, 222, 128, 0.04); border: 1px solid rgba(74, 222, 128, 0.16); border-radius: 9px; padding: 7px 9px; }
+.msg.out { background: rgba(110, 168, 254, 0.05); border-color: rgba(110, 168, 254, 0.18); }
+.msg summary { cursor: pointer; display: flex; align-items: baseline; gap: 6px; color: #d8f3e3; font-size: 12px; list-style: none; }
+.msg.summary::-webkit-details-marker, .msg summary::-webkit-details-marker { display: none; }
+.msg summary b { font-weight: 650; }
+.msg summary .dir { color: var(--faint); font-size: 11px; }
+.msg summary small { color: var(--faint); font-size: 10px; margin-left: auto; }
+.msg-text { color: #cbd5e1; font-size: 12px; line-height: 1.5; white-space: pre-wrap; max-height: 220px; overflow: auto; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(74, 222, 128, .12); }
 .prov { margin-top: 14px; color: var(--faint); font-size: 10px; line-height: 1.6; border-top: 1px solid var(--line); padding-top: 10px; }
 .prov span { margin-right: 6px; }
 
