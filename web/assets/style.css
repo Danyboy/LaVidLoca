@@ -880,6 +880,16 @@ button { cursor: pointer; }
 .story {
   position: fixed; inset: 0; z-index: 80; pointer-events: none;
 }
+body.story-mode #hud,
+body.story-mode #topbar,
+body.story-mode #mapLegend,
+body.story-mode #timeline,
+body.story-mode #mapActions,
+body.story-mode .maplibregl-ctrl,
+body.story-mode #dayPanel {
+  opacity: 0 !important; pointer-events: none !important;
+  transition: opacity 240ms ease;
+}
 .story[hidden] { display: none; }
 .story-vignette {
   position: absolute; inset: 0;
