@@ -53,7 +53,7 @@ def parse_file(path):
             name = cur["name"]
             d = cur["date"]
             mid = hashlib.sha1(
-                f"{thread}|{d}|{name}|{body[:300]}".encode("utf-8")
+                f"{thread}|{d}|{name}|{len(out)}|{body}".encode("utf-8")
             ).hexdigest()[:20]
             out.append({
                 "id": mid,
