@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=30">
+  <link rel="stylesheet" href="/assets/style.css?v=31">
 </head>
 <body>
 <div id="app">
@@ -57,6 +57,9 @@
       <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
       <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
+      <label class="settings-lang"><span id="langLabel">Language</span>
+        <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
+      </label>
       <button id="btnLogout" class="ghost settings-item" type="button">Выйти</button>
     </div>
   </header>
@@ -329,6 +332,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=30"></script>
+<script src="/assets/app.js?v=31"></script>
 </body>
 </html>

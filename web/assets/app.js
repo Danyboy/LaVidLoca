@@ -3,14 +3,178 @@
 
   const DAY = 86400000;
   const HOUR = 3600000;
-  const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  const SHORT_MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-  const WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
-  const WEEKDAYS_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  let LANG = 'en';
+  try { LANG = localStorage.getItem('life.lang') || 'en'; } catch (_) { /* noop */ }
+  const MONTHS = LANG === 'en'
+    ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const SHORT_MONTHS = LANG === 'en'
+    ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    : ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const WEEKDAYS = LANG === 'en'
+    ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    : ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  const WEEKDAYS_SHORT = LANG === 'en'
+    ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+    : ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
   const ZOOMS = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'week', 'day'];
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const EN_TEXT = {
+    'Жизнь': 'Life', 'жизнь': 'life', 'дом': 'home', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
+    'Квартал': 'Quarter', 'Месяц': 'Month', 'Неделя': 'Week', 'День': 'Day',
+    'таймлайн': 'timeline', 'дома': 'home', 'поездка': 'trip', 'другое': 'other',
+    'Дом': 'Home', 'Другое': 'Other', 'Фото': 'Photos', 'Траты': 'Spending',
+    'Сообщения': 'Messages', 'Заметки': 'Notes', 'Блоги': 'Blogs',
+    'Книги': 'Books', 'КМ': 'KM', 'Тренировки': 'Workouts', 'Показано': 'Shown',
+    'Движение': 'Movement', 'фото': 'photos', 'траты': 'spending',
+    'сообщения': 'messages', 'заметки': 'notes', 'блоги': 'blogs',
+    'книги': 'books', 'километры': 'distance', 'поездка': 'trip',
+    'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
+    'Настройки': 'Settings', 'Язык': 'Language', 'Language': 'Language',
+    'Массово указать место': 'Bulk set place', 'Всё': 'All', 'Люди': 'People',
+    'Поиск': 'Search', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
+    'Добавить книгу': 'Add book', 'Название': 'Title', 'Автор': 'Author',
+    'Дата прочтения': 'Date read', 'Статус': 'Status', 'Заметка': 'Note',
+    'Добавить': 'Add', 'Отмена': 'Cancel', 'Сохранить': 'Save',
+    'Заголовок': 'Title', 'Текст': 'Text', 'Теги': 'Tags',
+    'через запятую': 'comma separated', 'О чём это': 'What is it about',
+    'Текст заметки': 'Note text', 'Новая заметка': 'New note',
+    'Куда поставить?': 'Set place', 'С': 'From', 'По': 'To',
+    'только где нет места': 'only empty places', 'Применить': 'Apply',
+    'прочитано': 'read', 'читаю': 'reading', 'хочу прочитать': 'want to read',
+    'ПРОЧИТАНО': 'READ', 'ЧИТАЮ': 'READING', 'ХОЧУ ПРОЧИТАТЬ': 'WANT TO READ',
+    'Смотреть жизнь': 'Watch life', 'Пауза': 'Pause', 'Продолжить': 'Resume',
+    'Предыдущий день': 'Previous day', 'Следующий день': 'Next day',
+    'ЖИЗНЬ': 'LIFE', 'ДОМ': 'HOME', 'ПОЕЗДКА': 'TRIP', 'ДВИЖЕНИЕ': 'MOVEMENT',
+    'на фото:': 'in photo:', 'Итого за день': 'Day total', 'итого за день': 'day total',
+    'поступление': 'income', 'расход': 'expense', 'ходьба': 'walking',
+    'хайкинг': 'hiking', 'бег': 'running', 'велосипед': 'cycling',
+    'плавание': 'swimming', 'мин': 'min', 'ккал': 'kcal', 'км': 'km',
+    'весь архив': 'whole archive', 'сейчас': 'now', 'Работа': 'Work',
+    'Школа': 'School', 'Университет': 'University', 'Детство': 'Childhood',
+    'место — предположение': 'place — guess', 'Источник:': 'Source:',
+    'Нет фото за этот день.': 'No photos this day.',
+    'Нет фото и данных о месте.': 'No photos or place data.',
+    'Нет сообщений за этот день': 'No messages this day',
+    'Нет транзакций за день.': 'No transactions this day.',
+    'Время в старых VK-выгрузках не сохранилось — только дата и порядок.':
+      'Time in old VK exports is unavailable — only the date and order.',
+    'Переписок нет': 'No conversations', 'Сообщений нет': 'No messages',
+    'Загрузка…': 'Loading…', 'Ошибка': 'Error', 'Ошибка поиска:': 'Search error:',
+    'Ничего не найдено': 'Nothing found', 'Введите минимум 2 символа': 'Type at least 2 characters',
+    'человек': 'person', 'сообщение': 'message', 'заметка': 'note',
+    'блог': 'blog', 'трата': 'expense',
+    'в городе': 'in the city', 'в поездке': 'traveling',
+    'в школе': 'at school', 'в университете': 'at university',
+    'на даче': 'at the dacha', 'в аренде': 'renting', 'нет данных': '',
+    'Язык интерфейса': 'Interface language', 'English': 'English', 'Русский': 'Russian',
+    'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
+    'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
+    'дальше ↓': 'more ↓', 'без даты': 'no date', 'пост': 'post',
+    'комментарий': 'comment', 'ПОСТ': 'POST', 'КОММЕНТАРИЙ': 'COMMENT',
+    'Таймлайн': 'Timeline', 'Перейти к дате': 'Jump to date',
+    'Прокрутка времени': 'Time scrubber', 'День': 'Day', 'Телефон эпохи': 'Phone of the era',
+    'Развернуть таймлайн': 'Expand timeline', 'Свернуть таймлайн': 'Collapse timeline',
+    'Свернуть/развернуть таймлайн': 'Collapse/expand timeline', 'Назад': 'Back',
+    'Вперёд': 'Forward', 'Показать': 'Show', 'Скрыть': 'Hide',
+    'Всего': 'Total', 'за день/период': 'for day/period',
+    'Добавить книгу': 'Add book', 'Новая заметка': 'New note',
+    'Ошибка:': 'Error:', 'Ошибка поиска:': 'Search error:',
+    'Данные банка:': 'Bank data:', 'Нет транзакций за день.': 'No transactions this day.',
+    'Приблизить к точке': 'Zoom to point', 'Закрыть': 'Close',
+    'Предыдущий день': 'Previous day', 'Следующий день': 'Next day',
+    'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
+    'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
+    'читал': 'read', 'ЧИТАЛ': 'READ', 'движение': 'movement',
+    'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
+    'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
+    'Дальше нет дней с событиями': 'No more days with events',
+    'Это был весь архив': 'That was the whole archive',
+    'в Immich': 'in Immich',
+  };
+
+  const I18N_SKIP = [
+    '.bubble', '.note-text', '.post-text', '.msg-text', '.story-msg',
+    '.book-title', '.book-author', '.person-msg', '.search-title', '.search-snippet',
+    '.story-place', '.scrub-info span', '.book-mini', '.msg-preview',
+    '#daySub', '#hudPlace', '.photo figcaption', '.video-card .vt', '.video-card .vd',
+    '.tx .what', '.tx .amt', '.story-notes', '.person-name', '#personName',
+  ].join(',');
+
+  function tr(s) {
+    const key = String(s || '').trim();
+    return EN_TEXT[key] != null ? EN_TEXT[key] : s;
+  }
+
+  function translateText(value) {
+    if (LANG !== 'en' || !value || !value.trim()) return value;
+    const leading = value.match(/^\s*/)[0];
+    const trailing = value.match(/\s*$/)[0];
+    let s = value.trim();
+    if (EN_TEXT[s] != null) return leading + EN_TEXT[s] + trailing;
+    const num = (x) => Number(String(x).replace(/\s/g, '')) || 0;
+    s = s.replace(/(\d[\d\s]*)\s+сообщени(?:е|я|й)/gi, (m, n) => `${n} message${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+замет(?:ка|ки|ок)/gi, (m, n) => `${n} note${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+трениров(?:ка|ки|ок)/gi, (m, n) => `${n} workout${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+книг(?:а|и|)/gi, (m, n) => `${n} book${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+пост(?:а|ов|)/gi, (m, n) => `${n} post${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+блог(?:а|ов|)/gi, (m, n) => `${n} blog${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+фото/gi, (m, n) => `${n} photo${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+видео/gi, (m, n) => `${n} video${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+д(?:ень|ня|ней)/gi, (m, n) => `${n} day${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+месяц(?:а|ев|)/gi, (m, n) => `${n} month${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+(?:год|года|лет)/gi, (m, n) => `${n} year${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/(\d[\d\s]*)\s+км/gi, '$1 km');
+    s = s.replace(/(\d[\d\s]*)\s+мин\b/gi, '$1 min');
+    s = s.replace(/(\d[\d\s]*)\s+ккал/gi, '$1 kcal');
+    s = s.replace(/(\d[\d\s]*)\s+из\s+(\d+)/gi, '$1 of $2');
+    s = s.replace(/(\d[\d\s]*)\s+результатов/gi, (m, n) => `${n} result${num(n) === 1 ? '' : 's'}`);
+    s = s.replace(/р\.\s*([0-9])/g, 'b. $1');
+    s = s.replace(/—\s*сейчас\b/gi, '— now');
+    s = s.replace(/·\s*10 лет/gi, '· 10 years');
+    s = s.replace(/·\s*3 года/gi, '· 3 years');
+    s = s.replace(/^весь архив$/i, 'whole archive');
+    s = s.replace(/(\d[\d\s]*) км всего/gi, '$1 km total');
+    s = s.replace(/ходьба/gi, 'walking');
+    s = s.replace(/хайкинг/gi, 'hiking');
+    s = s.replace(/велосипед/gi, 'cycling');
+    s = s.replace(/плавание/gi, 'swimming');
+    s = s.replace(/бег/gi, 'running');
+    s = s.replace(/на фото:/gi, 'in photo:');
+    s = s.replace(/\sвсего\b/gi, ' total');
+    s = s.replace(/^Ошибка:/i, 'Error:');
+    s = s.replace(/^Ошибка поиска:/i, 'Search error:');
+    s = s.replace(/^Нет транзакций за день\./i, 'No transactions this day.');
+    s = s.replace(/^Данные банка:/i, 'Bank data:');
+    return leading + s + trailing;
+  }
+
+  function localizeUI() {
+    if (LANG !== 'en') return;
+    if (document.title) document.title = 'life — life map';
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (w.nextNode()) nodes.push(w.currentNode);
+    for (const n of nodes) {
+      const p = n.parentElement;
+      if (!p || p.closest(I18N_SKIP) || /^(SCRIPT|STYLE)$/.test(p.tagName)) continue;
+      const v = translateText(n.nodeValue);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((e) => {
+      for (const a of ['placeholder', 'title', 'aria-label']) {
+        const v = e.getAttribute(a);
+        if (v) {
+          const t = translateText(v);
+          if (t !== v) e.setAttribute(a, t);
+        }
+      }
+    });
+  }
+
 
   const state = {
     ds: null,
@@ -107,6 +271,8 @@
     playBtn: $('#playBtn'),
     settingsBtn: $('#settingsBtn'),
     settingsMenu: $('#settingsMenu'),
+    langSelect: $('#langSelect'),
+    langLabel: $('#langLabel'),
     libraryBtn: $('#libraryBtn'),
     libraryModal: $('#libraryModal'),
     librarySearch: $('#librarySearch'),
@@ -192,19 +358,20 @@
     return Math.max(state.minTs, Math.min(state.maxTs, ts));
   }
   function money(v) {
-    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
+    return new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
   }
   function txAmount(t) {
     const v = Math.abs(t.amount || 0);
     const cur = (t.currency || 'RUB').toUpperCase();
     let s;
     if (cur === 'RUB') s = money(v);
-    else if (cur === 'EUR') s = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' €';
-    else if (cur === 'USD') s = '$' + new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-    else s = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
+    else if (cur === 'EUR') s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' €';
+    else if (cur === 'USD') s = '$' + new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+    else s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
     return (t.amount < 0 ? '+' : '−') + s;
   }
   function plural(n, one, few, many) {
+    if (LANG === 'en') return n === 1 ? tr(one) : tr(many);
     const a = Math.abs(n) % 100;
     const b = a % 10;
     if (a > 10 && a < 20) return many;
@@ -216,8 +383,8 @@
   function moneyGTA(v) {
     const a = Math.abs(v || 0);
     let s;
-    if (a >= 1e6) s = (a / 1e6).toFixed(1).replace('.', ',') + ' млн';
-    else if (a >= 1e3) s = Math.round(a / 1e3) + ' тыс';
+    if (a >= 1e6) s = (a / 1e6).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + (LANG === 'en' ? 'M' : ' млн');
+    else if (a >= 1e3) s = Math.round(a / 1e3) + (LANG === 'en' ? 'k' : ' тыс');
     else s = Math.round(a).toString();
     return (v < 0 ? '−' : '') + s + ' ₽';
   }
@@ -225,14 +392,15 @@
   function moneyShort(v) {
     const a = Math.abs(v);
     const sign = v < 0 ? '−' : '';
-    if (a >= 1e6) return sign + (a / 1e6).toFixed(1).replace('.', ',') + ' млн';
-    if (a >= 1e3) return sign + Math.round(a / 1e3) + ' тыс';
+    if (a >= 1e6) return sign + (a / 1e6).toFixed(1).replace('.', LANG === 'en' ? '.' : ',') + (LANG === 'en' ? 'M' : ' млн');
+    if (a >= 1e3) return sign + Math.round(a / 1e3) + (LANG === 'en' ? 'k' : ' тыс');
     return sign + Math.round(a) + '';
   }
 
   // ---------- boot ----------
 
   async function boot() {
+    document.documentElement.lang = LANG;
     state.bootParams = new URLSearchParams(location.search);
     let res;
     try {
@@ -296,6 +464,16 @@
     renderDay();
     renderHUD();
     applyBootParams();
+    if (el.langSelect) el.langSelect.value = LANG;
+    if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
+    localizeUI();
+    if (LANG === 'en' && window.MutationObserver) {
+      let t = 0;
+      new MutationObserver(() => {
+        clearTimeout(t);
+        t = setTimeout(localizeUI, 25);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   function fail(msg) {
@@ -1366,16 +1544,7 @@
 
   function threadName(key) {
     const i = key.indexOf('|');
-    const platform = i >= 0 ? key.slice(0, i) : 'vk';
-    const raw = i >= 0 ? key.slice(i + 1) : key;
-    if (platform === 'telegram') return raw;
-    if (!threadNameMap) threadNameMap = buildThreadNames();
-    const c = threadNameMap[raw];
-    if (c) {
-      const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
-      if (best) return best[0];
-    }
-    return raw;
+    return i >= 0 ? key.slice(i + 1) : key;
   }
 
   function threadMsgsOn(dateStr) {
@@ -1743,8 +1912,22 @@
 
   function storyMessageHTML(m) {
     const out = m.direction === 'out';
-    return `<div class="story-msg${out ? ' out' : ''}"><b>${esc(m.person || (out ? 'я' : 'сообщение'))}` +
-      ` · ${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')}</b>${esc((m.text || '').slice(0, 240))}</div>`;
+    return `<button type="button" class="story-msg${out ? ' out' : ''}"` +
+      ` data-date="${esc(m.date || '')}" data-thread="${esc(m.thread || '')}" data-platform="${esc(m.platform || 'vk')}">` +
+      `<b>${esc(m.person || (out ? 'я' : 'сообщение'))}` +
+      ` · ${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')}</b>${esc((m.text || '').slice(0, 240))}</button>`;
+  }
+
+  function openStoryMessage(btn) {
+    if (!btn) return;
+    const date = btn.dataset.date;
+    const thread = btn.dataset.thread;
+    const platform = btn.dataset.platform || 'vk';
+    if (!date) return;
+    stopStory();
+    setZoom('month', parseD(date));
+    setSelected(parseD(date), { open: true, focus: true });
+    if (thread) setTimeout(() => openThread(platform + '|' + thread, date), 80);
   }
 
   async function enrichStoryMessages(day, token) {
@@ -1941,9 +2124,9 @@
     el.story.hidden = false;
     el.scrub.hidden = true;
     el.playBtn.textContent = '⏸';
-    el.playBtn.title = 'Пауза';
+    el.playBtn.title = LANG === 'en' ? 'Pause' : 'Пауза';
     el.storyToggle.textContent = '⏸';
-    el.storyToggle.title = 'Пауза';
+    el.storyToggle.title = LANG === 'en' ? 'Pause' : 'Пауза';
     document.body.classList.add('story-mode');
     renderStory(0);
     startStoryTicker();
@@ -1958,9 +2141,9 @@
     el.story.hidden = true;
     updateScrub();
     el.playBtn.textContent = '▶';
-    el.playBtn.title = 'Смотреть жизнь';
+    el.playBtn.title = LANG === 'en' ? 'Watch life' : 'Смотреть жизнь';
     el.storyToggle.textContent = '⏸';
-    el.storyToggle.title = 'Пауза';
+    el.storyToggle.title = LANG === 'en' ? 'Pause' : 'Пауза';
     document.body.classList.remove('story-mode');
     setTimeout(() => { if (state.map) state.map.resize(); }, 80);
     syncURL();
@@ -1970,7 +2153,7 @@
     if (!story.active) { startStory(); return; }
     story.paused = !story.paused;
     el.storyToggle.textContent = story.paused ? '▶' : '⏸';
-    el.storyToggle.title = story.paused ? 'Продолжить' : 'Пауза';
+    el.storyToggle.title = LANG === 'en' ? (story.paused ? 'Resume' : 'Pause') : (story.paused ? 'Продолжить' : 'Пауза');
     el.playBtn.textContent = story.paused ? '▶' : '⏸';
     if (story.paused) {
       cancelAnimationFrame(story.raf);
@@ -2630,6 +2813,10 @@
       setSettings(!el.settingsMenu.classList.contains('open'));
     });
     $('#settingsClose').addEventListener('click', () => setSettings(false));
+    el.langSelect.addEventListener('change', () => {
+      try { localStorage.setItem('life.lang', el.langSelect.value); } catch (_) { /* noop */ }
+      location.reload();
+    });
     document.addEventListener('click', (e) => {
       if (el.settingsMenu.classList.contains('open') &&
           !el.settingsMenu.contains(e.target) && !el.settingsBtn.contains(e.target)) {
@@ -2661,6 +2848,10 @@
     $('#storyToggle').addEventListener('click', toggleStory);
     $('#storyPrev').addEventListener('click', storyPrev);
     $('#storyNext').addEventListener('click', storyNext);
+    el.storyMessages.addEventListener('click', (e) => {
+      const b = e.target.closest('.story-msg');
+      if (b) openStoryMessage(b);
+    });
     document.querySelectorAll('#zooms button').forEach((b) => {
       b.addEventListener('click', () => setZoom(b.dataset.zoom, state.selected));
     });
