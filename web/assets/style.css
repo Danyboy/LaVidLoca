@@ -396,6 +396,10 @@ button { cursor: pointer; }
 .login-card input:focus { border-color: rgba(110, 168, 254, 0.7); box-shadow: 0 0 0 3px rgba(110, 168, 254, 0.12); }
 .login-error { margin-top: 12px; color: #ff9aa9; font-size: 12px; text-align: center; }
 
+@media (max-width: 1500px) {
+  .brand { display: none; }
+}
+
 /* mobile */
 @media (max-width: 860px) {
   #app { grid-template-columns: 1fr; grid-template-rows: 38vh minmax(0, 1fr); }
