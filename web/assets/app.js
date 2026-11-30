@@ -1032,6 +1032,8 @@
       rows.push('<div class="mt-more">раньше ↑</div>');
     }
     let lastPeriod = '';
+    let lastYear = null;
+    const byMonth = state.range.zoom === 'year';
     state.mobileRows.forEach((row, i) => {
       const b = row.b;
       const s = row.s;
@@ -1041,6 +1043,13 @@
       if (p && p.id !== lastPeriod) {
         lastPeriod = p.id;
         rows.push(`<div class="mt-period-head"><i style="background:${esc(p.color)}"></i>${esc(p.title)}</div>`);
+      }
+      if (byMonth) {
+        const year = dateParts(b.from).y;
+        if (year !== lastYear) {
+          rows.push(`<div class="mt-year-head">${year}</div><div class="mt-year-sep"></div>`);
+          lastYear = year;
+        }
       }
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`

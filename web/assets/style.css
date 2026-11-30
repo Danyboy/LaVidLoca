@@ -1254,3 +1254,23 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .mt-row { grid-template-columns: 82px minmax(0, 1fr) 46px; gap: 6px; }
   .mt-count { font-size: 9px; }
 }
+
+/* mobile year timeline: sticky year label + rule between December and January */
+.mt-year-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 7px 6px 5px;
+  background: #101017;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+.mt-year-sep {
+  height: 1px;
+  margin: 0 6px 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
