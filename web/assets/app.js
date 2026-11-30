@@ -75,7 +75,7 @@
     'Язык интерфейса': 'Interface language', 'English': 'English', 'Русский': 'Russian',
     'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
     'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
-    'дальше ↓': 'more ↓', 'без даты': 'no date', 'пост': 'post',
+    'дальше ↓': 'more ↓', 'раньше ↑': 'earlier ↑', 'без даты': 'no date', 'пост': 'post',
     'комментарий': 'comment', 'ПОСТ': 'POST', 'КОММЕНТАРИЙ': 'COMMENT',
     'Таймлайн': 'Timeline', 'Перейти к дате': 'Jump to date',
     'Прокрутка времени': 'Time scrubber', 'День': 'Day', 'Телефон эпохи': 'Phone of the era',
@@ -208,6 +208,7 @@
     bootParams: null,
     scrubExpanded: false,
     quickPlacesExpanded: false,
+    mobileScrollTop: 0,
     legendExpanded: false,
   };
 
@@ -1024,6 +1025,9 @@
     const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
     const maxKm = Math.max(1, ...state.mobileRows.map((r) => r.s.km));
     const rows = [];
+    if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[0].range, -1)) {
+      rows.push('<div class="mt-more">раньше ↑</div>');
+    }
     let lastPeriod = '';
     state.mobileRows.forEach((row, i) => {
       const b = row.b;
@@ -1066,6 +1070,7 @@
       const active = el.mobileTimeline.querySelector('.mt-row.selected');
       if (active) active.scrollIntoView({ block: 'nearest' });
       state.scrollMobile = false;
+      state.mobileScrollTop = el.mobileTimeline.scrollTop;
     }
   }
 
@@ -1080,14 +1085,40 @@
     state.mobileRows = state.mobileRows.concat(extra);
     renderMobile();
     el.mobileTimeline.scrollTop = top;
+    state.mobileScrollTop = el.mobileTimeline.scrollTop;
+    return true;
+  }
+
+  function appendPrevMobile() {
+    if (!state.mobileRows.length || state.range.zoom === 'life') return false;
+    const first = state.mobileRows[0];
+    const prev = adjacentRange(first.range, -1);
+    if (!prev) return false;
+    const extra = mobileRowsFor(prev);
+    if (!extra.length) return false;
+    const box = el.mobileTimeline;
+    const top = box.scrollTop;
+    const height = box.scrollHeight;
+    state.mobileRows = extra.concat(state.mobileRows);
+    renderMobile();
+    box.scrollTop = top + (box.scrollHeight - height);
+    state.mobileScrollTop = box.scrollTop;
     return true;
   }
 
   function maybeAppendMobile() {
     const box = el.mobileTimeline;
     if (!box || !box.clientHeight) return;
-    if (box.scrollTop + box.clientHeight < box.scrollHeight - 140) return;
-    if (appendNextMobile()) setTimeout(maybeAppendMobile, 80);
+    const before = box.scrollTop;
+    const last = state.mobileScrollTop || 0;
+    const dir = before < last ? -1 : 1;
+    state.mobileScrollTop = before;
+    if (dir < 0 && before <= 80) {
+      if (appendPrevMobile()) return;
+    }
+    if (before + box.clientHeight >= box.scrollHeight - 140) {
+      if (appendNextMobile()) setTimeout(maybeAppendMobile, 80);
+    }
   }
 
   // ---------- selection / HUD / day ----------
