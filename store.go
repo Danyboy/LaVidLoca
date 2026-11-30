@@ -615,6 +615,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		p.Date = day
 		if d := byDate[day]; d != nil {
 			d.PostItems = append(d.PostItems, p)
+			d.Posts = len(d.PostItems)
 		}
 	}
 	if err := postRowsQ.Err(); err != nil {

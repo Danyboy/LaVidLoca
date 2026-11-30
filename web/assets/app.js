@@ -784,7 +784,7 @@
         ctx.fillStyle = p.color || '#6ea8fe';
         ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
         ctx.textAlign = 'left';
-        ctx.fillText(p.id === 'university' ? 'Универ' : p.title, x0 + 4, 12);
+        ctx.fillText(p.id === 'university' ? (LANG === 'en' ? 'University' : 'Универ') : tr(p.title), x0 + 4, 12);
       }
     }
 
@@ -892,7 +892,7 @@
       ctx.fillStyle = '#8bb9ff';
       ctx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'right';
-      ctx.fillText('сейчас', xn - 4, 12);
+      ctx.fillText(LANG === 'en' ? 'now' : 'сейчас', xn - 4, 12);
       ctx.restore();
     }
 
@@ -912,7 +912,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'center';
-      ctx.fillText('Нет данных за этот период', pad.l + iw / 2, pad.t + ih / 2);
+      ctx.fillText(LANG === 'en' ? 'No data for this period' : 'Нет данных за этот период', pad.l + iw / 2, pad.t + ih / 2);
     }
   }
 
@@ -1958,19 +1958,20 @@
     for (const d of days) {
       const y = (d.date || '').slice(0, 4);
       if (!y) continue;
-      const a = byYear.get(y) || { photos: 0, km: 0, workouts: 0, messages: 0, blogs: 0, books: 0, spend: 0 };
+      const a = byYear.get(y) || { photos: 0, km: 0, workouts: 0, messages: 0, blogs: 0, notes: 0, books: 0, spend: 0 };
       a.photos += d.photo_count || 0;
       a.km += d.distance_km || 0;
       a.workouts += d.workout_count || 0;
       a.messages += (d.messages || 0) + (d.telegram || 0);
       a.blogs += (d.posts || 0) + (d.videos || 0);
+      a.notes += d.notes || 0;
       a.books += d.books || 0;
       a.spend += d.spend || 0;
       byYear.set(y, a);
     }
     const rows = [...byYear.entries()].sort((a, b) => b[0].localeCompare(a[0]));
-    el.statsYears.innerHTML = `<table class="stats-table"><thead><tr><th>${esc(L.year)}</th><th>${esc(L.photos)}</th><th>${esc(L.km)}</th><th>${esc(L.workouts)}</th><th>${esc(L.messages)}</th><th>${esc(L.books)}</th><th>${esc(L.spend)}</th></tr></thead><tbody>` +
-      rows.map(([y, a]) => `<tr><td>${esc(y)}</td><td>${nf.format(a.photos)}</td><td>${nf.format(Math.round(a.km))}</td><td>${nf.format(a.workouts)}</td><td>${nf.format(a.messages)}</td><td>${nf.format(a.books)}</td><td>${money(a.spend)}</td></tr>`).join('') +
+    el.statsYears.innerHTML = `<table class="stats-table"><thead><tr><th>${esc(L.year)}</th><th>${esc(L.photos)}</th><th>${esc(L.km)}</th><th>${esc(L.workouts)}</th><th>${esc(L.messages)}</th><th>${esc(L.blogs)}</th><th>${esc(L.notes)}</th><th>${esc(L.books)}</th><th>${esc(L.spend)}</th></tr></thead><tbody>` +
+      rows.map(([y, a]) => `<tr><td>${esc(y)}</td><td>${nf.format(a.photos)}</td><td>${nf.format(Math.round(a.km))}</td><td>${nf.format(a.workouts)}</td><td>${nf.format(a.messages)}</td><td>${nf.format(a.blogs)}</td><td>${nf.format(a.notes)}</td><td>${nf.format(a.books)}</td><td>${money(a.spend)}</td></tr>`).join('') +
       '</tbody></table>';
   }
 
