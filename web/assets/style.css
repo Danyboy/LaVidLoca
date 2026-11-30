@@ -1238,3 +1238,6 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .mt-burger { height: 18px; border-radius: 5px; }
   .mt-row { padding-top: 9px; padding-bottom: 9px; }
 }
+
+/* no outlines anywhere in the UI */
+*, *::before, *::after { border: 0 !important; }
