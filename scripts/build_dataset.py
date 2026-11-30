@@ -195,13 +195,12 @@ def main():
     # then Saint Petersburg until 2013. Manual/bulk edits win.
     home = next((p for p in (base.get("places") or []) if p.get("id") == "home_engelsa"), None)
     spb = next((p for p in (base.get("places") or []) if p.get("id") == "spb_city"), None)
+    real_place_methods = {"gps", "exif", "album", "manual", "note_gps", "place"}
     for d in days.values():
         if d["date"] >= "2013-01-01":
             continue
-        if d.get("place"):
-            continue
-        city = (d.get("city") or "").strip()
-        if city and city != "Санкт-Петербург":
+        method = d.get("place_method")
+        if method in real_place_methods and (d.get("place") or d.get("lat") is not None):
             continue
         target = home if (d["date"] < "1995-01-01" and home) else spb
         if not target:

@@ -625,6 +625,9 @@ def main():
         for i, d in enumerate(days):
             if not d.get("photo_count") or d.get("city") or d.get("place"):
                 continue
+            if d.get("lat") is not None:
+                # has its own GPS; do not overwrite it with a neighbour's city
+                continue
             best = None
             for j in range(max(0, i - max_gap), min(len(days), i + max_gap + 1)):
                 if j == i:

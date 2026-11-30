@@ -820,7 +820,7 @@
   function placeShort(p) {
     const m = {
       home_engelsa: 'Дом 121',
-      dacha_polosy: 'Дача',
+      dacha_polosy: 'Дача Полосы',
       school_623: 'Школа 623',
       itmo: 'ИТМО',
       rent_primorsky: 'Приморский',
