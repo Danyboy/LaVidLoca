@@ -3312,7 +3312,7 @@
       }, 120);
     };
     window.addEventListener('resize', onViewportChange);
-    window.addEventListener('orientationschange', onViewportChange);
+    window.addEventListener('orientationchange', onViewportChange);
     window.addEventListener('pageshow', () => setAppHeight());
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) setAppHeight();
