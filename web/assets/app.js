@@ -1617,7 +1617,10 @@
         const bits = [];
         if (zoom === 'year') bits.push('<b>12 месяцев</b>');
         else if (zoom === 'quarter') bits.push('<b>квартал</b>');
-        else if (zoom === 'month') bits.push('<b>' + Math.round((to - from) / DAY) + ' дней</b>');
+        else if (zoom === 'month') {
+          const days = Math.round((to - from) / DAY);
+          bits.push('<b>' + days + ' ' + plural(days, 'день', 'дня', 'дней') + '</b>');
+        }
         else if (zoom === 'week') bits.push('<b>7 дней</b>');
         else if (zoom === 'year3') bits.push('<b>3 года</b>');
         else if (zoom === 'year10') bits.push('<b>10 лет</b>');
