@@ -33,7 +33,7 @@
     'сообщения': 'messages', 'сообщений': 'messages', 'заметки': 'notes', 'заметок': 'notes', 'блоги': 'blogs', 'блогов': 'blogs',
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
-    'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music',
+    'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -144,6 +144,7 @@
     s = s.replace(/^весь архив$/i, 'whole archive');
     s = s.replace(/^Плейлист из (\d+) песен$/i, (m, n) => `Playlist of ${n} songs`);
     s = s.replace(/^Список песен из сообщения VK/i, 'Songs from a VK message');
+    s = s.replace(/^Условная дата: треки из VK распределены по 2010–2020\.$/i, 'Approximate date: VK tracks spread across 2010–2020.');
     s = s.replace(/(\d[\d\s]*) км всего/gi, '$1 km total');
     s = s.replace(/ходьба/gi, 'walking');
     s = s.replace(/хайкинг/gi, 'hiking');
@@ -1447,11 +1448,15 @@
       ? `<img class="music-cover" src="/api/music/cover/${encodeURIComponent(ev.cover)}?size=120" alt="" loading="lazy">`
       : `<span class="music-cover music-cover-empty">♪</span>`;
     const sub = [ev.artist, ev.year].filter(Boolean).join(' · ');
-    const source = [ev.pre_birth ? (LANG === 'en' ? 'before birth' : 'до рождения') : musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
+    const source = [ev.pre_birth
+      ? (LANG === 'en' ? 'before birth' : 'до рождения')
+      : ev.approx
+        ? (LANG === 'en' ? '≈ approximate date' : '≈ условная дата')
+        : musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
     const pre = ev.pre_birth && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')
       ? `<div class="music-event-pre">${LANG === 'en' ? 'Released' : 'Вышел'} ${esc(fmtLong(parseD(ev.date)))}</div>`
       : '';
-    return `<article class="music-event">` +
+    return `<article class="music-event${ev.approx ? ' approx' : ''}">` +
       `<div class="music-event-head">${cover}<div class="music-event-meta">` +
       `<div class="music-event-title">${esc(ev.title || ev.album || 'Музыка')}</div>` +
       (sub ? `<div class="music-event-sub">${esc(sub)}</div>` : '') +

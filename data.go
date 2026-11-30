@@ -138,6 +138,7 @@ type MusicEvent struct {
 	Date     string       `json:"date"`
 	Day      string       `json:"day,omitempty"`
 	PreBirth bool         `json:"pre_birth,omitempty"`
+	Approx   bool         `json:"approx,omitempty"`
 	Kind     string       `json:"kind"`
 	Artist   string       `json:"artist"`
 	Title    string       `json:"title"`

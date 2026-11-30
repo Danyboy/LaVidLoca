@@ -29,7 +29,7 @@ import re
 import urllib.parse
 import urllib.request
 from hashlib import md5
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 AUDIO_TITLE = re.compile(r'<div class="fl_l audio__title">(.*?)</div>', re.S)
 SONG_LINE = re.compile(r'^\s*\d{1,3}[.)]\s+(.+?)\s*[-–—]\s*(.+?)\.(mp3|m4a|flac|ogg|wav)\s*$', re.I | re.M)
@@ -49,6 +49,9 @@ def split_track(line: str) -> tuple[str, str] | None:
     if len(parts) != 2:
         return None
     artist, title = parts[0].strip(), parts[1].strip()
+    # VK titles often carry the original track number in the artist field:
+    # "03. Руки Вверх!", "392. Танцы Минус", "02.- Смысловые...".
+    artist = re.sub(r"^\s*\d{1,3}\s*[.)]\s*[-–—]?\s*", "", artist).strip()
     if not artist or not title:
         return None
     return artist, title
@@ -246,6 +249,57 @@ def local_pick(index: dict, artist: str, title: str, album: str = "") -> dict | 
     return good[0]
 
 
+def spread_events(tracks: list[dict], lib_index: dict, start_s: str, end_s: str) -> list[dict]:
+    """Spread the undated VK audio list evenly across a date range.
+
+    These dates are artificial and must stay marked as approximate in the UI.
+    Tracks found in the Navidrome library get a song id and become playable.
+    """
+    if not tracks:
+        return []
+    start = date.fromisoformat(start_s)
+    end = date.fromisoformat(end_s)
+    if end < start:
+        return []
+    ordered = sorted(tracks, key=lambda x: (norm(x.get("artist", "")), norm(x.get("title", ""))))
+    total_days = (end - start).days + 1
+    n = len(ordered)
+    by_day: dict[date, list[dict]] = {}
+    for i, tr in enumerate(ordered):
+        offset = round(i * (total_days - 1) / max(1, n - 1)) if n > 1 else 0
+        d = start + timedelta(days=offset)
+        by_day.setdefault(d, []).append(tr)
+    events = []
+    for d, trs in sorted(by_day.items()):
+        out_tracks = []
+        for tr in trs:
+            artist, title = tr.get("artist", ""), tr.get("title", "")
+            found = local_pick(lib_index, artist, title, "")
+            item = {"artist": artist, "title": title}
+            if found:
+                item["id"] = found.get("id") or ""
+                item["album"] = found.get("album") or ""
+                item["duration"] = found.get("duration") or 0
+                item["cover"] = found.get("cover") or ""
+            out_tracks.append(item)
+        ev = {
+            "id": f"music_spread_{d.isoformat()}",
+            "date": d.isoformat(),
+            "kind": "spread",
+            "artist": "",
+            "title": "Из музыки VK",
+            "text": "Условная дата: треки из VK распределены по 2010–2020.",
+            "source": "VK",
+            "approx": True,
+            "tracks": out_tracks,
+        }
+        cover = next((t.get("cover") for t in out_tracks if t.get("cover")), "")
+        if cover:
+            ev["cover"] = cover
+        events.append(ev)
+    return events
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--vk-dir", default="data/vk")
@@ -256,6 +310,9 @@ def main() -> None:
     ap.add_argument("--user", default=os.environ.get("NAVIDROME_USER", ""))
     ap.add_argument("--pass", dest="password", default=os.environ.get("NAVIDROME_PASS", ""))
     ap.add_argument("--playlists", default="vk,site-all")
+    ap.add_argument("--spread-from", default="2010-01-01")
+    ap.add_argument("--spread-to", default="2020-12-31")
+    ap.add_argument("--no-spread", action="store_true")
     ap.add_argument("--no-resolve", action="store_true")
     args = ap.parse_args()
 
@@ -286,11 +343,16 @@ def main() -> None:
     lib_index: dict = {}
     for item in library:
         lib_index.setdefault(norm(item.get("title", "")), []).append(item)
+    spread = []
+    if not args.no_spread:
+        spread = spread_events(vk_titles, lib_index, args.spread_from, args.spread_to)
+        events.extend(spread)
+        events.sort(key=lambda e: (e.get("date") or "", e.get("id") or ""))
     for ev in events:
         tracks = ev.get("tracks") or []
-        # Playlists can contain hundreds of tracks. They are matched to
-        # Navidrome on demand in the browser, one click at a time.
-        ev_resolve = resolve
+        # Spread events were already matched against the playlist library;
+        # resolving a thousand artificial days over the network is pointless.
+        ev_resolve = resolve and ev.get("kind") != "spread"
         for t in tracks:
             if ev_resolve:
                 found = local_pick(lib_index, t.get("artist", ""), t.get("title", ""),
@@ -317,7 +379,7 @@ def main() -> None:
                     ev["cover"] = t["cover"]
                     break
         resolved = sum(1 for t in tracks if t.get("id"))
-        if tracks:
+        if tracks and ev.get("kind") != "spread":
             print(f"  {ev.get('date')} {ev.get('title')}: {resolved}/{len(tracks)} playable")
 
     out = {
@@ -327,6 +389,9 @@ def main() -> None:
             "events": len(events),
             "library": len(library),
             "vk_titles": len(vk_titles),
+            "spread_events": len(spread),
+            "spread_from": args.spread_from,
+            "spread_to": args.spread_to,
             "navidrome": args.navidrome_url if resolve else "",
         },
         "events": events,
