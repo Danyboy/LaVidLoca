@@ -125,7 +125,7 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		"default-src 'self'",
 		"script-src 'self'",
 		"style-src 'self' 'unsafe-inline'",
-		"img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com",
+		"img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://*.ytimg.com https://i.ytimg.com https://img.youtube.com",
 		"connect-src 'self' https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com",
 		"font-src 'self' data: https://tiles.basemaps.cartocdn.com",
 		"worker-src 'self' blob:",

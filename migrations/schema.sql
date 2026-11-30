@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS life_days (
     notes_count      integer NOT NULL DEFAULT 0,
     telegram         integer NOT NULL DEFAULT 0,
     videos           integer NOT NULL DEFAULT 0,
+    thread_counts    jsonb NOT NULL DEFAULT '{}'::jsonb,
     balance          numeric(16,2),
     balance_kind     text,
     balance_asof     date,
@@ -118,6 +119,7 @@ ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 
 ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS platform text;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS telegram integer NOT NULL DEFAULT 0;
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS videos integer NOT NULL DEFAULT 0;
+ALTER TABLE life_days ADD COLUMN IF NOT EXISTS thread_counts jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 

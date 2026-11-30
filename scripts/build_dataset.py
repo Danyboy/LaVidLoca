@@ -325,6 +325,16 @@ def main():
         if "childhood" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("childhood")
 
+    # Per-thread counts for the day panel even though the API loads only one
+    # preview message per thread/day.
+    for d in days.values():
+        counts = defaultdict(int)
+        for m in d.get("message_items", []):
+            key = (m.get("platform") or "vk") + "|" + (m.get("thread") or m.get("person") or "—")
+            counts[key] += 1
+        if counts:
+            d["thread_counts"] = dict(counts)
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")

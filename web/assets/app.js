@@ -956,8 +956,8 @@
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
     if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
     if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
-    if (day && (day.messages + (day.telegram || 0))) badges.push(`<span class="badge">${(day.messages || 0) + (day.telegram || 0)} ${plural((day.messages || 0) + (day.telegram || 0), 'сообщение', 'сообщения', 'сообщений')}</span>`);
-    if (day && day.telegram) badges.push(`<span class="badge">${day.telegram} telegram</span>`);
+    if (day && day.messages) badges.push(`<span class="badge">VK ${day.messages}</span>`);
+    if (day && day.telegram) badges.push(`<span class="badge">Telegram ${day.telegram}</span>`);
     if (day && day.videos) badges.push(`<span class="badge">${day.videos} YouTube</span>`);
     if (day && day.notes) badges.push(`<span class="badge">${day.notes} ${plural(day.notes, 'заметка', 'заметки', 'заметок')}</span>`);
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
@@ -1017,9 +1017,10 @@
     }
     el.messagesList.innerHTML = [...groups.entries()].map(([key, arr]) => {
       const last = arr[arr.length - 1];
+      const count = (day && day.thread_counts && day.thread_counts[key]) || arr.length;
       return `<button type="button" class="msg-group" data-thread="${esc(key)}">` +
         `<span class="msg-person">${esc(threadName(key))}</span>` +
-        `<span class="msg-count">${arr.length} ${plural(arr.length, 'сообщение', 'сообщения', 'сообщений')}</span>` +
+        `<span class="msg-count">${count} ${plural(count, 'сообщение', 'сообщения', 'сообщений')}</span>` +
         `<span class="msg-preview">${esc((last.text || '').slice(0, 90))}</span></button>`;
     }).join('');
 

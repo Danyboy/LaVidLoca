@@ -170,18 +170,22 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		if prov == nil {
 			prov = []string{}
 		}
+		threadCounts, _ := json.Marshal(d.ThreadCounts)
+		if d.ThreadCounts == nil {
+			threadCounts = []byte("{}")
+		}
 		dayRows = append(dayRows, []any{
 			day, d.PhotoCount, d.VideoCount, d.City, d.Country, d.CountryKey,
 			d.Place, d.PlaceKind, d.PlaceID, d.PlaceMethod, d.PlaceConf,
 			d.Lat, d.Lon, d.Device, d.Spend, d.Income, d.TxCount, d.Messages,
-			d.Notes, d.Telegram, d.Videos, d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
+			d.Notes, d.Telegram, d.Videos, threadCounts, d.Balance, d.BalanceKind, asof, d.TripID, d.TripTitle, prov,
 		})
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_days"}, []string{
 		"date", "photo_count", "video_count", "city", "country", "country_key",
 		"place", "place_kind", "place_id", "place_method", "place_confidence",
 		"lat", "lon", "device", "spend", "income", "tx_count", "messages",
-		"notes_count", "telegram", "videos", "balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
+		"notes_count", "telegram", "videos", "thread_counts", "balance", "balance_kind", "balance_asof", "trip_id", "trip_title", "prov",
 	}, pgx.CopyFromRows(dayRows)); err != nil {
 		return nil, err
 	}
@@ -350,7 +354,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		       coalesce(city,''), coalesce(country,''), coalesce(country_key,''),
 		       coalesce(place,''), coalesce(place_kind,''), coalesce(place_id,''),
 		       coalesce(place_method,''), place_confidence, lat, lon, coalesce(device,''),
-		       spend::float8, income::float8, tx_count, messages, notes_count, telegram, videos,
+		       spend::float8, income::float8, tx_count, messages, notes_count, telegram, videos, thread_counts,
 		       balance::float8, coalesce(balance_kind,''), to_char(balance_asof,'YYYY-MM-DD'),
 		       coalesce(trip_id,''), coalesce(trip_title,''), prov
 		FROM life_days ORDER BY "date"`)
@@ -360,12 +364,13 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	for rows.Next() {
 		var d Day
 		var asof *string
+		var threadCountsJSON []byte
 		if err := rows.Scan(
 			&d.Date, &d.PhotoCount, &d.VideoCount,
 			&d.City, &d.Country, &d.CountryKey,
 			&d.Place, &d.PlaceKind, &d.PlaceID,
 			&d.PlaceMethod, &d.PlaceConf, &d.Lat, &d.Lon, &d.Device,
-			&d.Spend, &d.Income, &d.TxCount, &d.Messages, &d.Notes, &d.Telegram, &d.Videos,
+			&d.Spend, &d.Income, &d.TxCount, &d.Messages, &d.Notes, &d.Telegram, &d.Videos, &threadCountsJSON,
 			&d.Balance, &d.BalanceKind, &asof, &d.TripID, &d.TripTitle, &d.Prov,
 		); err != nil {
 			rows.Close()
@@ -374,6 +379,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		if asof != nil {
 			d.BalanceAsOf = *asof
 		}
+		_ = json.Unmarshal(threadCountsJSON, &d.ThreadCounts)
 		ds.Days = append(ds.Days, d)
 	}
 	if err := rows.Err(); err != nil {
@@ -467,7 +473,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 				ORDER BY sent_at DESC, seq DESC
 			) AS rn
 			FROM life_messages
-		) x WHERE rn <= 20
+		) x WHERE rn <= 1
 		ORDER BY day, sent_at, seq`)
 	if err != nil {
 		return nil, err

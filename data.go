@@ -102,6 +102,7 @@ type Day struct {
 	Notes        int           `json:"notes"`
 	NoteItems    []Note        `json:"note_items,omitempty"`
 	MessageItems []Message     `json:"message_items,omitempty"`
+	ThreadCounts map[string]int `json:"thread_counts,omitempty"`
 	Telegram     int           `json:"telegram"`
 	Posts        int           `json:"posts"`
 	PostItems    []Post        `json:"post_items,omitempty"`
