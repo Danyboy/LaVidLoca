@@ -105,8 +105,8 @@
     timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
     playBtn: $('#playBtn'),
-    menuToggle: $('#menuToggle'),
-    topMenu: $('#topMenu'),
+    settingsBtn: $('#settingsBtn'),
+    settingsMenu: $('#settingsMenu'),
     libraryBtn: $('#libraryBtn'),
     libraryModal: $('#libraryModal'),
     librarySearch: $('#librarySearch'),
@@ -950,7 +950,7 @@
   }
 
   function doingFor(day) {
-    if (!day) return 'нет данных';
+    if (!day) return '';
     if (day.trip_id) return 'в поездке' + (day.trip_title ? ' · ' + day.trip_title : '');
     const k = day.place_kind;
     if (k === 'home') return 'дома';
@@ -959,7 +959,7 @@
     if (k === 'school') return 'в школе';
     if (k === 'university') return 'в университете';
     if (k === 'city') return 'в городе';
-    return 'нет данных';
+    return '';
   }
 
   function renderHUD(ts = state.selected) {
@@ -979,15 +979,15 @@
     el.moneyTotal.title = (moneyHidden.total ? 'Показать' : 'Скрыть') + ' всего';
     el.moneySpent.title = (moneyHidden.spent ? 'Показать' : 'Скрыть') + ' за день/период';
     if (!day) {
-      el.hudPlace.textContent = 'Нет данных о месте';
-      el.hudDoing.textContent = 'нет данных';
+      el.hudPlace.textContent = '';
+      el.hudDoing.textContent = '';
       return;
     }
     const parts = [];
     if (day.place) parts.push((day.place_method === 'neighbour' ? '≈ ' : '') + day.place);
     if (day.city && day.city !== day.place) parts.push(day.city);
     if (day.country) parts.push(day.country);
-    el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
+    el.hudPlace.textContent = parts.join(' · ');
     el.hudDoing.textContent = doingFor(day);
   }
 
@@ -1084,7 +1084,7 @@
       if (day.country) sub.push(day.country);
       if (day.trip_title) sub.push(day.trip_title);
     }
-    el.daySub.textContent = sub.join(' · ') || 'Нет данных о месте';
+    el.daySub.textContent = sub.join(' · ');
     renderQuickPlaces();
 
     const badges = [];
@@ -1701,6 +1701,7 @@
   };
   const storyCache = new Map();
   const storyPeopleCache = new Map();
+  const storyPrefetched = new Set();
 
   function hasStory(day) {
     if (!day) return false;
@@ -1783,6 +1784,31 @@
     el.storyMessages.style.display = '';
   }
 
+  function prefetchStoryAhead(index) {
+    if (!story.active) return;
+    for (let k = 1; k <= 3; k++) {
+      const day = story.queue[index + k];
+      if (!day) break;
+      for (const p of (day.photos || []).slice(0, 7)) {
+        const key = 'ph:' + p.id;
+        if (storyPrefetched.has(key)) continue;
+        if (storyPrefetched.size > 400) storyPrefetched.clear();
+        storyPrefetched.add(key);
+        const img = new Image();
+        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=preview`;
+      }
+      for (const m of (day.message_items || []).slice(0, 2)) {
+        const key = `${day.date}|${m.platform || 'vk'}|${m.thread || ''}`;
+        if (storyCache.has(key)) continue;
+        const params = new URLSearchParams({ date: day.date, thread: m.thread || '', platform: m.platform || 'vk' });
+        fetch('/api/thread?' + params.toString())
+          .then((r) => r.ok ? r.json() : null)
+          .then((data) => { if (data) storyCache.set(key, data.messages || []); })
+          .catch(() => {});
+      }
+    }
+  }
+
   async function loadStoryPeople(day, token) {
     const photos = storyPhotos(day).slice(0, 7);
     if (!photos.length) { el.storyPeople.textContent = ''; return; }
@@ -1824,7 +1850,7 @@
       ? photos.map((p, k) =>
           `<img src="/api/photo/${encodeURIComponent(p.id)}?size=preview" alt="" loading="eager"` +
           ` style="animation-delay:${k * 55}ms">`).join('')
-      : `<div class="story-no-photo">${esc(fmtRu(ts))}<br>${esc(day.place || day.city || 'нет фотографий')}</div>`;
+      : '<div class="story-no-photo"></div>';
 
     el.storyEyebrow.textContent = day.trip_title ? 'поездка' : (day.place_kind === 'home' ? 'дом' : 'жизнь');
     el.storyDate.textContent = fmtRu(ts);
@@ -1832,7 +1858,7 @@
     if (day.place) place.push(day.place);
     if (day.city && day.city !== day.place) place.push(day.city);
     if (day.country) place.push(day.country);
-    el.storyPlace.textContent = place.join(' · ') || 'место неизвестно';
+    el.storyPlace.textContent = place.join(' · ');
 
     const msgs = (day.message_items || []).slice(0, 4);
     el.storyMessages.innerHTML = msgs.map(storyMessageHTML).join('');
@@ -1884,6 +1910,7 @@
     syncURL();
     if (msgs.length) enrichStoryMessages(day, token);
     loadStoryPeople(day, token);
+    prefetchStoryAhead(i);
   }
 
   function storyTick(now) {
@@ -1920,6 +1947,7 @@
     document.body.classList.add('story-mode');
     renderStory(0);
     startStoryTicker();
+    setTimeout(() => { if (state.map) state.map.resize(); }, 80);
   }
 
   function stopStory() {
@@ -1934,6 +1962,7 @@
     el.storyToggle.textContent = '⏸';
     el.storyToggle.title = 'Пауза';
     document.body.classList.remove('story-mode');
+    setTimeout(() => { if (state.map) state.map.resize(); }, 80);
     syncURL();
   }
 
@@ -2592,13 +2621,22 @@
       if (story.active) toggleStory();
       else startStory();
     });
-    const setTopMenu = (open) => {
-      el.topMenu.classList.toggle('open', !!open);
-      el.menuToggle.setAttribute('aria-expanded', String(!!open));
+    const setSettings = (open) => {
+      el.settingsMenu.classList.toggle('open', !!open);
+      el.settingsBtn.setAttribute('aria-expanded', String(!!open));
     };
-    el.menuToggle.addEventListener('click', () => setTopMenu(!el.topMenu.classList.contains('open')));
-    $('#menuClose').addEventListener('click', () => setTopMenu(false));
-    el.libraryBtn.addEventListener('click', () => { setTopMenu(false); openLibrary(); });
+    el.settingsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSettings(!el.settingsMenu.classList.contains('open'));
+    });
+    $('#settingsClose').addEventListener('click', () => setSettings(false));
+    document.addEventListener('click', (e) => {
+      if (el.settingsMenu.classList.contains('open') &&
+          !el.settingsMenu.contains(e.target) && !el.settingsBtn.contains(e.target)) {
+        setSettings(false);
+      }
+    });
+    el.libraryBtn.addEventListener('click', openLibrary);
     el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
     $('#libraryClose').addEventListener('click', closeLibrary);
     el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
@@ -2834,7 +2872,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

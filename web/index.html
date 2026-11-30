@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=28">
+  <link rel="stylesheet" href="/assets/style.css?v=29">
 </head>
 <body>
 <div id="app">
@@ -45,30 +45,30 @@
     </div>
     <div class="when">
       <div id="hudDate" class="hud-date">—</div>
-      <div id="hudPlace" class="hud-place">—</div>
-      <div id="hudDoing" class="hud-doing">—</div>
+      <div id="hudPlace" class="hud-place"></div>
+      <div id="hudDoing" class="hud-doing"></div>
       <div id="hudMoney" class="hud-money" title="Остаток и траты за выбранный период">
         <div id="moneyTotal" class="money-total" role="button" tabindex="0" title="Всего — нажми, чтобы скрыть">—</div>
         <div id="moneySpent" class="money-spent" role="button" tabindex="0" title="За день/период — нажми, чтобы скрыть">—</div>
       </div>
+    </div>
+    <button id="settingsBtn" class="settings-btn" type="button" title="Настройки" aria-label="Настройки" aria-expanded="false">⚙</button>
+    <div id="settingsMenu" class="settings-menu">
+      <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
+      <input id="jumpDate" type="date" aria-label="Перейти к дате">
+      <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
+      <button id="btnLogout" class="ghost settings-item" type="button">Выйти</button>
     </div>
   </header>
 
   <div id="topbar">
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
     <div class="top-actions">
-      <button id="menuToggle" class="ghost menu-toggle" type="button" title="Меню" aria-label="Меню" aria-expanded="false">☰</button>
       <div id="topPrimary" class="top-primary">
-        <button id="openSearch" class="ghost" type="button" title="Поиск">⌕</button>
+        <button id="libraryBtn" class="ghost top-icon" type="button" title="Библиотека" aria-label="Библиотека">▤</button>
+        <button id="openSearch" class="ghost top-icon" type="button" title="Поиск" aria-label="Поиск">⌕</button>
         <button id="playBtn" class="ghost top-play" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
         <button id="scrubToggle" class="scrub-toggle" type="button" title="Перемотка времени" aria-label="Перемотка времени" aria-expanded="false"></button>
-      </div>
-      <div id="topMenu" class="top-menu">
-        <div class="top-menu-head"><span>Меню</span><button id="menuClose" class="ghost" type="button" aria-label="Свернуть меню">×</button></div>
-        <input id="jumpDate" type="date" aria-label="Перейти к дате">
-        <button id="libraryBtn" class="ghost menu-item" type="button" title="Библиотека">📚 Библиотека</button>
-        <button id="openPlaces" class="ghost menu-item" type="button" title="Массово указать место">⌖ Места</button>
-        <button id="btnLogout" class="ghost menu-item" type="button">Выйти</button>
       </div>
     </div>
   </div>
@@ -77,7 +77,7 @@
     <div class="panel-head">
       <div>
         <div id="dayDate" class="day-date">—</div>
-        <div id="daySub" class="day-sub">—</div>
+        <div id="daySub" class="day-sub"></div>
         <div id="quickPlaces" class="quick-places"></div>
       </div>
       <div class="panel-actions">
@@ -329,6 +329,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=28"></script>
+<script src="/assets/app.js?v=29"></script>
 </body>
 </html>

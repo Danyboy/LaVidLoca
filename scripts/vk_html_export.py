@@ -29,6 +29,23 @@ MONTHS = {
     "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12,
 }
 OWNER = "Your Name"
+OWNER_NAMES = {"user", "user", "user", "userушка", "даннил", "дань", "user", "user", "userа"}
+STOP_NAMES = set("""
+привет здравствуй здравствуйте доброе добрый доброго спасибо пожалуйста
+да нет ну ага угу ок хорошо конечно извини прости пока свидания
+как что это ты вы я он она мы они ладно давай слушай кстати отлично
+класс классно круто ого норм точно ясно жаль дома завтра сегодня
+красотка солнце зайка кот котенок дорогая милая любимая родная
+человек парень девушка друг подруга
+если пришли блин почти можно слушай давай ничего вообще кстати
+""".split())
+NICK = {
+    "шур": "Шура", "саш": "Саша", "паш": "Паша", "миш": "Миша",
+    "вов": "Вова", "дим": "Дима", "кать": "Катя", "насть": "Настя",
+    "маш": "Маша", "даш": "Даша", "юр": "Юра", "сер": "Серёжа",
+    "федь": "Федя", "вить": "Витя", "коль": "Коля", "тём": "Тёма",
+    "илюх": "Илья", "дан": "Даня",
+}
 
 
 def log(*a):
@@ -235,6 +252,39 @@ def chat_title(text):
     return clean(re.sub(r"<[^>]+>", "", vals[-1]))
 
 
+def is_deleted_title(title):
+    t = (title or "").strip().lower()
+    return (not t or t in ("deleted", "deleted user", "deleted account",
+                           "удалённый", "удаленный", "удалённый пользователь",
+                           "удаленный пользователь") or t.startswith("deleted"))
+
+
+def infer_name(messages):
+    patterns = [
+        r"(?i)(?:привет|здравствуй(?:те)?|доброе утро|добрый день|добрый вечер|хай|hi|hello)[\s,!]+([А-ЯЁ][а-яё]{2,20})",
+        r"(?i)(?:дня|вечера|утра|ночи|выходных)[, ]+([А-ЯЁ][а-яё]{2,20})",
+        r"(?m)^([А-ЯЁ][а-яё]{2,20})\s*[,!?]",
+        r"(?i)(?:спасибо|благодарю|пока|до встречи)[, ]+([А-ЯЁ][а-яё]{2,20})",
+    ]
+    counts = Counter()
+    for m in messages:
+        if m.get("direction") != "out":
+            continue
+        text = m.get("text") or ""
+        for pat in patterns:
+            for name in re.findall(pat, text):
+                low = name.lower()
+                if low in OWNER_NAMES or low in STOP_NAMES or len(name) < 2:
+                    continue
+                counts[NICK.get(low, name)] += 1
+    if not counts:
+        return ""
+    best, n = counts.most_common(1)[0]
+    # Only trust names that repeat; a single sentence-start word is usually not
+    # a name ("Блин, ...", "Если, ...").
+    return best if n >= 3 else ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="data/vk")
@@ -243,6 +293,7 @@ def main():
     args = ap.parse_args()
 
     msgs = {}
+    peer_msgs = defaultdict(list)
     chats = Counter()
     files = 0
     for root, dirs, names in os.walk(os.path.join(args.dir, "messages")):
@@ -283,7 +334,32 @@ def main():
                     "source": "vk_html",
                     "seq": 0,
                 }
+                peer_msgs[peer].append(msgs[mid])
                 chats[title] += 1
+
+    # Deleted VK accounts often have title "DELETED". For one-to-one chats we
+    # can recover the name from greetings/vocatives written by the owner.
+    deleted_peers = 0
+    deleted_named = 0
+    for peer, arr in peer_msgs.items():
+        title = arr[0].get("thread") or ""
+        if not is_deleted_title(title):
+            continue
+        deleted_peers += 1
+        name = infer_name(arr)
+        if name:
+            deleted_named += 1
+            for m in arr:
+                m["thread"] = name
+                if m["direction"] == "in":
+                    m["person"] = name
+        else:
+            for m in arr:
+                m["thread"] = "Удалённый · " + peer
+                if m["direction"] == "in":
+                    m["person"] = "DELETED"
+    # recompute chat counters after renames
+    chats = Counter(m["thread"] for m in msgs.values())
 
     messages = list(msgs.values())
     messages.sort(key=lambda m: (m["date"], m["time"], m["thread"], m["id"]))
@@ -302,6 +378,8 @@ def main():
         "from": min(dates) if dates else None,
         "to": max(dates) if dates else None,
         "by_year": dict(sorted(by_year.items())),
+        "deleted_peers": deleted_peers,
+        "deleted_named": deleted_named,
     }
     os.makedirs(os.path.dirname(args.messages) or ".", exist_ok=True)
     with open(args.messages, "w", encoding="utf-8") as f:
