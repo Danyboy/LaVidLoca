@@ -96,6 +96,7 @@
     tooltip: $('#tooltip'),
     mobileTimeline: $('#mobileTimeline'),
     rangeLabel: $('#rangeLabel'),
+    periodSummary: $('#periodSummary'),
     collapsedRange: $('#collapsedRange'),
     timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
@@ -716,12 +717,18 @@
     const b = state.buckets[i];
     if (!b) return;
     const d = pickDateInBucket(b);
-    const next = { life: 'year10', year10: 'year3', year3: 'year', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
+    const next = { life: 'year', year10: 'year', year3: 'quarter', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
     if (next === state.range.zoom) {
       setSelected(d, { focus: true, open: true });
-    } else {
+    } else if (next === 'day') {
       setZoom(next, d);
       setSelected(d, { focus: true, open: true });
+    } else {
+      // Show the next period (year/quarter/month) with its summary instead of
+      // immediately opening one arbitrary day inside it.
+      setZoom(next, d);
+      setSelected(d, { focus: false, open: false });
+      el.dayPanel.classList.remove('open');
     }
   }
 
@@ -758,17 +765,23 @@
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
         : b.label;
+      const vals = [
+        ['photos', s.photos ? Math.log1p(s.photos) / Math.log1p(maxP) : 0],
+        ['spend', s.spend ? Math.log1p(s.spend) / Math.log1p(maxS) : 0],
+        ['msg', s.messages / maxM],
+        ['telegram', s.telegram / maxT],
+        ['notes', s.notes / maxN],
+        ['posts', s.posts / maxPs],
+        ['youtube', s.videos / maxV],
+      ];
+      const vsum = vals.reduce((a, x) => a + x[1], 0);
+      const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
+        `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
+      const tip = `фото ${s.photos} · VK ${s.messages} · telegram ${s.telegram}` +
+        ` · заметки ${s.notes} · посты ${s.posts} · youtube ${s.videos}`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
-        <div class="mt-burger">
-          <i class="mt-photos" style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i>
-          <i class="mt-spend" style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i>
-          <i class="mt-msg" style="width:${(s.messages / maxM) * 100}%"></i>
-          <i class="mt-telegram" style="width:${(s.telegram / maxT) * 100}%"></i>
-          <i class="mt-notes" style="width:${(s.notes / maxN) * 100}%"></i>
-          <i class="mt-posts" style="width:${(s.posts / maxPs) * 100}%"></i>
-          <i class="mt-youtube" style="width:${(s.videos / maxV) * 100}%"></i>
-        </div>
+        <div class="mt-burger" title="${esc(tip)}">${segs}</div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
     });
@@ -1587,6 +1600,37 @@
     }
     el.rangeLabel.textContent = label;
     if (el.collapsedRange) el.collapsedRange.textContent = label;
+    if (el.periodSummary) {
+      if (zoom === 'day') {
+        el.periodSummary.innerHTML = '';
+      } else {
+        const sum = state.stats.reduce((a, s) => {
+          a.photos += s.photos || 0;
+          a.spend += s.spend || 0;
+          a.messages += (s.messages || 0) + (s.telegram || 0);
+          a.notes += s.notes || 0;
+          a.posts += s.posts || 0;
+          a.videos += s.videos || 0;
+          return a;
+        }, { photos: 0, spend: 0, messages: 0, notes: 0, posts: 0, videos: 0 });
+        const nf = new Intl.NumberFormat('ru-RU');
+        const bits = [];
+        if (zoom === 'year') bits.push('<b>12 месяцев</b>');
+        else if (zoom === 'quarter') bits.push('<b>квартал</b>');
+        else if (zoom === 'month') bits.push('<b>' + Math.round((to - from) / DAY) + ' дней</b>');
+        else if (zoom === 'week') bits.push('<b>7 дней</b>');
+        else if (zoom === 'year3') bits.push('<b>3 года</b>');
+        else if (zoom === 'year10') bits.push('<b>10 лет</b>');
+        else bits.push('<b>весь архив</b>');
+        bits.push(`<span><b>${nf.format(sum.photos)}</b> фото</span>`);
+        if (sum.spend) bits.push(`<span><b>${moneyShort(sum.spend)}</b> ₽</span>`);
+        if (sum.messages) bits.push(`<span><b>${nf.format(sum.messages)}</b> ${plural(sum.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
+        if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);
+        if (sum.posts) bits.push(`<span><b>${nf.format(sum.posts)}</b> ${plural(sum.posts, 'пост', 'поста', 'постов')}</span>`);
+        if (sum.videos) bits.push(`<span><b>${nf.format(sum.videos)}</b> youtube</span>`);
+        el.periodSummary.innerHTML = bits.join('');
+      }
+    }
   }
 
   function applyCollapsed(collapsed, save = true) {

@@ -567,7 +567,7 @@ button { cursor: pointer; }
 .thread-date { color: var(--faint); font-size: 11px; margin-top: 2px; }
 .thread-head .ghost { padding: 4px 8px; }
 .thread-head #threadNext { margin-left: auto; }
-.thread-messages { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
+.thread-messages { overflow-y: auto; overflow-x: hidden; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
 .thread-empty { color: var(--faint); font-size: 12px; padding: 20px 0; text-align: center; }
 
 .posts-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
@@ -599,7 +599,10 @@ button { cursor: pointer; }
 .search-title { font-size: 12px; font-weight: 650; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-snippet { grid-column: 1 / -1; font-size: 11px; color: var(--muted); line-height: 1.45; }
 .search-empty { color: var(--faint); font-size: 12px; text-align: center; padding: 24px 0; }
-.bubble { max-width: 82%; padding: 7px 9px; border-radius: 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.period-summary { padding: 0 10px 5px; color: var(--faint); font-size: 10px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.period-summary b { color: var(--muted); font-weight: 650; }
+.period-summary:empty { display: none; }
+.bubble { max-width: 82%; min-width: 0; padding: 7px 9px; border-radius: 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .bubble.in { align-self: flex-start; background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.2); }
 .bubble.out { align-self: flex-end; background: rgba(110, 168, 254, 0.12); border: 1px solid rgba(110, 168, 254, 0.25); }
 .bubble .meta { color: var(--faint); font-size: 9px; margin-bottom: 2px; }
@@ -801,8 +804,8 @@ button { cursor: pointer; }
   .mt-row:hover, .mt-row.selected { background: rgba(110, 168, 254, 0.08); }
   .mt-label { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mt-row.selected .mt-label { color: var(--text); }
-  .mt-burger { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 20px; background: repeating-linear-gradient(to bottom, rgba(255,255,255,.05) 0 2px, transparent 2px 3px); }
-  .mt-burger i { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); }
+  .mt-burger { display: flex; flex-direction: row; gap: 0; height: 12px; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.055); }
+  .mt-burger i { display: block; height: 100%; min-width: 2px; border-radius: 0; }
   .mt-burger i.mt-photos { background: var(--photo); }
   .mt-burger i.mt-spend { background: var(--spend); }
   .mt-burger i.mt-msg { background: var(--msg); }

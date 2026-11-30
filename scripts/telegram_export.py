@@ -51,6 +51,7 @@ class TelegramParser(HTMLParser):
         self.name_depth = 0
         self.text_depth = 0
         self.msg = []
+        self.last_name = ""
 
     def _cls(self, attrs):
         for k, v in attrs:
@@ -120,6 +121,12 @@ class TelegramParser(HTMLParser):
         if not dt or not text:
             return
         name = " ".join((m["name"] or "").split())
+        if name:
+            self.last_name = name
+        else:
+            # Telegram HTML omits from_name for grouped messages; they belong
+            # to the same sender as the previous message in the chat.
+            name = self.last_name
         mid = m["id"] or hashlib.sha1(f"{dt.isoformat()}|{name}|{text[:200]}".encode()).hexdigest()[:20]
         self.msg.append({"id": mid, "date": dt, "name": name, "text": text})
 
