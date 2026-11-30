@@ -142,6 +142,7 @@
     } catch (e) {
       console.warn('map init failed', e);
     }
+    state.scrollMobile = true;
     rebuild(true);
     renderDay();
     renderHUD();
@@ -185,6 +186,7 @@
 
   function setRange(from, to, zoom) {
     state.range = { from, to, zoom };
+    state.scrollMobile = true;
     rebuild(true);
     if (state.selected < from || state.selected >= to) {
       state.selected = pickDateInRange(from, to);
@@ -197,6 +199,7 @@
   function setZoom(zoom, anchor = state.selected) {
     const r = rangeFor(zoom, anchor);
     state.range = r;
+    state.scrollMobile = true;
     rebuild(true);
     if (state.selected < r.from || state.selected >= r.to) {
       state.selected = pickDateInRange(r.from, r.to);
@@ -603,6 +606,7 @@
     state.selected = ts;
     el.jumpDate.value = fmtD(ts);
     drawTimeline();
+    if (opts.focus || opts.open) state.scrollMobile = true;
     renderMobile();
     renderDay();
     renderHUD();
