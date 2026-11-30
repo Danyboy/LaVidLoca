@@ -364,11 +364,11 @@
       ctx.fillStyle = p.color || '#6ea8fe';
       ctx.fillRect(x0, pad.t - 18, x1 - x0, ih + 18);
       ctx.globalAlpha = 1;
-      if (x1 - x0 > 52) {
+      if (x1 - x0 > 46) {
         ctx.fillStyle = p.color || '#6ea8fe';
         ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
         ctx.textAlign = 'left';
-        ctx.fillText(p.title, x0 + 4, 12);
+        ctx.fillText(p.id === 'university' ? 'Универ' : p.title, x0 + 4, 12);
       }
     }
 
@@ -552,15 +552,9 @@
     const rows = state.buckets.map((b, i) => {
       const s = state.stats[i];
       const active = state.selected >= b.from && state.selected < b.to;
-      const label = state.range.zoom === 'life'
-        ? b.label
-        : state.range.zoom === 'year'
-          ? b.label
-          : state.range.zoom === 'quarter'
-            ? b.label
-            : state.range.zoom === 'month'
-              ? b.label
-              : b.label;
+      const label = state.range.zoom === 'month' || state.range.zoom === 'week'
+        ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
+        : b.label;
       return `<div class="mt-row${active ? ' selected' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)} ${s.trip ? '<i class="mt-trip"></i>' : ''}</div>
         <div class="mt-bars">
@@ -737,7 +731,7 @@
         </div>`;
       }).join('');
     } else {
-      const note = state.ds.meta && state.ds.meta.bank ? ` Банк: ${esc(state.ds.meta.bank.note || '')}.` : '';
+      const note = state.ds.meta && state.ds.meta.bank ? ` Данные банка: ${esc(state.ds.meta.bank.note || '')}.` : '';
       el.txList.innerHTML = `<div class="tx-empty">Нет транзакций за день.${note}</div>`;
     }
 

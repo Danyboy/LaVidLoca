@@ -166,7 +166,7 @@ def main():
             "transactions": len(txs),
             "from": min((tx["date"] for tx in txs.values()), default=None),
             "to": max((tx["date"] for tx in txs.values()), default=None),
-            "note": "Банковская выгрузка; траты за эти годы, не 2022",
+            "note": "2016–2021; за 2022 выписки нет",
         },
         "by_day": dict(sorted(by_day.items())),
     }
