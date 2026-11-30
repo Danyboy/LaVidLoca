@@ -11,7 +11,7 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=67">
+  <link rel="stylesheet" href="/assets/style.css?v=68">
 </head>
 <body>
 <div id="app">
@@ -53,7 +53,7 @@
     <div id="settingsMenu" class="settings-menu">
       <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
       <input id="jumpDate" type="date" aria-label="Перейти к дате">
-      <button id="openMusic" class="ghost settings-item" type="button">♫ Музыка</button>
+      <button id="openMusic" class="ghost settings-item" type="button">♫ Аудио</button>
       <button id="statsBtn" class="ghost settings-item" type="button">▥ Статистика</button>
       <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
       <label class="settings-lang"><span id="langLabel">Language</span>
@@ -189,10 +189,16 @@
   <div id="musicModal" class="modal" hidden>
     <div class="modal-card music-card">
       <div class="search-head">
-        <input id="musicSearch" type="search" placeholder="Найти песню или исполнителя…" autocomplete="off">
+        <input id="musicSearch" type="search" placeholder="Найти альбом или исполнителя…" autocomplete="off">
         <button id="musicModalClose" class="ghost" type="button" title="Закрыть">×</button>
       </div>
-      <div id="musicResults" class="music-results"></div>
+      <div id="musicTabs" class="music-tabs">
+        <button type="button" data-mtab="albums" class="active">Альбомы</button>
+        <button type="button" data-mtab="tracks">Треки</button>
+      </div>
+      <div id="musicAlbumView" class="music-albums"></div>
+      <div id="musicAlbumDetail" class="music-album-detail" hidden></div>
+      <div id="musicResults" class="music-results" hidden></div>
       <div id="musicHint" class="music-hint"></div>
     </div>
   </div>
@@ -376,6 +382,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=67"></script>
+<script src="/assets/app.js?v=68"></script>
 </body>
 </html>

@@ -123,6 +123,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
 	mux.Handle("GET /api/music/search", s.requireAuth(http.HandlerFunc(s.handleMusicSearch)))
+	mux.Handle("GET /api/music/albums", s.requireAuth(http.HandlerFunc(s.handleMusicAlbums)))
+	mux.Handle("GET /api/music/album/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicAlbum)))
 	mux.Handle("GET /api/music/stream/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicStream)))
 	mux.Handle("GET /api/music/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicCover)))
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))

@@ -34,6 +34,7 @@
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
+    '♫ Аудио': '♫ Audio', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -220,6 +221,7 @@
     music: {
       queue: [], index: -1, current: null, playing: false,
       cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
+      tab: 'albums', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumDetail: null,
     },
   };
 
@@ -359,6 +361,9 @@
     musicResults: $('#musicResults'),
     musicHint: $('#musicHint'),
     musicModalClose: $('#musicModalClose'),
+    musicTabs: $('#musicTabs'),
+    musicAlbumView: $('#musicAlbumView'),
+    musicAlbumDetail: $('#musicAlbumDetail'),
     openMusic: $('#openMusic'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
@@ -1640,6 +1645,12 @@
         const tr = ev && ev.tracks && ev.tracks[+x.dataset.mt];
         x.classList.toggle('playing', !!(tr && tr.id && tr.id === highlightId));
       });
+      if (state.music.albumDetail) {
+        el.musicAlbumDetail.querySelectorAll('.album-track').forEach((x) => {
+          const tr = state.music.albumDetail.tracks[+x.dataset.at];
+          x.classList.toggle('playing', !!(tr && tr.id && tr.id === highlightId));
+        });
+      }
     }
   }
 
@@ -1711,13 +1722,10 @@
     }
   }
 
-  function openMusicModal() {
+  function openMusicModal(tab = 'albums') {
     if (story.active) stopStory();
     el.musicModal.hidden = false;
-    if (!state.music.libraryLoaded) {
-      state.music.libraryLoaded = true;
-      renderMusicLibrary('');
-    }
+    setMusicTab(tab);
     setTimeout(() => el.musicSearch.focus(), 30);
   }
 
@@ -1725,8 +1733,137 @@
     el.musicModal.hidden = true;
   }
 
+  function setMusicTab(tab) {
+    state.music.tab = tab;
+    state.music.albumDetail = null;
+    [...el.musicTabs.querySelectorAll('button')].forEach((b) => {
+      b.classList.toggle('active', b.dataset.mtab === tab);
+    });
+    const albums = tab === 'albums';
+    el.musicAlbumView.hidden = !albums;
+    el.musicAlbumDetail.hidden = true;
+    el.musicResults.hidden = albums;
+    el.musicSearch.placeholder = albums
+      ? (LANG === 'en' ? 'Search albums or artists…' : 'Найти альбом или исполнителя…')
+      : (LANG === 'en' ? 'Search tracks or artists…' : 'Найти песню или исполнителя…');
+    if (albums) {
+      if (state.music.albums.length) renderMusicAlbums();
+      else loadMusicAlbums(true);
+    } else {
+      state.music.libraryLoaded = true;
+      renderMusicLibrary(el.musicSearch.value);
+    }
+  }
+
+  async function loadMusicAlbums(reset) {
+    if (!el.musicAlbumView || state.music.albumLoading) return;
+    state.music.albumLoading = true;
+    if (reset) {
+      state.music.albums = [];
+      state.music.albumOffset = 0;
+      state.music.albumHasMore = true;
+    }
+    const q = (el.musicSearch.value || '').trim();
+    if (el.musicHint) el.musicHint.textContent = LANG === 'en' ? 'Loading albums…' : 'Загружаю альбомы…';
+    try {
+      const res = await fetch('/api/music/albums?offset=' + state.music.albumOffset + '&size=60' +
+        (q ? '&q=' + encodeURIComponent(q) : ''), { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error('albums ' + res.status);
+      const data = await res.json();
+      state.music.albums = reset ? (data.albums || []) : state.music.albums.concat(data.albums || []);
+      state.music.albumOffset += (data.albums || []).length;
+      state.music.albumHasMore = !!data.hasMore;
+      renderMusicAlbums();
+    } catch (e) {
+      if (el.musicAlbumView) el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Could not load albums' : 'Не удалось загрузить альбомы'}</div>`;
+      if (el.musicHint) el.musicHint.textContent = '';
+    } finally {
+      state.music.albumLoading = false;
+    }
+  }
+
+  function albumCardHTML(a) {
+    const cover = a.cover
+      ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(a.cover)}?size=180" alt="" loading="lazy">`
+      : `<span class="ma-cover ma-cover-empty">♪</span>`;
+    const bits = [a.artist, a.year, a.songCount ? `${a.songCount} ${LANG === 'en' ? 'tracks' : 'треков'}` : ''].filter(Boolean);
+    return `<button type="button" class="music-album-card" data-mid="${esc(a.id)}">${cover}` +
+      `<span class="ma-meta"><b>${esc(a.name || '—')}</b><small>${esc(bits.join(' · '))}</small></span></button>`;
+  }
+
+  function renderMusicAlbums() {
+    if (!el.musicAlbumView) return;
+    if (state.music.albumDetail) { renderMusicAlbumDetail(); return; }
+    el.musicAlbumView.hidden = false;
+    el.musicResults.hidden = true;
+    el.musicAlbumDetail.hidden = true;
+    const albums = state.music.albums;
+    if (!albums.length) {
+      el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'No albums found' : 'Альбомы не найдены'}</div>`;
+      if (el.musicHint) el.musicHint.textContent = '';
+      return;
+    }
+    el.musicAlbumView.innerHTML = `<div class="music-album-grid">${albums.map(albumCardHTML).join('')}</div>` +
+      (state.music.albumHasMore
+        ? `<button type="button" class="music-load-more" data-more-albums>${LANG === 'en' ? 'Load more' : 'Показать ещё'}</button>`
+        : '');
+    if (el.musicHint) {
+      el.musicHint.textContent = `${albums.length} ${LANG === 'en' ? 'albums' : 'альбомов'}`;
+    }
+  }
+
+  async function openMusicAlbum(id) {
+    el.musicAlbumView.hidden = true;
+    el.musicResults.hidden = true;
+    el.musicAlbumDetail.hidden = false;
+    el.musicAlbumDetail.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Loading…' : 'Загружаю…'}</div>`;
+    try {
+      const res = await fetch('/api/music/album/' + encodeURIComponent(id), { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error('album ' + res.status);
+      const data = await res.json();
+      state.music.albumDetail = data;
+      renderMusicAlbumDetail();
+    } catch (e) {
+      el.musicAlbumDetail.innerHTML = `<button type="button" class="music-back" data-album-back>←</button>` +
+        `<div class="music-empty">${LANG === 'en' ? 'Album unavailable' : 'Альбом недоступен'}</div>`;
+    }
+  }
+
+  function renderMusicAlbumDetail() {
+    const d = state.music.albumDetail;
+    if (!d || !d.album) return;
+    const album = d.album;
+    const tracks = d.tracks || [];
+    const cover = album.cover
+      ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(album.cover)}?size=180" alt="">`
+      : `<span class="ma-cover ma-cover-empty">♪</span>`;
+    const bits = [album.artist, album.year, `${tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}`].filter(Boolean);
+    el.musicAlbumDetail.innerHTML = `<div class="music-album-head">` +
+      `<button type="button" class="music-back" data-album-back title="${LANG === 'en' ? 'Back' : 'Назад'}">←</button>` +
+      cover +
+      `<div class="music-album-meta"><b>${esc(album.name || '—')}</b><small>${esc(bits.join(' · '))}</small></div>` +
+      `<button type="button" class="music-album-play" data-album-play>▶ ${LANG === 'en' ? 'Play' : 'Слушать'}</button>` +
+      `</div><div class="music-tracks">` +
+      tracks.map((t, i) => `<button type="button" class="music-track album-track" data-at="${i}">` +
+        `<span class="music-track-play">▶</span>` +
+        `<span class="music-track-name"><b>${esc(t.title || '')}</b><small>${esc(t.artist || '')}</small></span>` +
+        `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span></button>`).join('') +
+      `</div>`;
+    if (el.musicHint) el.musicHint.textContent = `${tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}`;
+    const current = state.music.current;
+    if (current && current.id) {
+      el.musicAlbumDetail.querySelectorAll('.album-track').forEach((x) => {
+        const tr = tracks[+x.dataset.at];
+        x.classList.toggle('playing', !!(tr && tr.id === current.id));
+      });
+    }
+  }
+
   function renderMusicLibrary(query) {
     if (!el.musicResults) return;
+    el.musicAlbumView.hidden = true;
+    el.musicAlbumDetail.hidden = true;
+    el.musicResults.hidden = false;
     const q = musicNorm(query);
     const items = q
       ? state.musicLibrary.filter((x) => musicNorm((x.artist || '') + ' ' + (x.title || '')).includes(q))
@@ -1735,7 +1872,7 @@
     if (el.musicHint) {
       el.musicHint.textContent = q
         ? `${items.length} ${LANG === 'en' ? 'matches' : 'совпадений'}`
-        : `${state.musicLibrary.length} ${LANG === 'en' ? 'tracks from VK' : 'треков из VK'} · ${LANG === 'en' ? 'no add dates in the export' : 'дат добавления в выгрузке нет'}`;
+        : `${state.musicLibrary.length} ${LANG === 'en' ? 'playable tracks' : 'треков можно слушать'}`;
     }
     if (!items.length) {
       el.musicResults.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Nothing found' : 'Ничего не найдено'}</div>`;
@@ -1755,12 +1892,53 @@
     el.openMusic.addEventListener('click', () => {
       el.settingsMenu.classList.remove('open');
       el.settingsBtn.setAttribute('aria-expanded', 'false');
-      openMusicModal();
+      openMusicModal('albums');
     });
-    if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', openMusicModal);
+    if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => openMusicModal('albums'));
     el.musicModalClose.addEventListener('click', closeMusicModal);
     el.musicModal.addEventListener('click', (e) => { if (e.target === el.musicModal) closeMusicModal(); });
-    el.musicSearch.addEventListener('input', () => renderMusicLibrary(el.musicSearch.value));
+    el.musicTabs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mtab]');
+      if (b) setMusicTab(b.dataset.mtab);
+    });
+    let musicSearchTimer = 0;
+    el.musicSearch.addEventListener('input', () => {
+      clearTimeout(musicSearchTimer);
+      musicSearchTimer = setTimeout(() => {
+        if (state.music.tab === 'albums') {
+          state.music.albumDetail = null;
+          loadMusicAlbums(true);
+        } else {
+          renderMusicLibrary(el.musicSearch.value);
+        }
+      }, 280);
+    });
+    el.musicAlbumView.addEventListener('click', (e) => {
+      const more = e.target.closest('[data-more-albums]');
+      if (more) { loadMusicAlbums(false); return; }
+      const card = e.target.closest('[data-mid]');
+      if (card) openMusicAlbum(card.dataset.mid);
+    });
+    el.musicAlbumDetail.addEventListener('click', (e) => {
+      if (e.target.closest('[data-album-back]')) {
+        state.music.albumDetail = null;
+        el.musicAlbumDetail.hidden = true;
+        renderMusicAlbums();
+        return;
+      }
+      const play = e.target.closest('[data-album-play]');
+      if (play) {
+        const d = state.music.albumDetail;
+        if (d && d.tracks && d.tracks.length) playMusicTrack(d.tracks[0], d.tracks);
+        return;
+      }
+      const b = e.target.closest('.album-track[data-at]');
+      if (b) {
+        const d = state.music.albumDetail;
+        const tr = d && d.tracks && d.tracks[+b.dataset.at];
+        if (tr) playMusicTrack(tr, d.tracks);
+      }
+    });
     el.musicResults.addEventListener('click', (e) => {
       const b = e.target.closest('.music-row');
       if (!b) return;

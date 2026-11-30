@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -35,6 +36,15 @@ type subsonicAlbum struct {
 	SongCount int    `json:"songCount"`
 }
 
+type subsonicAlbumDetail struct {
+	ID       string         `json:"id"`
+	Name     string         `json:"name"`
+	Artist   string         `json:"artist"`
+	Year     int            `json:"year"`
+	CoverArt string         `json:"coverArt"`
+	Song     []subsonicSong `json:"song"`
+}
+
 type subsonicBody struct {
 	Status        string `json:"status"`
 	Version       string `json:"version"`
@@ -42,6 +52,10 @@ type subsonicBody struct {
 		Song  []subsonicSong  `json:"song"`
 		Album []subsonicAlbum `json:"album"`
 	} `json:"searchResult3"`
+	AlbumList2 struct {
+		Album []subsonicAlbum `json:"album"`
+	} `json:"albumList2"`
+	Album *subsonicAlbumDetail `json:"album"`
 }
 
 type subsonicEnvelope struct {
@@ -139,6 +153,96 @@ func (s *Server) handleMusicSearch(w http.ResponseWriter, r *http.Request) {
 		tracks = append(tracks, musicTrackFromSong(song))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"songs": tracks, "configured": true})
+}
+
+type musicAlbum struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Artist    string `json:"artist"`
+	Year      int    `json:"year"`
+	Cover     string `json:"cover"`
+	SongCount int    `json:"songCount"`
+}
+
+func albumFromSubsonic(a subsonicAlbum) musicAlbum {
+	return musicAlbum{
+		ID: a.ID, Name: a.Name, Artist: a.Artist, Year: a.Year,
+		Cover: a.CoverArt, SongCount: a.SongCount,
+	}
+}
+
+func (s *Server) handleMusicAlbums(w http.ResponseWriter, r *http.Request) {
+	if !s.navidromeConfigured() {
+		writeJSON(w, http.StatusOK, map[string]any{"albums": []musicAlbum{}, "hasMore": false})
+		return
+	}
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	size := 60
+	offset := 0
+	if n, err := strconv.Atoi(r.URL.Query().Get("size")); err == nil && n > 0 && n <= 100 {
+		size = n
+	}
+	if n, err := strconv.Atoi(r.URL.Query().Get("offset")); err == nil && n >= 0 {
+		offset = n
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	var albums []subsonicAlbum
+	hasMore := false
+	if q != "" {
+		resp, err := s.navidromeJSON(ctx, "search3.view", url.Values{
+			"query": {q}, "albumCount": {strconv.Itoa(size)},
+			"songCount": {"0"}, "artistCount": {"0"},
+		})
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"albums": []musicAlbum{}, "hasMore": false, "error": "album search failed"})
+			return
+		}
+		albums = resp.SearchResult3.Album
+	} else {
+		resp, err := s.navidromeJSON(ctx, "getAlbumList2.view", url.Values{
+			"type": {"alphabeticalByName"}, "size": {strconv.Itoa(size)}, "offset": {strconv.Itoa(offset)},
+		})
+		if err != nil {
+			writeJSON(w, http.StatusBadGateway, map[string]any{"albums": []musicAlbum{}, "hasMore": false, "error": "album list failed"})
+			return
+		}
+		albums = resp.AlbumList2.Album
+		hasMore = len(albums) == size
+	}
+	out := make([]musicAlbum, 0, len(albums))
+	for _, a := range albums {
+		out = append(out, albumFromSubsonic(a))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"albums": out, "hasMore": hasMore, "offset": offset})
+}
+
+func (s *Server) handleMusicAlbum(w http.ResponseWriter, r *http.Request) {
+	if !s.navidromeConfigured() {
+		http.Error(w, "music is not configured", http.StatusServiceUnavailable)
+		return
+	}
+	id := strings.TrimSpace(r.PathValue("id"))
+	if id == "" {
+		http.Error(w, "missing album id", http.StatusBadRequest)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	resp, err := s.navidromeJSON(ctx, "getAlbum.view", url.Values{"id": {id}})
+	if err != nil || resp.Album == nil {
+		http.Error(w, "album unavailable", http.StatusBadGateway)
+		return
+	}
+	album := resp.Album
+	tracks := make([]MusicTrack, 0, len(album.Song))
+	for _, song := range album.Song {
+		tracks = append(tracks, musicTrackFromSong(song))
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"album":  albumFromSubsonic(subsonicAlbum{ID: album.ID, Name: album.Name, Artist: album.Artist, Year: album.Year, CoverArt: album.CoverArt, SongCount: len(album.Song)}),
+		"tracks": tracks,
+	})
 }
 
 func (s *Server) handleMusicStream(w http.ResponseWriter, r *http.Request) {
