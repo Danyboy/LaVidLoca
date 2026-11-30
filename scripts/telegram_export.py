@@ -152,8 +152,10 @@ def main():
                 continue
             for m in p.msg:
                 out = any(x in m["name"].lower() for x in OWNER)
+                raw_id = str(m["id"])
+                mid = "tg_" + hashlib.sha1(f"{title}|{raw_id}".encode("utf-8")).hexdigest()[:20]
                 messages.append({
-                    "id": m["id"],
+                    "id": mid,
                     "platform": "telegram",
                     "thread": title,
                     "person": m["name"] or "—",
