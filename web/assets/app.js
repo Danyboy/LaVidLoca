@@ -1454,6 +1454,7 @@
   }
 
   async function openPerson(id) {
+    if (story.active) stopStory();
     el.personModal.hidden = false;
     el.personName.textContent = '…';
     el.personMeta.textContent = '';
@@ -1692,6 +1693,8 @@
     el.scrub.hidden = true;
     el.playBtn.textContent = '⏸';
     el.playBtn.title = 'Пауза';
+    el.storyToggle.textContent = '⏸';
+    el.storyToggle.title = 'Пауза';
     document.body.classList.add('story-mode');
     renderStory(0);
     startStoryTicker();
@@ -1706,6 +1709,8 @@
     el.scrub.hidden = false;
     el.playBtn.textContent = '▶';
     el.playBtn.title = 'Смотреть жизнь';
+    el.storyToggle.textContent = '⏸';
+    el.storyToggle.title = 'Пауза';
     document.body.classList.remove('story-mode');
     syncURL();
   }
@@ -1758,6 +1763,7 @@
   let searchData = [];
 
   function openSearch() {
+    if (story.active) stopStory();
     el.searchModal.hidden = false;
     setTimeout(() => el.searchInput.focus(), 30);
     if (el.searchInput.value.trim().length >= 2) runSearch();
@@ -2292,6 +2298,7 @@
   function selectPlace(id, opts = {}) {
     const p = placeById(id);
     if (!p) return;
+    if (story.active) stopStory();
     state.activePlace = id;
     let day = null;
     for (let i = state.days.length - 1; i >= 0; i--) {
