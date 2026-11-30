@@ -1135,7 +1135,7 @@
 
   function topVisibleYear() {
     const box = el.mobileTimeline;
-    if (!box || state.range.zoom !== 'year') return null;
+    if (!box || !box.clientHeight || state.range.zoom !== 'year') return null;
     const heads = [...box.querySelectorAll('.mt-year-head')];
     if (!heads.length) return null;
     const top = box.getBoundingClientRect().top;
