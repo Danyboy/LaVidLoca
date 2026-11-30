@@ -2035,7 +2035,7 @@
           names = data.names || [];
           storyPeopleCache.set(photo.id, names);
         }
-        if (!el.lightbox.hidden && names && names.length) {
+        if (!el.lightbox.hidden && el.lightboxImg.src.includes(photo.id) && names && names.length) {
           el.lightboxCap.textContent = base + ' · на фото: ' + names.join(', ');
         }
       } catch (_) { /* noop */ }
