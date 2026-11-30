@@ -820,6 +820,7 @@
       return;
     }
     state.map = map;
+    window.__lifeMap = map;
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     map.on('error', (e) => {
       if (e && e.error) console.warn('map error', e.error.message || e.error);
