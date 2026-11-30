@@ -1591,6 +1591,7 @@
     const playing = !!t && !a.paused;
     state.music.playing = playing;
     if (el.musicBar) el.musicBar.hidden = !t;
+    if (el.app) el.app.classList.toggle('music-open', !!t);
     if (el.musicTitle) el.musicTitle.textContent = t ? t.title || 'Трек' : '—';
     if (el.musicArtist) el.musicArtist.textContent = t ? [t.artist, t.album].filter(Boolean).join(' · ') : '';
     if (el.musicPlay) {

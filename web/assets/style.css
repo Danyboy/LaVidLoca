@@ -1372,3 +1372,6 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .music-cover { width: 38px; height: 38px; }
 }
 .music-track.unavailable, .music-row.unavailable { opacity: 0.42; }
+@media (min-width: 861px) {
+  #app.music-open { grid-template-rows: minmax(0, 1fr) 230px; }
+}
