@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS life_transactions (
 
 CREATE TABLE IF NOT EXISTS life_messages (
     id        text PRIMARY KEY,
+    seq       integer NOT NULL DEFAULT 0,
     day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
     sent_at   timestamptz,
     at_time   text,
@@ -97,6 +98,8 @@ CREATE TABLE IF NOT EXISTS life_notes (
     tags    text[] NOT NULL DEFAULT '{}',
     source  text
 );
+
+ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
 

@@ -1192,10 +1192,16 @@
     const msgs = threadMsgsOn(threadDate);
     el.threadPerson.textContent = threadName(threadKey);
     el.threadDate.textContent = fmtLong(parseD(threadDate)) + ' · ' + msgs.length + ' ' + plural(msgs.length, 'сообщение', 'сообщения', 'сообщений');
+    const hasTime = msgs.some((m) => m.time);
     el.threadMessages.innerHTML = msgs.length ? msgs.map((m) => {
       const out = m.direction === 'out';
-      return `<div class="bubble ${out ? 'out' : 'in'}"><div class="meta">${esc(m.person || '')}${m.time ? ' · ' + esc(m.time) : ''}</div>${esc(m.text || '')}</div>`;
+      const ds = (m.date || threadDate).split('-');
+      const dateText = ds.length === 3 ? `${ds[2]}.${ds[1]}.${ds[0]}` : '';
+      return `<div class="bubble ${out ? 'out' : 'in'}"><div class="meta">${esc(dateText)} · ${esc(m.time || '—')} · ${esc(m.person || '')}</div>${esc(m.text || '')}</div>`;
     }).join('') : '<div class="thread-empty">Нет сообщений за этот день</div>';
+    if (msgs.length && !hasTime) {
+      el.threadMessages.insertAdjacentHTML('afterbegin', '<div class="thread-hint">Время в старых VK-выгрузках не сохранилось — только дата и порядок.</div>');
+    }
     el.threadPrev.disabled = !findThreadDay(-1);
     el.threadNext.disabled = !findThreadDay(1);
   }

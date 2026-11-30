@@ -592,6 +592,7 @@ button { cursor: pointer; }
 .bubble.in { align-self: flex-start; background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.2); }
 .bubble.out { align-self: flex-end; background: rgba(110, 168, 254, 0.12); border: 1px solid rgba(110, 168, 254, 0.25); }
 .bubble .meta { color: var(--faint); font-size: 9px; margin-bottom: 2px; }
+.thread-hint { color: var(--faint); font-size: 10px; text-align: center; padding: 4px 0 8px; }
 .msg { background: rgba(74, 222, 128, 0.04); border: 1px solid rgba(74, 222, 128, 0.16); border-radius: 9px; padding: 7px 9px; }
 .msg.out { background: rgba(110, 168, 254, 0.05); border-color: rgba(110, 168, 254, 0.18); }
 .msg summary { cursor: pointer; display: flex; align-items: baseline; gap: 6px; color: #d8f3e3; font-size: 12px; list-style: none; }

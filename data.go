@@ -44,6 +44,8 @@ type Post struct {
 
 type Message struct {
 	ID        string `json:"id"`
+	Seq       int    `json:"seq"`
+	Date      string `json:"date"`
 	Time      string `json:"time"`
 	SentAt    string `json:"sent_at"`
 	Thread    string `json:"thread"`

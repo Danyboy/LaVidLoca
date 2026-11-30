@@ -143,11 +143,13 @@ def main():
                 "messages": 0, "notes": 0, "prov": ["vk"],
             }
         d = days[ds]
-        ms = sorted(ms, key=lambda m: (m.get("sent_at") or "", m.get("id") or ""))
+        ms = sorted(ms, key=lambda m: (m.get("sent_at") or "", m.get("seq", 0)))
         d["messages"] = len(ms)
         d["message_items"] = [
             {
-                "id": m["id"], "time": m.get("time") or "",
+                "id": m["id"], "seq": m.get("seq", 0),
+                "date": m.get("date") or ds,
+                "time": m.get("time") or "",
                 "sent_at": m.get("sent_at") or "",
                 "thread": m.get("thread") or "",
                 "person": m.get("person") or "",

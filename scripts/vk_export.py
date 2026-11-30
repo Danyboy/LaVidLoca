@@ -57,6 +57,7 @@ def parse_file(path):
             ).hexdigest()[:20]
             out.append({
                 "id": mid,
+                "seq": len(out),
                 "thread": thread,
                 "person": name,
                 "direction": "out" if name.strip().lower() in OWNER else "in",
@@ -113,7 +114,7 @@ def main():
             all_msgs.extend(msgs)
             print(f"{name}: {len(msgs)}", file=sys.stderr)
 
-    all_msgs.sort(key=lambda m: (m["date"], m["id"]))
+    all_msgs.sort(key=lambda m: (m["date"], m.get("seq", 0)))
     threads = defaultdict(lambda: {"people": set(), "count": 0})
     for m in all_msgs:
         t = threads[m["thread"]]

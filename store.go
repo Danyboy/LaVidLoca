@@ -240,12 +240,12 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		day, _ := parseDate(d.Date)
 		for _, m := range d.MessageItems {
 			msgRows = append(msgRows, []any{
-				m.ID, day, noteTime(m.SentAt), m.Time, m.Thread, m.Person, m.Direction, m.Text, m.Source,
+				m.ID, m.Seq, day, noteTime(m.SentAt), m.Time, m.Thread, m.Person, m.Direction, m.Text, m.Source,
 			})
 		}
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_messages"}, []string{
-		"id", "day", "sent_at", "at_time", "thread", "person", "direction", "body", "source",
+		"id", "seq", "day", "sent_at", "at_time", "thread", "person", "direction", "body", "source",
 	}, pgx.CopyFromRows(msgRows)); err != nil {
 		return nil, err
 	}
@@ -443,10 +443,10 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	nrows.Close()
 
 	mrows, err := s.pool.Query(ctx, `
-		SELECT id, to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
+		SELECT id, seq, to_char(day,'YYYY-MM-DD'), sent_at, coalesce(at_time,''),
 		       coalesce(thread,''), coalesce(person,''), coalesce(direction,''),
 		       coalesce(body,''), coalesce(source,'')
-		FROM life_messages ORDER BY sent_at`)
+		FROM life_messages ORDER BY sent_at, seq`)
 	if err != nil {
 		return nil, err
 	}
@@ -454,11 +454,12 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		var m Message
 		var day string
 		var sent time.Time
-		if err := mrows.Scan(&m.ID, &day, &sent, &m.Time, &m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
+		if err := mrows.Scan(&m.ID, &m.Seq, &day, &sent, &m.Time, &m.Thread, &m.Person, &m.Direction, &m.Text, &m.Source); err != nil {
 			mrows.Close()
 			return nil, err
 		}
 		m.SentAt = sent.UTC().Format(time.RFC3339)
+		m.Date = day
 		if d := byDate[day]; d != nil {
 			d.MessageItems = append(d.MessageItems, m)
 		}
