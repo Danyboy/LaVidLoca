@@ -135,6 +135,7 @@
     storyCollage: $('#storyCollage'),
     storyMessages: $('#storyMessages'),
     storyNotes: $('#storyNotes'),
+    storyBooks: $('#storyBooks'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -741,7 +742,7 @@
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
       `сообщений ${s.messages} · tg ${s.telegram} · заметок ${s.notes}` +
-      ` · постов ${s.posts} · youtube ${s.videos}` +
+      ` · постов ${s.posts} · youtube ${s.videos} · книг ${s.books}` +
       (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
@@ -1777,6 +1778,13 @@
     el.storyNotes.style.display = note ? '' : 'none';
     if (note) {
       el.storyNotes.innerHTML = `<b>${esc(note.title || 'Заметка')}</b>${esc((note.text || '').slice(0, 220))}`;
+    }
+
+    const dayBooks = (day.book_items || []).slice(0, 3);
+    el.storyBooks.style.display = dayBooks.length ? '' : 'none';
+    if (dayBooks.length) {
+      el.storyBooks.innerHTML = '<b>читал</b>' + dayBooks.map((b) =>
+        esc(b.title || 'Книга') + (b.author ? ' · ' + esc(b.author) : '')).join('<br>');
     }
 
     const txs = (day.transactions || []).slice(0, 4);
