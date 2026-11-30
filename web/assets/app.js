@@ -222,7 +222,7 @@
       queue: [], index: -1, current: null, playing: false,
       cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
       tab: 'albums', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumDetail: null,
-      albumSeq: 0, libraryLimit: 400,
+      albumSeq: 0, libraryLimit: 400, dayPlaylist: [],
     },
   };
 
@@ -793,6 +793,15 @@
       state.musicByDay.get(day).push(ev);
     }
     state.musicLibrary = (state.ds && state.ds.music_library) || [];
+    const musicEvents = ((state.ds && state.ds.music) || []).slice().sort((a, b) =>
+      String(a.day || a.date || '').localeCompare(String(b.day || b.date || '')));
+    const dayPlaylist = [];
+    for (const ev of musicEvents) {
+      for (const track of ev.tracks || []) {
+        if (track) dayPlaylist.push(track);
+      }
+    }
+    state.music.dayPlaylist = dayPlaylist;
     state.music.cache = new Map();
   }
 
@@ -1568,10 +1577,11 @@
     return 0;
   }
 
-  async function musicPlayAt(index) {
+  async function musicPlayAt(index, auto = false) {
     const q = state.music.queue;
     for (let i = index; i < q.length; i++) {
-      const track = await resolveMusicTrack(q[i]);
+      if (auto && (!q[i] || !q[i].id)) continue;
+      const track = auto ? q[i] : await resolveMusicTrack(q[i]);
       if (!track || !track.id) continue;
       state.music.index = i;
       state.music.current = track;
@@ -1693,7 +1703,7 @@
   function musicStep(dir) {
     if (!state.music.current) return;
     unlockMusicAudio();
-    musicPlayAt(state.music.index + dir).then((ok) => {
+    musicPlayAt(state.music.index + dir, true).then((ok) => {
       if (!ok) showToast(dir > 0 ? 'Это был последний трек' : 'Это был первый трек');
     });
   }
@@ -1719,7 +1729,7 @@
     a.addEventListener('pause', updateMusicUI);
     a.addEventListener('timeupdate', updateMusicUI);
     a.addEventListener('ended', () => {
-      musicPlayAt(state.music.index + 1).then((ok) => { if (!ok) closeMusic(); });
+      musicPlayAt(state.music.index + 1, true).then((ok) => { if (!ok) closeMusic(); });
     });
     a.addEventListener('error', () => {
       if (state.music.current) showToast('Не удалось воспроизвести трек');
@@ -2015,7 +2025,7 @@
         const tr = ev && ev.tracks && ev.tracks[+b.dataset.mt];
         if (!tr) return;
         b.classList.add('loading');
-        playMusicTrack(tr, ev.tracks).finally(() => {
+        playMusicTrack(tr, state.music.dayPlaylist.length ? state.music.dayPlaylist : ev.tracks).finally(() => {
           b.classList.remove('loading');
           const glyph = b.querySelector('.music-track-play');
           if (!tr.id) {

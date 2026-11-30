@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 from hashlib import md5
 from datetime import date, datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 AUDIO_TITLE = re.compile(r'<div class="fl_l audio__title">(.*?)</div>', re.S)
 SONG_LINE = re.compile(r'^\s*\d{1,3}[.)]\s+(.+?)\s*[-–—]\s*(.+?)\.(mp3|m4a|flac|ogg|wav)\s*$', re.I | re.M)
@@ -348,6 +349,42 @@ def main() -> None:
         spread = spread_events(vk_titles, lib_index, args.spread_from, args.spread_to)
         events.extend(spread)
         events.sort(key=lambda e: (e.get("date") or "", e.get("id") or ""))
+    if resolve and spread:
+        pending = []
+        seen_pending = set()
+        for ev in spread:
+            for t in ev.get("tracks", []):
+                if t.get("id"):
+                    continue
+                key = (norm(t.get("artist", "")), norm(t.get("title", "")))
+                if key in seen_pending:
+                    continue
+                seen_pending.add(key)
+                pending.append(t)
+        if pending:
+            print(f"  resolving {len(pending)} spread tracks ...")
+            done = 0
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                futures = {
+                    ex.submit(resolve_track, args.navidrome_url, args.user, args.password,
+                              t.get("artist", ""), t.get("title", ""), cache): t
+                    for t in pending
+                }
+                for fut in as_completed(futures):
+                    t = futures[fut]
+                    found = fut.result()
+                    done += 1
+                    if found:
+                        t["id"] = found.get("id") or ""
+                        t["album"] = found.get("album") or t.get("album", "")
+                        t["duration"] = found.get("duration") or 0
+                        t["cover"] = found.get("coverArt") or ""
+                    if done % 100 == 0:
+                        print(f"    {done}/{len(pending)}")
+            for ev in spread:
+                if not ev.get("cover"):
+                    ev["cover"] = next((t.get("cover") for t in ev.get("tracks", []) if t.get("cover")), "")
+
     for ev in events:
         tracks = ev.get("tracks") or []
         # Spread events were already matched against the playlist library;
