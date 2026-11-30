@@ -2020,10 +2020,26 @@
   }
 
   function openLightbox(photo, day) {
+    const base = [fmtRu(state.selected), photo.t, day && day.city ? day.city : ''].filter(Boolean).join(' · ');
     el.lightboxImg.src = `/api/photo/${encodeURIComponent(photo.id)}?size=preview`;
     el.lightboxImg.alt = `${fmtD(state.selected)} ${photo.t || ''}`;
-    el.lightboxCap.textContent = [fmtRu(state.selected), photo.t, day && day.city ? day.city : ''].filter(Boolean).join(' · ');
+    el.lightboxCap.textContent = base;
     el.lightbox.hidden = false;
+    (async () => {
+      try {
+        let names = storyPeopleCache.get(photo.id);
+        if (!names) {
+          const res = await fetch('/api/photo/' + encodeURIComponent(photo.id) + '/people');
+          if (!res.ok) return;
+          const data = await res.json();
+          names = data.names || [];
+          storyPeopleCache.set(photo.id, names);
+        }
+        if (!el.lightbox.hidden && names && names.length) {
+          el.lightboxCap.textContent = base + ' · на фото: ' + names.join(', ');
+        }
+      } catch (_) { /* noop */ }
+    })();
   }
 
   function closeLightbox() {
@@ -2270,7 +2286,7 @@
   function setScrubExpanded(open) {
     state.scrubExpanded = !!open;
     updateScrub();
-    if (state.scrubExpanded) scrubPreview(dayFor(state.selected));
+    if (state.scrubExpanded) { scrubPreview(dayFor(state.selected)); prefetchAhead(state.selected); }
   }
 
   function applyCollapsed(collapsed, save = true) {
