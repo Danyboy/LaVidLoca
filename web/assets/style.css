@@ -1129,3 +1129,11 @@ body.story-mode #app { grid-template-columns: 1fr; grid-template-rows: 1fr; }
 body.story-mode #mapWrap { grid-column: 1; grid-row: 1; }
 body.story-mode #timeline,
 body.story-mode #dayPanel { display: none; }
+
+.workout-summary { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.workout-chip { border: 1px solid rgba(244,143,143,.3); background: rgba(244,143,143,.08); color: #fecaca; border-radius: 999px; padding: 3px 8px; font-size: 10px; }
+.workout-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.workout-item { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.06); font-size: 11px; }
+.workout-item .wi-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.workout-item .wi-meta { color: var(--faint); font-size: 10px; white-space: nowrap; }
+.workout-item .wi-km { color: var(--km); font-weight: 650; white-space: nowrap; }
