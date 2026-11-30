@@ -916,6 +916,7 @@
       map.on('mouseenter', 'range-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'range-dots', () => { map.getCanvas().style.cursor = ''; });
       updateMap(true, false);
+      setTimeout(() => { map.resize(); map.triggerRepaint(); }, 120);
     });
   }
 
