@@ -222,7 +222,7 @@
       queue: [], index: -1, current: null, playing: false,
       cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
       tab: 'albums', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumDetail: null,
-      libraryLimit: 400,
+      albumSeq: 0, libraryLimit: 400,
     },
   };
 
@@ -1769,7 +1769,8 @@
   }
 
   async function loadMusicAlbums(reset) {
-    if (!el.musicAlbumView || state.music.albumLoading) return;
+    if (!el.musicAlbumView) return;
+    const seq = (state.music.albumSeq = (state.music.albumSeq || 0) + 1);
     state.music.albumLoading = true;
     if (reset) {
       state.music.albums = [];
@@ -1783,6 +1784,7 @@
         (q ? '&q=' + encodeURIComponent(q) : ''), { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error('albums ' + res.status);
       const data = await res.json();
+      if (seq !== state.music.albumSeq || state.music.tab !== 'albums') return;
       state.music.albums = reset ? (data.albums || []) : state.music.albums.concat(data.albums || []);
       state.music.albumOffset = data.nextOffset != null
         ? data.nextOffset
@@ -1790,10 +1792,11 @@
       state.music.albumHasMore = !!data.hasMore;
       renderMusicAlbums();
     } catch (e) {
+      if (seq !== state.music.albumSeq) return;
       if (el.musicAlbumView) el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Could not load albums' : 'Не удалось загрузить альбомы'}</div>`;
       if (el.musicHint) el.musicHint.textContent = '';
     } finally {
-      state.music.albumLoading = false;
+      if (seq === state.music.albumSeq) state.music.albumLoading = false;
     }
   }
 
@@ -1845,6 +1848,7 @@
       const res = await fetch('/api/music/album/' + encodeURIComponent(id), { headers: { accept: 'application/json' } });
       if (!res.ok) throw new Error('album ' + res.status);
       const data = await res.json();
+      if (state.music.tab !== 'albums') return;
       state.music.albumDetail = data;
       renderMusicAlbumDetail();
     } catch (e) {
