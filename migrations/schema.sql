@@ -1,0 +1,77 @@
+-- life: normalized archive schema. Applied idempotently on startup.
+CREATE TABLE IF NOT EXISTS life_config (
+    id      integer PRIMARY KEY CHECK (id = 1),
+    meta    jsonb NOT NULL,
+    periods jsonb NOT NULL,
+    devices jsonb NOT NULL,
+    places  jsonb NOT NULL,
+    trips   jsonb NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS life_days (
+    date             date PRIMARY KEY,
+    photo_count      integer NOT NULL DEFAULT 0,
+    video_count      integer NOT NULL DEFAULT 0,
+    city             text,
+    country          text,
+    country_key      text,
+    place            text,
+    place_kind       text,
+    place_id         text,
+    place_method     text,
+    place_confidence double precision,
+    lat              double precision,
+    lon              double precision,
+    device           text,
+    spend            numeric(16,2) NOT NULL DEFAULT 0,
+    income           numeric(16,2) NOT NULL DEFAULT 0,
+    tx_count         integer NOT NULL DEFAULT 0,
+    messages         integer NOT NULL DEFAULT 0,
+    notes_count      integer NOT NULL DEFAULT 0,
+    balance          numeric(16,2),
+    balance_kind     text,
+    balance_asof     date,
+    trip_id          text,
+    trip_title       text,
+    prov             text[] NOT NULL DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS life_photos (
+    id       text PRIMARY KEY,
+    day      date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    t        text,
+    w        integer,
+    h        integer,
+    lat      double precision,
+    lon      double precision,
+    city     text,
+    favorite boolean NOT NULL DEFAULT false,
+    video    boolean NOT NULL DEFAULT false
+);
+
+CREATE TABLE IF NOT EXISTS life_transactions (
+    id       bigserial PRIMARY KEY,
+    day      date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    t        text,
+    amount   numeric(16,2) NOT NULL DEFAULT 0,
+    currency text,
+    category text,
+    payee    text,
+    comment  text
+);
+
+CREATE TABLE IF NOT EXISTS life_notes (
+    id      text PRIMARY KEY,
+    day     date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
+    created timestamptz NOT NULL,
+    at_time text,
+    title   text,
+    body    text,
+    tags    text[] NOT NULL DEFAULT '{}',
+    source  text
+);
+
+CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
+CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);
+CREATE INDEX IF NOT EXISTS life_notes_day_idx ON life_notes(day);
+CREATE INDEX IF NOT EXISTS life_notes_created_idx ON life_notes(created);

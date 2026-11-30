@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Merge a base export with notes, config and approximate balance.
+
+Produces the final JSON consumed by the Go server. Notes are attached by local
+date; balance is a running net from the bank exports (labelled approximate).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from collections import defaultdict
+from datetime import date
+
+
+def load(p):
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--notes", default="data/notes.json")
+    ap.add_argument("--money", default="data/money.json")
+    ap.add_argument("--config", default="scripts/demo_config.json")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args()
+
+    base = load(args.base)
+    cfg = load(args.config)
+    notes = load(args.notes) if args.notes and os.path.exists(args.notes) else {"notes": [], "meta": {}}
+    money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
+
+    # config is authoritative for places/periods/devices
+    base["places"] = cfg.get("places", base.get("places", []))
+    base["periods"] = cfg.get("periods", base.get("periods", []))
+    base["devices"] = cfg.get("devices", base.get("devices", []))
+
+    days = {d["date"]: d for d in base.get("days", [])}
+    notes_by_day = defaultdict(list)
+    for n in notes.get("notes", []):
+        notes_by_day[n["date"]].append(n)
+
+    # note-only days
+    for ds, ns in sorted(notes_by_day.items()):
+        if ds not in days:
+            days[ds] = {
+                "date": ds,
+                "photo_count": 0,
+                "video_count": 0,
+                "photos": [],
+                "city": None,
+                "country": None,
+                "country_key": None,
+                "place": None,
+                "place_kind": None,
+                "place_id": None,
+                "place_method": None,
+                "place_confidence": None,
+                "lat": None,
+                "lon": None,
+                "device": None,
+                "spend": 0.0,
+                "income": 0.0,
+                "tx_count": 0,
+                "transactions": [],
+                "messages": 0,
+                "notes": 0,
+                "prov": ["notes"],
+            }
+
+    for ds, ns in notes_by_day.items():
+        d = days[ds]
+        ns = sorted(ns, key=lambda n: n["created"])
+        d["notes"] = len(ns)
+        d["note_items"] = [
+            {
+                "id": n["id"],
+                "time": n["time"],
+                "created": n["created"],
+                "title": n["title"],
+                "text": n["text"],
+                "tags": n.get("tags") or [],
+                "source": n.get("source") or "",
+            }
+            for n in ns
+        ]
+        if not d.get("lat") and ns[0].get("lat"):
+            d["lat"] = ns[0]["lat"]
+            d["lon"] = ns[0].get("lon")
+        if "notes" not in (d.get("prov") or []):
+            d.setdefault("prov", []).append("notes")
+
+    # approximate running balance from the bank exports
+    ordered = sorted(days.values(), key=lambda d: d["date"])
+    start_balance = cfg.get("balance_start")
+    kind = "account" if start_balance is not None else "flow"
+    running = float(start_balance) if start_balance is not None else 0.0
+    started = False
+    last_tx = None
+    for d in ordered:
+        if d.get("tx_count"):
+            running += float(d.get("income") or 0) - float(d.get("spend") or 0)
+            started = True
+            last_tx = d["date"]
+        if started:
+            d["balance"] = round(running, 2)
+            d["balance_kind"] = kind
+            d["balance_asof"] = last_tx
+        else:
+            d["balance"] = None
+            d["balance_kind"] = None
+            d["balance_asof"] = None
+
+    out_days = ordered
+    base["days"] = out_days
+    dates = [d["date"] for d in out_days]
+    meta = base.setdefault("meta", {})
+    meta["min_date"] = min(dates) if dates else meta.get("min_date")
+    meta["max_date"] = max(dates) if dates else meta.get("max_date")
+    meta["days"] = len(out_days)
+    meta["photo_total"] = sum(d.get("photo_count") or 0 for d in out_days)
+    meta["notes_total"] = sum(d.get("notes") or 0 for d in out_days)
+    meta["bank"] = money.get("meta") or meta.get("bank")
+    meta["notes_source"] = notes.get("meta", {}).get("source")
+    meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
+
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(base, f, ensure_ascii=False, indent=1)
+    print(
+        f"wrote {args.out}: days={len(out_days)} photos={meta['photo_total']} "
+        f"notes={meta['notes_total']} size={os.path.getsize(args.out)/1e6:.1f} MB",
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    main()

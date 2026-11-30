@@ -19,6 +19,16 @@ type Photo struct {
 	Video    bool     `json:"video"`
 }
 
+type Note struct {
+	ID      string   `json:"id"`
+	Time    string   `json:"time"`
+	Created string   `json:"created"`
+	Title   string   `json:"title"`
+	Text    string   `json:"text"`
+	Tags    []string `json:"tags"`
+	Source  string   `json:"source"`
+}
+
 type Transaction struct {
 	T        string  `json:"t"`
 	Amount   float64 `json:"amount"`
@@ -50,6 +60,10 @@ type Day struct {
 	Transactions []Transaction `json:"transactions"`
 	Messages     int           `json:"messages"`
 	Notes        int           `json:"notes"`
+	NoteItems    []Note        `json:"note_items,omitempty"`
+	Balance      *float64      `json:"balance"`
+	BalanceKind  string        `json:"balance_kind"`
+	BalanceAsOf  string        `json:"balance_asof"`
 	Prov         []string      `json:"prov"`
 	TripID       string        `json:"trip_id,omitempty"`
 	TripTitle    string        `json:"trip_title,omitempty"`
@@ -79,6 +93,8 @@ type Device struct {
 	From  string `json:"from"`
 	To    string `json:"to"`
 	Kind  string `json:"kind"`
+	Form  string `json:"form"`
+	Era   string `json:"era"`
 }
 
 type Trip struct {
@@ -108,6 +124,7 @@ type Meta struct {
 	PhotoTotal  int       `json:"photo_total"`
 	Days        int       `json:"days"`
 	Geocoded    int       `json:"geocoded_days"`
+	NotesTotal  int       `json:"notes_total"`
 	Bank        *BankMeta `json:"bank"`
 	Source      string    `json:"source"`
 }

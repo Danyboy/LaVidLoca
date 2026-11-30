@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"flag"
 	"io/fs"
@@ -27,6 +28,7 @@ func main() {
 		dataPath  = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
 		cacheDir  = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
 		immichURL = flag.String("immich-url", envOr("IMMICH_URL", "https://photos.example.com"), "immich base url")
+		dbImport  = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
 	)
 	flag.Parse()
 
@@ -46,10 +48,52 @@ func main() {
 	}
 	secureCookie := strings.ToLower(envOr("LIFE_COOKIE_SECURE", "true")) != "false"
 
-	ds, err := LoadDataset(*dataPath)
-	if err != nil {
-		logger.Error("load dataset failed", "path", *dataPath, "err", err)
-		os.Exit(1)
+	dbURL := os.Getenv("DATABASE_URL")
+	var ds *Dataset
+	var store *Store
+	if dbURL != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+		st, err := OpenStore(ctx, dbURL)
+		cancel()
+		if err != nil {
+			logger.Error("open postgres failed", "err", err)
+			os.Exit(1)
+		}
+		store = st
+		defer store.Close()
+
+		if *dbImport {
+			d, err := LoadDataset(*dataPath)
+			if err != nil {
+				logger.Error("load dataset for import failed", "path", *dataPath, "err", err)
+				os.Exit(1)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+			stats, err := st.Import(ctx, d)
+			cancel()
+			if err != nil {
+				logger.Error("db import failed", "err", err)
+				os.Exit(1)
+			}
+			logger.Info("db import done", "stats", stats)
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		ds, err = st.Load(ctx)
+		cancel()
+		if err != nil {
+			logger.Error("load from postgres failed", "err", err)
+			os.Exit(1)
+		}
+		logger.Info("dataset loaded from postgres", "days", len(ds.Days))
+	} else {
+		var err error
+		ds, err = LoadDataset(*dataPath)
+		if err != nil {
+			logger.Error("load dataset failed", "path", *dataPath, "err", err)
+			os.Exit(1)
+		}
 	}
 
 	webFS, err := fs.Sub(embedded, "web")

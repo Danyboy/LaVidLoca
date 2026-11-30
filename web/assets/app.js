@@ -26,20 +26,26 @@
     mapReady: false,
     geom: null,
     scrollMobile: false,
+    collapsed: false,
+    suppressClick: false,
   };
 
   const el = {
     hudDate: $('#hudDate'),
     hudPlace: $('#hudPlace'),
     hudDoing: $('#hudDoing'),
+    hudBalance: $('#hudBalance'),
     phoneModel: $('#phoneModel'),
     phone: $('#phone'),
+    app: $('#app'),
     dayPanel: $('#dayPanel'),
     dayDate: $('#dayDate'),
     daySub: $('#daySub'),
     dayBadge: $('#dayBadge'),
     stats: $('#stats'),
     photos: $('#photos'),
+    notesBlock: $('#notesBlock'),
+    notesList: $('#notesList'),
     txList: $('#txList'),
     txBlock: $('#txBlock'),
     prov: $('#prov'),
@@ -48,6 +54,8 @@
     tooltip: $('#tooltip'),
     mobileTimeline: $('#mobileTimeline'),
     rangeLabel: $('#rangeLabel'),
+    collapsedRange: $('#collapsedRange'),
+    timelineToggle: $('#timelineToggle'),
     jumpDate: $('#jumpDate'),
     lightbox: $('#lightbox'),
     lightboxImg: $('#lightboxImg'),
@@ -93,9 +101,11 @@
     return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
   }
   function moneyShort(v) {
-    if (v >= 1e6) return (v / 1e6).toFixed(1).replace('.', ',') + ' млн';
-    if (v >= 1e3) return Math.round(v / 1e3) + ' тыс';
-    return Math.round(v) + '';
+    const a = Math.abs(v);
+    const sign = v < 0 ? '−' : '';
+    if (a >= 1e6) return sign + (a / 1e6).toFixed(1).replace('.', ',') + ' млн';
+    if (a >= 1e3) return sign + Math.round(a / 1e3) + ' тыс';
+    return sign + Math.round(a) + '';
   }
 
   // ---------- boot ----------
@@ -137,6 +147,9 @@
     el.jumpDate.value = fmtD(state.selected);
 
     wire();
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('life.timelineCollapsed') === '1'; } catch (_) { /* noop */ }
+    applyCollapsed(collapsed, false);
     try {
       initMap();
     } catch (e) {
@@ -407,14 +420,16 @@
     const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
+    const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
     const metrics = [
       { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
       { key: 'spend', color: '#f5a524', max: maxS, log: true },
       { key: 'messages', color: '#4ade80', max: maxM, log: false },
+      { key: 'notes', color: '#a78bfa', max: maxN, log: false },
     ];
 
-    const groupW = Math.max(2, Math.min(bw * 0.64, 30));
-    const barW = Math.max(1, (groupW - 2) / 3);
+    const groupW = Math.max(2, Math.min(bw * 0.66, 34));
+    const barW = Math.max(1, (groupW - 3) / 4);
 
     for (let i = 0; i < n; i++) {
       const s = state.stats[i];
@@ -475,7 +490,7 @@
       ctx.fillText(label, pad.l + i * bw + bw / 2, H - 6);
     }
 
-    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages, 0);
+    const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes, 0);
     if (total === 0) {
       ctx.fillStyle = 'rgba(255,255,255,0.35)';
       ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
@@ -513,7 +528,7 @@
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
-      `сообщений ${s.messages}` +
+      `сообщений ${s.messages} · заметок ${s.notes}` +
       (s.trip ? ` · <span style="color:#ff8a9a">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
@@ -564,6 +579,7 @@
     const maxP = Math.max(1, ...state.stats.map((s) => s.photos));
     const maxS = Math.max(1, ...state.stats.map((s) => s.spend));
     const maxM = Math.max(1, ...state.stats.map((s) => s.messages));
+    const maxN = Math.max(1, ...state.stats.map((s) => s.notes));
     const rows = [];
     let lastPeriod = '';
     state.buckets.forEach((b, i) => {
@@ -583,6 +599,7 @@
           <div class="mt-bar photos"><i style="width:${s.photos ? (Math.log1p(s.photos) / Math.log1p(maxP)) * 100 : 0}%"></i></div>
           <div class="mt-bar spend"><i style="width:${s.spend ? (Math.log1p(s.spend) / Math.log1p(maxS)) * 100 : 0}%"></i></div>
           <div class="mt-bar msg"><i style="width:${(s.messages / maxM) * 100}%"></i></div>
+          <div class="mt-bar notes"><i style="width:${(s.notes / maxN) * 100}%"></i></div>
         </div>
         <div class="mt-count"><b>${s.photos}</b> ф${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -664,10 +681,14 @@
 
   function renderHUD(ts = state.selected) {
     const day = dayFor(ts);
-    const dev = day && day.device ? { model: day.device } : deviceFor(ts);
+    const dev = deviceFor(ts) || (day && day.device ? { model: day.device } : null);
+    const form = (dev && dev.form) || 'brick';
+    const legacy = ['brick', 'pda', 'slim', 'slider', 'touch', 'rugged'].includes(form);
+    el.phone.className = 'phone ' + form + (legacy ? ' legacy' : '');
     el.phoneModel.textContent = dev ? dev.model : '—';
     el.phone.title = dev ? 'Телефон: ' + dev.model : 'Телефон неизвестен';
     el.hudDate.textContent = fmtRu(ts);
+    el.hudBalance.textContent = '';
     if (!day) {
       el.hudPlace.textContent = 'Нет данных о месте';
       el.hudDoing.textContent = 'нет данных';
@@ -679,12 +700,22 @@
     if (day.country) parts.push(day.country);
     el.hudPlace.textContent = parts.join(' · ') || 'Место неизвестно';
     el.hudDoing.textContent = doingFor(day);
+    if (day.balance != null) {
+      let label = day.balance_kind === 'account'
+        ? '≈ ' + money(day.balance) + ' на счёте'
+        : '≈ поток с 2016: ' + moneyShort(day.balance) + ' ₽';
+      if (day.balance_asof && day.balance_asof !== fmtD(ts)) {
+        const p = dateParts(parseD(day.balance_asof));
+        label += ` · ${String(p.d).padStart(2, '0')}.${String(p.m + 1).padStart(2, '0')}.${p.y}`;
+      }
+      el.hudBalance.textContent = label;
+    }
   }
 
   function renderDay() {
     const date = fmtD(state.selected);
     const day = dayFor(state.selected);
-    const dev = day && day.device ? { model: day.device } : deviceFor(state.selected);
+    const dev = deviceFor(state.selected) || (day && day.device ? { model: day.device } : null);
     const period = periodFor(state.selected);
 
     el.dayDate.textContent = fmtLong(state.selected);
@@ -742,6 +773,15 @@
       el.photos.appendChild(empty);
     }
 
+    const noteItems = (day && day.note_items) || [];
+    el.notesBlock.style.display = noteItems.length ? '' : 'none';
+    el.notesList.innerHTML = noteItems.map((n) => {
+      const tags = (n.tags && n.tags.length)
+        ? `<div class="tags">${n.tags.map(esc).join(' · ')}</div>` : '';
+      return `<details class="note"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
+        `<div class="note-text">${esc(n.text || '')}</div>${tags}</details>`;
+    }).join('');
+
     const txs = (day && day.transactions) || [];
     el.txBlock.style.display = '';
     if (txs.length) {
@@ -760,7 +800,7 @@
     }
 
     const prov = [];
-    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка' };
+    const map = { gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push('устройство: ' + dev.model);
@@ -801,6 +841,30 @@
       label = fmtRu(from);
     }
     el.rangeLabel.textContent = label;
+    if (el.collapsedRange) el.collapsedRange.textContent = label;
+  }
+
+  function applyCollapsed(collapsed, save = true) {
+    state.collapsed = !!collapsed;
+    if (el.app) el.app.classList.toggle('timeline-collapsed', state.collapsed);
+    const tl = document.getElementById('timeline');
+    if (tl) tl.classList.toggle('collapsed', state.collapsed);
+    if (el.timelineToggle) {
+      el.timelineToggle.textContent = state.collapsed ? '⌃' : '⌄';
+      el.timelineToggle.setAttribute('aria-expanded', String(!state.collapsed));
+      el.timelineToggle.setAttribute('aria-label', state.collapsed ? 'Развернуть таймлайн' : 'Свернуть таймлайн');
+    }
+    if (save) {
+      try { localStorage.setItem('life.timelineCollapsed', state.collapsed ? '1' : '0'); } catch (_) { /* noop */ }
+    }
+    if (!state.collapsed) {
+      requestAnimationFrame(() => {
+        drawTimeline();
+        if (state.map) state.map.resize();
+      });
+    } else if (state.map) {
+      setTimeout(() => state.map.resize(), 40);
+    }
   }
 
   // ---------- map ----------
@@ -986,6 +1050,39 @@
     });
     $('#prev').addEventListener('click', () => shiftRange(-1));
     $('#next').addEventListener('click', () => shiftRange(1));
+
+    const toggle = el.timelineToggle;
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        if (state.suppressClick) { state.suppressClick = false; return; }
+        applyCollapsed(!state.collapsed);
+      });
+      let dragY = null;
+      let moved = false;
+      toggle.addEventListener('pointerdown', (e) => {
+        dragY = e.clientY;
+        moved = false;
+        try { toggle.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      });
+      toggle.addEventListener('pointermove', (e) => {
+        if (dragY == null) return;
+        const dy = e.clientY - dragY;
+        if (dy > 26 && !state.collapsed) {
+          moved = true; applyCollapsed(true); dragY = e.clientY;
+        } else if (dy < -26 && state.collapsed) {
+          moved = true; applyCollapsed(false); dragY = e.clientY;
+        }
+      });
+      const endDrag = () => {
+        dragY = null;
+        if (moved) {
+          state.suppressClick = true;
+          setTimeout(() => { state.suppressClick = false; }, 120);
+        }
+      };
+      toggle.addEventListener('pointerup', endDrag);
+      toggle.addEventListener('pointercancel', endDrag);
+    }
 
     el.jumpDate.addEventListener('change', () => {
       if (!el.jumpDate.value) return;

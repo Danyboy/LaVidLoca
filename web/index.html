@@ -19,12 +19,17 @@
 
   <header id="hud" aria-live="polite">
     <div class="phone" id="phone" title="Телефон эпохи">
+      <span class="phone-speaker"></span>
       <div class="phone-screen"><span id="phoneModel">—</span></div>
+      <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="phone-home"></span>
     </div>
     <div class="when">
       <div id="hudDate" class="hud-date">—</div>
       <div id="hudPlace" class="hud-place">—</div>
       <div id="hudDoing" class="hud-doing">—</div>
+      <div id="hudBalance" class="hud-balance"></div>
     </div>
   </header>
 
@@ -47,6 +52,10 @@
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
     <div id="photos" class="photos"></div>
+    <div id="notesBlock" style="display:none">
+      <h3>Заметки</h3>
+      <div id="notesList" class="notes-list"></div>
+    </div>
     <div id="txBlock">
       <h3>Траты</h3>
       <div id="txList" class="tx-list"></div>
@@ -55,6 +64,11 @@
   </aside>
 
   <section id="timeline" aria-label="Таймлайн">
+    <button id="timelineToggle" class="timeline-toggle" type="button" title="Свернуть/развернуть таймлайн" aria-label="Свернуть таймлайн">⌄</button>
+    <div id="collapsedLabel" class="collapsed-label">
+      <span id="collapsedRange">—</span>
+      <span class="collapsed-hint">таймлайн</span>
+    </div>
     <div class="timeline-top">
       <div class="zooms" id="zooms">
         <button type="button" data-zoom="life">Жизнь</button>
@@ -68,6 +82,7 @@
         <span><i class="dot photo"></i>фото</span>
         <span><i class="dot spend"></i>траты</span>
         <span><i class="dot msg"></i>сообщения</span>
+        <span><i class="dot notes"></i>заметки</span>
         <span><i class="dot trip"></i>поездка</span>
       </div>
       <div class="range-nav">
