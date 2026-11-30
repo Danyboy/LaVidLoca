@@ -1920,7 +1920,12 @@
     updateScrub();
   }
 
-  function syncURL() {
+  function syncURL(force = false) {
+    if (!force) {
+      clearTimeout(syncURL._t);
+      syncURL._t = setTimeout(() => syncURL(true), 80);
+      return;
+    }
     if (!state.ds) return;
     const p = new URLSearchParams();
     p.set('date', fmtD(state.selected));
@@ -1952,7 +1957,7 @@
   }
 
   async function copyCurrentLink() {
-    syncURL();
+    syncURL(true);
     const url = location.href;
     try {
       await navigator.clipboard.writeText(url);
@@ -1993,7 +1998,7 @@
     const place = p.get('place') || '';
     if (place) selectPlace(place, { date });
     if (p.get('play') === '1') startStory();
-    syncURL();
+    syncURL(true);
   }
 
   // ---------- bottom scrubber ----------
