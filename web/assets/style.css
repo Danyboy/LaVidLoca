@@ -10,8 +10,8 @@
   --faint: #5d687c;
   --photo: #6ea8fe;
   --spend: #f5a524;
-  --msg: #4ade80;
-  --trip: #ff5d73;
+  --msg: #2dd4bf;
+  --trip: #22c55e;
   --notes: #a78bfa;
   --accent: #6ea8fe;
   --radius: 14px;
@@ -147,6 +147,8 @@ button { cursor: pointer; }
 .dot.photo { background: var(--photo); }
 .dot.spend { background: var(--spend); }
 .dot.msg { background: var(--msg); }
+.dot.home { background: var(--photo); }
+.dot.other { background: var(--spend); }
 .dot.notes { background: var(--notes); }
 .dot.trip { background: var(--trip); box-shadow: 0 0 8px var(--trip); }
 
@@ -155,6 +157,35 @@ button { cursor: pointer; }
 
 .canvas-wrap { position: relative; flex: 1; min-height: 0; }
 #bars { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+.map-legend {
+  position: absolute;
+  left: 16px;
+  top: 172px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgba(15, 19, 27, 0.82);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  color: var(--muted);
+  font-size: 10px;
+  pointer-events: none;
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+
+.maplibregl-ctrl-group {
+  background: rgba(15, 19, 27, 0.9) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .35) !important;
+}
+.maplibregl-ctrl-group button { background: transparent !important; }
+.maplibregl-ctrl-group button + button { border-top: 1px solid var(--line) !important; }
+.maplibregl-ctrl-icon { filter: invert(1) brightness(1.5); opacity: .8; }
+.maplibregl-ctrl-attrib { background: rgba(15, 19, 27, .75) !important; }
 
 .tooltip {
   position: absolute;
@@ -412,7 +443,7 @@ button { cursor: pointer; }
   padding: 4px 8px;
   white-space: nowrap;
 }
-.badge.trip { color: #ffd0d6; border-color: rgba(255, 93, 115, 0.35); background: rgba(255, 93, 115, 0.1); }
+.badge.trip { color: #c8f7d5; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.12); }
 .badge.period { color: #d9e4ff; border-color: rgba(110, 168, 254, 0.3); background: rgba(110, 168, 254, 0.1); }
 
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -503,6 +534,37 @@ button { cursor: pointer; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .modal-actions .primary { width: auto; padding: 9px 18px; }
 .messages-list { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.msg-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border: 1px solid rgba(45, 212, 191, 0.16);
+  background: rgba(45, 212, 191, 0.04);
+  border-radius: 9px;
+  color: var(--text);
+  cursor: pointer;
+}
+.msg-group:hover { border-color: rgba(45, 212, 191, 0.4); background: rgba(45, 212, 191, 0.08); }
+.msg-person { font-size: 12px; font-weight: 650; color: #ccfbf1; }
+.msg-count { font-size: 10px; color: var(--faint); }
+.msg-preview { grid-column: 1 / -1; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thread-card { width: min(640px, 100%); max-height: 84vh; display: flex; flex-direction: column; }
+.thread-head { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.thread-title { flex: 1; min-width: 0; }
+.thread-title h2 { margin: 0; font-size: 18px; }
+.thread-date { color: var(--faint); font-size: 11px; margin-top: 2px; }
+.thread-head .ghost { padding: 4px 8px; }
+.thread-head #threadNext { margin-left: auto; }
+.thread-messages { overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 3px; }
+.thread-empty { color: var(--faint); font-size: 12px; padding: 20px 0; text-align: center; }
+.bubble { max-width: 82%; padding: 7px 9px; border-radius: 10px; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+.bubble.in { align-self: flex-start; background: rgba(45, 212, 191, 0.10); border: 1px solid rgba(45, 212, 191, 0.2); }
+.bubble.out { align-self: flex-end; background: rgba(110, 168, 254, 0.12); border: 1px solid rgba(110, 168, 254, 0.25); }
+.bubble .meta { color: var(--faint); font-size: 9px; margin-bottom: 2px; }
 .msg { background: rgba(74, 222, 128, 0.04); border: 1px solid rgba(74, 222, 128, 0.16); border-radius: 9px; padding: 7px 9px; }
 .msg.out { background: rgba(110, 168, 254, 0.05); border-color: rgba(110, 168, 254, 0.18); }
 .msg summary { cursor: pointer; display: flex; align-items: baseline; gap: 6px; color: #d8f3e3; font-size: 12px; list-style: none; }
@@ -607,6 +669,7 @@ button { cursor: pointer; }
   .panel.open { transform: translateY(0); }
   .only-mobile { display: inline-flex; }
   #hud { top: 10px; left: 10px; padding: 8px 10px; gap: 9px; max-width: calc(100% - 86px); border-radius: 13px; }
+  .map-legend { left: 10px; top: 118px; font-size: 9px; padding: 5px 7px; }
   .phone { width: 34px; height: 62px; border-radius: 8px; }
   .phone.iphone { width: 33px; height: 66px; border-radius: 10px; }
   .phone.legacy { width: 29px; height: 52px; }

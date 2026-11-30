@@ -44,6 +44,12 @@
     placeFrom: $('#placeFrom'),
     placeTo: $('#placeTo'),
     placeOnlyEmpty: $('#placeOnlyEmpty'),
+    threadModal: $('#threadModal'),
+    threadPerson: $('#threadPerson'),
+    threadDate: $('#threadDate'),
+    threadMessages: $('#threadMessages'),
+    threadPrev: $('#threadPrev'),
+    threadNext: $('#threadNext'),
     phoneModel: $('#phoneModel'),
     phone: $('#phone'),
     app: $('#app'),
@@ -500,7 +506,7 @@
     const metrics = [
       { key: 'photos', color: '#6ea8fe', max: maxP, log: true },
       { key: 'spend', color: '#f5a524', max: maxS, log: true },
-      { key: 'messages', color: '#4ade80', max: maxM, log: false },
+      { key: 'messages', color: '#2dd4bf', max: maxM, log: false },
       { key: 'notes', color: '#a78bfa', max: maxN, log: false },
     ];
 
@@ -536,8 +542,8 @@
       }
       if (s.trip) {
         ctx.beginPath();
-        ctx.fillStyle = '#ff5d73';
-        ctx.shadowColor = '#ff5d73';
+        ctx.fillStyle = '#22c55e';
+        ctx.shadowColor = '#22c55e';
         ctx.shadowBlur = 7;
         ctx.arc(bx + bw / 2, pad.t + 2, 3, 0, Math.PI * 2);
         ctx.fill();
@@ -967,11 +973,18 @@
 
     const msgs = (day && day.message_items) || [];
     el.messagesBlock.style.display = msgs.length ? '' : 'none';
-    el.messagesList.innerHTML = msgs.map((m) => {
-      const dir = m.direction === 'out' ? '→' : '←';
-      return `<details class="msg ${m.direction === 'out' ? 'out' : 'in'}">` +
-        `<summary><b>${esc(m.person || '—')}</b><span class="dir">${dir}</span><small>${esc(m.time || '')}</small></summary>` +
-        `<div class="msg-text">${esc(m.text || '')}</div></details>`;
+    const groups = new Map();
+    for (const m of msgs) {
+      const key = m.thread || m.person || '—';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(m);
+    }
+    el.messagesList.innerHTML = [...groups.entries()].map(([key, arr]) => {
+      const last = arr[arr.length - 1];
+      return `<button type="button" class="msg-group" data-thread="${esc(key)}">` +
+        `<span class="msg-person">${esc(threadName(key))}</span>` +
+        `<span class="msg-count">${arr.length} ${plural(arr.length, 'сообщение', 'сообщения', 'сообщений')}</span>` +
+        `<span class="msg-preview">${esc((last.text || '').slice(0, 90))}</span></button>`;
     }).join('');
 
     const txs = (day && day.transactions) || [];
@@ -1107,6 +1120,76 @@
     }
   }
 
+  let threadKey = null;
+  let threadDate = null;
+  let threadNameMap = null;
+
+  function buildThreadNames() {
+    const names = {};
+    for (const d of state.days) {
+      for (const m of (d.message_items || [])) {
+        const t = m.thread || m.person || '—';
+        if (m.direction === 'in' && m.person) {
+          names[t] = names[t] || {};
+          names[t][m.person] = (names[t][m.person] || 0) + 1;
+        }
+      }
+    }
+    return names;
+  }
+
+  function threadName(key) {
+    if (!threadNameMap) threadNameMap = buildThreadNames();
+    const c = threadNameMap[key];
+    if (c) {
+      const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+      if (best) return best[0];
+    }
+    return key;
+  }
+
+  function threadMsgsOn(dateStr) {
+    const d = state.byDate.get(dateStr);
+    return ((d && d.message_items) || []).filter((m) => (m.thread || m.person) === threadKey);
+  }
+
+  function findThreadDay(dir) {
+    if (!threadKey) return null;
+    const days = state.days;
+    const start = days.findIndex((d) => d.date === threadDate);
+    if (start < 0) return null;
+    for (let i = start + dir; i >= 0 && i < days.length; i += dir) {
+      if (threadMsgsOn(days[i].date).length) return days[i].date;
+    }
+    return null;
+  }
+
+  function renderThread() {
+    if (!threadKey || !threadDate) return;
+    const msgs = threadMsgsOn(threadDate);
+    el.threadPerson.textContent = threadName(threadKey);
+    el.threadDate.textContent = fmtLong(parseD(threadDate)) + ' · ' + msgs.length + ' сообщений';
+    el.threadMessages.innerHTML = msgs.length ? msgs.map((m) => {
+      const out = m.direction === 'out';
+      return `<div class="bubble ${out ? 'out' : 'in'}"><div class="meta">${esc(m.person || '')}${m.time ? ' · ' + esc(m.time) : ''}</div>${esc(m.text || '')}</div>`;
+    }).join('') : '<div class="thread-empty">Нет сообщений за этот день</div>';
+    el.threadPrev.disabled = !findThreadDay(-1);
+    el.threadNext.disabled = !findThreadDay(1);
+  }
+
+  function openThread(key, dateStr) {
+    threadKey = key;
+    threadDate = dateStr;
+    el.threadModal.hidden = false;
+    renderThread();
+  }
+
+  function closeThread() {
+    el.threadModal.hidden = true;
+    threadKey = null;
+    threadDate = null;
+  }
+
   function zoomToSelected() {
     const day = dayFor(state.selected);
     if (state.map && day && typeof day.lon === 'number' && typeof day.lat === 'number') {
@@ -1229,7 +1312,7 @@
         source: 'range',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
-          'circle-color': ['case', ['get', 'trip'], '#ff5d73', '#6ea8fe'],
+          'circle-color': ['match', ['get', 'kind'], 'trip', '#22c55e', 'home', '#6ea8fe', '#f5a524'],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
           'circle-stroke-color': '#0b0e14',
@@ -1271,7 +1354,7 @@
         id: 'selected-halo',
         type: 'circle',
         source: 'selected',
-        paint: { 'circle-radius': 18, 'circle-color': '#ff5d73', 'circle-opacity': 0.12 },
+        paint: { 'circle-radius': 18, 'circle-color': '#a78bfa', 'circle-opacity': 0.18 },
       });
       map.addLayer({
         id: 'selected-dot',
@@ -1279,9 +1362,9 @@
         source: 'selected',
         paint: {
           'circle-radius': 6,
-          'circle-color': '#ff5d73',
+          'circle-color': '#ffffff',
           'circle-stroke-width': 2,
-          'circle-stroke-color': '#ffffff',
+          'circle-stroke-color': '#a78bfa',
         },
       });
       map.on('click', 'range-dots', (e) => {
@@ -1308,7 +1391,12 @@
       all.push({
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [d.lon, d.lat] },
-        properties: { date: d.date, trip: !!d.trip_id, photos: d.photo_count || 0 },
+        properties: {
+          date: d.date,
+          trip: !!d.trip_id,
+          kind: d.trip_id ? 'trip' : (['home', 'rent', 'dacha'].includes(d.place_kind) ? 'home' : 'other'),
+          photos: d.photo_count || 0,
+        },
       });
     }
     let features = all;
@@ -1427,6 +1515,26 @@
       placeSelected = b.dataset.id;
       renderPlaceChips();
     });
+    el.messagesList.addEventListener('click', (e) => {
+      const b = e.target.closest('.msg-group');
+      if (b) openThread(b.dataset.thread, fmtD(state.selected));
+    });
+    el.threadModal.addEventListener('click', (e) => { if (e.target === el.threadModal) closeThread(); });
+    $('#threadClose').addEventListener('click', closeThread);
+    el.threadPrev.addEventListener('click', () => {
+      const d = findThreadDay(-1);
+      if (!d) return;
+      threadDate = d;
+      setSelected(parseD(d), { open: true });
+      renderThread();
+    });
+    el.threadNext.addEventListener('click', () => {
+      const d = findThreadDay(1);
+      if (!d) return;
+      threadDate = d;
+      setSelected(parseD(d), { open: true });
+      renderThread();
+    });
     el.quickPlaces.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-id]');
       if (!b) return;
@@ -1476,7 +1584,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); closePlaceModal(); el.dayPanel.classList.remove('open'); }
+      else if (e.key === 'Escape') { closeLightbox(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

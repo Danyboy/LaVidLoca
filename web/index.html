@@ -16,6 +16,11 @@
 <body>
 <div id="app">
   <div id="map"></div>
+  <div id="mapLegend" class="map-legend" aria-hidden="true">
+    <span><i class="dot home"></i>дома</span>
+    <span><i class="dot trip"></i>поездка</span>
+    <span><i class="dot other"></i>другое</span>
+  </div>
 
   <header id="hud" aria-live="polite">
     <div class="phone" id="phone" title="Телефон эпохи">
@@ -114,6 +119,21 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
+
+  <div id="threadModal" class="modal" hidden>
+    <div class="modal-card thread-card">
+      <div class="thread-head">
+        <button type="button" id="threadPrev" class="ghost" title="Предыдущий день">←</button>
+        <div class="thread-title">
+          <h2 id="threadPerson">—</h2>
+          <div id="threadDate" class="thread-date"></div>
+        </div>
+        <button type="button" id="threadNext" class="ghost" title="Следующий день">→</button>
+        <button type="button" id="threadClose" class="ghost" title="Закрыть">×</button>
+      </div>
+      <div id="threadMessages" class="thread-messages"></div>
+    </div>
+  </div>
 
   <div id="placeModal" class="modal" hidden>
     <form id="placeForm" class="modal-card">

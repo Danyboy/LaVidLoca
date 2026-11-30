@@ -153,7 +153,7 @@ def main():
                 "text": (m.get("text") or "")[:4000],
                 "source": m.get("source") or "vk",
             }
-            for m in ms[:12]
+            for m in ms
         ]
         if "vk" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("vk")
