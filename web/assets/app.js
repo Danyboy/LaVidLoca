@@ -4193,7 +4193,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.app.classList.remove('panel-closed'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });
