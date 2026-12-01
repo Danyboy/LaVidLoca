@@ -110,6 +110,15 @@ file or a private MCP client configuration.
 
 See [docs/PRIVACY.md](docs/PRIVACY.md).
 
+## Live demo
+
+The Pushkin demo runs as a static site. It needs no server or database.
+
+- Source: `docs/index.html`
+- GitHub Pages: `https://OWNER.github.io/myLife/`
+
+Enable **Settings → Pages → Source: GitHub Actions** in the repository.
+
 ## Docs
 
 - [Install](docs/INSTALL.md)

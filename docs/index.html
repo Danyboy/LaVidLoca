@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <title>Пушкин. Карта жизни</title>
+  <meta name="description" content="Демо-архив Александра Пушкина: хроника, портреты, книги, путешествия и день дуэли на Чёрной речке.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f1115'/><text x='32' y='43' text-anchor='middle' font-family='Georgia' font-size='30' fill='%23c9a45c'>АП</text></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="pushkin.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./"><b>Пушкин</b><span>1799—1837</span></a>
+      <nav class="nav" aria-label="Разделы">
+        <a href="#chronicle">Хроника</a>
+        <a href="#travels">Путешествия</a>
+        <a href="#portraits">Портреты</a>
+        <a href="#books">Книги</a>
+        <a href="#black-river">Чёрная речка</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button">Светлая тема</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-frame">
+        <img id="heroPortrait" alt="Портрет А. С. Пушкина" referrerpolicy="no-referrer">
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow">Демо-архив · без базы данных</p>
+        <h1>Пушкин.<br>Карта жизни<span>1799 — 1837</span></h1>
+        <p class="hero-lead">
+          Личный архив поэта: <strong>27 событий</strong>, стихи как заметки,
+          книги, которые он написал и читал, траты, портреты и последняя
+          поездка на <strong>Чёрную речку</strong>.
+        </p>
+        <div class="stats" id="heroStats"></div>
+        <a class="hero-link" href="?date=1837-02-08">Открыть 27 января 1837 →</a>
+      </div>
+    </section>
+
+    <section class="section" id="chronicle">
+      <div class="section-head">
+        <h2>Хроника</h2>
+        <p>Нажми на точку или на день. Дата по умолчанию — дуэль на Чёрной речке.</p>
+        <span class="spacer"></span>
+        <span class="pill" id="currentDateLabel">—</span>
+      </div>
+      <div class="timeline-shell">
+        <div class="timeline-scroll">
+          <div class="timeline" id="timeline"></div>
+        </div>
+      </div>
+      <div class="layout">
+        <aside class="day-list" aria-label="События">
+          <div class="day-list-head">События</div>
+          <div id="dayList"></div>
+        </aside>
+        <article class="day-panel" id="dayPanel" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <section class="section" id="travels">
+      <div class="section-head">
+        <h2>Путешествия</h2>
+        <p>Юг, Кавказ, Болдино и последняя поездка на Чёрную речку.</p>
+      </div>
+      <div class="travels" id="travelsGrid"></div>
+    </section>
+
+    <section class="section" id="mapSection">
+      <div class="section-head">
+        <h2>Места</h2>
+        <p>Москва, лицей, юг, Михайловское, Болдино, Кавказ и Чёрная речка.</p>
+      </div>
+      <div class="map-card"><div id="map"></div></div>
+    </section>
+
+    <section class="section" id="portraits">
+      <div class="section-head">
+        <h2>Портреты</h2>
+        <p>Прижизненные портреты и рисунки. Изображения — общественное достояние, Wikimedia Commons.</p>
+      </div>
+      <div class="portraits" id="portraitsGrid"></div>
+    </section>
+
+    <section class="section" id="books">
+      <div class="section-head">
+        <h2>Книги</h2>
+        <p>То, что Пушкин написал, и круг его чтения.</p>
+      </div>
+      <div class="book-columns">
+        <div>
+          <div class="section-head"><h2 style="font-size:22px">Написал</h2></div>
+          <div class="book-list" id="authoredBooks"></div>
+        </div>
+        <div>
+          <div class="section-head"><h2 style="font-size:22px">Читал и знал</h2></div>
+          <div class="book-list" id="readBooks"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="black-river">
+      <div class="duel">
+        <div class="duel-grid">
+          <div>
+            <p class="eyebrow">27 января / 8 февраля 1837</p>
+            <h2>Чёрная речка</h2>
+            <p id="duelText"></p>
+            <div id="duelSong"></div>
+            <p class="note-demo">Траты и часть бытовых деталей — условные, добавлены для демонстрации формата. Биографические даты и стихи — по открытым источникам.</p>
+          </div>
+          <div class="duel-img">
+            <img id="duelImage" alt="Дуэль Пушкина и Дантеса" referrerpolicy="no-referrer" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <b>Пушкин. Карта жизни</b><br>
+        Демо для проекта life. Работает без сервера и базы данных.
+      </div>
+      <div id="sources"></div>
+      <div>Изображения: Wikimedia Commons.<br>Стихи: общественное достояние.</div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Портрет">
+    <button type="button" id="lightboxClose" aria-label="Закрыть">×</button>
+    <div>
+      <img id="lightboxImg" alt="">
+      <p id="lightboxCap"></p>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="pushkin.js"></script>
+</body>
+</html>

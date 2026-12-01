@@ -1,0 +1,2936 @@
+{
+  "meta": {
+    "title": "Пушкин. Карта жизни",
+    "generated_at": "2026-12-01T00:00:00Z",
+    "min_date": "1799-06-06",
+    "max_date": "1837-02-10",
+    "photo_total": 7,
+    "days": 27,
+    "geocoded_days": 27,
+    "notes_total": 26,
+    "messages_total": 0,
+    "telegram_total": 0,
+    "posts_total": 0,
+    "videos_total": 0,
+    "books_total": 21,
+    "distance_km": 0,
+    "workout_km": 0,
+    "workouts_total": 0,
+    "source": "Демо на основе открытых биографических данных"
+  },
+  "periods": [
+    {
+      "id": "childhood",
+      "title": "Детство",
+      "from": "1799-06-06",
+      "to": "1811-10-19",
+      "color": "#b88a44"
+    },
+    {
+      "id": "lyceum",
+      "title": "Лицей",
+      "from": "1811-10-19",
+      "to": "1817-06-09",
+      "color": "#6f8fbf"
+    },
+    {
+      "id": "petersburg",
+      "title": "Петербург",
+      "from": "1817-06-09",
+      "to": "1820-05-06",
+      "color": "#9c6b4f"
+    },
+    {
+      "id": "south",
+      "title": "Южная ссылка",
+      "from": "1820-05-06",
+      "to": "1824-07-31",
+      "color": "#4f8f83"
+    },
+    {
+      "id": "yournameskoe",
+      "title": "Михайловское",
+      "from": "1824-07-31",
+      "to": "1826-09-08",
+      "color": "#7d6b9f"
+    },
+    {
+      "id": "after",
+      "title": "После ссылки",
+      "from": "1826-09-08",
+      "to": "1830-09-03",
+      "color": "#b06b6b"
+    },
+    {
+      "id": "boldino",
+      "title": "Болдинская осень",
+      "from": "1830-09-03",
+      "to": "1830-11-30",
+      "color": "#c08a3e"
+    },
+    {
+      "id": "family",
+      "title": "Семья и Петербург",
+      "from": "1830-11-30",
+      "to": "1837-02-08",
+      "color": "#8a8a8a"
+    },
+    {
+      "id": "last",
+      "title": "Последние дни",
+      "from": "1837-02-08",
+      "to": "1837-02-10",
+      "color": "#6b2a2a"
+    }
+  ],
+  "devices": [],
+  "places": [
+    {
+      "id": "moscow",
+      "name": "Москва",
+      "kind": "city",
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "radius_m": 40000,
+      "city": "Москва",
+      "country": "Россия"
+    },
+    {
+      "id": "tsarskoe",
+      "name": "Царское Село",
+      "kind": "city",
+      "lat": 59.723,
+      "lon": 30.414,
+      "radius_m": 5000,
+      "city": "Царское Село",
+      "country": "Россия"
+    },
+    {
+      "id": "spb",
+      "name": "Санкт-Петербург",
+      "kind": "city",
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "radius_m": 40000,
+      "city": "Санкт-Петербург",
+      "country": "Россия"
+    },
+    {
+      "id": "feodosia",
+      "name": "Феодосия",
+      "kind": "city",
+      "lat": 45.031,
+      "lon": 35.383,
+      "radius_m": 10000,
+      "city": "Феодосия",
+      "country": "Крым"
+    },
+    {
+      "id": "gurzuf",
+      "name": "Гурзуф",
+      "kind": "city",
+      "lat": 44.55,
+      "lon": 34.28,
+      "radius_m": 5000,
+      "city": "Гурзуф",
+      "country": "Крым"
+    },
+    {
+      "id": "kishinev",
+      "name": "Кишинёв",
+      "kind": "city",
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "radius_m": 20000,
+      "city": "Кишинёв",
+      "country": "Бессарабия"
+    },
+    {
+      "id": "odessa",
+      "name": "Одесса",
+      "kind": "city",
+      "lat": 46.4825,
+      "lon": 30.7233,
+      "radius_m": 20000,
+      "city": "Одесса",
+      "country": "Российская империя"
+    },
+    {
+      "id": "yournameskoe",
+      "name": "Михайловское",
+      "kind": "estate",
+      "lat": 57.061,
+      "lon": 28.949,
+      "radius_m": 5000,
+      "city": "Михайловское",
+      "country": "Российская империя"
+    },
+    {
+      "id": "boldino",
+      "name": "Болдино",
+      "kind": "estate",
+      "lat": 55.25,
+      "lon": 45.65,
+      "radius_m": 5000,
+      "city": "Большое Болдино",
+      "country": "Российская империя"
+    },
+    {
+      "id": "orenburg",
+      "name": "Оренбург",
+      "kind": "city",
+      "lat": 51.768,
+      "lon": 55.097,
+      "radius_m": 20000,
+      "city": "Оренбург",
+      "country": "Российская империя"
+    },
+    {
+      "id": "tbilisi",
+      "name": "Тифлис",
+      "kind": "city",
+      "lat": 41.715,
+      "lon": 44.827,
+      "radius_m": 20000,
+      "city": "Тифлис",
+      "country": "Российская империя"
+    },
+    {
+      "id": "erzurum",
+      "name": "Арзрум",
+      "kind": "city",
+      "lat": 39.93,
+      "lon": 41.27,
+      "radius_m": 10000,
+      "city": "Арзрум",
+      "country": "Османская империя"
+    },
+    {
+      "id": "black",
+      "name": "Чёрная речка",
+      "kind": "duel",
+      "lat": 59.985,
+      "lon": 30.303,
+      "radius_m": 1000,
+      "city": "Санкт-Петербург",
+      "country": "Российская империя"
+    }
+  ],
+  "trips": [
+    {
+      "id": "south1820",
+      "title": "Южная ссылка",
+      "from": "1820-05-06",
+      "to": "1820-09-21",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Москва",
+        "Кавказ",
+        "Крым",
+        "Кишинёв"
+      ],
+      "photo_count": 0,
+      "days": 138,
+      "note": "Кавказ и Крым по пути к месту службы."
+    },
+    {
+      "id": "odessa1823",
+      "title": "Одесса",
+      "from": "1823-07-01",
+      "to": "1824-07-31",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Одесса"
+      ],
+      "photo_count": 0,
+      "days": 396,
+      "note": "Служба при Воронцове. Работа над «Евгением Онегиным»."
+    },
+    {
+      "id": "yournameskoe1824",
+      "title": "Михайловское",
+      "from": "1824-07-31",
+      "to": "1826-09-08",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Михайловское"
+      ],
+      "photo_count": 0,
+      "days": 770,
+      "note": "Северная ссылка. «Борис Годунов», «Цыганы»."
+    },
+    {
+      "id": "caucasus1829",
+      "title": "Кавказ и Арзрум",
+      "from": "1829-05-01",
+      "to": "1829-07-19",
+      "countries": [
+        "Российская империя",
+        "Османская империя"
+      ],
+      "cities": [
+        "Тифлис",
+        "Арзрум"
+      ],
+      "photo_count": 0,
+      "days": 79,
+      "note": "Действующая армия Паскевича. «Путешествие в Арзрум»."
+    },
+    {
+      "id": "boldino1830",
+      "title": "Болдинская осень",
+      "from": "1830-09-03",
+      "to": "1830-11-30",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Болдино"
+      ],
+      "photo_count": 0,
+      "days": 89,
+      "note": "Около 50 произведений за три месяца."
+    },
+    {
+      "id": "boldino1833",
+      "title": "Второе Болдино",
+      "from": "1833-09-01",
+      "to": "1833-11-30",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Болдино",
+        "Оренбург"
+      ],
+      "photo_count": 0,
+      "days": 91,
+      "note": "«Медный всадник», «Пиковая дама», материалы о Пугачёве."
+    },
+    {
+      "id": "black1837",
+      "title": "Последняя поездка",
+      "from": "1837-02-08",
+      "to": "1837-02-08",
+      "countries": [
+        "Российская империя"
+      ],
+      "cities": [
+        "Чёрная речка"
+      ],
+      "photo_count": 0,
+      "days": 1,
+      "note": "Дуэль на Чёрной речке."
+    }
+  ],
+  "people": [
+    {
+      "id": "pushkin",
+      "name": "Александр Пушкин",
+      "aliases": [
+        "Пушкин"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 7
+      },
+      "from": "1799-06-06",
+      "to": "1837-02-10"
+    },
+    {
+      "id": "goncharova",
+      "name": "Наталья Гончарова",
+      "aliases": [
+        "Натали"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1812-09-08",
+      "to": "1863-11-26"
+    },
+    {
+      "id": "dantes",
+      "name": "Жорж Дантес",
+      "aliases": [
+        "Дантес"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1812-02-05",
+      "to": "1895-11-02"
+    },
+    {
+      "id": "danzas",
+      "name": "Константин Данзас",
+      "aliases": [
+        "Данзас"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1801-01-01",
+      "to": "1870-02-03"
+    },
+    {
+      "id": "pushchin",
+      "name": "Иван Пущин",
+      "aliases": [
+        "Пущин"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1798-05-15",
+      "to": "1859-04-15"
+    },
+    {
+      "id": "delvig",
+      "name": "Антон Дельвиг",
+      "aliases": [
+        "Дельвиг"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1798-08-17",
+      "to": "1831-01-26"
+    },
+    {
+      "id": "kuhel",
+      "name": "Вильгельм Кюхельбекер",
+      "aliases": [
+        "Кюхельбекер"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1797-06-21",
+      "to": "1846-08-23"
+    },
+    {
+      "id": "karamzin",
+      "name": "Николай Карамзин",
+      "aliases": [
+        "Карамзин"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1766-12-12",
+      "to": "1826-06-03"
+    },
+    {
+      "id": "zhukovsky",
+      "name": "Василий Жуковский",
+      "aliases": [
+        "Жуковский"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1783-02-09",
+      "to": "1852-04-24"
+    },
+    {
+      "id": "nikolay",
+      "name": "Николай I",
+      "aliases": [
+        "император"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1796-07-06",
+      "to": "1855-03-02"
+    },
+    {
+      "id": "arina",
+      "name": "Арина Родионовна",
+      "aliases": [
+        "няня"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1758-04-21",
+      "to": "1828-07-31"
+    }
+  ],
+  "books": [
+    {
+      "id": "ruslan",
+      "title": "Руслан и Людмила",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1820,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "kavkaz",
+      "title": "Кавказский пленник",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1822,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "bahchisaray",
+      "title": "Бахчисарайский фонтан",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1824,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "cygany",
+      "title": "Цыганы",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1827,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "godunov",
+      "title": "Борис Годунов",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1831,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "onegin",
+      "title": "Евгений Онегин",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1833,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "belkin",
+      "title": "Повести Белкина",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1831,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "malenkie",
+      "title": "Маленькие трагедии",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1830,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "medny",
+      "title": "Медный всадник",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1837,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "kapitanskaya",
+      "title": "Капитанская дочка",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1836,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "pikovaya",
+      "title": "Пиковая дама",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1834,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "pugachev",
+      "title": "История Пугачёва",
+      "author": "А. С. Пушкин",
+      "kind": "authored",
+      "status": "read",
+      "year": 1834,
+      "genre": "Пушкин",
+      "note": "Авторская книга. Демо-карточка для библиотеки."
+    },
+    {
+      "id": "slovo",
+      "title": "Слово о полку Игореве",
+      "author": "неизвестный автор XII века",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "dante",
+      "title": "Божественная комедия",
+      "author": "Данте Алигьери",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "shakespeare",
+      "title": "Гамлет",
+      "author": "Уильям Шекспир",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "figaro",
+      "title": "Женитьба Фигаро",
+      "author": "Пьер Бомарше",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "karamzin",
+      "title": "История государства Российского",
+      "author": "Н. М. Карамзин",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "radishchev",
+      "title": "Путешествие из Петербурга в Москву",
+      "author": "А. Н. Радищев",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "montaigne",
+      "title": "Опыты",
+      "author": "Мишель де Монтень",
+      "kind": "read",
+      "status": "read",
+      "note": "Известно, что Пушкин читал или хорошо знал этот текст."
+    },
+    {
+      "id": "homer",
+      "title": "Илиада",
+      "author": "Гомер",
+      "kind": "read",
+      "status": "read",
+      "note": "Круг чтения Пушкина; возможное влияние."
+    },
+    {
+      "id": "milton",
+      "title": "Потерянный рай",
+      "author": "Джон Мильтон",
+      "kind": "read",
+      "status": "read",
+      "note": "Круг чтения Пушкина; возможное влияние."
+    }
+  ],
+  "workouts": [],
+  "music": [
+    {
+      "id": "song_black_river",
+      "date": "1837-02-08",
+      "kind": "mention",
+      "artist": "Серебряная свадьба",
+      "title": "Саша, не ходи на Чёрную речку",
+      "year": 2012,
+      "source": "song",
+      "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+    }
+  ],
+  "music_library": [],
+  "days": [
+    {
+      "date": "1799-06-06",
+      "title": "Рождение",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Москва",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Москва",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 3,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": -3,
+          "amount_rub": -3,
+          "currency": "RUB",
+          "category": "Книги",
+          "payee": "Переплётчик",
+          "comment": "Условная трата: бумага и переплёт"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_москва,_1799",
+          "time": "12:00",
+          "created": "",
+          "title": "Москва, 1799",
+          "text": "26 мая (6 июня) 1799 года в Москве родился Александр Сергеевич Пушкин.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Родился в Москве, в Немецкой слободе."
+    },
+    {
+      "date": "1811-10-19",
+      "title": "Царскосельский лицей",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Царское Село",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Царское Село",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 8,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": -8,
+          "amount_rub": -8,
+          "currency": "RUB",
+          "category": "Учёба",
+          "payee": "Лицей",
+          "comment": "Условная трата: тетради и перья"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_лицей",
+          "time": "12:00",
+          "created": "",
+          "title": "Лицей",
+          "text": "В лицее Пушкин нашёл друзей: Дельвига, Кюхельбекера, Пущина.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Открытие лицея. Начало лицейского братства."
+    },
+    {
+      "date": "1815-01-08",
+      "title": "Экзамен у Державина",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Царское Село",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Царское Село",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_державин",
+          "time": "12:00",
+          "created": "",
+          "title": "Державин",
+          "text": "«Я не умер. Кто-то обо мне вспомнил…» — лицейское предание о встрече с Державиным.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Юный Пушкин читает «Воспоминания в Царском Селе»."
+    },
+    {
+      "date": "1817-06-09",
+      "title": "Выпуск из лицея",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 12,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "18:00",
+          "amount": -12,
+          "amount_rub": -12,
+          "currency": "RUB",
+          "category": "Досуг",
+          "payee": "Трактир",
+          "comment": "Условная трата: ужин с лицейскими друзьями"
+        }
+      ],
+      "messages": 0,
+      "notes": 0,
+      "note_items": [],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин выпущен из лицея и поступает в Коллегию иностранных дел."
+    },
+    {
+      "date": "1820-05-06",
+      "title": "Южная ссылка",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 25,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "08:00",
+          "amount": -25,
+          "amount_rub": -25,
+          "currency": "RUB",
+          "category": "Дорога",
+          "payee": "Ямщик",
+          "comment": "Условная трата: карета до юга"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_дорога",
+          "time": "12:00",
+          "created": "",
+          "title": "Дорога",
+          "text": "Весной 1820 года Пушкина отправляют на юг. Впереди Кавказ, Крым, Кишинёв и Одесса.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Отъезд из Петербурга на юг."
+    },
+    {
+      "date": "1820-08-16",
+      "title": "Крым",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Феодосия",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Феодосия",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 45.031,
+      "lon": 35.383,
+      "device": "",
+      "spend": 10,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "13:00",
+          "amount": -10,
+          "amount_rub": -10,
+          "currency": "RUB",
+          "category": "Еда",
+          "payee": "Трактир",
+          "comment": "Условная трата: обед в Феодосии"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_крым",
+          "time": "12:00",
+          "created": "",
+          "title": "Крым",
+          "text": "«Погасло дневное светило…» — элегия, навеянная морским путешествием.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "south1820",
+      "trip_title": "Южная ссылка",
+      "summary": "Прибытие в Феодосию. Крымские впечатления."
+    },
+    {
+      "date": "1820-09-21",
+      "title": "Кишинёв",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Кишинёв",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Кишинёв",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "device": "",
+      "spend": 18,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "11:00",
+          "amount": -18,
+          "amount_rub": -18,
+          "currency": "RUB",
+          "category": "Дом",
+          "payee": "Хозяин квартиры",
+          "comment": "Условная трата: квартира"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_кишинёв",
+          "time": "12:00",
+          "created": "",
+          "title": "Кишинёв",
+          "text": "В Кишинёве Пушкин пишет «Кавказского пленника», «Бахчисарайский фонтан», начинает «Евгения Онегина».",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "kavkaz",
+          "title": "Кавказский пленник",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "south1820",
+      "trip_title": "Южная ссылка",
+      "summary": "Ссылка в Бессарабии. Работа над южными поэмами."
+    },
+    {
+      "date": "1823-07-01",
+      "title": "Одесса",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Одесса",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Одесса",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 46.4825,
+      "lon": 30.7233,
+      "device": "",
+      "spend": 40,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": -40,
+          "amount_rub": -40,
+          "currency": "RUB",
+          "category": "Дом",
+          "payee": "Квартира",
+          "comment": "Условная трата: квартира в Одессе"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_одесса",
+          "time": "12:00",
+          "created": "",
+          "title": "Одесса",
+          "text": "«Я жил тогда в Одессе пыльной…» — строфа из «Евгения Онегина».",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Евгений Онегин",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "odessa1823",
+      "trip_title": "Одесса",
+      "summary": "Служба в Одессе. Морской город и новый круг общения."
+    },
+    {
+      "date": "1824-07-31",
+      "title": "Михайловское",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Михайловское",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Михайловское",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 15,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": -15,
+          "amount_rub": -15,
+          "currency": "RUB",
+          "category": "Книги",
+          "payee": "Книжная лавка",
+          "comment": "Условная трата: книги"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_михайловское",
+          "time": "12:00",
+          "created": "",
+          "title": "Михайловское",
+          "text": "Здесь написаны «Борис Годунов», «Цыганы», закончен «Евгений Онегин».",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "godunov",
+          "title": "Борис Годунов",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "cygany",
+          "title": "Цыганы",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Михайловское",
+      "summary": "Северная ссылка в родовом имении."
+    },
+    {
+      "date": "1825-07-19",
+      "title": "Я помню чудное мгновенье",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Михайловское",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Михайловское",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 3,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "16:00",
+          "amount": -3,
+          "amount_rub": -3,
+          "currency": "RUB",
+          "category": "Письмо",
+          "payee": "Бумага и чернила",
+          "comment": "Условная трата: бумага"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_я_помню_чудное_мгновенье…",
+          "time": "12:00",
+          "created": "",
+          "title": "Я помню чудное мгновенье…",
+          "text": "Я помню чудное мгновенье:\nПередо мной явилась ты,\nКак мимолётное виденье,\nКак гений чистой красоты.",
+          "tags": [
+            "стихи",
+            "любовь"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Михайловское",
+      "summary": "Одно из самых известных стихотворений Пушкина."
+    },
+    {
+      "date": "1825-12-14",
+      "title": "Декабристы",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Михайловское",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Михайловское",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_декабрь",
+          "time": "12:00",
+          "created": "",
+          "title": "Декабрь",
+          "text": "Пушкин не был на Сенатской площади, но многих декабристов знал лично.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Михайловское",
+      "summary": "В Петербурге восстание. Пушкин узнаёт о нём в Михайловском."
+    },
+    {
+      "date": "1826-09-08",
+      "title": "Встреча с Николаем I",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Москва",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Москва",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 20,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": -20,
+          "amount_rub": -20,
+          "currency": "RUB",
+          "category": "Одежда",
+          "payee": "Портной",
+          "comment": "Условная трата: новый сюртук"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_аудиенция",
+          "time": "12:00",
+          "created": "",
+          "title": "Аудиенция",
+          "text": "Николай I берёт на себя цензуру сочинений Пушкина. Поэту разрешают жить в Москве и Петербурге.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Император возвращает Пушкина из ссылки."
+    },
+    {
+      "date": "1827-06-01",
+      "title": "Портрет Кипренского",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_портрет",
+          "time": "12:00",
+          "created": "",
+          "title": "Портрет",
+          "text": "«Себя как в зеркале я вижу, / Но это зеркало мне льстит…» — Пушкин о портрете Кипренского.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Один из самых известных прижизненных портретов."
+    },
+    {
+      "date": "1828-03-28",
+      "title": "Полтава",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_полтава",
+          "time": "12:00",
+          "created": "",
+          "title": "Полтава",
+          "text": "«Полтава» — поэма о Петре I, Мазепе и Марии. История и частная судьба сталкиваются.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "cygany",
+          "title": "Цыганы",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин работает над поэмой «Полтава»."
+    },
+    {
+      "date": "1829-05-01",
+      "title": "На Кавказ",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Москва",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Москва",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 60,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "07:00",
+          "amount": -60,
+          "amount_rub": -60,
+          "currency": "RUB",
+          "category": "Дорога",
+          "payee": "Ямщик",
+          "comment": "Условная трата: дорога на Кавказ"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_дорога_на_юг",
+          "time": "12:00",
+          "created": "",
+          "title": "Дорога на юг",
+          "text": "По дороге Пушкин встречает тело Грибоедова, которое везут в Тифлис.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "caucasus1829",
+      "trip_title": "Кавказ и Арзрум",
+      "summary": "Поездка в действующую армию на Кавказ."
+    },
+    {
+      "date": "1829-06-27",
+      "title": "Арзрум",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Арзрум",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Арзрум",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 39.93,
+      "lon": 41.27,
+      "device": "",
+      "spend": 14,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "18:00",
+          "amount": -14,
+          "amount_rub": -14,
+          "currency": "RUB",
+          "category": "Еда",
+          "payee": "Походная кухня",
+          "comment": "Условная трата: ужин"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_путешествие_в_арзрум",
+          "time": "12:00",
+          "created": "",
+          "title": "Путешествие в Арзрум",
+          "text": "«Путешествие в Арзрум» — очерк о войне, дороге и чужом городе.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "kavkaz",
+          "title": "Кавказский пленник",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "caucasus1829",
+      "trip_title": "Кавказ и Арзрум",
+      "summary": "Пушкин вступает в Арзрум вместе с русской армией."
+    },
+    {
+      "date": "1830-09-03",
+      "title": "Болдинская осень",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Болдино",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Болдино",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 30,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": -30,
+          "amount_rub": -30,
+          "currency": "RUB",
+          "category": "Дом",
+          "payee": "Свечи и бумага",
+          "comment": "Условная трата: свечи"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_болдино",
+          "time": "12:00",
+          "created": "",
+          "title": "Болдино",
+          "text": "За три месяца Пушкин создаёт около 50 произведений. Здесь завершён «Евгений Онегин».",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 3,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Евгений Онегин",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "belkin",
+          "title": "Повести Белкина",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "malenkie",
+          "title": "Маленькие трагедии",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1830",
+      "trip_title": "Болдинская осень",
+      "summary": "Приезд в Болдино. Начало знаменитой осени."
+    },
+    {
+      "date": "1830-09-25",
+      "title": "Евгений Онегин окончен",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Болдино",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Болдино",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_евгений_онегин",
+          "time": "12:00",
+          "created": "",
+          "title": "Евгений Онегин",
+          "text": "«Мой дядя самых честных правил, / Когда не в шутку занемог…»",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Евгений Онегин",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1830",
+      "trip_title": "Болдинская осень",
+      "summary": "Завершён роман в стихах."
+    },
+    {
+      "date": "1831-02-18",
+      "title": "Венчание",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Москва",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Москва",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 100,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": -100,
+          "amount_rub": -100,
+          "currency": "RUB",
+          "category": "Свадьба",
+          "payee": "Церковь и обед",
+          "comment": "Условная трата: свадебный обед"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_мадонна",
+          "time": "12:00",
+          "created": "",
+          "title": "Мадонна",
+          "text": "«Исполнились мои желания. Творец / Тебя мне ниспослал, тебя, моя Мадонна…»",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин и Наталья Гончарова венчаются в Москве."
+    },
+    {
+      "date": "1831-05-15",
+      "title": "Царское Село",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Царское Село",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Царское Село",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 22,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "15:00",
+          "amount": -22,
+          "amount_rub": -22,
+          "currency": "RUB",
+          "category": "Дом",
+          "payee": "Дача",
+          "comment": "Условная трата: дача"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_царское_село",
+          "time": "12:00",
+          "created": "",
+          "title": "Царское Село",
+          "text": "Лето 1831 года. Пушкин и Гоголь читают друг другу новые главы.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Молодая семья живёт в Царском Селе."
+    },
+    {
+      "date": "1833-10-01",
+      "title": "Второе Болдино",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Болдино",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Болдино",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 25,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": -25,
+          "amount_rub": -25,
+          "currency": "RUB",
+          "category": "Архив",
+          "payee": "Выписки",
+          "comment": "Условная трата: архивные выписки"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_осень",
+          "time": "12:00",
+          "created": "",
+          "title": "Осень",
+          "text": "«Унылая пора! Очей очарованье! / Приятна мне твоя прощальная краса…»",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "medny",
+          "title": "Медный всадник",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "pikovaya",
+          "title": "Пиковая дама",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1833",
+      "trip_title": "Второе Болдино",
+      "summary": "Вторая Болдинская осень."
+    },
+    {
+      "date": "1833-11-20",
+      "title": "Оренбург",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Оренбург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Оренбург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 51.768,
+      "lon": 55.097,
+      "device": "",
+      "spend": 18,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "11:00",
+          "amount": -18,
+          "amount_rub": -18,
+          "currency": "RUB",
+          "category": "Дорога",
+          "payee": "Ямщик",
+          "comment": "Условная трата: дорога"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_пугачёв",
+          "time": "12:00",
+          "created": "",
+          "title": "Пугачёв",
+          "text": "Пушкин собирает материалы для «Истории Пугачёва» и «Капитанской дочки».",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "pugachev",
+          "title": "История Пугачёва",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "kapitanskaya",
+          "title": "Капитанская дочка",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1833",
+      "trip_title": "Второе Болдино",
+      "summary": "Поездка по местам Пугачёвского восстания."
+    },
+    {
+      "date": "1836-04-11",
+      "title": "Современник",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 50,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": -50,
+          "amount_rub": -50,
+          "currency": "RUB",
+          "category": "Журнал",
+          "payee": "Типография",
+          "comment": "Условная трата: печать номера"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_современник",
+          "time": "12:00",
+          "created": "",
+          "title": "Современник",
+          "text": "Пушкин становится издателем. В журнале печатаются Гоголь, Жуковский, Вяземский.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Выходит первый номер журнала «Современник»."
+    },
+    {
+      "date": "1836-11-04",
+      "title": "Анонимные письма",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 5,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "19:00",
+          "amount": -5,
+          "amount_rub": -5,
+          "currency": "RUB",
+          "category": "Почта",
+          "payee": "Письмо",
+          "comment": "Условная трата: почта"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_тень",
+          "time": "12:00",
+          "created": "",
+          "title": "Тень",
+          "text": "Светская интрига вокруг имени Натальи Николаевны приводит к конфликту с Дантесом.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин получает оскорбительные анонимные письма."
+    },
+    {
+      "date": "1837-01-26",
+      "title": "Письмо Геккерну",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Санкт-Петербург",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 2,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "17:00",
+          "amount": -2,
+          "amount_rub": -2,
+          "currency": "RUB",
+          "category": "Почта",
+          "payee": "Курьер",
+          "comment": "Условная трата: письмо"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_письмо",
+          "time": "12:00",
+          "created": "",
+          "title": "Письмо",
+          "text": "26 января (7 февраля) 1837 года Пушкин пишет барону Геккерну. Ответом может быть только вызов.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин отправляет резкое письмо. Вызов на дуэль принят."
+    },
+    {
+      "date": "1837-02-08",
+      "title": "Чёрная речка",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Чёрная речка",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.985,
+      "lon": 30.303,
+      "device": "",
+      "spend": 15,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "16:00",
+          "amount": -15,
+          "amount_rub": -15,
+          "currency": "RUB",
+          "category": "Дорога",
+          "payee": "Извозчик",
+          "comment": "Условная трата: извозчик на Чёрную речку"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_27_января_1837",
+          "time": "12:00",
+          "created": "",
+          "title": "27 января 1837",
+          "text": "«Нет, весь я не умру — душа в заветной лире / Мой прах переживёт и тленья убежит…»\n\n27 января (8 февраля) 1837 года, около пяти часов вечера, на Чёрной речке под Петербургом состоялась дуэль. Дантес выстрелил первым. Пушкин был ранен в живот, но успел ответить и легко ранил Дантеса.",
+          "tags": [
+            "дуэль",
+            "1837",
+            "Чёрная речка"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Евгений Онегин",
+          "author": "А. С. Пушкин"
+        },
+        {
+          "id": "medny",
+          "title": "Медный всадник",
+          "author": "А. С. Пушкин"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "black1837",
+      "trip_title": "Последняя поездка",
+      "summary": "Дуэль с Жоржем Дантесом. Пушкин смертельно ранен.",
+      "duel_image": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Duel_of_Pushkin_and_d%27Anthes_%2819th_century%29.jpg",
+      "monument_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Monument_at_Pushkin%27s_duel_place_01.jpg/960px-Monument_at_Pushkin%27s_duel_place_01.jpg",
+      "song": {
+        "title": "Саша, не ходи на Чёрную речку",
+        "artist": "Серебряная свадьба (Светлана Бень)",
+        "year": 2012,
+        "url": "https://www.youtube.com/results?search_query=%D0%A1%D0%B5%D1%80%D0%B5%D0%B1%D1%80%D1%8F%D0%BD%D0%B0%D1%8F+%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0+%D0%A1%D0%B0%D1%88%D0%B0+%D0%BD%D0%B5+%D1%85%D0%BE%D0%B4%D0%B8+%D0%BD%D0%B0+%D0%A7%D1%91%D1%80%D0%BD%D1%83%D1%8E+%D1%80%D0%B5%D1%87%D0%BA%D1%83",
+        "note": "Песня белорусского кабаре-бэнда «Серебряная свадьба». Слова обращены к Пушкину накануне дуэли."
+      },
+      "portraits": [
+        {
+          "title": "Портрет работы Ореста Кипренского",
+          "year": 1827,
+          "author": "Орест Кипренский",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+          "note": "Самый известный прижизненный портрет. Пушкин говорил, что здесь он «как в зеркале»."
+        },
+        {
+          "title": "Пушкин на смертном одре",
+          "year": 1837,
+          "author": "Александр Козлов",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+          "note": "Рисунок, сделанный после смерти."
+        }
+      ]
+    },
+    {
+      "date": "1837-02-10",
+      "title": "Смерть",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Санкт-Петербург",
+      "country": "Российская империя",
+      "country_key": "RU",
+      "place": "Набережная Мойки, 12",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.941,
+      "lon": 30.321,
+      "device": "",
+      "spend": 7,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "08:00",
+          "amount": -7,
+          "amount_rub": -7,
+          "currency": "RUB",
+          "category": "Дом",
+          "payee": "Свечи",
+          "comment": "Условная трата: свечи"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_последний_день",
+          "time": "12:00",
+          "created": "",
+          "title": "Последний день",
+          "text": "29 января (10 февраля) 1837 года Пушкин скончался. Через два дня гроб вынесли из квартиры. Похоронен в Святогорском монастыре.",
+          "tags": [
+            "Пушкин",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Пушкин умер в квартире на Мойке, 12."
+    }
+  ],
+  "portraits": [
+    {
+      "title": "Портрет работы Ореста Кипренского",
+      "year": 1827,
+      "author": "Орест Кипренский",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+      "note": "Самый известный прижизненный портрет. Пушкин говорил, что здесь он «как в зеркале»."
+    },
+    {
+      "title": "Портрет работы Василия Тропинина",
+      "year": 1827,
+      "author": "Василий Тропинин",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/%28Brighter%29Vasili-andreevich-tropinin-portrait-of-alexander-pushkin-1799-1837.jpg",
+      "note": "Домашний, тёплый портрет. Пушкин в халате."
+    },
+    {
+      "title": "Акварель Петра Соколова",
+      "year": 1836,
+      "author": "Пётр Соколов",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Pushkin_Alexander%2C_1836_by_Sokolov_P.jpg",
+      "note": "Поздний прижизненный портрет."
+    },
+    {
+      "title": "Автопортрет",
+      "year": 1829,
+      "author": "А. С. Пушкин",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Pushkin_Alexander_self_portret%2C_1829.jpg",
+      "note": "Пушкин рисовал себя на полях рукописей."
+    },
+    {
+      "title": "Портрет работы Жана Вивьена",
+      "year": 1826,
+      "author": "Жан Вивьен",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Pushkin_Alexander%2C_1826_by_Vivien.jpg",
+      "note": "Миниатюра 1826 года."
+    },
+    {
+      "title": "Портрет работы Г. Гиппиуса",
+      "year": 1828,
+      "author": "Г. Гиппиус",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Pushkin_Alexander%2C_1828_by_Gippius.jpg",
+      "note": "Литография с рисунка."
+    },
+    {
+      "title": "Пушкин на смертном одре",
+      "year": 1837,
+      "author": "Александр Козлов",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+      "note": "Рисунок, сделанный после смерти."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Википедия: Пушкин, Александр Сергеевич",
+      "url": "https://ru.wikipedia.org/wiki/Пушкин,_Александр_Сергеевич"
+    },
+    {
+      "label": "Википедия: Последняя дуэль и смерть Пушкина",
+      "url": "https://ru.wikipedia.org/wiki/Последняя_дуэль_и_смерть_Александра_Пушкина"
+    },
+    {
+      "label": "Президентская библиотека: хроника жизни",
+      "url": "https://www.prlib.ru/history/619292"
+    },
+    {
+      "label": "Wikimedia Commons: портреты",
+      "url": "https://commons.wikimedia.org/wiki/Category:Portraits_of_Aleksandr_Pushkin"
+    },
+    {
+      "label": "Серебряная свадьба: «Саша, не ходи на Чёрную речку»",
+      "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+    }
+  ],
+  "song": {
+    "title": "Саша, не ходи на Чёрную речку",
+    "artist": "Серебряная свадьба (Светлана Бень)",
+    "year": 2012,
+    "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+  }
+}
