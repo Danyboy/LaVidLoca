@@ -4,7 +4,7 @@
     "generated_at": "2026-12-01T00:00:00Z",
     "min_date": "1799-06-06",
     "max_date": "1837-02-10",
-    "photo_total": 7,
+    "photo_total": 13,
     "days": 27,
     "geocoded_days": 27,
     "notes_total": 26,
@@ -16,7 +16,8 @@
     "distance_km": 0,
     "workout_km": 0,
     "workouts_total": 0,
-    "source": "Демо на основе открытых биографических данных"
+    "source": "Демо на основе открытых биографических данных",
+    "fixed_max_date": true
   },
   "periods": [
     {
@@ -697,9 +698,22 @@
     {
       "date": "1799-06-06",
       "title": "Рождение",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "moscow_kitai",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Gateway_of_the_Kitai_Gorod%2C_Moscow_MET_DP804539.jpg/960px-Gateway_of_the_Kitai_Gorod%2C_Moscow_MET_DP804539.jpg",
+          "t": "Москва. Китай-город",
+          "w": 960,
+          "h": 640,
+          "lat": 55.7558,
+          "lon": 37.6173,
+          "city": "Москва",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Москва",
       "country": "Российская империя",
       "country_key": "RU",
@@ -775,9 +789,22 @@
     {
       "date": "1811-10-19",
       "title": "Царскосельский лицей",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "lyceum_1820s",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Lyceum_in_Tsarskoye_Selo%2C_Peterburg%2C_1820s.jpg/960px-Lyceum_in_Tsarskoye_Selo%2C_Peterburg%2C_1820s.jpg",
+          "t": "Царскосельский лицей",
+          "w": 960,
+          "h": 640,
+          "lat": 59.723,
+          "lon": 30.414,
+          "city": "Царское Село",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Царское Село",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1064,9 +1091,22 @@
     {
       "date": "1820-08-16",
       "title": "Крым",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "yalta_old",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Yalta_old_1_lg.jpg/960px-Yalta_old_1_lg.jpg",
+          "t": "Крым. Ялта",
+          "w": 960,
+          "h": 640,
+          "lat": 44.495,
+          "lon": 34.166,
+          "city": "Ялта",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Феодосия",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1157,8 +1197,8 @@
       "lon": 28.8638,
       "device": "",
       "spend": 18,
-      "income": 0,
-      "tx_count": 1,
+      "income": 1500,
+      "tx_count": 2,
       "transactions": [
         {
           "t": "11:00",
@@ -1168,6 +1208,15 @@
           "category": "Дом",
           "payee": "Хозяин квартиры",
           "comment": "Условная трата: квартира"
+        },
+        {
+          "t": "12:00",
+          "amount": 1500,
+          "amount_rub": 1500,
+          "currency": "RUB",
+          "category": "Гонорар",
+          "payee": "Издатель",
+          "comment": "Гонорар за «Руслана и Людмилу»"
         }
       ],
       "messages": 0,
@@ -1226,9 +1275,22 @@
     {
       "date": "1823-07-01",
       "title": "Одесса",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "odessa_harbor",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Aivasovsky_Ivan_Constantinovich_The_Harbor_At_Odessa_On_The_Black_Sea.jpg/960px-Aivasovsky_Ivan_Constantinovich_The_Harbor_At_Odessa_On_The_Black_Sea.jpg",
+          "t": "Одесский порт",
+          "w": 960,
+          "h": 640,
+          "lat": 46.4825,
+          "lon": 30.7233,
+          "city": "Одесса",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Одесса",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1310,9 +1372,22 @@
     {
       "date": "1824-07-31",
       "title": "Михайловское",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "mikhailovskoye",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Mikhailovskoye_%28Pskov_oblast%29._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG/960px-Mikhailovskoye_%28Pskov_oblast%29._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG",
+          "t": "Михайловское",
+          "w": 960,
+          "h": 640,
+          "lat": 57.061,
+          "lon": 28.949,
+          "city": "Михайловское",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Михайловское",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1325,8 +1400,8 @@
       "lon": 28.949,
       "device": "",
       "spend": 15,
-      "income": 0,
-      "tx_count": 1,
+      "income": 3000,
+      "tx_count": 2,
       "transactions": [
         {
           "t": "09:00",
@@ -1336,6 +1411,15 @@
           "category": "Книги",
           "payee": "Книжная лавка",
           "comment": "Условная трата: книги"
+        },
+        {
+          "t": "12:00",
+          "amount": 3000,
+          "amount_rub": 3000,
+          "currency": "RUB",
+          "category": "Гонорар",
+          "payee": "Издатель",
+          "comment": "Гонорар за «Бахчисарайский фонтан»"
         }
       ],
       "messages": 0,
@@ -1623,9 +1707,22 @@
     {
       "date": "1827-06-01",
       "title": "Портрет Кипренского",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "kiprensky",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+          "t": "Портрет Кипренского",
+          "w": 960,
+          "h": 640,
+          "lat": 59.9343,
+          "lon": 30.3351,
+          "city": "Санкт-Петербург",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Санкт-Петербург",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1706,9 +1803,19 @@
       "lon": 30.3351,
       "device": "",
       "spend": 0,
-      "income": 0,
-      "tx_count": 0,
-      "transactions": [],
+      "income": 2500,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": 2500,
+          "amount_rub": 2500,
+          "currency": "RUB",
+          "category": "Гонорар",
+          "payee": "Издатель",
+          "comment": "Гонорар за «Полтаву»"
+        }
+      ],
       "messages": 0,
       "notes": 1,
       "note_items": [
@@ -1843,9 +1950,34 @@
     {
       "date": "1829-06-27",
       "title": "Арзрум",
-      "photo_count": 0,
+      "photo_count": 2,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "tiflis_gymnasium",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Tiflis_Gymnasium_%2819th_c%29.jpg",
+          "t": "Тифлис. Гимназия",
+          "w": 960,
+          "h": 640,
+          "lat": 41.715,
+          "lon": 44.827,
+          "city": "Тифлис",
+          "favorite": false,
+          "video": false
+        },
+        {
+          "id": "erzurum_1843",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Erzurum_in_1843._Robert_Curzon.jpg/960px-Erzurum_in_1843._Robert_Curzon.jpg",
+          "t": "Арзрум в 1843 году",
+          "w": 960,
+          "h": 640,
+          "lat": 39.93,
+          "lon": 41.27,
+          "city": "Арзрум",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Арзрум",
       "country": "Российская империя",
       "country_key": "RU",
@@ -1927,9 +2059,22 @@
     {
       "date": "1830-09-03",
       "title": "Болдинская осень",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "boldino",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Boldino_Estate_03466.jpg/960px-Boldino_Estate_03466.jpg",
+          "t": "Болдино",
+          "w": 960,
+          "h": 640,
+          "lat": 55.25,
+          "lon": 45.65,
+          "city": "Болдино",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Болдино",
       "country": "Российская империя",
       "country_key": "RU",
@@ -2251,9 +2396,22 @@
     {
       "date": "1833-10-01",
       "title": "Второе Болдино",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "boldino2",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Boldino_Estate_03459.jpg/960px-Boldino_Estate_03459.jpg",
+          "t": "Болдино. Осень",
+          "w": 960,
+          "h": 640,
+          "lat": 55.25,
+          "lon": 45.65,
+          "city": "Болдино",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Болдино",
       "country": "Российская империя",
       "country_key": "RU",
@@ -2429,9 +2587,22 @@
     {
       "date": "1836-04-11",
       "title": "Современник",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "summer_garden",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Courtship_in_the_Summer_Garden%2C_St._Petersburg_%28Geoffroy%2C_1845%29.JPG",
+          "t": "Летний сад. Петербург",
+          "w": 960,
+          "h": 640,
+          "lat": 59.944,
+          "lon": 30.335,
+          "city": "Санкт-Петербург",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Санкт-Петербург",
       "country": "Российская империя",
       "country_key": "RU",
@@ -2444,8 +2615,8 @@
       "lon": 30.3351,
       "device": "",
       "spend": 50,
-      "income": 0,
-      "tx_count": 1,
+      "income": 400,
+      "tx_count": 2,
       "transactions": [
         {
           "t": "10:00",
@@ -2455,6 +2626,15 @@
           "category": "Журнал",
           "payee": "Типография",
           "comment": "Условная трата: печать номера"
+        },
+        {
+          "t": "12:00",
+          "amount": 400,
+          "amount_rub": 400,
+          "currency": "RUB",
+          "category": "Доход",
+          "payee": "Подписчики",
+          "comment": "Доход от журнала «Современник»"
         }
       ],
       "messages": 0,
@@ -2663,9 +2843,22 @@
     {
       "date": "1837-02-08",
       "title": "Чёрная речка",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "duel",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Duel_of_Pushkin_and_d%27Anthes_%2819th_century%29.jpg",
+          "t": "Дуэль на Чёрной речке",
+          "w": 960,
+          "h": 640,
+          "lat": 59.985,
+          "lon": 30.303,
+          "city": "Санкт-Петербург",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Санкт-Петербург",
       "country": "Российская империя",
       "country_key": "RU",
@@ -2778,9 +2971,22 @@
     {
       "date": "1837-02-10",
       "title": "Смерть",
-      "photo_count": 0,
+      "photo_count": 1,
       "video_count": 0,
-      "photos": [],
+      "photos": [
+        {
+          "id": "deathbed",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+          "t": "Пушкин на смертном одре",
+          "w": 960,
+          "h": 640,
+          "lat": 59.941,
+          "lon": 30.321,
+          "city": "Санкт-Петербург",
+          "favorite": false,
+          "video": false
+        }
+      ],
       "city": "Санкт-Петербург",
       "country": "Российская империя",
       "country_key": "RU",

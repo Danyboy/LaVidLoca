@@ -9,6 +9,7 @@ import (
 
 type Photo struct {
 	ID       string   `json:"id"`
+	URL      string   `json:"url,omitempty"`
 	T        string   `json:"t"`
 	W        int      `json:"w"`
 	H        int      `json:"h"`
@@ -323,6 +324,7 @@ type Meta struct {
 	WorkoutsTotal int       `json:"workouts_total"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
+	FixedMaxDate  bool      `json:"fixed_max_date,omitempty"`
 }
 
 type Dataset struct {

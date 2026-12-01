@@ -40,7 +40,7 @@
   function svg(name, cls) {
     const body = ICONS[name];
     if (!body) return '';
-    return `<svg class="life-icon${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${body}</svg>`;
+    return `<svg class="life-icon${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   }
 
   class LifeIcon extends HTMLElement {

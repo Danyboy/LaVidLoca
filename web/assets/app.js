@@ -28,6 +28,7 @@
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const photoSrc = (p, size = 'thumb') => (p && p.url ? p.url : `/api/photo/${encodeURIComponent(p && p.id || '')}?size=${size}`);
 
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
@@ -54,6 +55,7 @@
     selected: 0,
     minTs: 0,
     maxTs: 0,
+    fixedMax: false,
     range: { from: 0, to: 0, zoom: 'life' },
     buckets: [],
     stats: [],
@@ -275,7 +277,7 @@
     else if (cur === 'EUR') s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' €';
     else if (cur === 'USD') s = '$' + new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
     else s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
-    return (t.amount < 0 ? '+' : '−') + s;
+    return (t.amount < 0 ? '−' : '+') + s;
   }
   const PLURAL_EN = {
     'трек': 'track', 'трека': 'tracks', 'треков': 'tracks',
@@ -373,8 +375,10 @@
     }
     state.minTs = parseD(ds.meta.min_date || state.days[0].date);
     const dataMax = parseD(ds.meta.max_date || state.days[state.days.length - 1].date);
-    state.nowTs = todayTs();
-    state.maxTs = Math.max(dataMax, state.nowTs);
+    const fixedMax = !!(ds.meta && ds.meta.fixed_max_date);
+    state.fixedMax = fixedMax;
+    state.nowTs = fixedMax ? dataMax : todayTs();
+    state.maxTs = fixedMax ? dataMax : Math.max(dataMax, state.nowTs);
     state.selected = dataMax;
     state.range = { from: state.minTs, to: state.maxTs + DAY, zoom: 'life' };
     const bootDate = state.bootParams.get('date') || '';
@@ -860,7 +864,7 @@
     }
 
     // "now" line: life is still going
-    if (state.nowTs && state.nowTs >= from && state.nowTs <= to) {
+    if (!state.fixedMax && state.nowTs && state.nowTs >= from && state.nowTs <= to) {
       const xn = Math.min(pad.l + iw - 0.5, xFor(state.nowTs + DAY / 2));
       ctx.save();
       ctx.strokeStyle = nowColor;
@@ -1350,25 +1354,29 @@
   function updateMusicUI() { return window.LifePlayer.updateUI(); }
 
   let renderDayPhoneModel = '';
-  const dayFetching = new Set();
+  const dayFetching = new Map();
   const periodLoading = new Set();
   const periodFull = new Set();
 
-  async function hydrateDay(date) {
+  function hydrateDay(date) {
     const day = state.byDate.get(date);
-    if (!day || day.__full || dayFetching.has(date)) return;
-    dayFetching.add(date);
-    try {
-      const res = await fetch('/api/day/' + encodeURIComponent(date), { headers: { accept: 'application/json' } });
-      if (!res.ok) return;
-      const full = await res.json();
-      Object.assign(day, full, { __full: true });
-      if (fmtD(state.selected) === date) {
-        renderDay();
-        renderHUD();
-      }
-    } catch (_) { /* keep the light day */ }
-    finally { dayFetching.delete(date); }
+    if (!day || day.__full) return Promise.resolve();
+    if (dayFetching.has(date)) return dayFetching.get(date);
+    const work = (async () => {
+      try {
+        const res = await fetch('/api/day/' + encodeURIComponent(date), { headers: { accept: 'application/json' } });
+        if (!res.ok) return;
+        const full = await res.json();
+        Object.assign(day, full, { __full: true });
+        if (fmtD(state.selected) === date) {
+          renderDay();
+          renderHUD();
+        }
+      } catch (_) { /* keep the light day */ }
+      finally { dayFetching.delete(date); }
+    })();
+    dayFetching.set(date, work);
+    return work;
   }
 
   async function hydratePeriod(from, to, key) {
@@ -1443,6 +1451,7 @@
     statCard(coreStats, t('common.messages'), dayMessages, !dayMessages);
     statCard(coreStats, t('common.notes'), noteCount, !noteCount);
     if (photos.length) statCard(extraStats, t('app.statsShown'), `${photos.length}<small>${t('app.of')} ${day ? day.photo_count || 0 : 0}</small>`, false);
+    if (day && day.income) statCard(extraStats, t('app.incomeLabel'), money(day.income), false);
     if (day && day.distance_km) statCard(extraStats, t('common.km'), `${Number(day.distance_km).toFixed(1)}<small>${t('app.forDay')}</small>`, false);
     if (day && day.workout_count) statCard(extraStats, t('common.workouts'), `${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' ' + t('app.min') : ''}</small>`, false);
     el.stats.innerHTML = `<div class="stats stats-core">${coreStats.join('')}</div>` +
@@ -1457,7 +1466,7 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.alt = `${date} ${p.t || ''}`.trim();
-        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=thumb`;
+        img.src = photoSrc(p, 'thumb');
         img.addEventListener('error', () => { fig.style.display = 'none'; });
         const cap = document.createElement('figcaption');
         cap.textContent = `${p.t || ''}${p.city ? ' · ' + p.city : ''}`;
@@ -1551,12 +1560,12 @@
     el.txBlock.style.display = txs.length ? '' : 'none';
     if (txs.length) {
       el.txList.innerHTML = txs.map((t) => {
-        const neg = t.amount < 0;
+        const income = t.amount > 0;
         const amt = txAmount(t);
         return `<div class="tx">
           <div class="time">${esc(t.t || '')}</div>
           <div class="what">${esc(t.payee || t.category || '—')}<small>${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>
-          <div class="amt${neg ? ' income' : ''}">${amt}</div>
+          <div class="amt${income ? ' income' : ''}">${amt}</div>
         </div>`;
       }).join('');
     } else {
@@ -1809,7 +1818,7 @@
     const counts = p.counts || {};
     const firstPhoto = (p.photo_items || [])[0];
     el.personAvatar.innerHTML = firstPhoto
-      ? `<img src="/api/photo/${encodeURIComponent(firstPhoto.id)}?size=thumbnail" alt="">`
+      ? `<img src="${photoSrc(firstPhoto, 'thumbnail')}" alt="">`
       : esc((p.name || '?').slice(0, 1).toUpperCase());
     el.personName.textContent = p.name || '—';
     const meta = [];
@@ -1828,7 +1837,7 @@
     el.personPhotosBlock.style.display = photos.length ? '' : 'none';
     el.personPhotos.innerHTML = photos.map((ph, i) =>
       `<button type="button" class="person-photo" data-i="${i}" title="${esc(fmtRu(parseD(ph.date)))}">` +
-      `<img src="/api/photo/${encodeURIComponent(ph.id)}?size=thumbnail" alt="" loading="lazy"></button>`).join('');
+      `<img src="${photoSrc(ph, 'thumbnail')}" alt="" loading="lazy"></button>`).join('');
 
     personThreadRefs = [];
     const seen = new Set();
@@ -2154,7 +2163,7 @@
         if (storyPrefetched.size > 400) storyPrefetched.clear();
         storyPrefetched.add(key);
         const img = new Image();
-        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=preview`;
+        img.src = photoSrc(p, 'preview');
       }
       for (const m of (day.message_items || []).slice(0, 2)) {
         const key = `${day.date}|${m.platform || 'vk'}|${m.thread || ''}`;
@@ -2174,6 +2183,7 @@
     const names = [];
     const seen = new Set();
     await Promise.all(photos.map(async (p) => {
+      if (p.url) return;
       let list = storyPeopleCache.get(p.id);
       if (!list) {
         try {
@@ -2214,7 +2224,7 @@
     el.storyCollage.className = 'story-collage' + (n ? ' n' + n : '');
     el.storyCollage.innerHTML = n
       ? photos.map((p, k) =>
-          `<img src="/api/photo/${encodeURIComponent(p.id)}?size=preview" alt="" loading="eager"` +
+          `<img src="${photoSrc(p, 'preview')}" alt="" loading="eager"` +
           ` style="animation-delay:${k * 55}ms">`).join('')
       : '<div class="story-no-photo"></div>';
 
@@ -2261,7 +2271,7 @@
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
       const net = txs.reduce((a, t) => a - rub(t), 0);
       el.storyReceipt.innerHTML = txs.map((t) =>
-        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? t('app.income') : t('app.expense')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
         `<div class="rline"><span>итого за день</span><span>${net > 0 ? '+' : ''}${esc(money(net))}</span></div>`;
     }
 
@@ -2404,12 +2414,13 @@
   function openLightbox(photo, day) {
     const dt = day && day.date ? parseD(day.date) : state.selected;
     const base = [fmtRu(dt), photo.t, day && day.city ? day.city : ''].filter(Boolean).join(' · ');
-    el.lightboxImg.src = `/api/photo/${encodeURIComponent(photo.id)}?size=preview`;
+    el.lightboxImg.src = photoSrc(photo, 'preview');
     el.lightboxImg.alt = `${fmtD(dt)} ${photo.t || ''}`;
     el.lightboxCap.textContent = base;
     el.lightbox.hidden = false;
     (async () => {
       try {
+        if (photo.url) return;
         let names = storyPeopleCache.get(photo.id);
         if (!names) {
           const res = await fetch('/api/photo/' + encodeURIComponent(photo.id) + '/people');
@@ -2439,7 +2450,7 @@
     const { from, to, zoom } = state.range;
     let label = '';
     if (zoom === 'life') {
-      label = `${dateParts(from).y} — ${t('common.now')}`;
+      label = `${dateParts(from).y} — ${state.fixedMax ? dateParts(to - 1).y : t('common.now')}`;
     } else if (zoom === 'year10') {
       label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 10 лет`;
     } else if (zoom === 'year3') {
@@ -2614,7 +2625,7 @@
     if (!el.scrubPreview) return;
     if (!day) { el.scrubPreview.hidden = true; return; }
     el.scrubPhotos.innerHTML = ((day.photos || []).slice(0, 3)).map((p) =>
-      `<img src="/api/photo/${encodeURIComponent(p.id)}?size=thumbnail" alt="" loading="lazy">`).join('');
+      `<img src="${photoSrc(p, 'thumbnail')}" alt="" loading="lazy">`).join('');
     el.scrubDate.textContent = fmtLong(parseD(day.date));
     const m = (day.message_items || [])[0];
     const text = m ? `${m.person || 'сообщение'}: ${(m.text || '').slice(0, 90)}`
@@ -2638,7 +2649,7 @@
         if (prefetched.size > 600) prefetched.clear();
         prefetched.add(p.id);
         const img = new Image();
-        img.src = `/api/photo/${encodeURIComponent(p.id)}?size=thumb`;
+        img.src = photoSrc(p, 'thumb');
       }
       days++;
       if (days >= 4) break;
@@ -2881,6 +2892,7 @@
     card(core, t('common.notes'), nf.format(data.noteTotal), !data.noteTotal);
     card(core, t('common.spending'), money(data.spend), !data.spend);
     card(core, t('common.distance'), `${nf.format(Math.round(data.km))} km`, !data.km);
+    if (data.income) card(extra, t('app.incomeLabel'), money(data.income), false);
     if (data.books.length) card(extra, t('common.books'), nf.format(data.books.length), false);
     if (data.music.length) card(extra, t('common.music'), nf.format(data.music.length), false);
     if (data.posts.length + data.videos.length) card(extra, t('common.blogs'), nf.format(data.posts.length + data.videos.length), false);
@@ -2894,7 +2906,7 @@
     if (data.photos.length) {
       const shown = data.photos.slice(0, lim.photos);
       const body = `<div class="year-photos">${shown.map((item, i) =>
-        `<figure class="photo" data-yphoto="${i}"><img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(item.p.id)}?size=thumb" alt="">` +
+        `<figure class="photo" data-yphoto="${i}"><img loading="lazy" decoding="async" src="${photoSrc(item.p, 'thumb')}" alt="">` +
         `<figcaption>${esc(item.p.t || item.day.date)}${item.p.city ? ' · ' + esc(item.p.city) : ''}</figcaption></figure>`).join('')}</div>`;
       parts.push(periodSection(t('common.photos'), data.photos.length, body, periodMoreButton('photos', data.photos.length, lim.photos)));
     }
@@ -2958,11 +2970,11 @@
     if (data.txs.length) {
       const shown = data.txs.slice(0, lim.txs);
       const body = `<div class="tx-list">${shown.map((t) => {
-        const neg = t.amount < 0;
+        const income = t.amount > 0;
         const dd = t.date ? `${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : '';
         return `<div class="tx"><div class="time">${esc(dd)}</div>` +
           `<div class="what">${esc(t.payee || t.category || '—')}<small>${t.t ? esc(t.t) + ' · ' : ''}${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>` +
-          `<div class="amt${neg ? ' income' : ''}">${txAmount(t)}</div></div>`;
+          `<div class="amt${income ? ' income' : ''}">${txAmount(t)}</div></div>`;
       }).join('')}</div>`;
       parts.push(periodSection(t('common.spending'), data.txs.length, body, periodMoreButton('txs', data.txs.length, lim.txs)));
     }

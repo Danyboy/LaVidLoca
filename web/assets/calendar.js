@@ -43,6 +43,7 @@
   const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
+  const photoSrc = (p, size) => (p && p.url ? p.url : `/api/photo/${encodeURIComponent(p && p.id || '')}?size=${size}`);
 
   function todayUtc() {
     const d = new Date();
@@ -196,7 +197,7 @@
     if (music) badges.push(music);
     const size = big ? 'preview' : 'thumb';
     return `<div class="cal-tile${big ? ' big' : ''}" data-date="${esc(d.date)}" role="link" tabindex="0" aria-label="${esc(d.date)}">` +
-      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id || '')}?size=${size}" alt="${esc(d.date)}">` +
+      `<img loading="lazy" decoding="async" src="${photoSrc(p, size)}" alt="${esc(d.date)}">` +
       `<div class="cal-shade"></div>` +
       `<div class="cal-date">${esc(shortDate(d.date))}</div>` +
       `<div class="cal-badges">${badges.join('')}</div>` +
@@ -216,7 +217,7 @@
     const size = list.length <= 2 ? 'preview' : 'thumb';
     const photos = list.map((p) =>
       `<div class="cal-group-photo${cls}" data-date="${esc(p.date)}" role="link" tabindex="0">` +
-      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=${size}" alt="${esc(p.date)}">` +
+      `<img loading="lazy" decoding="async" src="${photoSrc(p, size)}" alt="${esc(p.date)}">` +
       `</div>`).join('');
     const badges = [];
     if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);

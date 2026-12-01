@@ -213,7 +213,7 @@ func withDemo(mainHandler, demoHandler http.Handler, secure bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
 			setDemoCookie(w, true, secure)
-			http.Redirect(w, r, "/?date=1837-02-08&zoom=year", http.StatusSeeOther)
+			http.Redirect(w, r, "/?date=1799-06-06&zoom=life&play=1", http.StatusSeeOther)
 			return
 		}
 		if demoHandler != nil && r.URL.Path == "/pushkin/exit" {
