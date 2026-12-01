@@ -31,6 +31,7 @@ openssl rand -hex 32
 Use the synthetic demo:
 
 ```bash
+mkdir -p data bin
 cp examples/demo.json data/demo.json
 ```
 

@@ -30,6 +30,7 @@ or a home server. PostgreSQL is optional.
 ```bash
 git clone https://github.com/OWNER/life.git
 cd life
+mkdir -p data bin
 cp examples/demo.json data/demo.json
 cp deploy/life.env.example .env
 # Edit .env. Set LIFE_PASSWORD and LIFE_SECRET.
