@@ -233,3 +233,4 @@ a { color: inherit; }
   .cal-tile.big { grid-column: span 2; grid-row: span 2; }
   .cal-home { padding-left: 3px; }
 }
+.cal-grid { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }

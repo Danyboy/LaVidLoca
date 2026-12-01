@@ -238,6 +238,7 @@
       if (seq === state.seq) {
         state.loading = false;
         updateChrome();
+        maybeMore();
       }
     }
   }
@@ -326,6 +327,7 @@
     });
     els.grid.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('.cal-music')) return;
       const tile = e.target.closest('.cal-tile');
       if (!tile) return;
       e.preventDefault();
