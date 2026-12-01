@@ -1,0 +1,35 @@
+/* Shared button contract for every page.
+   Page palettes (.ib-btn, .au-btn, .cal-pbtn) only change colour and skin. */
+.ui-btn,
+.ghost,
+.ib-btn,
+.au-btn,
+.cal-pbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.ui-btn:active,
+.ghost:active,
+.ib-btn:active,
+.au-btn:active,
+.cal-pbtn:active {
+  transform: translateY(1px);
+}
+.ui-btn[disabled],
+.ghost[disabled],
+.ib-btn[disabled],
+.au-btn[disabled],
+.cal-pbtn[disabled] {
+  opacity: 0.45;
+  pointer-events: none;
+}
