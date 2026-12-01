@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>life — calendar</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/calendar.css?v=1">
+</head>
+<body>
+  <header class="cal-head">
+    <div class="cal-row">
+      <a class="cal-home" href="/">← life</a>
+      <div class="cal-zooms" id="calZooms"></div>
+    </div>
+    <div class="cal-row cal-range-row">
+      <button id="calPrev" type="button" aria-label="Назад">←</button>
+      <span id="calLabel">—</span>
+      <span id="calCount"></span>
+      <button id="calNext" type="button" aria-label="Вперёд">→</button>
+    </div>
+  </header>
+
+  <main id="calGrid" class="cal-grid"></main>
+  <div id="calEmpty" class="cal-empty" hidden></div>
+  <div id="calSentinel" class="cal-sentinel"></div>
+
+  <div id="calPlayer" class="cal-player" hidden>
+    <button id="calPlay" class="cal-pbtn" type="button" aria-label="Пауза">⏸</button>
+    <div class="cal-pmeta"><b id="calTitle">—</b><span id="calArtist"></span></div>
+    <button id="calClose" class="cal-pbtn" type="button" aria-label="Закрыть">×</button>
+    <div class="cal-progress"><i id="calProgress"></i></div>
+  </div>
+  <audio id="calAudio" preload="none"></audio>
+
+  <script src="/assets/calendar.js?v=1"></script>
+</body>
+</html>

@@ -34,7 +34,7 @@
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
-    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
+    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -367,6 +367,7 @@
     musicAlbumView: $('#musicAlbumView'),
     musicAlbumDetail: $('#musicAlbumDetail'),
     openMusic: $('#openMusic'),
+    calendarBtn: $('#calendarBtn'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -904,7 +905,7 @@
       { key: 'km', color: '#f48f8f', max: maxKm, log: true },
     ];
 
-    const groupW = Math.max(3, Math.min(bw * 0.62, 22));
+    const groupW = Math.max(6, Math.min(bw * 0.9, 34));
 
     for (let i = 0; i < n; i++) {
       const s = state.stats[i];
@@ -914,25 +915,21 @@
         ctx.fillRect(bx, pad.t - 18, bw, ih + 18);
       }
       const gx = bx + (bw - groupW) / 2;
-      let y = pad.t + ih;
-      let any = false;
       const present = metrics.filter((m) => (s[m.key] || 0) > 0);
-      const slotH = ih / Math.max(1, present.length);
-      for (const m of present) {
-        const raw = s[m.key] || 0;
-        const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
-        const h = Math.max(1, ratio * slotH);
-        y -= h;
-        ctx.fillStyle = m.color;
-        ctx.globalAlpha = 0.92;
-        ctx.fillRect(gx, y, groupW, h);
-        ctx.globalAlpha = 1;
-        any = true;
-      }
-      if (any) {
-        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(Math.round(gx) + 0.5, Math.round(y) + 0.5, Math.round(groupW) - 1, Math.round(pad.t + ih - y) - 1);
+      if (present.length) {
+        const gap = present.length > 1 ? Math.min(1.5, (groupW / present.length) * 0.12) : 0;
+        const subW = Math.max(0.8, (groupW - gap * (present.length - 1)) / present.length);
+        let x = gx;
+        for (const m of present) {
+          const raw = s[m.key] || 0;
+          const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
+          const h = Math.max(1, ratio * ih);
+          ctx.fillStyle = m.color;
+          ctx.globalAlpha = 0.92;
+          ctx.fillRect(x, pad.t + ih - h, subW, h);
+          ctx.globalAlpha = 1;
+          x += subW + gap;
+        }
       }
       if (s.music) {
         ctx.fillStyle = '#cfd6e2';
@@ -1128,19 +1125,19 @@
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
         : b.label;
+      const logRatio = (v, max) => (v > 0 ? Math.log1p(v) / Math.log1p(max) : 0);
       const vals = [
-        ['photos', s.photos ? Math.log1p(s.photos) / Math.log1p(maxP) : 0],
-        ['spend', s.spend ? Math.log1p(s.spend) / Math.log1p(maxS) : 0],
+        ['photos', logRatio(s.photos, maxP)],
+        ['spend', logRatio(s.spend, maxS)],
         ['msg', s.messages / maxM],
         ['notes', s.notes / maxN],
         ['blogs', s.blogs / maxBl],
         ['books', s.books / maxB],
         ['music', s.music / maxMu],
-        ['km', s.km / maxKm],
+        ['km', logRatio(s.km, maxKm)],
       ];
-      const vsum = vals.reduce((a, x) => a + x[1], 0);
-      const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
-        `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
+      const segs = vals.filter((x) => x[1] > 0).map((x) =>
+        `<i class="mt-${x[0]}" style="height:${Math.max(4, Math.round(x[1] * 100))}%"></i>`).join('');
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
         ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
@@ -3795,6 +3792,14 @@
     el.settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setSettings(!el.settingsMenu.classList.contains('open'));
+    });
+    if (el.calendarBtn) el.calendarBtn.addEventListener('click', () => {
+      const map = {
+        life: 'life', year10: 'year10', year3: 'year3', year: 'year',
+        quarter: 'quarter', month: 'month', week: 'day', day: 'day',
+      };
+      const zoom = map[state.range.zoom] || 'life';
+      location.href = `/calendar?date=${fmtD(state.selected)}&zoom=${zoom}`;
     });
     $('#settingsClose').addEventListener('click', () => setSettings(false));
     el.legendMore.addEventListener('click', () => {

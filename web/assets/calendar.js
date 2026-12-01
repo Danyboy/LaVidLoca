@@ -1,0 +1,367 @@
+(() => {
+  'use strict';
+
+  const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'ru' ? 'life — календарь' : 'life — calendar';
+
+  const $ = (s) => document.querySelector(s);
+  const DAY = 86400000;
+  const ZOOMS = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'day'];
+  const MONTHS = LANG === 'ru'
+    ? ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+    : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const SHORT = LANG === 'ru'
+    ? ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+    : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const els = {
+    zooms: $('#calZooms'), prev: $('#calPrev'), next: $('#calNext'),
+    label: $('#calLabel'), count: $('#calCount'), grid: $('#calGrid'),
+    empty: $('#calEmpty'), sentinel: $('#calSentinel'), player: $('#calPlayer'),
+    play: $('#calPlay'), close: $('#calClose'), title: $('#calTitle'),
+    artist: $('#calArtist'), progress: $('#calProgress'), audio: $('#calAudio'),
+  };
+
+  const state = {
+    anchor: todayUtc(),
+    zoom: 'life',
+    days: [],
+    offset: 0,
+    total: 0,
+    hasMore: true,
+    loading: false,
+    current: null,
+    seq: 0,
+  };
+
+  const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+
+  function todayUtc() {
+    const d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function parseD(s) {
+    const p = String(s).split('-').map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]);
+  }
+  function fmtD(ts) {
+    return new Date(ts).toISOString().slice(0, 10);
+  }
+  function parts(ts) {
+    const d = new Date(ts);
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+  }
+  function shortDate(s) {
+    const p = parts(parseD(s));
+    return `${p.d} ${SHORT[p.m]} ${p.y}`;
+  }
+  function moneyShort(v) {
+    const n = Number(v) || 0;
+    if (n >= 10000) return Math.round(n / 1000) + 'k';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'k';
+    return String(Math.round(n));
+  }
+  function plural(n, one, few, many) {
+    const m10 = n % 10;
+    const m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+  function daysLabel(n) {
+    return LANG === 'ru' ? `${n} ${plural(n, 'день', 'дня', 'дней')}` : `${n} ${n === 1 ? 'day' : 'days'}`;
+  }
+
+  const zoomLabels = {
+    life: LANG === 'ru' ? 'Вся жизнь' : 'Life',
+    year10: LANG === 'ru' ? '10 лет' : '10 years',
+    year3: LANG === 'ru' ? '3 года' : '3 years',
+    year: LANG === 'ru' ? 'Год' : 'Year',
+    quarter: LANG === 'ru' ? 'Квартал' : 'Quarter',
+    month: LANG === 'ru' ? 'Месяц' : 'Month',
+    day: LANG === 'ru' ? 'День' : 'Day',
+  };
+
+  function rangeFor(zoom, anchor) {
+    const p = parts(anchor);
+    if (zoom === 'life') {
+      return { from: '1990-01-01', to: '2100-12-31', label: zoomLabels.life };
+    }
+    if (zoom === 'year10') {
+      const y = p.y;
+      return { from: `${y - 9}-01-01`, to: `${y}-12-31`, label: `${y - 9} — ${y}` };
+    }
+    if (zoom === 'year3') {
+      const y = p.y;
+      return { from: `${y - 2}-01-01`, to: `${y}-12-31`, label: `${y - 2} — ${y}` };
+    }
+    if (zoom === 'year') {
+      return { from: `${p.y}-01-01`, to: `${p.y}-12-31`, label: `${p.y}` };
+    }
+    if (zoom === 'quarter') {
+      const q = Math.floor(p.m / 3);
+      const from = Date.UTC(p.y, q * 3, 1);
+      const to = Date.UTC(p.y, q * 3 + 3, 1) - DAY;
+      const qn = q + 1;
+      return {
+        from: fmtD(from), to: fmtD(to),
+        label: LANG === 'ru' ? `${qn} кв. ${p.y}` : `Q${qn} ${p.y}`,
+      };
+    }
+    if (zoom === 'month') {
+      return {
+        from: fmtD(Date.UTC(p.y, p.m, 1)),
+        to: fmtD(Date.UTC(p.y, p.m + 1, 1) - DAY),
+        label: `${MONTHS[p.m]} ${p.y}`,
+      };
+    }
+    return { from: fmtD(anchor), to: fmtD(anchor), label: `${p.d} ${MONTHS[p.m]} ${p.y}` };
+  }
+
+  function shiftAnchor(dir) {
+    if (state.zoom === 'life') return;
+    const p = parts(state.anchor);
+    if (state.zoom === 'year10') state.anchor = Date.UTC(p.y + dir * 10, 0, 1);
+    else if (state.zoom === 'year3') state.anchor = Date.UTC(p.y + dir * 3, 0, 1);
+    else if (state.zoom === 'year') state.anchor = Date.UTC(p.y + dir, 0, 1);
+    else if (state.zoom === 'quarter') state.anchor = Date.UTC(p.y, p.m + dir * 3, 1);
+    else if (state.zoom === 'month') state.anchor = Date.UTC(p.y, p.m + dir, 1);
+    else state.anchor += dir * DAY;
+  }
+
+  function syncURL() {
+    const u = new URL(location.href);
+    u.searchParams.set('date', fmtD(state.anchor));
+    u.searchParams.set('zoom', state.zoom);
+    history.replaceState(null, '', u);
+  }
+
+  function updateChrome() {
+    const range = rangeFor(state.zoom, state.anchor);
+    els.label.textContent = range.label;
+    els.count.textContent = state.loading ? '…' : (state.total ? daysLabel(state.total) : '');
+    els.prev.disabled = state.zoom === 'life';
+    els.next.disabled = state.zoom === 'life';
+    [...els.zooms.querySelectorAll('button')].forEach((b) => {
+      b.classList.toggle('active', b.dataset.zoom === state.zoom);
+    });
+  }
+
+  function musicBadge(d) {
+    const tracks = d.music || [];
+    if (!tracks.length) return '';
+    const t = tracks[0];
+    const title = [t.artist, t.title].filter(Boolean).join(' — ');
+    const playing = state.current && state.current.id === t.id ? ' playing' : '';
+    return `<button type="button" class="cal-badge cal-music${playing}" data-id="${esc(t.id)}" data-title="${esc(t.title || '')}" data-artist="${esc(t.artist || '')}" title="${esc(title)}" aria-label="${esc(title)}">▶</button>`;
+  }
+
+  function tileHTML(d, index) {
+    const p = d.photo || {};
+    const big = state.zoom !== 'day' && index > 0 && index % 19 === 0;
+    const badges = [];
+    if (d.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${d.messages}</span>`);
+    if (d.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${d.notes}</span>`);
+    if (d.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(d.spend)}</span>`);
+    const music = musicBadge(d);
+    if (music) badges.push(music);
+    const size = big ? 'preview' : 'thumb';
+    return `<div class="cal-tile${big ? ' big' : ''}" data-date="${esc(d.date)}" role="link" tabindex="0" aria-label="${esc(d.date)}">` +
+      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id || '')}?size=${size}" alt="${esc(d.date)}">` +
+      `<div class="cal-shade"></div>` +
+      `<div class="cal-date">${esc(shortDate(d.date))}</div>` +
+      `<div class="cal-badges">${badges.join('')}</div>` +
+      `</div>`;
+  }
+
+  function appendDays(days) {
+    if (!days.length) return;
+    const start = state.days.length;
+    state.days.push(...days);
+    els.grid.insertAdjacentHTML('beforeend', days.map((d, i) => tileHTML(d, start + i)).join(''));
+  }
+
+  function markPlaying() {
+    const id = state.current ? state.current.id : '';
+    els.grid.querySelectorAll('.cal-music').forEach((b) => {
+      b.classList.toggle('playing', !!id && b.dataset.id === id);
+    });
+  }
+
+  async function load(reset) {
+    if (!reset && (state.loading || !state.hasMore)) return;
+    const seq = ++state.seq;
+    state.loading = true;
+    const range = rangeFor(state.zoom, state.anchor);
+    if (reset) {
+      state.days = [];
+      state.offset = 0;
+      state.total = 0;
+      state.hasMore = true;
+      state.range = range;
+      els.grid.innerHTML = '';
+      els.empty.hidden = true;
+      els.sentinel.textContent = '';
+    }
+    updateChrome();
+    els.sentinel.textContent = LANG === 'ru' ? 'Загружаю…' : 'Loading…';
+    try {
+      const res = await fetch(`/api/calendar?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&offset=${state.offset}&limit=120`, {
+        headers: { accept: 'application/json' },
+      });
+      if (res.status === 401) { location.href = '/login'; return; }
+      if (!res.ok) throw new Error('calendar ' + res.status);
+      const data = await res.json();
+      if (seq !== state.seq) return;
+      state.total = Number(data.total) || 0;
+      state.hasMore = !!data.hasMore;
+      const days = data.days || [];
+      state.offset += days.length;
+      appendDays(days);
+      if (!days.length) state.hasMore = false;
+      if (!state.total) {
+        els.empty.textContent = LANG === 'ru' ? 'За этот период нет фото' : 'No photos in this period';
+        els.empty.hidden = false;
+      }
+      els.sentinel.textContent = '';
+      updateChrome();
+      maybeMore();
+    } catch (e) {
+      if (seq !== state.seq) return;
+      els.empty.textContent = LANG === 'ru' ? 'Не удалось загрузить календарь' : 'Could not load the calendar';
+      els.empty.hidden = false;
+      els.sentinel.textContent = '';
+    } finally {
+      if (seq === state.seq) state.loading = false;
+    }
+  }
+
+  function maybeMore() {
+    if (!state.hasMore || state.loading) return;
+    if (els.sentinel.getBoundingClientRect().top < innerHeight + 900) {
+      setTimeout(() => load(false), 40);
+    }
+  }
+
+  function setZoom(zoom) {
+    if (!ZOOMS.includes(zoom) || zoom === state.zoom) return;
+    state.zoom = zoom;
+    syncURL();
+    load(true);
+  }
+
+  function markAudio() {
+    const playing = !els.audio.paused && !!state.current;
+    els.play.textContent = playing ? '⏸' : '▶';
+    els.play.setAttribute('aria-label', playing ? (LANG === 'ru' ? 'Пауза' : 'Pause') : (LANG === 'ru' ? 'Играть' : 'Play'));
+  }
+
+  function playTrack(btn) {
+    const id = btn.dataset.id;
+    if (!id) return;
+    state.current = { id, title: btn.dataset.title || '', artist: btn.dataset.artist || '' };
+    els.player.hidden = false;
+    els.title.textContent = state.current.title || 'Трек';
+    els.artist.textContent = state.current.artist || '';
+    els.audio.src = '/api/music/stream/' + encodeURIComponent(id);
+    els.audio.play().catch(() => {});
+    markPlaying();
+    markAudio();
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: state.current.title,
+          artist: state.current.artist,
+        });
+        navigator.mediaSession.setActionHandler('play', () => els.audio.play());
+        navigator.mediaSession.setActionHandler('pause', () => els.audio.pause());
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  function closePlayer() {
+    els.audio.pause();
+    els.audio.removeAttribute('src');
+    els.audio.load();
+    state.current = null;
+    els.player.hidden = true;
+    els.progress.style.width = '0';
+    markPlaying();
+    markAudio();
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
+  }
+
+  function initUI() {
+    for (const zoom of ZOOMS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.zoom = zoom;
+      b.textContent = zoomLabels[zoom];
+      if (zoom === state.zoom) b.classList.add('active');
+      els.zooms.appendChild(b);
+    }
+    els.zooms.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-zoom]');
+      if (b) setZoom(b.dataset.zoom);
+    });
+    els.prev.addEventListener('click', () => { shiftAnchor(-1); syncURL(); load(true); });
+    els.next.addEventListener('click', () => { shiftAnchor(1); syncURL(); load(true); });
+
+    els.grid.addEventListener('click', (e) => {
+      const music = e.target.closest('.cal-music');
+      if (music) {
+        e.preventDefault();
+        e.stopPropagation();
+        playTrack(music);
+        return;
+      }
+      const tile = e.target.closest('.cal-tile');
+      if (tile) location.href = '/?date=' + encodeURIComponent(tile.dataset.date) + '&zoom=day';
+    });
+    els.grid.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const tile = e.target.closest('.cal-tile');
+      if (!tile) return;
+      e.preventDefault();
+      location.href = '/?date=' + encodeURIComponent(tile.dataset.date) + '&zoom=day';
+    });
+    els.grid.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.target.style.opacity = '0';
+    }, true);
+
+    els.play.addEventListener('click', () => {
+      if (!state.current) return;
+      if (els.audio.paused) els.audio.play().catch(() => {});
+      else els.audio.pause();
+    });
+    els.close.addEventListener('click', closePlayer);
+    els.audio.addEventListener('play', markAudio);
+    els.audio.addEventListener('pause', markAudio);
+    els.audio.addEventListener('timeupdate', () => {
+      const d = Number(els.audio.duration) || 0;
+      els.progress.style.width = d > 0 ? Math.min(100, (els.audio.currentTime / d) * 100) + '%' : '0%';
+    });
+    els.audio.addEventListener('ended', () => {
+      els.progress.style.width = '100%';
+      markAudio();
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((x) => x.isIntersecting)) load(false);
+    }, { rootMargin: '900px 0px' });
+    io.observe(els.sentinel);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const qDate = params.get('date') || '';
+  const qZoom = params.get('zoom') || '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(qDate)) state.anchor = parseD(qDate);
+  if (ZOOMS.includes(qZoom)) state.zoom = qZoom;
+
+  initUI();
+  updateChrome();
+  load(true);
+})();

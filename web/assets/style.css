@@ -1410,3 +1410,7 @@ img.ma-cover { filter: grayscale(1) contrast(1.05); }
 @media (max-width: 560px) {
   .music-album-grid { grid-template-columns: 1fr; }
 }
+
+/* timeline burgers: every metric gets its own full-height bar */
+.mt-burger { align-items: flex-end; gap: 1px; }
+.mt-burger i { flex: 1 1 0; height: auto; border-radius: 1px 1px 0 0; }

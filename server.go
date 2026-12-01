@@ -55,15 +55,16 @@ type Config struct {
 }
 
 type Server struct {
-	cfg       Config
-	ds        *Dataset
-	store     *Store
-	dataMu    sync.Mutex
-	assets    fs.FS
-	indexHTML []byte
-	loginHTML []byte
-	client    *http.Client
-	log       *slog.Logger
+	cfg          Config
+	ds           *Dataset
+	store        *Store
+	dataMu       sync.Mutex
+	assets       fs.FS
+	indexHTML    []byte
+	loginHTML    []byte
+	calendarHTML []byte
+	client       *http.Client
+	log          *slog.Logger
 
 	loginMu  sync.Mutex
 	attempts map[string][]time.Time
@@ -78,6 +79,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	calendar, err := fs.ReadFile(webFS, "calendar.html")
+	if err != nil {
+		return nil, err
+	}
 	assets, err := fs.Sub(webFS, "assets")
 	if err != nil {
 		return nil, err
@@ -86,12 +91,13 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		return nil, err
 	}
 	return &Server{
-		cfg:       cfg,
-		ds:        ds,
-		store:     store,
-		assets:    assets,
-		indexHTML: index,
-		loginHTML: login,
+		cfg:          cfg,
+		ds:           ds,
+		store:        store,
+		assets:       assets,
+		indexHTML:    index,
+		loginHTML:    login,
+		calendarHTML: calendar,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
 		},
@@ -122,6 +128,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/books", s.requireAuth(http.HandlerFunc(s.handleBookCreate)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
+	mux.Handle("GET /api/calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarAPI)))
 	mux.Handle("GET /api/music/search", s.requireAuth(http.HandlerFunc(s.handleMusicSearch)))
 	mux.Handle("GET /api/music/albums", s.requireAuth(http.HandlerFunc(s.handleMusicAlbums)))
 	mux.Handle("GET /api/music/album/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicAlbum)))
@@ -129,6 +136,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/music/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleMusicCover)))
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
 	mux.Handle("GET /api/person/{id}", s.requireAuth(http.HandlerFunc(s.handlePerson)))
+	mux.Handle("GET /calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarPage)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
