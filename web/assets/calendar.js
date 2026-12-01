@@ -222,11 +222,14 @@
     if (g.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(g.spend)}</span>`);
     const music = musicBadge(g);
     if (music) badges.push(music);
-    return `<div class="cal-group-head" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
+    return `<section class="cal-group-card">` +
+      `<div class="cal-group-head" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
       `<span class="cal-group-title">${esc(groupLabel(g.key))}</span>` +
       `<span class="cal-group-days">${esc(daysLabel(g.days))}</span>` +
       `<div class="cal-group-badges">${badges.join('')}</div>` +
-      `</div>` + photos;
+      `</div>` +
+      `<div class="cal-group-photos">${photos}</div>` +
+      `</section>`;
   }
 
   function appendGroups(groups) {
