@@ -7,6 +7,7 @@
 
   const $ = (s) => document.querySelector(s);
   const DAY = 86400000;
+  const NF = new Intl.NumberFormat(LANG === 'ru' ? 'ru-RU' : 'en-US');
   const ZOOMS = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'day'];
   const MONTHS = LANG === 'ru'
     ? ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
@@ -72,7 +73,8 @@
     return many;
   }
   function daysLabel(n) {
-    return LANG === 'ru' ? `${n} ${plural(n, 'день', 'дня', 'дней')}` : `${n} ${n === 1 ? 'day' : 'days'}`;
+    const num = NF.format(n);
+    return LANG === 'ru' ? `${num} ${plural(n, 'день', 'дня', 'дней')}` : `${num} ${n === 1 ? 'day' : 'days'}`;
   }
 
   const zoomLabels = {
