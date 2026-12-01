@@ -77,6 +77,7 @@
     'Язык интерфейса': 'Interface language', 'English': 'English', 'Русский': 'Russian',
     'Тема': 'Theme', 'Тёмная': 'Dark', 'Светлая': 'Light', 'Кофе с молоком': 'Coffee with milk', 'Скевоморфизм': 'Skeuomorphism',
     'Размер': 'Size', 'Обычный': 'Regular', 'Средний': 'Medium', 'Большой': 'Large',
+    'Нижняя панель': 'Bottom panel', 'Показывать': 'Show', 'Скрыть': 'Hide',
     'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
     'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
     'дальше ↓': 'more ↓', 'раньше ↑': 'earlier ↑', 'без даты': 'no date', 'пост': 'post',
@@ -312,6 +313,8 @@
     themeLabel: $('#themeLabel'),
     sizeSelect: $('#sizeSelect'),
     sizeLabel: $('#sizeLabel'),
+    bottomSelect: $('#bottomSelect'),
+    bottomLabel: $('#bottomLabel'),
     libraryBtn: $('#libraryBtn'),
     audioBtn: $('#audioBtn'),
     libraryModal: $('#libraryModal'),
@@ -539,6 +542,7 @@
     if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
     if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.theme();
     if (el.sizeSelect && window.LifeTheme) el.sizeSelect.value = window.LifeTheme.size();
+    if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
     localizeUI();
     layoutLegend();
     if (LANG === 'en' && window.MutationObserver) {
@@ -3558,6 +3562,7 @@
       el.timelineToggle.setAttribute('aria-expanded', String(!state.collapsed));
       el.timelineToggle.setAttribute('aria-label', state.collapsed ? 'Развернуть таймлайн' : 'Свернуть таймлайн');
     }
+    if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
     if (save) {
       try { localStorage.setItem('life.timelineCollapsed', state.collapsed ? '1' : '0'); } catch (_) { /* noop */ }
     }
@@ -3905,6 +3910,11 @@
     if (el.sizeSelect) {
       el.sizeSelect.addEventListener('change', () => {
         if (window.LifeTheme) window.LifeTheme.setSize(el.sizeSelect.value);
+      });
+    }
+    if (el.bottomSelect) {
+      el.bottomSelect.addEventListener('change', () => {
+        applyCollapsed(el.bottomSelect.value === '0');
       });
     }
     window.addEventListener('life-theme', () => {
