@@ -158,7 +158,7 @@ button { cursor: pointer; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    bottom: calc(88px * var(--ui-scale) + env(safe-area-inset-bottom));
     z-index: 59;
     flex-direction: row;
     align-items: center;
@@ -171,6 +171,6 @@ button { cursor: pointer; }
     overflow-x: auto;
     overflow-y: hidden;
   }
-  .note-list { padding-bottom: calc(145px + env(safe-area-inset-bottom)); }
-  .note-editor { padding-bottom: calc(145px + env(safe-area-inset-bottom)); }
+  .note-list { padding-bottom: calc(145px * var(--ui-scale) + env(safe-area-inset-bottom)); }
+  .note-editor { padding-bottom: calc(145px * var(--ui-scale) + env(safe-area-inset-bottom)); }
 }

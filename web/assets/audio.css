@@ -347,7 +347,7 @@ button { cursor: pointer; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(44px + env(safe-area-inset-bottom));
+    bottom: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
     z-index: 55;
     flex-wrap: nowrap;
     gap: 0;
@@ -362,7 +362,7 @@ button { cursor: pointer; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(92px + env(safe-area-inset-bottom));
+    bottom: calc(92px * var(--ui-scale) + env(safe-area-inset-bottom));
     z-index: 54;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -388,7 +388,7 @@ button { cursor: pointer; }
   .au-view.active .au-view-icon { color: var(--accent); }
   .au-view-icon { font-size: calc(16px * var(--ui-scale)); }
   .au-main {
-    padding: calc(10px + env(safe-area-inset-top)) 10px calc(225px + env(safe-area-inset-bottom));
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(225px * var(--ui-scale) + env(safe-area-inset-bottom));
   }
   .au-albums { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 11px; }
   .au-album-name { font-size: calc(11px * var(--ui-scale)); }
@@ -398,7 +398,7 @@ button { cursor: pointer; }
   .au-player {
     left: 8px;
     right: 8px;
-    bottom: calc(148px + env(safe-area-inset-bottom));
+    bottom: calc(148px * var(--ui-scale) + env(safe-area-inset-bottom));
     border: 1px solid var(--line);
     border-radius: 14px;
     box-shadow: 0 12px 34px rgba(0, 0, 0, 0.32);

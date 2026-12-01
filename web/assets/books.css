@@ -547,7 +547,7 @@ button { cursor: pointer; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(44px + env(safe-area-inset-bottom));
+    bottom: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
     z-index: 51;
     display: flex;
     flex-wrap: nowrap;
@@ -563,7 +563,7 @@ button { cursor: pointer; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: calc(92px + env(safe-area-inset-bottom));
+    bottom: calc(92px * var(--ui-scale) + env(safe-area-inset-bottom));
     z-index: 50;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -593,6 +593,6 @@ button { cursor: pointer; }
   .ib-view-label { display: block; }
   .ib-case-inner {
     padding-top: calc(10px + env(safe-area-inset-top));
-    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    padding-bottom: calc(150px * var(--ui-scale) + env(safe-area-inset-bottom));
   }
 }
