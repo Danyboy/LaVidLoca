@@ -2,7 +2,7 @@
   'use strict';
   const DB = 'life-cache';
   const STORE = 'bootstrap';
-  const VERSION = 1;
+  const VERSION = 2;
   const TTL = 24 * 60 * 60 * 1000;
 
   function open() {

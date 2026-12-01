@@ -2274,8 +2274,8 @@
     el.notesList.innerHTML = noteItems.map((n) => {
       const tags = (n.tags && n.tags.length)
         ? `<div class="tags">${n.tags.map(esc).join(' · ')}</div>` : '';
-      return `<details class="note" data-id="${esc(n.id)}"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
-        `<div class="note-text">${esc(n.text || '')}</div>${tags}` +
+      return `<details class="note" data-id="${esc(n.id)}" data-full="${n.text ? '1' : ''}"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
+        `<div class="note-text">${esc(n.snippet || n.text || '')}</div>${tags}` +
         `<div class="note-actions"><button type="button" class="note-edit" data-id="${esc(n.id)}">✎</button><button type="button" class="note-del" data-id="${esc(n.id)}">×</button></div></details>`;
     }).join('');
 
@@ -2352,12 +2352,19 @@
     return null;
   }
 
-  function openNoteModal(note) {
-    noteEditing = note || null;
-    el.noteModalTitle.textContent = note ? 'Редактировать заметку' : 'Новая заметка';
-    el.noteTitle.value = note ? (note.title || '') : '';
-    el.noteText.value = note ? (note.text || '') : '';
-    el.noteTags.value = note && note.tags ? note.tags.join(', ') : '';
+  async function openNoteModal(note) {
+    let full = note;
+    if (note && note.id) {
+      try {
+        const res = await fetch('/api/notes/' + encodeURIComponent(note.id), { headers: { accept: 'application/json' } });
+        if (res.ok) full = await res.json();
+      } catch (_) { /* keep the snippet */ }
+    }
+    noteEditing = full || null;
+    el.noteModalTitle.textContent = full ? 'Редактировать заметку' : 'Новая заметка';
+    el.noteTitle.value = full ? (full.title || '') : '';
+    el.noteText.value = full ? (full.text || '') : '';
+    el.noteTags.value = full && full.tags ? full.tags.join(', ') : '';
     el.noteModal.hidden = false;
     setTimeout(() => el.noteTitle.focus(), 30);
   }
@@ -3099,7 +3106,7 @@
     const note = (day.note_items || [])[0];
     el.storyNotes.style.display = note ? '' : 'none';
     if (note) {
-      el.storyNotes.innerHTML = `<b>${esc(note.title || 'Заметка')}</b>${esc((note.text || '').slice(0, 220))}`;
+      el.storyNotes.innerHTML = `<b>${esc(note.title || 'Заметка')}</b>${esc((note.snippet || note.text || '').slice(0, 220))}`;
     }
 
     const dayBooks = (day.book_items || []).slice(0, 3);
@@ -4516,6 +4523,21 @@
     el.noteForm.addEventListener('submit', saveNote);
     $('#noteCancel').addEventListener('click', closeNoteModal);
     el.noteModal.addEventListener('click', (e) => { if (e.target === el.noteModal) closeNoteModal(); });
+    el.notesList.addEventListener('toggle', async (e) => {
+      const box = e.target.closest('details.note');
+      if (!box || !box.open || box.dataset.loaded || box.dataset.full === '1') return;
+      box.dataset.loaded = '1';
+      try {
+        const res = await fetch('/api/notes/' + encodeURIComponent(box.dataset.id), { headers: { accept: 'application/json' } });
+        if (!res.ok) return;
+        const full = await res.json();
+        const body = box.querySelector('.note-text');
+        if (body && full.text) body.textContent = full.text;
+        const day = state.days.find((d) => (d.note_items || []).some((n) => n.id === full.id));
+        const item = day && day.note_items.find((n) => n.id === full.id);
+        if (item) { item.text = full.text; box.dataset.full = '1'; }
+      } catch (_) { /* keep the snippet */ }
+    }, true);
     el.notesList.addEventListener('click', (e) => {
       const edit = e.target.closest('.note-edit');
       const del = e.target.closest('.note-del');

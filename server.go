@@ -72,6 +72,10 @@ type Server struct {
 
 	loginMu  sync.Mutex
 	attempts map[string][]time.Time
+
+	bootstrapMu sync.Mutex
+	light       *Dataset
+	lightDirty  bool
 }
 
 func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.Logger) (*Server, error) {
@@ -293,7 +297,91 @@ func (s *Server) requireAuth(next http.Handler) http.Handler {
 
 func (s *Server) handleBootstrap(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "private, max-age=30")
-	writeJSON(w, http.StatusOK, s.ds)
+	writeJSON(w, http.StatusOK, s.lightBootstrap())
+}
+
+// lightBootstrap keeps the first payload small: note bodies become snippets
+// and the day panel keeps one preview per thread. Full notes and threads stay
+// available through their own endpoints.
+func (s *Server) lightBootstrap() *Dataset {
+	s.bootstrapMu.Lock()
+	defer s.bootstrapMu.Unlock()
+	if s.light != nil && !s.lightDirty {
+		return s.light
+	}
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	if s.ds == nil {
+		return &Dataset{}
+	}
+	light := *s.ds
+	// The audio page has its own endpoints, and the map only needs light book
+	// metadata for the statistics tile.
+	light.MusicLibrary = nil
+	light.Books = make([]Book, 0, len(s.ds.Books))
+	for _, b := range s.ds.Books {
+		b.Note = ""
+		b.Description = ""
+		b.Annotations = nil
+		light.Books = append(light.Books, b)
+	}
+	light.Days = make([]Day, len(s.ds.Days))
+	for i, d := range s.ds.Days {
+		nd := d
+		if len(d.NoteItems) > 0 {
+			nd.NoteItems = make([]Note, len(d.NoteItems))
+			for j, n := range d.NoteItems {
+				n.Snippet = truncateRunes(n.Text, 360)
+				n.Text = ""
+				n.History = nil
+				nd.NoteItems[j] = n
+			}
+		}
+		if len(d.MessageItems) > 0 {
+			nd.MessageItems = lastMessagesByThread(d.MessageItems, 24)
+		}
+		light.Days[i] = nd
+	}
+	light.ByDate = nil
+	s.light = &light
+	s.lightDirty = false
+	return s.light
+}
+
+func (s *Server) invalidateBootstrap() {
+	s.bootstrapMu.Lock()
+	s.lightDirty = true
+	s.light = nil
+	s.bootstrapMu.Unlock()
+}
+
+func truncateRunes(value string, limit int) string {
+	r := []rune(value)
+	if len(r) <= limit {
+		return value
+	}
+	return string(r[:limit])
+}
+
+func lastMessagesByThread(items []Message, limit int) []Message {
+	if len(items) <= limit {
+		return items
+	}
+	out := make([]Message, 0, limit)
+	seen := make(map[string]bool, limit)
+	for i := len(items) - 1; i >= 0 && len(out) < limit; i-- {
+		m := items[i]
+		key := m.Platform + "|" + m.Thread + "|" + m.Person
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, m)
+	}
+	for i, j := 0, len(out)-1; i < j; i, j = i+1, j-1 {
+		out[i], out[j] = out[j], out[i]
+	}
+	return out
 }
 
 func (s *Server) handleDay(w http.ResponseWriter, r *http.Request) {
@@ -413,6 +501,7 @@ func (s *Server) handleBookCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.attachBook(b)
+	s.invalidateBootstrap()
 	writeJSON(w, http.StatusOK, b)
 }
 
@@ -619,6 +708,7 @@ func (s *Server) handleNoteCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.upsertNote(n)
+	s.invalidateBootstrap()
 	writeJSON(w, http.StatusCreated, n)
 }
 
@@ -657,6 +747,7 @@ func (s *Server) handleNoteUpdate(w http.ResponseWriter, r *http.Request) {
 		n = saved
 	}
 	s.upsertNote(n)
+	s.invalidateBootstrap()
 	writeJSON(w, http.StatusOK, n)
 }
 
@@ -677,6 +768,7 @@ func (s *Server) handleNoteDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.removeNote(id, day)
+	s.invalidateBootstrap()
 	w.WriteHeader(http.StatusNoContent)
 }
 
@@ -813,6 +905,7 @@ func (s *Server) handleApplyPlace(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.dataMu.Unlock()
+	s.invalidateBootstrap()
 	writeJSON(w, http.StatusOK, map[string]any{"updated": updated, "place": place})
 }
 
