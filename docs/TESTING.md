@@ -36,3 +36,18 @@ new PerformanceObserver((list) => {
 
 A good result for one year page shift is below `0.01`.
 The current year-overview shift was measured at about `0.0015`.
+
+## Local Lighthouse results
+
+Scores from the local build (desktop preset):
+
+| Page | Accessibility | Best practices | SEO |
+|---|---:|---:|---:|
+| Main | 96 | 100 | 100 |
+| Books | 100 | 100 | 100 |
+| Audio | 100 | 100 | 100 |
+| Notes | 100 | 100 | 100 |
+| Calendar | 100 | 100 | 100 |
+| Pushkin demo | 96 | 100 | 100 |
+
+The main page still has one touch-target warning for a dense zoom button. The Pushkin demo has one small target warning. These do not affect layout stability.
