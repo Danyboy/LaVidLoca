@@ -210,21 +210,21 @@
 
   function groupHTML(g) {
     const list = g.photos || [];
-    const size = list.length === 1 ? 'preview' : 'thumb';
     const photos = list.map((p) =>
-      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=${size}" alt="${esc(p.date)}">`).join('');
-    const cols = 'p' + Math.min(Math.max(list.length, 1), 6);
+      `<div class="cal-group-photo" data-date="${esc(p.date)}" role="link" tabindex="0">` +
+      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=thumb" alt="${esc(p.date)}">` +
+      `</div>`).join('');
     const badges = [];
     if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);
     if (g.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${g.notes}</span>`);
     if (g.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(g.spend)}</span>`);
     const music = musicBadge(g);
     if (music) badges.push(music);
-    return `<section class="cal-group" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
-      `<div class="cal-group-grid ${cols}">${photos}</div>` +
-      `<div class="cal-group-title">${esc(groupLabel(g.key))}<span>${esc(daysLabel(g.days))}</span></div>` +
+    return `<div class="cal-group-head" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
+      `<span class="cal-group-title">${esc(groupLabel(g.key))}</span>` +
+      `<span class="cal-group-days">${esc(daysLabel(g.days))}</span>` +
       `<div class="cal-group-badges">${badges.join('')}</div>` +
-      `</section>`;
+      `</div>` + photos;
   }
 
   function appendGroups(groups) {
@@ -387,10 +387,15 @@
         playTrack(music);
         return;
       }
-      const group = e.target.closest('.cal-group');
-      if (group) {
+      const photo = e.target.closest('.cal-group-photo');
+      if (photo) {
+        location.href = '/?date=' + encodeURIComponent(photo.dataset.date) + '&zoom=day';
+        return;
+      }
+      const head = e.target.closest('.cal-group-head');
+      if (head) {
         e.preventDefault();
-        openGroup(group);
+        openGroup(head);
         return;
       }
       const tile = e.target.closest('.cal-tile');
@@ -399,10 +404,16 @@
     els.grid.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       if (e.target.closest('.cal-music')) return;
-      const group = e.target.closest('.cal-group');
-      if (group) {
+      const photo = e.target.closest('.cal-group-photo');
+      if (photo) {
         e.preventDefault();
-        openGroup(group);
+        location.href = '/?date=' + encodeURIComponent(photo.dataset.date) + '&zoom=day';
+        return;
+      }
+      const head = e.target.closest('.cal-group-head');
+      if (head) {
+        e.preventDefault();
+        openGroup(head);
         return;
       }
       const tile = e.target.closest('.cal-tile');
