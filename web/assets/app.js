@@ -2112,13 +2112,19 @@
 
     const photos = (day && day.photos) || [];
     const spend = day ? day.spend || 0 : 0;
-    el.stats.innerHTML = `
-      <div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>
-      <div class="stat"><div class="k">Траты</div><div class="v">${spend ? money(spend) : '—'}</div></div>
-      <div class="stat"><div class="k">Сообщения</div><div class="v">${day && (day.messages || day.telegram) ? (day.messages || 0) + (day.telegram || 0) : '—'}</div></div>
-      <div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>
-      <div class="stat"><div class="k">КМ</div><div class="v">${day && day.distance_km ? Number(day.distance_km).toFixed(1) : '—'}<small>за день</small></div></div>
-      <div class="stat"><div class="k">Тренировки</div><div class="v">${day && day.workout_count ? day.workout_count : '—'}<small>${day && day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`;
+    const statCards = [
+      `<div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>`,
+    ];
+    if (spend) {
+      statCards.push(`<div class="stat"><div class="k">Траты</div><div class="v">${money(spend)}</div></div>`);
+    }
+    statCards.push(
+      `<div class="stat"><div class="k">Сообщения</div><div class="v">${day && (day.messages || day.telegram) ? (day.messages || 0) + (day.telegram || 0) : '—'}</div></div>`,
+      `<div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`,
+      `<div class="stat"><div class="k">КМ</div><div class="v">${day && day.distance_km ? Number(day.distance_km).toFixed(1) : '—'}<small>за день</small></div></div>`,
+      `<div class="stat"><div class="k">Тренировки</div><div class="v">${day && day.workout_count ? day.workout_count : '—'}<small>${day && day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`
+    );
+    el.stats.innerHTML = statCards.join('');
 
     el.photos.innerHTML = '';
     if (photos.length) {

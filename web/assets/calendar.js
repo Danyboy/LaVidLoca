@@ -28,6 +28,8 @@
     anchor: todayUtc(),
     zoom: 'life',
     days: [],
+    groups: [],
+    by: '',
     offset: 0,
     total: 0,
     hasMore: true,
@@ -75,6 +77,20 @@
   function daysLabel(n) {
     const num = NF.format(n);
     return LANG === 'ru' ? `${num} ${plural(n, 'день', 'дня', 'дней')}` : `${num} ${n === 1 ? 'day' : 'days'}`;
+  }
+  function monthsLabel(n) {
+    const num = NF.format(n);
+    return LANG === 'ru' ? `${num} ${plural(n, 'месяц', 'месяца', 'месяцев')}` : `${num} ${n === 1 ? 'month' : 'months'}`;
+  }
+  function groupByFor(zoom) {
+    return ['life', 'year10', 'year3', 'year'].includes(zoom) ? 'month' : '';
+  }
+  function groupLabel(key) {
+    const k = String(key || '');
+    if (k.length === 4) return k;
+    const [y, m] = k.split('-').map(Number);
+    const name = SHORT[m - 1] || '';
+    return `${name.charAt(0).toUpperCase() + name.slice(1)} ${y}`;
   }
 
   const zoomLabels = {
@@ -144,7 +160,13 @@
   function updateChrome() {
     const range = rangeFor(state.zoom, state.anchor);
     els.label.textContent = range.label;
-    els.count.textContent = state.loading ? '…' : (state.total ? daysLabel(state.total) : '');
+    let count = '';
+    if (!state.loading && state.total) {
+      if (state.by === 'month') count = monthsLabel(state.total);
+      else if (state.by === 'year') count = state.total + (LANG === 'ru' ? ' г.' : ' y.');
+      else count = daysLabel(state.total);
+    }
+    els.count.textContent = state.loading ? '…' : count;
     els.prev.disabled = state.zoom === 'life';
     els.next.disabled = state.zoom === 'life';
     [...els.zooms.querySelectorAll('button')].forEach((b) => {
@@ -186,6 +208,39 @@
     els.grid.insertAdjacentHTML('beforeend', days.map((d, i) => tileHTML(d, start + i)).join(''));
   }
 
+  function groupHTML(g) {
+    const photos = (g.photos || []).map((p) =>
+      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=thumb" alt="${esc(p.date)}">`).join('');
+    const badges = [];
+    if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);
+    if (g.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${g.notes}</span>`);
+    if (g.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(g.spend)}</span>`);
+    const music = musicBadge(g);
+    if (music) badges.push(music);
+    return `<section class="cal-group" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
+      `<div class="cal-group-grid">${photos}</div>` +
+      `<div class="cal-group-title">${esc(groupLabel(g.key))}<span>${esc(daysLabel(g.days))}</span></div>` +
+      `<div class="cal-group-badges">${badges.join('')}</div>` +
+      `</section>`;
+  }
+
+  function appendGroups(groups) {
+    if (!groups.length) return;
+    state.groups.push(...groups);
+    els.grid.insertAdjacentHTML('beforeend', groups.map(groupHTML).join(''));
+  }
+
+  function openGroup(group) {
+    const key = group.dataset.key || '';
+    const from = group.dataset.from || '';
+    if (!from) return;
+    state.anchor = parseD(from);
+    state.zoom = key.length === 4 ? 'year' : 'month';
+    syncURL();
+    window.scrollTo(0, 0);
+    load(true);
+  }
+
   function markPlaying() {
     const id = state.current ? state.current.id : '';
     els.grid.querySelectorAll('.cal-music').forEach((b) => {
@@ -198,8 +253,12 @@
     const seq = ++state.seq;
     state.loading = true;
     const range = rangeFor(state.zoom, state.anchor);
+    const by = groupByFor(state.zoom);
+    state.by = by;
+    els.grid.classList.toggle('groups', !!by);
     if (reset) {
       state.days = [];
+      state.groups = [];
       state.offset = 0;
       state.total = 0;
       state.hasMore = true;
@@ -211,26 +270,27 @@
     updateChrome();
     els.sentinel.textContent = LANG === 'ru' ? 'Загружаю…' : 'Loading…';
     try {
-      const res = await fetch(`/api/calendar?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&offset=${state.offset}&limit=120`, {
-        headers: { accept: 'application/json' },
-      });
+      const url = by
+        ? `/api/calendar/groups?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&by=${by}&offset=${state.offset}&limit=60`
+        : `/api/calendar?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}&offset=${state.offset}&limit=120`;
+      const res = await fetch(url, { headers: { accept: 'application/json' } });
       if (res.status === 401) { location.href = '/login'; return; }
       if (!res.ok) throw new Error('calendar ' + res.status);
       const data = await res.json();
       if (seq !== state.seq) return;
       state.total = Number(data.total) || 0;
       state.hasMore = !!data.hasMore;
-      const days = data.days || [];
-      state.offset += days.length;
-      appendDays(days);
-      if (!days.length) state.hasMore = false;
+      const list = by ? (data.groups || []) : (data.days || []);
+      state.offset += list.length;
+      if (by) appendGroups(list);
+      else appendDays(list);
+      if (!list.length) state.hasMore = false;
       if (!state.total) {
         els.empty.textContent = LANG === 'ru' ? 'За этот период нет фото' : 'No photos in this period';
         els.empty.hidden = false;
       }
       els.sentinel.textContent = '';
       updateChrome();
-      maybeMore();
     } catch (e) {
       if (seq !== state.seq) return;
       els.empty.textContent = LANG === 'ru' ? 'Не удалось загрузить календарь' : 'Could not load the calendar';
@@ -324,12 +384,24 @@
         playTrack(music);
         return;
       }
+      const group = e.target.closest('.cal-group');
+      if (group) {
+        e.preventDefault();
+        openGroup(group);
+        return;
+      }
       const tile = e.target.closest('.cal-tile');
       if (tile) location.href = '/?date=' + encodeURIComponent(tile.dataset.date) + '&zoom=day';
     });
     els.grid.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       if (e.target.closest('.cal-music')) return;
+      const group = e.target.closest('.cal-group');
+      if (group) {
+        e.preventDefault();
+        openGroup(group);
+        return;
+      }
       const tile = e.target.closest('.cal-tile');
       if (!tile) return;
       e.preventDefault();
