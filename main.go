@@ -164,6 +164,7 @@ func main() {
 			demoCfg.NavidromeURL = ""
 			demoCfg.NavidromeUser = ""
 			demoCfg.NavidromePass = ""
+			demoCfg.PostPhotoDir = "data/post_photos_demo"
 			demoSrv, derr = NewServer(demoCfg, demoDS, nil, webFS, logger)
 			if derr != nil {
 				logger.Warn("demo server disabled", "err", derr)
