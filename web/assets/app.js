@@ -4,6 +4,7 @@
   const DAY = 86400000;
   const HOUR = 3600000;
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const DEMO = /(?:^|;\s*)life_demo=pushkin(?:;|$)/.test(document.cookie);
   const t = (key, vars) => (window.LifeI18n ? window.LifeI18n.t(key, vars) : key);
   const T = t;
   const ico = (name, cls) => (window.LifeIcons ? window.LifeIcons.svg(name, cls) : '');
@@ -325,8 +326,8 @@
     document.documentElement.lang = LANG;
     setAppHeight();
     state.bootParams = new URLSearchParams(location.search);
-    let cacheEnabled = true;
-    try { cacheEnabled = localStorage.getItem('life.cache') !== '0'; } catch (_) { /* noop */ }
+    let cacheEnabled = !DEMO;
+    try { cacheEnabled = !DEMO && localStorage.getItem('life.cache') !== '0'; } catch (_) { /* noop */ }
     let cached = null;
     if (cacheEnabled && window.LifeCache) {
       try { cached = await window.LifeCache.get(); } catch (_) { cached = null; }

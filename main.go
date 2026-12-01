@@ -29,6 +29,7 @@ func main() {
 		cacheDir   = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
 		bookCovers = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
 		immichURL  = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
+		demoData   = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public demo dataset")
 		dbImport   = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
 	)
 	flag.Parse()
@@ -103,7 +104,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	srv, err := NewServer(Config{
+	cfg := Config{
 		Addr:          *addr,
 		DataPath:      *dataPath,
 		CacheDir:      *cacheDir,
@@ -117,15 +118,45 @@ func main() {
 		Password:      pass,
 		Secret:        secret,
 		CookieSecure:  secureCookie,
-	}, ds, store, webFS, logger)
+	}
+	srv, err := NewServer(cfg, ds, store, webFS, logger)
 	if err != nil {
 		logger.Error("init server", "err", err)
 		os.Exit(1)
 	}
 
+	var demoSrv *Server
+	if *demoData != "" {
+		if demoDS, derr := LoadDataset(*demoData); derr == nil {
+			demoCfg := cfg
+			demoCfg.DataPath = *demoData
+			demoCfg.User = "demo"
+			demoCfg.Password = randHex(16)
+			demoCfg.ImmichKey = ""
+			demoCfg.NavidromeURL = ""
+			demoCfg.NavidromeUser = ""
+			demoCfg.NavidromePass = ""
+			demoSrv, derr = NewServer(demoCfg, demoDS, nil, webFS, logger)
+			if derr != nil {
+				logger.Warn("demo server disabled", "err", derr)
+				demoSrv = nil
+			} else {
+				demoSrv.public = true
+				logger.Info("demo dataset loaded", "path", *demoData, "days", len(demoDS.Days))
+			}
+		} else {
+			logger.Info("demo dataset not available", "path", *demoData, "err", derr)
+		}
+	}
+
+	var demoHandler http.Handler
+	if demoSrv != nil {
+		demoHandler = demoSrv.Handler()
+	}
+
 	httpSrv := &http.Server{
 		Addr:              *addr,
-		Handler:           srv.Handler(),
+		Handler:           withDemo(srv.Handler(), demoHandler, secureCookie),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		WriteTimeout:      120 * time.Second,
@@ -152,6 +183,50 @@ func main() {
 	defer cancel()
 	_ = httpSrv.Shutdown(ctx)
 	logger.Info("bye")
+}
+
+const demoCookieName = "life_demo"
+
+func isDemoRequest(r *http.Request) bool {
+	c, err := r.Cookie(demoCookieName)
+	return err == nil && c.Value == "pushkin"
+}
+
+func setDemoCookie(w http.ResponseWriter, on, secure bool) {
+	c := &http.Cookie{
+		Name:     demoCookieName,
+		Value:    "pushkin",
+		Path:     "/",
+		HttpOnly: false,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   secure,
+		MaxAge:   1800,
+	}
+	if !on {
+		c.Value = ""
+		c.MaxAge = -1
+	}
+	http.SetCookie(w, c)
+}
+
+func withDemo(mainHandler, demoHandler http.Handler, secure bool) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
+			setDemoCookie(w, true, secure)
+			http.Redirect(w, r, "/?date=1837-02-08&zoom=year", http.StatusSeeOther)
+			return
+		}
+		if demoHandler != nil && r.URL.Path == "/pushkin/exit" {
+			setDemoCookie(w, false, secure)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		if demoHandler != nil && isDemoRequest(r) {
+			demoHandler.ServeHTTP(w, r)
+			return
+		}
+		mainHandler.ServeHTTP(w, r)
+	})
 }
 
 func envOr(k, def string) string {

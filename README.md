@@ -112,11 +112,15 @@ See [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Live demo
 
-The Pushkin demo runs as a static site. It needs no server or database.
+The Pushkin demo runs on the real life app with a separate JSON dataset.
+It needs no database.
 
-- On this server: `/pushkin/`
-- Source: `web/pushkin/index.html`
+- Real app: `https://life.example.com/pushkin/`
+- Exit demo: `https://life.example.com/pushkin/exit`
+- Static GitHub Pages version: `web/pushkin/index.html`
 - GitHub Pages: `https://OWNER.github.io/myLife/`
+
+The demo cookie lives for 30 minutes. The main archive is not changed.
 
 Enable **Settings → Pages → Source: GitHub Actions** in the repository.
 

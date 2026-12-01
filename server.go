@@ -57,6 +57,7 @@ type Config struct {
 
 type Server struct {
 	cfg          Config
+	public       bool
 	ds           *Dataset
 	store        *Store
 	dataMu       sync.Mutex
@@ -246,7 +247,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if !s.authed(r) {
+	if !s.public && !s.authed(r) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
@@ -306,6 +307,10 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) requireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if s.public {
+			next.ServeHTTP(w, r)
+			return
+		}
 		if !s.authed(r) {
 			if strings.HasPrefix(r.URL.Path, "/api/") {
 				writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
@@ -696,11 +701,29 @@ func (s *Server) handleNotesPage(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(s.notesHTML)
 }
 
-func (s *Server) handleNotesList(w http.ResponseWriter, r *http.Request) {
-	if s.store == nil {
-		writeJSON(w, http.StatusOK, map[string]any{"notes": []Note{}})
-		return
+func (s *Server) datasetNotes() []Note {
+	out := make([]Note, 0, 32)
+	for i := range s.ds.Days {
+		out = append(out, s.ds.Days[i].NoteItems...)
 	}
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].Created > out[j].Created
+	})
+	return out
+}
+
+func (s *Server) datasetNoteByID(id string) *Note {
+	for i := range s.ds.Days {
+		for j := range s.ds.Days[i].NoteItems {
+			if s.ds.Days[i].NoteItems[j].ID == id {
+				return &s.ds.Days[i].NoteItems[j]
+			}
+		}
+	}
+	return nil
+}
+
+func (s *Server) handleNotesList(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	folder := strings.TrimSpace(r.URL.Query().Get("folder"))
 	limit, offset := 600, 0
@@ -709,6 +732,29 @@ func (s *Server) handleNotesList(w http.ResponseWriter, r *http.Request) {
 	}
 	if n, err := strconv.Atoi(r.URL.Query().Get("offset")); err == nil && n >= 0 {
 		offset = n
+	}
+	if s.store == nil {
+		all := s.datasetNotes()
+		out := make([]Note, 0, len(all))
+		for _, n := range all {
+			if folder != "" && n.Folder != folder {
+				continue
+			}
+			if q != "" && !strings.Contains(strings.ToLower(n.Title+" "+n.Text+" "+strings.Join(n.Tags, " ")), strings.ToLower(q)) {
+				continue
+			}
+			out = append(out, n)
+		}
+		start := offset
+		if start > len(out) {
+			start = len(out)
+		}
+		end := start + limit
+		if end > len(out) {
+			end = len(out)
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"notes": out[start:end], "hasMore": end < len(out), "offset": offset})
+		return
 	}
 	notes, hasMore, err := s.store.ListNotes(r.Context(), q, folder, limit, offset)
 	if err != nil {
@@ -721,7 +767,18 @@ func (s *Server) handleNotesList(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleNoteFolders(w http.ResponseWriter, r *http.Request) {
 	if s.store == nil {
-		writeJSON(w, http.StatusOK, map[string]any{"folders": []any{}})
+		counts := map[string]int{}
+		for _, n := range s.datasetNotes() {
+			if n.Folder != "" {
+				counts[n.Folder]++
+			}
+		}
+		folders := make([]map[string]any, 0, len(counts))
+		for name, count := range counts {
+			folders = append(folders, map[string]any{"name": name, "count": count})
+		}
+		sort.Slice(folders, func(i, j int) bool { return fmt.Sprint(folders[i]["name"]) < fmt.Sprint(folders[j]["name"]) })
+		writeJSON(w, http.StatusOK, map[string]any{"folders": folders})
 		return
 	}
 	folders, err := s.store.NoteFolders(r.Context())
@@ -733,11 +790,16 @@ func (s *Server) handleNoteFolders(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleNoteDetail(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
 	if s.store == nil {
-		writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
+		n := s.datasetNoteByID(id)
+		if n == nil {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
+			return
+		}
+		writeJSON(w, http.StatusOK, n)
 		return
 	}
-	id := r.PathValue("id")
 	n, err := s.store.GetNote(r.Context(), id)
 	if err != nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
