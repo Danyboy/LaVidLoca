@@ -808,7 +808,7 @@ button { cursor: pointer; }
   .only-mobile { display: inline-flex; }
   #hud { top: calc(14px + env(safe-area-inset-top)); left: 10px; padding: 8px 10px; gap: 9px; max-width: calc(100% - 124px); border-radius: 13px; }
   .map-legend { left: 10px; top: 118px; font-size: calc(9px * var(--ui-scale)); padding: 5px 7px; }
-  .maplibregl-ctrl-bottom-left { top: 64px; left: auto; right: 10px; bottom: auto; }
+  .maplibregl-ctrl-bottom-left { top: 50%; left: auto; right: 10px; bottom: auto; transform: translateY(-50%); }
   .phone { width: 34px; height: 62px; border-radius: 8px; }
   .phone.iphone { width: 33px; height: 66px; border-radius: 10px; }
   .phone.legacy { width: 29px; height: 52px; }
