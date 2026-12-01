@@ -331,6 +331,16 @@
   function wire() {
     setLabels();
     let timer = 0;
+    const searchToggle = document.getElementById('bookSearchToggle');
+    const setSearchOpen = (open) => {
+      document.body.classList.toggle('search-open', open);
+      if (searchToggle) searchToggle.setAttribute('aria-expanded', String(open));
+      if (open) setTimeout(() => els.search.focus(), 30);
+    };
+    if (searchToggle) searchToggle.addEventListener('click', () => setSearchOpen(!document.body.classList.contains('search-open')));
+    els.search.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !els.search.value) setSearchOpen(false);
+    });
     els.search.addEventListener('input', () => {
       clearTimeout(timer);
       timer = setTimeout(() => { state.q = els.search.value.trim(); state.listLimit = 80; render(); }, 200);

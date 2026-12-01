@@ -74,7 +74,11 @@ button { cursor: pointer; }
   white-space: nowrap;
 }
 .au-btn:hover { color: var(--text); background: var(--surface-soft-2); }
-.au-gear { justify-self: end; padding: 7px 9px; font-size: calc(14px * var(--ui-scale)); }
+.au-actions { justify-self: end; display: flex; align-items: center; gap: 6px; }
+.au-gear { padding: 7px 9px; font-size: calc(14px * var(--ui-scale)); }
+.au-search-toggle { padding: 7px 9px; font-size: calc(14px * var(--ui-scale)); }
+.au-search { display: none; }
+body.search-open .au-search { display: flex; }
 .au-back span { opacity: 0.8; }
 
 /* subbar */
@@ -115,7 +119,7 @@ button { cursor: pointer; }
 .au-search {
   flex: 1 1 240px;
   max-width: 380px;
-  display: flex;
+  display: none;
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
