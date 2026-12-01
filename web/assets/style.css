@@ -7,7 +7,7 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --text: #e8edf5;
   --muted: #8b96a9;
-  --faint: #5d687c;
+  --faint: #7b879c;
   --photo: #8bb8f8;
   --spend: #f29e6b;
   --msg: #7dd3c7;
@@ -1221,7 +1221,7 @@ body.story-mode .story-card {
   border-color: transparent;
 }
 
-.timeline-toggle { border: 0; background: transparent; box-shadow: none; color: var(--muted); width: 32px; height: 22px; font-size: calc(16px * var(--ui-scale)); }
+.timeline-toggle { border: 0; background: transparent; box-shadow: none; color: var(--muted); width: 32px; height: 28px; min-height: 28px; font-size: calc(16px * var(--ui-scale)); }
 .timeline-toggle:hover { background: transparent; color: var(--text); }
 
 @keyframes storyInSplit {
@@ -1520,3 +1520,8 @@ img.music-cover { filter: grayscale(1) contrast(1.05); }
 .mt-row.mt-qline { box-shadow: inset 0 1px 0 var(--line); }
 .mt-row.mt-mline { box-shadow: inset 0 1px 0 var(--line); }
 .mt-year-head { box-shadow: inset 0 2px 0 var(--line-strong), inset 0 -1px 0 var(--line); }
+
+#moneyTotal, #moneySpent { min-height: 24px; display: flex; align-items: center; }
+
+/* Touch-target floor for dense timeline controls. */
+.zooms button { min-height: 24px; }

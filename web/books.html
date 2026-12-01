@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="description" content="Personal library with shelves, authors, reading years and book details.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#c99a5c">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,13 +26,13 @@
     </header>
 
     <div class="ib-subbar">
-        <div class="ib-views" id="viewTabs" role="tablist">
-          <button type="button" class="ib-view active" data-view="shelves" data-i18n-title="books.viewShelves" data-i18n-aria-label="books.viewShelves" title="Shelves" aria-label="Shelves"><life-icon name="shelves"></life-icon><span class="ib-view-label" data-i18n="books.shelves">Shelves</span></button>
-          <button type="button" class="ib-view" data-view="authors" data-i18n-title="books.viewAuthors" data-i18n-aria-label="books.viewAuthors" title="By author" aria-label="By author"><life-icon name="authors"></life-icon><span class="ib-view-label" data-i18n="books.authors">Authors</span></button>
-          <button type="button" class="ib-view" data-view="read" data-i18n-title="books.viewRead" data-i18n-aria-label="books.viewRead" title="By reading year" aria-label="By reading year"><life-icon name="bookOpen"></life-icon><span class="ib-view-label" data-i18n="books.read">Reading</span></button>
-          <button type="button" class="ib-view" data-view="published" data-i18n-title="books.viewPublished" data-i18n-aria-label="books.viewPublished" title="By publication year" aria-label="By publication year"><life-icon name="published"></life-icon><span class="ib-view-label" data-i18n="books.published">Published</span></button>
-          <button type="button" class="ib-view" data-view="list" data-i18n-title="books.viewList" data-i18n-aria-label="books.viewList" title="List" aria-label="List"><life-icon name="list"></life-icon><span class="ib-view-label" data-i18n="books.list">List</span></button>
-          <button id="bookSearchToggle" class="ib-view ib-search-toggle" type="button" data-i18n-title="books.search" data-i18n-aria-label="books.search" title="Search library" aria-label="Search library" aria-expanded="false"><life-icon name="search"></life-icon><span class="ib-view-label" data-i18n="common.search">Search</span></button>
+        <div class="ib-views" id="viewTabs">
+          <button type="button" class="ib-view active" data-view="shelves" data-i18n-title="books.viewShelves" data-i18n-aria-label="books.shelves" title="Shelves" aria-label="Shelves"><life-icon name="shelves"></life-icon><span class="ib-view-label" data-i18n="books.shelves">Shelves</span></button>
+          <button type="button" class="ib-view" data-view="authors" data-i18n-title="books.viewAuthors" data-i18n-aria-label="books.authors" title="By author" aria-label="Authors"><life-icon name="authors"></life-icon><span class="ib-view-label" data-i18n="books.authors">Authors</span></button>
+          <button type="button" class="ib-view" data-view="read" data-i18n-title="books.viewRead" data-i18n-aria-label="books.read" title="By reading year" aria-label="Read"><life-icon name="bookOpen"></life-icon><span class="ib-view-label" data-i18n="books.read">Reading</span></button>
+          <button type="button" class="ib-view" data-view="published" data-i18n-title="books.viewPublished" data-i18n-aria-label="books.published" title="By publication year" aria-label="Published"><life-icon name="published"></life-icon><span class="ib-view-label" data-i18n="books.published">Published</span></button>
+          <button type="button" class="ib-view" data-view="list" data-i18n-title="books.viewList" data-i18n-aria-label="books.list" title="List" aria-label="List"><life-icon name="list"></life-icon><span class="ib-view-label" data-i18n="books.list">List</span></button>
+          <button id="bookSearchToggle" class="ib-view ib-search-toggle" type="button" data-i18n-title="books.search" data-i18n-aria-label="common.search" title="Search library" aria-label="Search" aria-expanded="false"><life-icon name="search"></life-icon><span class="ib-view-label" data-i18n="common.search">Search</span></button>
         </div>
       <label class="ib-search">
         <span aria-hidden="true"><life-icon name="search"></life-icon></span>
