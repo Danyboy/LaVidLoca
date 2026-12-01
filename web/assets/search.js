@@ -8,9 +8,12 @@
 
   function kindLabel(kind) {
     return {
+      year: t('common.year'),
       person: t('app.person'),
-      message: t('app.message'),
+      book: t('app.book'),
+      music: t('common.music'),
       note: t('app.note'),
+      message: t('app.message'),
       post: t('app.blog'),
       video: t('app.blog'),
       transaction: t('app.expenseWord'),
@@ -30,6 +33,29 @@
     if (typeof A.syncURL === 'function') A.syncURL();
   }
 
+  const GROUP_ORDER = ['year', 'person', 'book', 'music', 'note', 'message', 'post', 'video', 'transaction'];
+  const GROUP_LABEL = {
+    year: () => t('common.year'),
+    person: () => t('app.searchPeople'),
+    book: () => t('common.books'),
+    music: () => t('common.music'),
+    note: () => t('app.searchNotes'),
+    message: () => t('app.searchMessages'),
+    post: () => t('app.searchBlogs'),
+    video: () => t('app.searchBlogs'),
+    transaction: () => t('app.searchSpending'),
+  };
+
+  function hitHTML(r, i) {
+    const date = r.date ? fmtRu(parseD(r.date)) : '';
+    return `<button type="button" class="search-hit" data-i="${i}">
+      <span class="search-kind">${esc(kindLabel(r.kind))}</span>
+      <span class="search-title">${esc(r.title || r.person || '—')}</span>
+      <span class="search-date">${esc(date)}${r.time ? ' · ' + esc(r.time) : ''}</span>
+      <span class="search-snippet">${esc(r.snippet || '')}</span>
+    </button>`;
+  }
+
   function render(data) {
     results = data.results || [];
     const q = el.searchInput.value.trim();
@@ -38,15 +64,21 @@
       el.searchResults.innerHTML = q ? `<div class="search-empty">${t('app.nothingFound')}</div>` : '';
       return;
     }
-    el.searchResults.innerHTML = results.map((r, i) => {
-      const date = r.date ? fmtRu(parseD(r.date)) : '';
-      return `<button type="button" class="search-hit" data-i="${i}">
-        <span class="search-kind">${esc(kindLabel(r.kind))}</span>
-        <span class="search-title">${esc(r.title || r.person || '—')}</span>
-        <span class="search-date">${esc(date)}${r.time ? ' · ' + esc(r.time) : ''}</span>
-        <span class="search-snippet">${esc(r.snippet || '')}</span>
-      </button>`;
-    }).join('');
+    const groups = new Map();
+    results.forEach((r, i) => {
+      if (!groups.has(r.kind)) groups.set(r.kind, []);
+      groups.get(r.kind).push({ r, i });
+    });
+    el.searchResults.innerHTML = GROUP_ORDER
+      .filter((kind) => groups.has(kind))
+      .map((kind) => {
+        const items = groups.get(kind);
+        const label = GROUP_LABEL[kind] ? GROUP_LABEL[kind]() : kindLabel(kind);
+        return `<section class="search-group search-group-${esc(kind)}">` +
+          `<h3 class="search-group-head">${esc(label)}<small>${items.length}</small></h3>` +
+          items.map(({ r, i }) => hitHTML(r, i)).join('') +
+          `</section>`;
+      }).join('');
   }
 
   async function run() {
@@ -57,7 +89,7 @@
       return;
     }
     const kind = A.search ? A.search.getKind() : 'all';
-    const params = new URLSearchParams({ q, kind, limit: '80' });
+    const params = new URLSearchParams({ q, kind, limit: '200' });
     try {
       const res = await fetch('/api/search?' + params.toString());
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -74,6 +106,21 @@
     if (r.kind === 'person') {
       close();
       A.openPerson(r.id);
+      return;
+    }
+    if (r.kind === 'year') {
+      close();
+      location.href = '/?year=' + encodeURIComponent(r.title || r.id);
+      return;
+    }
+    if (r.kind === 'book') {
+      close();
+      location.href = r.url || ('/books?book=' + encodeURIComponent(r.id));
+      return;
+    }
+    if (r.kind === 'music') {
+      close();
+      if (r.date) A.setSelected(parseD(r.date), { open: true });
       return;
     }
     close();

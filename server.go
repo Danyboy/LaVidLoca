@@ -1131,6 +1131,74 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 	results := []searchResult{}
 	personResults := []searchResult{}
+	yearResults := []searchResult{}
+	if kind == "" || kind == "all" || kind == "year" {
+		if len([]rune(q)) == 4 {
+			if y, err := strconv.Atoi(q); err == nil && y >= 1900 && y <= 2100 {
+				yearResults = append(yearResults, searchResult{
+					Kind: "year", ID: q, Date: q + "-01-01", Title: q,
+					Snippet: q, URL: "/?year=" + q,
+				})
+			}
+		}
+	}
+	if kind == "" || kind == "all" || kind == "books" {
+		count := 0
+		for i := range s.ds.Books {
+			b := &s.ds.Books[i]
+			hay := b.Title + " " + b.Author + " " + b.Genre + " " + b.Note + " " + b.Description
+			if !match(hay) {
+				continue
+			}
+			date := b.DateFinished
+			if date == "" {
+				dates := append([]string(nil), b.Dates...)
+				sort.Strings(dates)
+				if len(dates) > 0 {
+					date = dates[len(dates)-1]
+				}
+			}
+			if date != "" && !inRange(date) {
+				continue
+			}
+			snippet := strings.Trim(strings.Join([]string{b.Author, b.Genre}, " · "), " ·")
+			results = append(results, searchResult{
+				Kind: "book", ID: b.ID, Date: date, Title: b.Title,
+				Snippet: snippet, Source: b.Source, URL: "/books?book=" + b.ID,
+			})
+			count++
+			if count >= 30 {
+				break
+			}
+		}
+	}
+	if kind == "" || kind == "all" || kind == "music" {
+		count := 0
+		for i := range s.ds.Music {
+			ev := &s.ds.Music[i]
+			hay := ev.Artist + " " + ev.Title + " " + ev.Album + " " + ev.Text + " " + ev.Source
+			if !match(hay) {
+				continue
+			}
+			date := ev.Date
+			if date == "" {
+				date = ev.Day
+			}
+			if date != "" && !inRange(date) {
+				continue
+			}
+			title := strings.Trim(strings.Join([]string{ev.Artist, ev.Title}, " — "), " —")
+			snippet := strings.Trim(strings.Join([]string{ev.Album, ev.Source}, " · "), " ·")
+			results = append(results, searchResult{
+				Kind: "music", ID: ev.ID, Date: date, Title: title,
+				Snippet: snippet, Source: ev.Source, URL: "/?date=" + date,
+			})
+			count++
+			if count >= 30 {
+				break
+			}
+		}
+	}
 	if kind == "" || kind == "all" || kind == "people" {
 		for i := range s.ds.People {
 			p := &s.ds.People[i]
@@ -1242,7 +1310,10 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		}
 		return results[i].Date > results[j].Date
 	})
-	results = append(personResults, results...)
+	all := append([]searchResult{}, yearResults...)
+	all = append(all, personResults...)
+	all = append(all, results...)
+	results = all
 	if len(results) > limit {
 		results = results[:limit]
 	}

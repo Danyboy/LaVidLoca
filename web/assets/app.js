@@ -2550,7 +2550,7 @@
     if (q.length >= 2) {
       el.searchInput.value = q;
       const kind = p.get('kind') || 'all';
-      if (['all', 'people', 'messages', 'telegram', 'notes', 'posts', 'youtube', 'blogs', 'transactions'].includes(kind)) {
+      if (['all', 'year', 'people', 'messages', 'telegram', 'notes', 'posts', 'youtube', 'blogs', 'books', 'music', 'transactions'].includes(kind)) {
         searchKind = kind;
         [...el.searchFilters.querySelectorAll('button')].forEach((x) => x.classList.toggle('active', x.dataset.kind === kind));
       }
