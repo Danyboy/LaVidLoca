@@ -187,20 +187,20 @@ button { cursor: pointer; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: calc(11px * var(--ui-scale)); margin-left: auto; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; pointer-events: none; }
-.dot.photo { background: var(--photo); }
-.dot.spend { background: var(--spend); }
-.dot.messages { background: var(--msg); }
-.dot.home { background: var(--photo); }
-.dot.other { background: var(--spend); }
-.dot.telegram { background: var(--telegram); }
-.dot.youtube { background: var(--youtube); }
-.dot.posts { background: var(--siteposts); }
-.dot.books { background: var(--book); }
-.dot.blogs { background: var(--blogs); }
-.dot.km { background: var(--km); }
-.dot.notes { background: var(--notes); }
-.dot.trip { background: var(--trip); box-shadow: 0 0 8px var(--trip); }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; pointer-events: none; }
+.legend-photo { background: var(--photo); }
+.legend-spend { background: var(--spend); }
+.legend-messages { background: var(--msg); }
+.legend-home { background: var(--photo); }
+.legend-other { background: var(--spend); }
+.legend-telegram { background: var(--telegram); }
+.legend-youtube { background: var(--youtube); }
+.legend-posts { background: var(--siteposts); }
+.legend-books { background: var(--book); }
+.legend-blogs { background: var(--blogs); }
+.legend-km { background: var(--km); }
+.legend-notes { background: var(--notes); }
+.legend-trip { background: var(--trip); box-shadow: 0 0 8px var(--trip); }
 
 .range-nav { display: flex; align-items: center; gap: 6px; font-size: calc(12px * var(--ui-scale)); color: var(--muted); min-width: 190px; justify-content: flex-end; }
 .range-nav #rangeLabel { min-width: 110px; text-align: center; color: var(--text); }
@@ -1279,7 +1279,7 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
 
 /* ---------- music ---------- */
 :root { --music: #cfd6e2; }
-.dot.music { background: var(--music); }
+.legend-music { background: var(--music); }
 .mt-burger i.mt-music { background: var(--music); }
 .mt-note { color: var(--music); font-size: calc(9px * var(--ui-scale)); }
 .badge.music { color: #e8edf5; background: rgba(207, 214, 226, 0.12); }
