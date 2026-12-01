@@ -270,7 +270,7 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 				tags = []string{}
 			}
 			updated := noteTime(n.Updated)
-			if updated.IsZero() {
+			if updated.Unix() <= 0 {
 				updated = noteTime(n.Created)
 			}
 			noteRows = append(noteRows, []any{
@@ -776,9 +776,9 @@ func (s *Store) SaveNote(ctx context.Context, n Note) error {
 	if tags == nil {
 		tags = []string{}
 	}
-	updated := noteTime(n.Updated)
-	if updated.IsZero() {
-		updated = time.Now().UTC()
+	updated := time.Now().UTC()
+	if t := noteTime(n.Updated); t.Unix() > 0 {
+		updated = t
 	}
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
