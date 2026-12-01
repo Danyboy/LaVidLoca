@@ -9,7 +9,7 @@
 
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
-    return /^(unknown( author)?|автор неизвестен|без автора)$/i.test(s) ? '' : s;
+    return /^(unknown( author)?|неизвестен|неизвестный|автор неизвестен|без автора|n\/a|—)$/i.test(s) ? '' : s;
   }
 
   function isJunkBook(title) {

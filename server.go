@@ -594,7 +594,7 @@ func cleanBookAuthor(value string) string {
 		return r
 	}, value))
 	switch strings.ToLower(s) {
-	case "unknownauthor", "unknown author", "автор неизвестен", "без автора":
+	case "unknown", "unknownauthor", "unknown author", "автор неизвестен", "без автора", "неизвестен", "неизвестный", "n/a", "—":
 		return ""
 	}
 	return s
