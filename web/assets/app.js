@@ -398,7 +398,7 @@
     const bootView = state.bootParams.get('view');
     if (bootView === 'year' || bootView === 'month') setPanelMode(bootView);
     if (el.langSelect) el.langSelect.value = LANG;
-    if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.theme();
+    if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.mode();
     if (el.sizeSelect && window.LifeTheme) el.sizeSelect.value = window.LifeTheme.size();
     if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
     if (el.cacheSelect) {
