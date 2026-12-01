@@ -584,7 +584,7 @@ type bookListResponse struct {
 	Years []map[string]any `json:"years"`
 }
 
-var junkBookTitleRe = regexp.MustCompile(`(?i)^(youtube|brzengine|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)|boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод`)
+var junkBookTitleRe = regexp.MustCompile(`(?i)^(youtube|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)|boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод`)
 
 func cleanBookAuthor(value string) string {
 	s := strings.TrimSpace(strings.Map(func(r rune) rune {

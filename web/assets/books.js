@@ -17,7 +17,7 @@
     if (t.length < 2) return true;
     if (/^(unknown( author)?|без названия|untitled)$/i.test(t)) return true;
     if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(t)) return true;
-    if (/^(youtube|brzengine|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
+    if (/^(youtube|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
     if (/^\d{4}[_-][a-z0-9_]+$/i.test(t)) return true;
     if (/^[0-9a-f]{12,}$/i.test(t)) return true;
     if (/[0-9a-f]{16,}/i.test(t) && t.length > 20) return true;
@@ -149,8 +149,8 @@
   function groupsFor(books) {
     if (state.view === 'authors') {
       const map = new Map();
-      books.filter((b) => (b.author || '').trim()).forEach((b) => {
-        const key = (b.author || '').trim();
+      books.forEach((b) => {
+        const key = (b.author || '').trim() || t('noAuthor');
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(b);
       });
