@@ -3871,7 +3871,7 @@
   // ---------- year overview ----------
 
   function yearLimitsDefault() {
-    return { photos: 18, notes: 10, messages: 10, books: 24, music: 4, posts: 5, txs: 8, workouts: 5, places: 12 };
+    return { photos: 18, notes: 10, messages: 10, books: 12, music: 4, posts: 5, txs: 8, workouts: 5, places: 12 };
   }
 
   function buildYearData(year) {
@@ -4301,7 +4301,7 @@
         if (more) {
           const key = more.dataset.yearMore;
           if (!state.yearLimits) state.yearLimits = yearLimitsDefault();
-          const step = key === 'photos' ? 18 : key === 'music' ? 4 : key === 'posts' ? 5 : key === 'books' ? 24 : 8;
+          const step = key === 'photos' ? 18 : key === 'music' ? 4 : key === 'posts' ? 5 : key === 'books' ? 12 : 8;
           state.yearLimits[key] = (state.yearLimits[key] || 0) + step;
           paintYearOverview();
           return;

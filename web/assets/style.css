@@ -187,7 +187,7 @@ button { cursor: pointer; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: calc(11px * var(--ui-scale)); margin-left: auto; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; pointer-events: none; }
 .dot.photo { background: var(--photo); }
 .dot.spend { background: var(--spend); }
 .dot.messages { background: var(--msg); }

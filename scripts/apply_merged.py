@@ -47,6 +47,7 @@ def main() -> None:
     ap.add_argument("--notes", default="data/notes_merged.json")
     ap.add_argument("--books", default="data/books_merged.json")
     ap.add_argument("--music", default="data/music_merged.json")
+    ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -54,6 +55,9 @@ def main() -> None:
     notes = json.load(open(args.notes, encoding="utf-8"))
     books = json.load(open(args.books, encoding="utf-8"))
     music = json.load(open(args.music, encoding="utf-8"))
+    config = json.load(open(args.config, encoding="utf-8")) if os.path.exists(args.config) else {}
+    if config.get("periods"):
+        base["periods"] = config["periods"]
     days = {d["date"]: d for d in base.get("days") or []}
 
     # --- notes -----------------------------------------------------------
