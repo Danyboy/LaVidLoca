@@ -3,7 +3,7 @@
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/OWNER/life.git
+git clone https://github.com/OWNER/myLife.git
 cd life
 ```
 

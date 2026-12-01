@@ -28,7 +28,7 @@ or a home server. PostgreSQL is optional.
 ## Quick start
 
 ```bash
-git clone https://github.com/OWNER/life.git
+git clone https://github.com/OWNER/myLife.git
 cd life
 mkdir -p data bin
 cp examples/demo.json data/demo.json
