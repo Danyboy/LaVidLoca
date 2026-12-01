@@ -8,6 +8,9 @@
   const MONTHS = LANG === 'en'
     ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  const MONTHS_NOM = LANG === 'en'
+    ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    : ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
   const SHORT_MONTHS = LANG === 'en'
     ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
     : ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
@@ -78,6 +81,7 @@
     'Тема': 'Theme', 'Тёмная': 'Dark', 'Светлая': 'Light', 'Кофе с молоком': 'Coffee with milk', 'Скевоморфизм': 'Skeuomorphism',
     'Размер': 'Size', 'Обычный': 'Regular', 'Средний': 'Medium', 'Большой': 'Large',
     'Нижняя панель': 'Bottom panel', 'Показывать': 'Show', 'Скрыть': 'Hide',
+    'Кэш главной': 'Main cache', 'Включён': 'On', 'Выключен': 'Off', 'Сбросить кэш': 'Clear cache',
     'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
     'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
     'дальше ↓': 'more ↓', 'раньше ↑': 'earlier ↑', 'без даты': 'no date', 'пост': 'post',
@@ -219,8 +223,8 @@
     mobileScrollTop: 0,
     legendExpanded: false,
     panelMode: 'day',
-    yearData: null,
-    yearLimits: null,
+    periodData: null,
+    periodLimits: null,
     musicByDay: new Map(),
     musicLibrary: [],
     dayMusic: [],
@@ -320,6 +324,9 @@
     sizeLabel: $('#sizeLabel'),
     bottomSelect: $('#bottomSelect'),
     bottomLabel: $('#bottomLabel'),
+    cacheSelect: $('#cacheSelect'),
+    cacheLabel: $('#cacheLabel'),
+    cacheReset: $('#cacheReset'),
     libraryBtn: $('#libraryBtn'),
     audioBtn: $('#audioBtn'),
     libraryModal: $('#libraryModal'),
@@ -480,22 +487,40 @@
     document.documentElement.lang = LANG;
     setAppHeight();
     state.bootParams = new URLSearchParams(location.search);
-    let res;
-    try {
-      res = await fetch('/api/bootstrap', { headers: { accept: 'application/json' } });
-    } catch (e) {
-      fail('Не удалось загрузить данные.');
-      return;
+    let cacheEnabled = true;
+    try { cacheEnabled = localStorage.getItem('life.cache') !== '0'; } catch (_) { /* noop */ }
+    let cached = null;
+    if (cacheEnabled && window.LifeCache) {
+      try { cached = await window.LifeCache.get(); } catch (_) { cached = null; }
     }
-    if (res.status === 401) {
-      location.href = '/login';
-      return;
+    let bust = '';
+    try { bust = localStorage.getItem('life.cacheBust') || ''; } catch (_) { /* noop */ }
+    let ds = !bust && cached && Date.now() - cached.savedAt < (window.LifeCache ? window.LifeCache.ttl : 0) ? cached.ds : null;
+    if (!ds) {
+      const url = '/api/bootstrap' + (bust ? '?v=' + encodeURIComponent(bust) : '');
+      let res = null;
+      try {
+        res = await fetch(url, {
+          headers: { accept: 'application/json' },
+          cache: cacheEnabled ? 'default' : 'no-store',
+        });
+      } catch (e) {
+        if (cached && cached.ds) ds = cached.ds;
+        else { fail('Не удалось загрузить данные.'); return; }
+      }
+      if (res) {
+        if (res.status === 401) { location.href = '/login'; return; }
+        if (!res.ok) {
+          if (cached && cached.ds) ds = cached.ds;
+          else { fail('Сервер вернул ошибку ' + res.status + '.'); return; }
+        } else {
+          ds = await res.json();
+          if (cacheEnabled && window.LifeCache) window.LifeCache.set(ds).catch(() => {});
+        }
+      }
+      if (bust) { try { localStorage.removeItem('life.cacheBust'); } catch (_) { /* noop */ } }
     }
-    if (!res.ok) {
-      fail('Сервер вернул ошибку ' + res.status + '.');
-      return;
-    }
-    const ds = await res.json();
+    if (!ds) { fail('Не удалось загрузить данные.'); return; }
     state.ds = ds;
     buildMusicIndex();
     state.days = (ds.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -543,12 +568,16 @@
     renderDay();
     renderHUD();
     applyBootParams();
-    if (state.range.zoom === 'year') setPanelMode('year');
+    const bootView = state.bootParams.get('view');
+    if (bootView === 'year' || bootView === 'month') setPanelMode(bootView);
     if (el.langSelect) el.langSelect.value = LANG;
     if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
     if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.theme();
     if (el.sizeSelect && window.LifeTheme) el.sizeSelect.value = window.LifeTheme.size();
     if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
+    if (el.cacheSelect) {
+      try { el.cacheSelect.value = localStorage.getItem('life.cache') === '0' ? '0' : '1'; } catch (_) { /* noop */ }
+    }
     localizeUI();
     layoutLegend();
     if (LANG === 'en' && window.MutationObserver) {
@@ -609,7 +638,7 @@
     if (state.selected < from || state.selected >= to) {
       state.selected = pickDateInRange(from, to);
       renderDay();
-      if (state.panelMode === 'year') renderYearOverview();
+      if (state.panelMode !== 'day') renderPeriodOverview();
       renderHUD();
     }
     updateChrome();
@@ -624,14 +653,10 @@
     if (state.selected < r.from || state.selected >= r.to) {
       state.selected = pickDateInRange(r.from, r.to);
       renderDay();
-      if (state.panelMode === 'year') renderYearOverview();
+      if (state.panelMode !== 'day') renderPeriodOverview();
       renderHUD();
     }
-    if (zoom === 'year') {
-      setPanelMode('year');
-    } else if (state.panelMode === 'year') {
-      setPanelMode('day');
-    }
+    if (state.panelMode !== 'day') setPanelMode('day');
     updateChrome();
     syncURL();
   }
@@ -1108,18 +1133,15 @@
     const b = state.buckets[i];
     if (!b) return;
     const d = pickDateInBucket(b);
-    const next = { life: 'year', year10: 'year', year3: 'quarter', year: 'month', quarter: 'week', month: 'day', week: 'day', day: 'day' }[state.range.zoom];
-    if (next === state.range.zoom) {
-      setSelected(d, { focus: true, open: true });
-    } else if (next === 'day') {
-      setZoom(next, d);
-      setSelected(d, { focus: true, open: true });
+    const zoom = state.range.zoom;
+    if (zoom === 'life' || zoom === 'year10' || zoom === 'year3') {
+      setSelected(d, { focus: false, open: true });
+      setPanelMode('year');
+    } else if (zoom === 'year' || zoom === 'quarter') {
+      setSelected(d, { focus: false, open: true });
+      setPanelMode('month');
     } else {
-      // Show the next period (year/quarter/month) with its summary instead of
-      // immediately opening one arbitrary day inside it.
-      setZoom(next, d);
-      setSelected(d, { focus: false, open: false });
-      el.dayPanel.classList.remove('open');
+      setSelected(d, { focus: true, open: true });
     }
   }
 
@@ -1140,6 +1162,7 @@
     }
     let lastPeriod = '';
     let lastYear = null;
+    let lastMonth = null;
     const byMonth = state.range.zoom === 'year';
     state.mobileRows.forEach((row, i) => {
       const b = row.b;
@@ -1176,7 +1199,15 @@
         `<i class="mt-${x[0]}" style="width:${(shares[i] * 100).toFixed(2)}%"></i>`).join('');
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
         ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
-      rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
+      const bp = dateParts(b.from);
+      let boundary = '';
+      if (i > 0) {
+        if (bp.m === 0) boundary = ' mt-yline';
+        else if (bp.m % 3 === 0 && (state.range.zoom === 'year' || state.range.zoom === 'quarter')) boundary = ' mt-qline';
+        else if (bp.m !== lastMonth && (state.range.zoom === 'quarter' || state.range.zoom === 'month')) boundary = ' mt-mline';
+      }
+      lastMonth = bp.m;
+      rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}${boundary}" data-i="${i}">
         <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
         <div class="mt-count">${s.photos ? `<b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}` : ''}${s.photos && s.spend ? '<br>' : ''}${s.spend ? moneyShort(s.spend) : ''}</div>
@@ -1291,7 +1322,7 @@
     if (opts.focus || opts.open) state.scrollMobile = true;
     renderMobile();
     renderDay();
-    if (state.panelMode === 'year') renderYearOverview();
+    if (state.panelMode !== 'day') renderPeriodOverview();
     renderHUD();
     updateChrome();
     updateMap(false, !!opts.focus);
@@ -1451,7 +1482,8 @@
       }
       rebuild(false);
       renderDay();
-      invalidateYearOverview();
+      invalidatePeriodOverview();
+      if (window.LifeCache) window.LifeCache.clear();
       renderHUD();
     } catch (err) {
       alert('Не удалось применить место: ' + err.message);
@@ -2361,7 +2393,8 @@
     if (!day.prov.includes('notes')) day.prov.push('notes');
     rebuild(false);
     renderDay();
-    invalidateYearOverview();
+    invalidatePeriodOverview();
+    if (window.LifeCache) window.LifeCache.clear();
     renderHUD();
   }
 
@@ -2408,7 +2441,8 @@
       }
       rebuild(false);
       renderDay();
-      invalidateYearOverview();
+      invalidatePeriodOverview();
+      if (window.LifeCache) window.LifeCache.clear();
       renderHUD();
     } catch (err) {
       alert('Не удалось удалить: ' + err.message);
@@ -2679,7 +2713,7 @@
       return `<div class="book-card" data-book="${esc(b.id)}">` +
         `<div class="book-cover">${cover}</div>` +
         `<div class="book-body"><div class="book-title">${esc(b.title || 'Без названия')}</div>` +
-        `<div class="book-author">${esc(b.author || 'автор неизвестен')}</div>` +
+        `<div class="book-author">${esc(b.author || '')}</div>` +
         `<div class="book-dates">${dates.length ? dates.map((d) =>
           `<button type="button" class="book-date" data-book="${esc(b.id)}" data-date="${esc(d)}">${esc(fmtD(parseD(d)))}</button>`).join('')
           : '<span class="book-date">без даты</span>'}</div>` +
@@ -2746,7 +2780,8 @@
       el.bookForm.reset();
       el.bookForm.hidden = true;
       renderLibrary();
-      invalidateYearOverview();
+      invalidatePeriodOverview();
+      if (window.LifeCache) window.LifeCache.clear();
       showToast('Книга добавлена');
     } catch (err) {
       showToast('Не удалось добавить книгу');
@@ -3403,6 +3438,7 @@
     const p = new URLSearchParams();
     p.set('date', fmtD(state.selected));
     if (state.range.zoom !== 'life') p.set('zoom', state.range.zoom);
+    if (state.panelMode !== 'day') p.set('view', state.panelMode);
     const q = el.searchInput ? el.searchInput.value.trim() : '';
     if (el.searchModal && !el.searchModal.hidden && q.length >= 2) {
       p.set('q', q);
@@ -3868,22 +3904,38 @@
   }
 
 
-  // ---------- year overview ----------
+  // ---------- year / month overview ----------
 
-  function yearLimitsDefault() {
+  function periodLimitsDefault() {
     return { photos: 18, notes: 10, messages: 10, books: 12, music: 4, posts: 5, txs: 8, workouts: 5, places: 12 };
   }
 
-  function buildYearData(year) {
-    const prefix = String(year) + '-';
+  function periodBounds(mode, ts) {
+    const p = dateParts(ts);
+    if (mode === 'month') {
+      return {
+        mode, from: Date.UTC(p.y, p.m, 1), to: Date.UTC(p.y, p.m + 1, 1),
+        label: `${MONTHS_NOM[p.m]} ${p.y}`, key: `month:${p.y}-${p.m}`,
+      };
+    }
+    return {
+      mode: 'year', from: Date.UTC(p.y, 0, 1), to: Date.UTC(p.y + 1, 0, 1),
+      label: String(p.y), key: `year:${p.y}`,
+    };
+  }
+
+  function buildPeriodData(bounds) {
+    const fromStr = fmtD(bounds.from);
+    const toStr = fmtD(bounds.to);
     const data = {
-      year, days: 0, photoTotal: 0, messageTotal: 0, noteTotal: 0,
+      kind: bounds.mode, label: bounds.label, key: bounds.key,
+      days: 0, photoTotal: 0, messageTotal: 0, noteTotal: 0,
       spend: 0, income: 0, km: 0, workoutCount: 0, workoutKm: 0, workoutMin: 0,
       photos: [], notes: [], books: new Map(), music: [], posts: [], videos: [],
       txs: [], workouts: [], messages: new Map(), cities: new Map(), countries: new Map(), trips: new Set(),
     };
     for (const d of state.days) {
-      if (!d.date.startsWith(prefix)) continue;
+      if (d.date < fromStr || d.date >= toStr) continue;
       data.days += 1;
       data.photoTotal += d.photo_count || 0;
       data.messageTotal += (d.messages || 0) + (d.telegram || 0);
@@ -3922,7 +3974,7 @@
     }
     for (const ev of state.ds.music || []) {
       const ds = ev.date || ev.day || '';
-      if (ds.startsWith(prefix)) data.music.push(ev);
+      if (ds >= fromStr && ds < toStr) data.music.push(ev);
     }
     data.photos.reverse();
     data.notes.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')));
@@ -3937,27 +3989,32 @@
     return data;
   }
 
-  function yearMoreButton(key, total, limit) {
+  function periodMoreButton(key, total, limit) {
     if (!total || total <= limit) return '';
     const label = LANG === 'en' ? 'Show more' : 'Показать ещё';
     return `<button type="button" class="year-more" data-year-more="${key}">${label}</button>`;
   }
 
-  function yearSection(title, count, body, more) {
+  function periodSection(title, count, body, more) {
     if (!body) return '';
     const c = count == null ? '' : ` <b>${esc(String(count))}</b>`;
     return `<section class="year-section"><h3>${esc(title)}${c}</h3>${body}${more || ''}</section>`;
   }
 
-  function paintYearOverview() {
-    const data = state.yearData;
+  function paintPeriodOverview() {
+    const data = state.periodData;
     if (!data) return;
-    const lim = state.yearLimits || (state.yearLimits = yearLimitsDefault());
+    const lim = state.periodLimits || (state.periodLimits = periodLimitsDefault());
     const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU');
-    el.dayDate.textContent = String(data.year);
-    el.daySub.textContent = LANG === 'en'
-      ? `Year · ${data.days} days · ${nf.format(data.photoTotal)} photos`
-      : `Год · ${data.days} дней · ${nf.format(data.photoTotal)} фото`;
+    const isMonth = data.kind === 'month';
+    el.dayDate.textContent = data.label;
+    el.daySub.textContent = isMonth
+      ? `${LANG === 'en' ? 'Month' : 'Месяц'} · ${data.days} ${LANG === 'en' ? 'days' : 'дней'} · ${nf.format(data.photoTotal)} ${LANG === 'en' ? 'photos' : 'фото'}`
+      : `${LANG === 'en' ? 'Year' : 'Год'} · ${data.days} ${LANG === 'en' ? 'days' : 'дней'} · ${nf.format(data.photoTotal)} ${LANG === 'en' ? 'photos' : 'фото'}`;
+
+    const nav = `<div class="period-nav"><button type="button" data-period-shift="-1" aria-label="${LANG === 'en' ? 'Previous' : 'Предыдущий'}">‹</button>` +
+      `<span>${esc(data.label)}</span>` +
+      `<button type="button" data-period-shift="1" aria-label="${LANG === 'en' ? 'Next' : 'Следующий'}">›</button></div>`;
 
     const cards = [];
     const card = (k, v) => cards.push(`<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`);
@@ -3974,22 +4031,23 @@
     if (data.cities.size) card(LANG === 'en' ? 'Cities' : 'Города', nf.format(data.cities.size));
     if (data.countries.size) card(LANG === 'en' ? 'Countries' : 'Страны', nf.format(data.countries.size));
 
-    const parts = [];
-    parts.push(`<div class="stats">${cards.join('')}</div>`);
+    const parts = [nav, `<div class="stats">${cards.join('')}</div>`];
 
     if (data.photos.length) {
       const shown = data.photos.slice(0, lim.photos);
       const body = `<div class="year-photos">${shown.map((item, i) =>
         `<figure class="photo" data-yphoto="${i}"><img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(item.p.id)}?size=thumb" alt="">` +
         `<figcaption>${esc(item.p.t || item.day.date)}${item.p.city ? ' · ' + esc(item.p.city) : ''}</figcaption></figure>`).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Photos' : 'Фото', data.photos.length, body, yearMoreButton('photos', data.photos.length, lim.photos)));
+      parts.push(periodSection(LANG === 'en' ? 'Photos' : 'Фото', data.photos.length, body, periodMoreButton('photos', data.photos.length, lim.photos)));
     }
 
     if (data.books.length) {
       const shown = data.books.slice(0, lim.books);
-      const body = `<div class="books-mini">${shown.map((b) =>
-        `<a class="book-mini" href="/books">${esc(b.title || '')}${b.author ? ' — ' + esc(b.author) : ''}</a>`).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Books' : 'Книги', data.books.length, body, yearMoreButton('books', data.books.length, lim.books)));
+      const body = `<div class="year-books">${shown.map((b) =>
+        `<a class="year-book" href="/books?book=${encodeURIComponent(b.id)}">` +
+        `<span class="year-book-title">${esc(b.title || '')}</span>` +
+        `<span class="year-book-author">${esc(b.author || '')}</span></a>`).join('')}</div>`;
+      parts.push(periodSection(LANG === 'en' ? 'Books' : 'Книги', data.books.length, body, periodMoreButton('books', data.books.length, lim.books)));
     }
 
     if (data.music.length) {
@@ -3998,7 +4056,7 @@
         const meta = [ev.artist, ev.date, ev.tracks && ev.tracks.length ? `${ev.tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}` : ''].filter(Boolean).join(' · ');
         return `<button type="button" class="year-music-item" data-ymusic="${i}"><b>${esc(ev.title || ev.album || (LANG === 'en' ? 'Music' : 'Музыка'))}</b><small>${esc(meta)}</small></button>`;
       }).join('');
-      parts.push(yearSection(LANG === 'en' ? 'Music' : 'Музыка', data.music.length, body, yearMoreButton('music', data.music.length, lim.music)));
+      parts.push(periodSection(LANG === 'en' ? 'Music' : 'Музыка', data.music.length, body, periodMoreButton('music', data.music.length, lim.music)));
     }
 
     if (data.notes.length) {
@@ -4007,7 +4065,7 @@
         `<details class="note"><summary>${esc(n.title || (LANG === 'en' ? 'Note' : 'Заметка'))}<small>${esc(String(n.created || '').slice(0, 10))}</small></summary>` +
         `<div class="note-text">${esc(String(n.text || '').slice(0, 1400))}</div>` +
         (n.folder ? `<div class="tags">${esc(n.folder)}</div>` : '') + `</details>`).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Notes' : 'Заметки', data.notes.length, body, yearMoreButton('notes', data.notes.length, lim.notes)));
+      parts.push(periodSection(LANG === 'en' ? 'Notes' : 'Заметки', data.notes.length, body, periodMoreButton('notes', data.notes.length, lim.notes)));
     }
 
     if (data.messages.length) {
@@ -4018,7 +4076,7 @@
           `<span class="msg-person">${esc(threadName(g.key))}</span><span class="msg-count">${esc(count)}</span>` +
           `<span class="msg-preview">${esc(String(g.last && g.last.text || '').slice(0, 90))}</span></button>`;
       }).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Messages' : 'Сообщения', data.messages.length, body, yearMoreButton('messages', data.messages.length, lim.messages)));
+      parts.push(periodSection(LANG === 'en' ? 'Messages' : 'Сообщения', data.messages.length, body, periodMoreButton('messages', data.messages.length, lim.messages)));
     }
 
     const feed = [
@@ -4036,7 +4094,7 @@
         return `<article class="post"><div class="post-head"><span class="post-kind">${esc(p.platform || 'VK')}</span><b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.date || '')}</small></div>` +
           `<div class="post-text">${esc(String(p.text || '').slice(0, 700))}</div>${link}</article>`;
       }).join('');
-      parts.push(yearSection(LANG === 'en' ? 'Blogs and video' : 'Блоги и видео', feed.length, body, yearMoreButton('posts', feed.length, lim.posts)));
+      parts.push(periodSection(LANG === 'en' ? 'Blogs and video' : 'Блоги и видео', feed.length, body, periodMoreButton('posts', feed.length, lim.posts)));
     }
 
     if (data.txs.length) {
@@ -4048,7 +4106,7 @@
           `<div class="what">${esc(t.payee || t.category || '—')}<small>${t.t ? esc(t.t) + ' · ' : ''}${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>` +
           `<div class="amt${neg ? ' income' : ''}">${txAmount(t)}</div></div>`;
       }).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Spending' : 'Траты', data.txs.length, body, yearMoreButton('txs', data.txs.length, lim.txs)));
+      parts.push(periodSection(LANG === 'en' ? 'Spending' : 'Траты', data.txs.length, body, periodMoreButton('txs', data.txs.length, lim.txs)));
     }
 
     if (data.workouts.length) {
@@ -4060,7 +4118,7 @@
         `<div class="workout-list">${shown.map((w) =>
           `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || (LANG === 'en' ? 'Workout' : 'Тренировка'))}</span>` +
           `<span class="wi-meta">${esc(w.date || '')}</span><span class="wi-km">${w.distance_km ? Number(w.distance_km).toFixed(1) + ' km' : ''}</span></div>`).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Workouts' : 'Тренировки', data.workouts.length, body, yearMoreButton('workouts', data.workouts.length, lim.workouts)));
+      parts.push(periodSection(LANG === 'en' ? 'Workouts' : 'Тренировки', data.workouts.length, body, periodMoreButton('workouts', data.workouts.length, lim.workouts)));
     }
 
     if (data.cities.size || data.countries.size || data.trips.length) {
@@ -4070,43 +4128,56 @@
       if (countries.length) body += `<div>${countries.map(([name, n]) => `<span class="year-place">${esc(name)} <b>${n}</b></span>`).join('')}</div>`;
       if (cities.length) body += `<div>${cities.map(([name, n]) => `<span class="year-place">${esc(name)} <b>${n}</b></span>`).join('')}</div>`;
       if (data.trips.length) body += `<div>${data.trips.map((name) => `<span class="year-place">${esc(name)}</span>`).join('')}</div>`;
-      parts.push(yearSection(LANG === 'en' ? 'Places and trips' : 'Места и поездки', null, body, ''));
+      parts.push(periodSection(LANG === 'en' ? 'Places and trips' : 'Места и поездки', null, body, ''));
     }
 
-    el.yearBody.innerHTML = parts.join('') || `<div class="year-empty">${LANG === 'en' ? 'No data for this year.' : 'За этот год данных нет.'}</div>`;
+    el.yearBody.innerHTML = parts.join('') || `<div class="year-empty">${LANG === 'en' ? 'No data for this period.' : 'За этот период данных нет.'}</div>`;
   }
 
-  function renderYearOverview(force) {
-    if (state.panelMode !== 'year') return;
-    const year = dateParts(state.selected).y;
-    if (force || !state.yearData || state.yearData.year !== year) {
-      state.yearData = buildYearData(year);
-      state.yearLimits = yearLimitsDefault();
+  function renderPeriodOverview(force) {
+    if (state.panelMode === 'day') return;
+    const bounds = periodBounds(state.panelMode, state.selected);
+    if (force || !state.periodData || state.periodData.key !== bounds.key) {
+      state.periodData = buildPeriodData(bounds);
+      state.periodLimits = periodLimitsDefault();
     }
-    paintYearOverview();
+    paintPeriodOverview();
   }
 
-  function invalidateYearOverview() {
-    state.yearData = null;
-    if (state.panelMode === 'year') renderYearOverview(true);
+  function invalidatePeriodOverview() {
+    state.periodData = null;
+    if (state.panelMode !== 'day') renderPeriodOverview(true);
   }
 
   function setPanelMode(mode) {
-    state.panelMode = mode === 'year' ? 'year' : 'day';
-    const yearMode = state.panelMode === 'year';
-    el.dayPanel.classList.toggle('year-mode', yearMode);
-    el.yearBody.hidden = !yearMode;
+    state.panelMode = mode === 'month' ? 'month' : mode === 'year' ? 'year' : 'day';
+    const period = state.panelMode !== 'day';
+    el.dayPanel.classList.toggle('period-mode', period);
+    el.yearBody.hidden = !period;
     if (el.panelModes) {
       el.panelModes.querySelectorAll('[data-panel-mode]').forEach((b) => {
         b.classList.toggle('active', b.dataset.panelMode === state.panelMode);
       });
     }
-    if (yearMode) {
+    if (period) {
       el.dayPanel.classList.add('open');
-      renderYearOverview(true);
+      renderPeriodOverview(true);
     } else {
       renderDay();
     }
+    syncURL();
+  }
+
+  function shiftPeriod(dir) {
+    if (state.panelMode === 'day') return;
+    const p = dateParts(state.selected);
+    const ts = state.panelMode === 'month' ? Date.UTC(p.y, p.m + dir, 1) : Date.UTC(p.y + dir, 0, 1);
+    if (ts < state.range.from || ts >= state.range.to) {
+      const r = rangeFor(state.panelMode === 'month' ? 'month' : 'year', ts);
+      setRange(r.from, r.to, r.zoom);
+    }
+    setSelected(ts, { focus: false, open: true });
+    renderPeriodOverview(true);
   }
 
   // ---------- wiring ----------
@@ -4176,6 +4247,20 @@
     if (el.bottomSelect) {
       el.bottomSelect.addEventListener('change', () => {
         applyCollapsed(el.bottomSelect.value === '0');
+      });
+    }
+    if (el.cacheSelect) {
+      el.cacheSelect.addEventListener('change', async () => {
+        try { localStorage.setItem('life.cache', el.cacheSelect.value); } catch (_) { /* noop */ }
+        if (el.cacheSelect.value === '0' && window.LifeCache) await window.LifeCache.clear();
+        location.reload();
+      });
+    }
+    if (el.cacheReset) {
+      el.cacheReset.addEventListener('click', async () => {
+        if (window.LifeCache) await window.LifeCache.clear();
+        try { localStorage.setItem('life.cacheBust', String(Date.now())); } catch (_) { /* noop */ }
+        location.reload();
       });
     }
     window.addEventListener('life-theme', () => {
@@ -4297,26 +4382,28 @@
     }
     if (el.yearBody) {
       el.yearBody.addEventListener('click', (e) => {
+        const shift = e.target.closest('[data-period-shift]');
+        if (shift) { shiftPeriod(Number(shift.dataset.periodShift)); return; }
         const more = e.target.closest('[data-year-more]');
         if (more) {
           const key = more.dataset.yearMore;
-          if (!state.yearLimits) state.yearLimits = yearLimitsDefault();
+          if (!state.periodLimits) state.periodLimits = periodLimitsDefault();
           const step = key === 'photos' ? 18 : key === 'music' ? 4 : key === 'posts' ? 5 : key === 'books' ? 12 : 8;
-          state.yearLimits[key] = (state.yearLimits[key] || 0) + step;
-          paintYearOverview();
+          state.periodLimits[key] = (state.periodLimits[key] || 0) + step;
+          paintPeriodOverview();
           return;
         }
         const ph = e.target.closest('[data-yphoto]');
-        if (ph && state.yearData) {
-          const item = state.yearData.photos[+ph.dataset.yphoto];
+        if (ph && state.periodData) {
+          const item = state.periodData.photos[+ph.dataset.yphoto];
           if (item) openLightbox(item.p, item.day);
           return;
         }
         const th = e.target.closest('[data-ythread]');
         if (th) { openThread(th.dataset.ythread, th.dataset.ydate); return; }
         const mu = e.target.closest('[data-ymusic]');
-        if (mu && state.yearData) {
-          const ev = state.yearData.music[+mu.dataset.ymusic];
+        if (mu && state.periodData) {
+          const ev = state.periodData.music[+mu.dataset.ymusic];
           if (ev && ev.tracks && ev.tracks.length) playMusicTrack(ev.tracks[0], ev.tracks);
         }
       });

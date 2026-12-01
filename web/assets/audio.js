@@ -5,22 +5,24 @@
   document.documentElement.lang = LANG;
 
   const T = LANG === 'ru' ? {
-    title: 'Музыка', albums: 'Альбомы', tracks: 'Треки',
+    title: 'Музыка', albums: 'Альбомы', artists: 'Артисты', listened: 'Слушал', released: 'Вышло', tracks: 'Треки',
     searchAlbums: 'Поиск альбомов и исполнителей', searchTracks: 'Поиск треков и исполнителей',
     emptyAlbums: 'Альбомы не найдены', emptyTracks: 'Треки не найдены',
     loading: 'Загружаю…', back: 'Назад', play: 'Слушать', pause: 'Пауза',
-    album: 'альбом', albumsN: 'альбомов', tracksN: 'треков', track: 'трек',
-    noCover: 'Без обложки', unknownAlbum: 'Без названия', playAll: 'Слушать',
+    album: 'альбом', albumsN: 'альбомов', tracksN: 'треков', eventsN: 'событий', track: 'трек',
+    searchMusic: 'Поиск по музыке',
+    noCover: 'Без обложки', unknownAlbum: 'Без названия', noArtist: 'Без артиста', unknownYear: 'Год неизвестен', noEvents: 'Событий нет', playAll: 'Слушать',
     cannotPlay: 'Не удалось воспроизвести трек', notConfigured: 'Музыка не настроена',
     loadError: 'Не удалось загрузить музыку', prev: 'Предыдущий', next: 'Следующий',
     progress: 'Прогресс', settings: 'Настройки',
   } : {
-    title: 'Music', albums: 'Albums', tracks: 'Tracks',
+    title: 'Music', albums: 'Albums', artists: 'Artists', listened: 'Listened', released: 'Released', tracks: 'Tracks',
     searchAlbums: 'Search albums and artists', searchTracks: 'Search tracks and artists',
     emptyAlbums: 'No albums found', emptyTracks: 'No tracks found',
     loading: 'Loading…', back: 'Back', play: 'Play', pause: 'Pause',
-    album: 'album', albumsN: 'albums', tracksN: 'tracks', track: 'track',
-    noCover: 'No cover', unknownAlbum: 'Untitled', playAll: 'Play',
+    album: 'album', albumsN: 'albums', tracksN: 'tracks', eventsN: 'events', track: 'track',
+    searchMusic: 'Search music',
+    noCover: 'No cover', unknownAlbum: 'Untitled', noArtist: 'No artist', unknownYear: 'Year unknown', noEvents: 'No events', playAll: 'Play',
     cannotPlay: 'Could not play this track', notConfigured: 'Music is not configured',
     loadError: 'Could not load music', prev: 'Previous', next: 'Next',
     progress: 'Progress', settings: 'Settings',
@@ -41,6 +43,8 @@
   const state = {
     view: 'albums', q: '', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumSeq: 0,
     detail: null, library: [], libraryLoaded: false, trackLimit: 200,
+    allAlbums: [], allLoaded: false, allLoading: false,
+    events: [], eventsLoaded: false, listenedList: [],
     queue: [], index: -1, current: null, playing: false,
   };
   const coverCache = new Map();
@@ -141,7 +145,7 @@
 
   function renderDetail() {
     const d = state.detail;
-    if (!d || !d.album) { state.detail = null; renderAlbums(); return; }
+    if (!d || !d.album) { state.detail = null; renderCurrentList(); return; }
     const album = d.album;
     const tracks = d.tracks || [];
     const cover = album.cover
@@ -160,7 +164,7 @@
     });
     els.main.querySelector('[data-back]').addEventListener('click', () => {
       state.detail = null;
-      renderAlbums();
+      renderCurrentList();
       els.main.scrollTop = 0;
     });
     els.main.querySelectorAll('.au-track[data-track]').forEach((b) => {
@@ -218,6 +222,143 @@
       });
     });
     observeSentinel('tracks');
+  }
+
+
+  // ---------- artists / released / listened ----------
+
+  async function loadAllAlbums() {
+    if (state.allLoaded || state.allLoading) return;
+    state.allLoading = true;
+    els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`;
+    setStats('');
+    try {
+      let offset = 0;
+      let all = [];
+      for (let page = 0; page < 30; page += 1) {
+        const res = await api('/api/music/albums?offset=' + offset + '&size=100');
+        if (!res.ok) throw new Error('albums ' + res.status);
+        const data = await res.json();
+        const list = data.albums || [];
+        all = all.concat(list);
+        offset = data.nextOffset != null ? data.nextOffset : offset + list.length;
+        if (!data.hasMore || !list.length) break;
+      }
+      state.allAlbums = all;
+      state.allLoaded = true;
+      if (state.view === 'artists' || state.view === 'released') renderGroupedAlbums();
+    } catch (e) {
+      els.main.innerHTML = `<div class="au-empty">${esc(t('loadError'))}</div>`;
+    } finally {
+      state.allLoading = false;
+    }
+  }
+
+  function filteredAlbums() {
+    const q = norm(state.q);
+    if (!q) return state.allAlbums.slice();
+    return state.allAlbums.filter((a) => norm((a.name || '') + ' ' + (a.artist || '') + ' ' + (a.year || '')).includes(q));
+  }
+
+  function renderGroupedAlbums() {
+    if (!state.allLoaded) { loadAllAlbums(); return; }
+    const kind = state.view;
+    const albums = filteredAlbums();
+    if (!albums.length) {
+      els.main.innerHTML = `<div class="au-empty">${esc(t('emptyAlbums'))}</div>`;
+      setStats('0');
+      return;
+    }
+    const groups = new Map();
+    for (const a of albums) {
+      const key = kind === 'artists'
+        ? ((a.artist || '').trim() || t('noArtist'))
+        : (a.year ? String(a.year) : t('unknownYear'));
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(a);
+    }
+    const entries = [...groups.entries()].sort((a, b) => {
+      if (kind === 'released') {
+        if (a[0] === t('unknownYear')) return 1;
+        if (b[0] === t('unknownYear')) return -1;
+        return b[0].localeCompare(a[0]);
+      }
+      return b[1].length - a[1].length || a[0].localeCompare(b[0], LANG === 'ru' ? 'ru' : 'en');
+    });
+    els.main.innerHTML = entries.map(([title, list]) => {
+      const sorted = list.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), LANG === 'ru' ? 'ru' : 'en'));
+      return `<section class="au-group"><h2>${esc(title)} <b>${list.length}</b></h2><div class="au-albums">${sorted.map(albumCard).join('')}</div></section>`;
+    }).join('');
+    setStats(`${albums.length} ${t('albumsN')}`);
+  }
+
+  async function loadEvents() {
+    if (state.eventsLoaded) return;
+    els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`;
+    try {
+      const res = await api('/api/music/events');
+      if (!res.ok) throw new Error('events ' + res.status);
+      const data = await res.json();
+      state.events = data.events || [];
+      state.eventsLoaded = true;
+      if (state.view === 'listened') renderListened();
+    } catch (e) {
+      state.events = [];
+      state.eventsLoaded = true;
+      els.main.innerHTML = `<div class="au-empty">${esc(t('loadError'))}</div>`;
+    }
+  }
+
+  function filteredEvents() {
+    const q = norm(state.q);
+    const list = q
+      ? state.events.filter((ev) => norm((ev.title || '') + ' ' + (ev.artist || '') + ' ' + (ev.album || '') + ' ' + (ev.date || '')).includes(q))
+      : state.events.slice();
+    return list.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  }
+
+  function renderListened() {
+    if (!state.eventsLoaded) { loadEvents(); return; }
+    const list = filteredEvents();
+    state.listenedList = list;
+    if (!list.length) {
+      els.main.innerHTML = `<div class="au-empty">${esc(t('noEvents'))}</div>`;
+      setStats('0');
+      return;
+    }
+    const groups = new Map();
+    for (const ev of list) {
+      const year = (ev.date || '').slice(0, 4) || t('unknownYear');
+      if (!groups.has(year)) groups.set(year, []);
+      groups.get(year).push(ev);
+    }
+    let idx = 0;
+    const html = [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([year, events]) =>
+      `<section class="au-group"><h2>${esc(year)} <b>${events.length}</b></h2><div class="au-events">` +
+      events.map((ev) => {
+        const i = idx++;
+        const n = (ev.tracks || []).length;
+        const meta = [ev.artist, ev.date, n ? `${n} ${t('tracksN')}` : ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="au-event${n ? '' : ' unavailable'}" data-event="${i}">` +
+          `<span class="au-event-play">${n ? '▶' : '—'}</span>` +
+          `<span class="au-event-main"><b>${esc(ev.title || ev.album || (LANG === 'en' ? 'Music' : 'Музыка'))}</b>` +
+          `<small>${esc(meta)}</small></span></button>`;
+      }).join('') + `</div></section>`).join('');
+    els.main.innerHTML = html;
+    setStats(`${list.length} ${t('eventsN')}`);
+    els.main.querySelectorAll('.au-event[data-event]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const ev = state.listenedList[+b.dataset.event];
+        if (ev && ev.tracks && ev.tracks.length) playQueue(ev.tracks, 0);
+      });
+    });
+  }
+
+  function renderCurrentList() {
+    if (state.view === 'tracks') renderTracks();
+    else if (state.view === 'artists' || state.view === 'released') renderGroupedAlbums();
+    else if (state.view === 'listened') renderListened();
+    else renderAlbums();
   }
 
   function observeSentinel(kind) {
@@ -396,11 +537,15 @@
     state.detail = null;
     state.trackLimit = 200;
     els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
-    els.search.placeholder = view === 'albums' ? t('searchAlbums') : t('searchTracks');
+    els.search.placeholder = view === 'tracks' ? t('searchTracks') : view === 'listened' ? t('searchMusic') : t('searchAlbums');
     if (view === 'albums') {
       loadAlbums(true);
-    } else {
+    } else if (view === 'tracks') {
       if (state.libraryLoaded) renderTracks(); else { els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`; loadLibrary(); }
+    } else if (view === 'listened') {
+      if (state.eventsLoaded) renderListened(); else loadEvents();
+    } else {
+      if (state.allLoaded) renderGroupedAlbums(); else loadAllAlbums();
     }
     els.main.scrollTop = 0;
   }
@@ -410,6 +555,9 @@
     els.title.textContent = t('title');
     els.search.placeholder = t('searchAlbums');
     els.tabs.querySelector('[data-view="albums"] .au-view-label').textContent = t('albums');
+    els.tabs.querySelector('[data-view="artists"] .au-view-label').textContent = t('artists');
+    els.tabs.querySelector('[data-view="listened"] .au-view-label').textContent = t('listened');
+    els.tabs.querySelector('[data-view="released"] .au-view-label').textContent = t('released');
     els.tabs.querySelector('[data-view="tracks"] .au-view-label').textContent = t('tracks');
     els.gear = document.querySelector('.au-gear');
     if (els.gear) els.gear.setAttribute('title', t('settings'));
@@ -429,7 +577,11 @@
       timer = setTimeout(() => {
         state.q = els.search.value.trim();
         state.trackLimit = 200;
-        if (state.view === 'albums') loadAlbums(true); else renderTracks();
+        if (state.view === 'albums') loadAlbums(true);
+        else if (state.view === 'tracks') renderTracks();
+        else if (state.view === 'listened') renderListened();
+        else if (state.allLoaded) renderGroupedAlbums();
+        else loadAllAlbums();
       }, 250);
     });
     els.main.addEventListener('click', (e) => {

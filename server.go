@@ -164,6 +164,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
 	mux.Handle("GET /audio", s.requireAuth(http.HandlerFunc(s.handleAudioPage)))
 	mux.Handle("GET /api/music/library", s.requireAuth(http.HandlerFunc(s.handleMusicLibrary)))
+	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
 	mux.HandleFunc("GET /", s.handleIndex)

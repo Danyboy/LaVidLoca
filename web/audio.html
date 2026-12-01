@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/audio.css?v=3">
+  <link rel="stylesheet" href="/assets/audio.css?v=5">
   <link rel="stylesheet" href="/assets/theme.css?v=8">
 </head>
 <body class="audio-page">
@@ -24,6 +24,9 @@
     <div class="au-subbar">
       <div class="au-views" id="auTabs" role="tablist">
         <button type="button" class="au-view active" data-view="albums" title="Альбомы"><span class="au-view-icon">▦</span><span class="au-view-label">Альбомы</span></button>
+        <button type="button" class="au-view" data-view="artists" title="Артисты"><span class="au-view-icon">◉</span><span class="au-view-label">Артисты</span></button>
+        <button type="button" class="au-view" data-view="listened" title="Когда слушал"><span class="au-view-icon">◷</span><span class="au-view-label">Слушал</span></button>
+        <button type="button" class="au-view" data-view="released" title="Когда вышло"><span class="au-view-icon">©</span><span class="au-view-label">Вышло</span></button>
         <button type="button" class="au-view" data-view="tracks" title="Треки"><span class="au-view-icon">≡</span><span class="au-view-label">Треки</span></button>
       </div>
       <label class="au-search">
@@ -50,6 +53,6 @@
   </div>
   <audio id="auAudio" preload="none"></audio>
 
-  <script src="/assets/audio.js?v=2"></script>
+  <script src="/assets/audio.js?v=3"></script>
 </body>
 </html>

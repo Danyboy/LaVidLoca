@@ -231,6 +231,7 @@
     });
     if (!res.ok) { els.status.textContent = LANG === 'ru' ? 'Ошибка сохранения' : 'Save failed'; return; }
     const note = await res.json();
+    if (window.LifeCache) window.LifeCache.clear();
     state.dirty = false;
     await loadFolders();
     await loadNotes(true);
@@ -243,6 +244,7 @@
     const id = state.current.id;
     const res = await api('/api/notes/' + encodeURIComponent(id), { method: 'DELETE' });
     if (!res.ok) return;
+    if (window.LifeCache) window.LifeCache.clear();
     state.current = null;
     state.dirty = false;
     els.pane.hidden = true;

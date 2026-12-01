@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=88">
+  <link rel="stylesheet" href="/assets/style.css?v=89">
   <link rel="stylesheet" href="/assets/theme.css?v=8">
 </head>
 <body class="app-page">
@@ -85,6 +85,13 @@
           <option value="0">Скрыть</option>
         </select>
       </label>
+      <label class="settings-lang"><span id="cacheLabel">Кэш главной</span>
+        <select id="cacheSelect">
+          <option value="1">Включён</option>
+          <option value="0">Выключен</option>
+        </select>
+      </label>
+      <button id="cacheReset" class="ghost settings-item" type="button">Сбросить кэш</button>
       <button id="btnLogout" class="ghost settings-item" type="button">Выйти</button>
     </div>
 
@@ -116,6 +123,7 @@
     </div>
     <div class="panel-modes" id="panelModes">
       <button type="button" data-panel-mode="day" class="active">День</button>
+      <button type="button" data-panel-mode="month">Месяц</button>
       <button type="button" data-panel-mode="year">Год</button>
     </div>
     <div id="dayBadge" class="badges"></div>
@@ -417,6 +425,7 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=90"></script>
+<script src="/assets/cache.js?v=1"></script>
+<script src="/assets/app.js?v=92"></script>
 </body>
 </html>

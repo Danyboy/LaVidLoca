@@ -8,7 +8,7 @@
     title: 'Библиотека', search: 'Поиск по библиотеке', empty: 'Книг не найдено',
     shelves: 'Полки', authors: 'Авторы', read: 'Чтение', published: 'Издание', list: 'Список',
     books: 'книг', readN: 'прочитано', readingN: 'читаю', unreadN: 'не прочитано', notesN: 'заметок',
-    unknownAuthor: 'Автор неизвестен', unknownYear: 'Год издания неизвестен', unknownRead: 'Год не указан',
+    noAuthor: 'Без автора', unknownYear: 'Год издания неизвестен', unknownRead: 'Год не указан',
     readLabel: 'Прочитана', readingLabel: 'Читаю', unreadLabel: 'Не прочитана',
     progress: 'Прогресс', publishedLabel: 'Издана', purchased: 'Куплена', opened: 'Открыта', finished: 'Дочитана',
     highlights: 'Выделения', noHighlights: 'Выделений нет', approx: 'дата приблизительная',
@@ -17,7 +17,7 @@
     title: 'Library', search: 'Search library', empty: 'No books found',
     shelves: 'Shelves', authors: 'Authors', read: 'Reading', published: 'Published', list: 'List',
     books: 'books', readN: 'read', readingN: 'reading', unreadN: 'unread', notesN: 'highlights',
-    unknownAuthor: 'Unknown author', unknownYear: 'Unknown publication year', unknownRead: 'Year unknown',
+    noAuthor: 'No author', unknownYear: 'Unknown publication year', unknownRead: 'Year unknown',
     readLabel: 'Read', readingLabel: 'Reading', unreadLabel: 'Unread',
     progress: 'Progress', publishedLabel: 'Published', purchased: 'Purchased', opened: 'Opened', finished: 'Finished',
     highlights: 'Highlights', noHighlights: 'No highlights', approx: 'approximate date',
@@ -66,7 +66,7 @@
 
   function coverInner(b) {
     const title = b.title || '—';
-    const author = b.author || t('unknownAuthor');
+    const author = (b.author || '').trim();
     const cls = title.length <= 22 ? 's' : title.length <= 42 ? 'm' : 'l';
     const img = b.cover_file
       ? `<img src="/api/books/cover/${encodeURIComponent(b.id)}" alt="" loading="lazy">`
@@ -75,12 +75,12 @@
     const progress = pct ? `<span class="ib-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '';
     return `<span class="ib-cover-fallback">` +
       `<span class="ib-rule"></span><b class="${cls}">${esc(title)}</b><span class="ib-rule"></span>` +
-      `<em>${esc(author)}</em></span>${img}${progress}`;
+      (author ? `<em>${esc(author)}</em>` : '') + `</span>${img}${progress}`;
   }
 
   function bookHTML(b) {
     const [c1, c2] = cloth(b);
-    const label = `${b.title || ''} — ${b.author || ''}`;
+    const label = [b.title || '', b.author || ''].filter(Boolean).join(' — ');
     return `<button type="button" class="ib-book" data-id="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}">` +
       `<span class="ib-cover" style="--cloth:${c1};--cloth2:${c2}">${coverInner(b)}</span></button>`;
   }
@@ -153,7 +153,7 @@
     if (state.view === 'authors') {
       const map = new Map();
       books.forEach((b) => {
-        const key = (b.author || '').trim() || t('unknownAuthor');
+        const key = (b.author || '').trim() || t('noAuthor');
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(b);
       });
@@ -220,7 +220,7 @@
     const [c1, c2] = cloth(b);
     const status = b.status === 'read' ? t('readLabel') : b.status === 'reading' ? t('readingLabel') : t('unreadLabel');
     const when = readYear(b);
-    const sub = [b.author || t('unknownAuthor'), b.year ? String(b.year) : '', when].filter(Boolean).join(' · ');
+    const sub = [b.author || '', b.year ? String(b.year) : '', when].filter(Boolean).join(' · ');
     const pct = Math.round((b.progress || 0) * 100);
     const ann = (b.annotations || []).length;
     const img = b.cover_file
@@ -285,6 +285,8 @@
       b.classList.toggle('active', b.dataset.view === state.view);
     });
     render();
+    const deep = new URLSearchParams(location.search).get('book');
+    if (deep) openBook(deep);
   }
 
   function fmtDate(value) {
@@ -296,11 +298,13 @@
   function openBook(id) {
     const b = state.books.find((x) => x.id === id);
     if (!b) return;
+    try { history.replaceState(null, '', '/books?book=' + encodeURIComponent(id)); } catch (_) { /* noop */ }
     const [c1, c2] = cloth(b);
     els.sheetCover.innerHTML = coverInner(b);
     els.sheetCover.style.background = `linear-gradient(160deg, ${c1}, ${c2})`;
     els.sheetTitle.textContent = b.title || '—';
-    els.sheetAuthor.textContent = b.author ? b.author : t('unknownAuthor');
+    els.sheetAuthor.textContent = b.author || '';
+    els.sheetAuthor.hidden = !b.author;
 
     const meta = [];
     const status = b.status === 'read' ? t('readLabel') : b.status === 'reading' ? t('readingLabel') : t('unreadLabel');
@@ -372,8 +376,15 @@
     els.sheetCover.addEventListener('error', (e) => {
       if (e.target && e.target.tagName === 'IMG') e.target.remove();
     }, true);
-    els.sheetClose.addEventListener('click', () => els.dialog.close());
-    els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) els.dialog.close(); });
+    const closeBook = () => {
+      els.dialog.close();
+      try { history.replaceState(null, '', '/books'); } catch (_) { /* noop */ }
+    };
+    els.sheetClose.addEventListener('click', closeBook);
+    els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) closeBook(); });
+    els.dialog.addEventListener('close', () => {
+      try { history.replaceState(null, '', '/books'); } catch (_) { /* noop */ }
+    });
     let resizeTimer = 0;
     window.addEventListener('resize', () => {
       clearTimeout(resizeTimer);

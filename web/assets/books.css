@@ -596,3 +596,25 @@ button { cursor: pointer; }
     padding-bottom: calc(150px * var(--ui-scale) + env(safe-area-inset-bottom));
   }
 }
+
+/* one continuous mobile dock: exact row heights, no gaps between parts */
+@media (max-width: 700px) {
+  .ib-bar {
+    height: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
+    padding: 0 10px env(safe-area-inset-bottom);
+    box-shadow: none;
+  }
+  .ib-subbar {
+    height: calc(44px * var(--ui-scale));
+    bottom: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
+    padding: 0 10px;
+    box-shadow: none;
+  }
+  .ib-views {
+    height: calc(48px * var(--ui-scale));
+    bottom: calc(88px * var(--ui-scale) + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .ib-bar, .ib-subbar, .ib-views { background: var(--ib-bar-bg); }
+  .ib-case-inner { padding-bottom: calc(150px * var(--ui-scale) + env(safe-area-inset-bottom)); }
+}

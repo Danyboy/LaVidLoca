@@ -405,3 +405,63 @@ button { cursor: pointer; }
   }
   .au-progress { border-radius: 14px 14px 0 0; }
 }
+
+/* one continuous mobile dock: exact row heights, no gaps between parts */
+@media (max-width: 700px) {
+  .au-bar {
+    height: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
+    padding: 0 10px env(safe-area-inset-bottom);
+    box-shadow: none;
+  }
+  .au-subbar {
+    height: calc(44px * var(--ui-scale));
+    bottom: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
+    padding: 0 10px;
+    box-shadow: none;
+  }
+  .au-views {
+    height: calc(48px * var(--ui-scale));
+    bottom: calc(88px * var(--ui-scale) + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+  }
+  .au-bar, .au-subbar, .au-views { background: var(--chrome); }
+}
+
+/* grouped album views and listened events */
+.au-group { margin: 18px 0 22px; }
+.au-group h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 0 9px;
+  font-size: calc(15px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.au-group h2 b { color: var(--faint); font-size: calc(10px * var(--ui-scale)); font-weight: 500; }
+.au-events { display: flex; flex-direction: column; gap: 6px; }
+.au-event {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+}
+.au-event:hover { background: var(--surface-soft-2); }
+.au-event.unavailable { opacity: 0.45; }
+.au-event-play { color: var(--music, var(--accent)); font-size: calc(11px * var(--ui-scale)); text-align: center; }
+.au-event-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.au-event-main b { font-size: calc(12px * var(--ui-scale)); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.au-event-main small { color: var(--muted); font-size: calc(10px * var(--ui-scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .au-views { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .au-view { padding: 6px 1px; font-size: calc(9px * var(--ui-scale)); }
+  .au-view-icon { font-size: calc(14px * var(--ui-scale)); }
+}

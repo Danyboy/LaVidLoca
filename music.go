@@ -136,6 +136,17 @@ func (s *Server) handleMusicLibrary(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"tracks": tracks})
 }
 
+func (s *Server) handleMusicEvents(w http.ResponseWriter, r *http.Request) {
+	s.dataMu.Lock()
+	events := s.ds.Music
+	s.dataMu.Unlock()
+	if events == nil {
+		events = []MusicEvent{}
+	}
+	w.Header().Set("Cache-Control", "private, max-age=30")
+	writeJSON(w, http.StatusOK, map[string]any{"events": events})
+}
+
 func (s *Server) handleMusicSearch(w http.ResponseWriter, r *http.Request) {
 	if !s.navidromeConfigured() {
 		writeJSON(w, http.StatusOK, map[string]any{"songs": []MusicTrack{}, "configured": false})
