@@ -75,6 +75,8 @@
     'в школе': 'at school', 'в университете': 'at university',
     'на даче': 'at the dacha', 'в аренде': 'renting', 'нет данных': '',
     'Язык интерфейса': 'Interface language', 'English': 'English', 'Русский': 'Russian',
+    'Тема': 'Theme', 'Тёмная': 'Dark', 'Светлая': 'Light', 'Кофе с молоком': 'Coffee with milk', 'Скевоморфизм': 'Skeuomorphism',
+    'Размер': 'Size', 'Обычный': 'Regular', 'Средний': 'Medium', 'Большой': 'Large',
     'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
     'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
     'дальше ↓': 'more ↓', 'раньше ↑': 'earlier ↑', 'без даты': 'no date', 'пост': 'post',
@@ -306,6 +308,10 @@
     statsYears: $('#statsYears'),
     langSelect: $('#langSelect'),
     langLabel: $('#langLabel'),
+    themeSelect: $('#themeSelect'),
+    themeLabel: $('#themeLabel'),
+    sizeSelect: $('#sizeSelect'),
+    sizeLabel: $('#sizeLabel'),
     libraryBtn: $('#libraryBtn'),
     audioBtn: $('#audioBtn'),
     libraryModal: $('#libraryModal'),
@@ -539,6 +545,8 @@
     applyBootParams();
     if (el.langSelect) el.langSelect.value = LANG;
     if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
+    if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.theme();
+    if (el.sizeSelect && window.LifeTheme) el.sizeSelect.value = window.LifeTheme.size();
     localizeUI();
     layoutLegend();
     if (LANG === 'en' && window.MutationObserver) {
@@ -859,6 +867,17 @@
     const bw = iw / n;
     state.geom = { pad, iw, ih, bw, W, H };
 
+    const themeCss = getComputedStyle(document.documentElement);
+    const themeColor = (name, fallback) => (themeCss.getPropertyValue(name).trim() || fallback);
+    const uiScale = parseFloat(themeCss.getPropertyValue('--ui-scale')) || 1;
+    const gridColor = themeColor('--grid', 'rgba(255,255,255,0.045)');
+    const gridStrong = themeColor('--grid-strong', 'rgba(255,255,255,0.1)');
+    const hoverBg = themeColor('--hover-bg', 'rgba(255,255,255,0.035)');
+    const axisColor = themeColor('--axis', '#66718a');
+    const axisStrong = themeColor('--axis-strong', 'rgba(255,255,255,0.55)');
+    const nowColor = themeColor('--now', '#8bb9ff');
+    const emptyColor = themeColor('--empty', 'rgba(255,255,255,0.35)');
+
     // period bands
     for (const p of state.ds.periods || []) {
       const a = parseD(p.from);
@@ -872,14 +891,14 @@
       ctx.globalAlpha = 1;
       if (x1 - x0 > 46) {
         ctx.fillStyle = p.color || '#6ea8fe';
-        ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+        ctx.font = `600 ${10 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
         ctx.textAlign = 'left';
         ctx.fillText(p.id === 'university' ? (LANG === 'en' ? 'University' : 'Универ') : tr(p.title), x0 + 4, 12);
       }
     }
 
     // vertical grid
-    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     for (let i = 0; i <= n; i++) {
       const x = Math.round(pad.l + i * bw) + 0.5;
@@ -890,7 +909,7 @@
     }
 
     // baseline
-    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.strokeStyle = gridStrong;
     ctx.beginPath();
     ctx.moveTo(pad.l, pad.t + ih + 0.5);
     ctx.lineTo(pad.l + iw, pad.t + ih + 0.5);
@@ -905,14 +924,14 @@
     const maxMu = Math.max(1, ...state.stats.map((s) => s.music));
     const maxKm = Math.max(1, ...state.stats.map((s) => s.km));
     const metrics = [
-      { key: 'photos', color: '#8bb8f8', max: maxP, log: true },
-      { key: 'spend', color: '#f29e6b', max: maxS, log: true },
-      { key: 'messages', color: '#7dd3c7', max: maxM, log: false },
-      { key: 'notes', color: '#c4b5fd', max: maxN, log: false },
-      { key: 'blogs', color: '#f0a6c8', max: maxBl, log: false },
-      { key: 'books', color: '#f5d76e', max: maxB, log: false },
-      { key: 'music', color: '#cfd6e2', max: maxMu, log: false },
-      { key: 'km', color: '#f48f8f', max: maxKm, log: true },
+      { key: 'photos', color: themeColor('--photo', '#8bb8f8'), max: maxP, log: true },
+      { key: 'spend', color: themeColor('--spend', '#f29e6b'), max: maxS, log: true },
+      { key: 'messages', color: themeColor('--msg', '#7dd3c7'), max: maxM, log: false },
+      { key: 'notes', color: themeColor('--notes', '#c4b5fd'), max: maxN, log: false },
+      { key: 'blogs', color: themeColor('--blogs', '#f0a6c8'), max: maxBl, log: false },
+      { key: 'books', color: themeColor('--book', '#f5d76e'), max: maxB, log: false },
+      { key: 'music', color: themeColor('--music', '#cfd6e2'), max: maxMu, log: false },
+      { key: 'km', color: themeColor('--km', '#f48f8f'), max: maxKm, log: true },
     ];
 
     const groupW = Math.max(3, Math.min(bw * 0.62, 24));
@@ -921,7 +940,7 @@
       const s = state.stats[i];
       const bx = pad.l + i * bw;
       if (state.hover === i) {
-        ctx.fillStyle = 'rgba(255,255,255,0.035)';
+        ctx.fillStyle = hoverBg;
         ctx.fillRect(bx, pad.t - 18, bw, ih + 18);
       }
       const gx = bx + (bw - groupW) / 2;
@@ -940,7 +959,7 @@
         });
       }
       if (s.music) {
-        ctx.fillStyle = '#cfd6e2';
+        ctx.fillStyle = themeColor('--music', '#cfd6e2');
         ctx.beginPath();
         ctx.arc(bx + bw / 2, pad.t + 5, 2.4, 0, Math.PI * 2);
         ctx.fill();
@@ -954,13 +973,13 @@
     // selected line
     if (state.selected >= from && state.selected < to) {
       const x = Math.round(xFor(state.selected + DAY / 2)) + 0.5;
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.strokeStyle = axisStrong;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(x, pad.t - 8);
       ctx.lineTo(x, pad.t + ih);
       ctx.stroke();
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = axisStrong;
       ctx.beginPath();
       ctx.moveTo(x - 4, pad.t - 12);
       ctx.lineTo(x + 4, pad.t - 12);
@@ -973,7 +992,7 @@
     if (state.nowTs && state.nowTs >= from && state.nowTs <= to) {
       const xn = Math.min(pad.l + iw - 0.5, xFor(state.nowTs + DAY / 2));
       ctx.save();
-      ctx.strokeStyle = 'rgba(110, 168, 254, 0.6)';
+      ctx.strokeStyle = nowColor;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 5]);
       ctx.beginPath();
@@ -981,16 +1000,16 @@
       ctx.lineTo(xn, pad.t + ih);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#8bb9ff';
-      ctx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = nowColor;
+      ctx.font = `600 ${9 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'right';
       ctx.fillText(LANG === 'en' ? 'now' : 'сейчас', xn - 4, 12);
       ctx.restore();
     }
 
     // axis labels
-    ctx.fillStyle = '#66718a';
-    ctx.font = '10px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = axisColor;
+    ctx.font = `${10 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
     ctx.textAlign = 'center';
     const step = Math.max(1, Math.ceil(30 / bw));
     for (let i = 0; i < n; i++) {
@@ -1001,8 +1020,8 @@
 
     const total = state.stats.reduce((a, s) => a + s.photos + s.spend + s.messages + s.notes + s.blogs + s.books + s.music + s.km, 0);
     if (total === 0) {
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.font = '12px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = emptyColor;
+      ctx.font = `${12 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'center';
       ctx.fillText(LANG === 'en' ? 'No data for this period' : 'Нет данных за этот период', pad.l + iw / 2, pad.t + ih / 2);
     }
@@ -3574,15 +3593,38 @@
     };
   }
 
+  function mapTheme() {
+    return document.documentElement.dataset.theme || 'dark';
+  }
+
+  function mapStyleURL() {
+    const t = mapTheme();
+    return (t === 'light' || t === 'coffee')
+      ? 'https://tiles.openfreemap.org/styles/positron'
+      : 'https://tiles.openfreemap.org/styles/dark';
+  }
+
+  function mapColors() {
+    const t = mapTheme();
+    if (t === 'light' || t === 'coffee') {
+      return { stroke: '#ffffff', place: '#1f2937', text: '#334155', halo: '#ffffff' };
+    }
+    return { stroke: '#0b0e14', place: '#f8fafc', text: '#c7d2e4', halo: '#0b0e14' };
+  }
+
+  let mapFitOnLoad = true;
+
   function initMap() {
     if (!window.maplibregl) return;
     let map;
+    const mc = mapColors();
+    const view = state.mapView || { center: [30.3, 55.0], zoom: 2.6 };
     try {
       map = new maplibregl.Map({
         container: 'map',
-        style: 'https://tiles.openfreemap.org/styles/dark',
-        center: [30.3, 55.0],
-        zoom: 2.6,
+        style: mapStyleURL(),
+        center: view.center,
+        zoom: view.zoom,
         minZoom: 1,
         maxZoom: 16,
         attributionControl: false,
@@ -3594,6 +3636,10 @@
       return;
     }
     state.map = map;
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      state.mapView = { center: [c.lng, c.lat], zoom: map.getZoom() };
+    });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
     map.on('error', (e) => {
@@ -3608,10 +3654,10 @@
         source: 'range',
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
-          'circle-color': ['match', ['get', 'kind'], 'trip', '#c4a7f5', 'home', '#8bb8f8', '#f29e6b'],
+          'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#f29e6b')],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
-          'circle-stroke-color': '#0b0e14',
+          'circle-stroke-color': mc.stroke,
         },
       });
       map.addSource('places', { type: 'geojson', data: placesFC() });
@@ -3621,10 +3667,10 @@
         source: 'places',
         paint: {
           'circle-radius': 4,
-          'circle-color': '#f8fafc',
+          'circle-color': mc.place,
           'circle-opacity': 0.85,
           'circle-stroke-width': 1.5,
-          'circle-stroke-color': '#0b0e14',
+          'circle-stroke-color': mc.stroke,
         },
       });
       map.addLayer({
@@ -3640,8 +3686,8 @@
           'text-allow-overlap': false,
         },
         paint: {
-          'text-color': '#c7d2e4',
-          'text-halo-color': '#0b0e14',
+          'text-color': mc.text,
+          'text-halo-color': mc.halo,
           'text-halo-width': 1.4,
         },
       });
@@ -3680,9 +3726,26 @@
       map.on('mouseleave', 'range-dots', () => { map.getCanvas().style.cursor = ''; });
       map.on('mouseenter', 'place-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
       map.on('mouseleave', 'place-dots', () => { map.getCanvas().style.cursor = ''; });
-      updateMap(true, false);
+      updateMap(mapFitOnLoad, false);
+      mapFitOnLoad = true;
       setTimeout(() => { map.resize(); map.triggerRepaint(); }, 120);
     });
+  }
+
+  function themeColorForMap(name, fallback) {
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+  }
+
+  function reloadMapForTheme() {
+    if (!state.map) return;
+    const c = state.map.getCenter();
+    state.mapView = { center: [c.lng, c.lat], zoom: state.map.getZoom() };
+    mapFitOnLoad = false;
+    state.mapReady = false;
+    state.map.remove();
+    state.map = null;
+    initMap();
   }
 
   function updateMap(fit, focus) {
@@ -3835,6 +3898,27 @@
     el.langSelect.addEventListener('change', () => {
       try { localStorage.setItem('life.lang', el.langSelect.value); } catch (_) { /* noop */ }
       location.reload();
+    });
+    if (el.themeSelect) {
+      el.themeSelect.addEventListener('change', () => {
+        if (window.LifeTheme) window.LifeTheme.setTheme(el.themeSelect.value);
+      });
+    }
+    if (el.sizeSelect) {
+      el.sizeSelect.addEventListener('change', () => {
+        if (window.LifeTheme) window.LifeTheme.setSize(el.sizeSelect.value);
+      });
+    }
+    window.addEventListener('life-theme', () => {
+      drawTimeline();
+      reloadMapForTheme();
+    });
+    window.addEventListener('life-size', () => {
+      setAppHeight();
+      drawTimeline();
+      layoutLegend();
+      positionSettingsMenu();
+      if (state.map) state.map.resize();
     });
     document.addEventListener('click', (e) => {
       if (el.settingsMenu.classList.contains('open') &&

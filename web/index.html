@@ -11,9 +11,11 @@
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="/assets/style.css?v=83">
+  <script src="/assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=84">
+  <link rel="stylesheet" href="/assets/theme.css?v=1">
 </head>
-<body>
+<body class="app-page">
 <div id="app">
   <div id="mapWrap">
     <div id="map"></div>
@@ -60,6 +62,21 @@
       <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
       <label class="settings-lang"><span id="langLabel">Language</span>
         <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
+      </label>
+      <label class="settings-lang"><span id="themeLabel">Тема</span>
+        <select id="themeSelect">
+          <option value="dark">Тёмная</option>
+          <option value="light">Светлая</option>
+          <option value="coffee">Кофе с молоком</option>
+          <option value="skeuo">Скевоморфизм</option>
+        </select>
+      </label>
+      <label class="settings-lang"><span id="sizeLabel">Размер</span>
+        <select id="sizeSelect">
+          <option value="s">Обычный</option>
+          <option value="m">Средний</option>
+          <option value="l">Большой</option>
+        </select>
       </label>
       <button id="btnLogout" class="ghost settings-item" type="button">Выйти</button>
     </div>

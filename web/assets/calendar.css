@@ -48,7 +48,7 @@ a { color: inherit; }
   padding: 5px 7px;
   border-radius: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale));
   text-decoration: none;
   white-space: nowrap;
 }
@@ -70,7 +70,7 @@ a { color: inherit; }
   border-radius: 8px;
   background: transparent;
   color: var(--faint);
-  font-size: 11px;
+  font-size: calc(11px * var(--ui-scale));
   white-space: nowrap;
 }
 .cal-zooms button:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
@@ -88,12 +88,12 @@ a { color: inherit; }
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale));
 }
 .cal-range-row button:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
 .cal-range-row button:disabled { opacity: 0.25; cursor: default; }
-#calLabel { font-size: 12px; font-weight: 650; white-space: nowrap; }
-#calCount { color: var(--faint); font-size: 10px; white-space: nowrap; }
+#calLabel { font-size: calc(12px * var(--ui-scale)); font-weight: 650; white-space: nowrap; }
+#calCount { color: var(--faint); font-size: calc(10px * var(--ui-scale)); white-space: nowrap; }
 
 .cal-grid {
   display: grid;
@@ -131,7 +131,7 @@ a { color: inherit; }
   top: 6px;
   left: 7px;
   color: rgba(255, 255, 255, 0.84);
-  font-size: 10px;
+  font-size: calc(10px * var(--ui-scale));
   line-height: 1.2;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
 }
@@ -154,20 +154,20 @@ a { color: inherit; }
   border-radius: 999px;
   background: rgba(8, 11, 17, 0.64);
   color: #fff;
-  font-size: 9px;
+  font-size: calc(9px * var(--ui-scale));
   line-height: 1.35;
   white-space: nowrap;
   backdrop-filter: blur(6px);
 }
 .cal-badge i { font-style: normal; color: var(--accent); }
-.cal-music { padding: 2px 7px; color: var(--accent); font-size: 10px; }
+.cal-music { padding: 2px 7px; color: var(--accent); font-size: calc(10px * var(--ui-scale)); }
 .cal-music:hover { background: rgba(207, 214, 226, 0.2); color: #fff; }
 .cal-music.playing { background: rgba(207, 214, 226, 0.26); color: #fff; }
 
 .cal-empty {
   padding: 90px 20px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
   text-align: center;
 }
 .cal-sentinel {
@@ -176,7 +176,7 @@ a { color: inherit; }
   align-items: center;
   justify-content: center;
   color: var(--faint);
-  font-size: 10px;
+  font-size: calc(10px * var(--ui-scale));
 }
 
 .cal-player {
@@ -206,12 +206,12 @@ a { color: inherit; }
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.05);
   color: var(--accent);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale));
 }
 .cal-pbtn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 .cal-pmeta { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: 1.2; }
-.cal-pmeta b { overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.cal-pmeta span { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.cal-pmeta b { overflow: hidden; font-size: calc(11px * var(--ui-scale)); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cal-pmeta span { overflow: hidden; color: var(--muted); font-size: calc(9px * var(--ui-scale)); text-overflow: ellipsis; white-space: nowrap; }
 .cal-progress {
   position: absolute;
   left: 9px;
@@ -265,13 +265,13 @@ a { color: inherit; }
   border-radius: 7px;
   background: rgba(8, 11, 17, 0.62);
   color: #fff;
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale));
   font-weight: 650;
   line-height: 1.2;
   white-space: nowrap;
   backdrop-filter: blur(8px);
 }
-.cal-group-days { color: var(--muted); font-size: 10px; white-space: nowrap; }
+.cal-group-days { color: var(--muted); font-size: calc(10px * var(--ui-scale)); white-space: nowrap; }
 .cal-group-badges {
   display: flex;
   flex-wrap: wrap;
@@ -303,7 +303,7 @@ a { color: inherit; }
   .cal-group-card { width: 100%; }
   .cal-group-photo { flex-basis: calc((100% - 6px) / 3); }
   .cal-group-photo.solo, .cal-group-photo.duo { flex-basis: calc((100% - 3px) / 2); }
-  .cal-group-title { font-size: 13px; }
-  .cal-group-days { font-size: 9px; }
+  .cal-group-title { font-size: calc(13px * var(--ui-scale)); }
+  .cal-group-days { font-size: calc(9px * var(--ui-scale)); }
   .cal-group-badges { width: 100%; margin-left: 0; }
 }
