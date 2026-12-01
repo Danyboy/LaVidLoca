@@ -128,6 +128,7 @@ Enable **Settings → Pages → Source: GitHub Actions** in the repository.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Deploy](docs/DEPLOY.md)
 - [Privacy](docs/PRIVACY.md)
+- [Testing](docs/TESTING.md)
 
 ## License
 

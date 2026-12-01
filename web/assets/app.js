@@ -28,6 +28,23 @@
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  function cleanAuthor(value) {
+    const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
+    return /^(unknown( author)?|автор неизвестен|без автора)$/i.test(s) ? '' : s;
+  }
+
+  function isJunkBookTitle(value) {
+    const title = String(value || '').trim();
+    if (title.length < 2) return true;
+    if (/^(unknown( author)?|без названия|untitled)$/i.test(title)) return true;
+    if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(title)) return true;
+    if (/^(youtube|brzengine|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(title)) return true;
+    if (/^\d{4}[_-][a-z0-9_]+$/i.test(title)) return true;
+    if (/^[0-9a-f]{12,}$/i.test(title)) return true;
+    if (/[0-9a-f]{16,}/i.test(title) && title.length > 20) return true;
+    return false;
+  }
+
   const state = {
     ds: null,
     days: [],
@@ -455,8 +472,8 @@
     rebuild(true);
     if (state.selected < from || state.selected >= to) {
       state.selected = pickDateInRange(from, to);
-      renderDay();
-      if (state.panelMode !== 'day') renderPeriodOverview();
+      if (state.panelMode === 'day') renderDay();
+      else renderPeriodOverview();
       renderHUD();
     }
     updateChrome();
@@ -468,13 +485,14 @@
     state.range = r;
     state.scrollMobile = true;
     rebuild(true);
+    let selectedChanged = false;
     if (state.selected < r.from || state.selected >= r.to) {
       state.selected = pickDateInRange(r.from, r.to);
-      renderDay();
-      if (state.panelMode !== 'day') renderPeriodOverview();
-      renderHUD();
+      selectedChanged = true;
     }
     if (state.panelMode !== 'day') setPanelMode('day');
+    else if (selectedChanged) renderDay();
+    renderHUD();
     updateChrome();
     syncURL();
   }
@@ -952,11 +970,9 @@
     const d = pickDateInBucket(b);
     const zoom = state.range.zoom;
     if (zoom === 'life' || zoom === 'year10' || zoom === 'year3') {
-      setSelected(d, { focus: false, open: true });
-      setPanelMode('year');
+      setSelected(d, { focus: false, open: true, mode: 'year' });
     } else if (zoom === 'year' || zoom === 'quarter') {
-      setSelected(d, { focus: false, open: true });
-      setPanelMode('month');
+      setSelected(d, { focus: false, open: true, mode: 'month' });
     } else {
       setSelected(d, { focus: true, open: true });
     }
@@ -1137,9 +1153,10 @@
     el.jumpDate.value = fmtD(ts);
     drawTimeline();
     if (opts.focus || opts.open) state.scrollMobile = true;
+    if (opts.mode) applyPanelMode(opts.mode);
     renderMobile();
-    renderDay();
-    if (state.panelMode !== 'day') renderPeriodOverview();
+    if (state.panelMode === 'day') renderDay();
+    else renderPeriodOverview();
     renderHUD();
     updateChrome();
     updateMap(false, !!opts.focus);
@@ -1415,28 +1432,20 @@
     const photos = (day && day.photos) || [];
     const spend = day ? day.spend || 0 : 0;
     const dayMessages = day ? (day.messages || 0) + (day.telegram || 0) : 0;
-    const statCards = [];
-    if (day && day.photo_count) {
-      statCards.push(`<div class="stat"><div class="k">Фото</div><div class="v">${day.photo_count}<small>в Immich</small></div></div>`);
-    }
-    if (spend) {
-      statCards.push(`<div class="stat"><div class="k">Траты</div><div class="v">${money(spend)}</div></div>`);
-    }
-    if (dayMessages) {
-      statCards.push(`<div class="stat"><div class="k">Сообщения</div><div class="v">${dayMessages}</div></div>`);
-    }
-    if (photos.length) {
-      statCards.push(`<div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`);
-    }
-    if (day && day.distance_km) {
-      statCards.push(`<div class="stat"><div class="k">КМ</div><div class="v">${Number(day.distance_km).toFixed(1)}<small>за день</small></div></div>`);
-    }
-    if (day && day.workout_count) {
-      statCards.push(`<div class="stat"><div class="k">${t('common.workouts')}</div><div class="v">${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`);
-    }
-    el.stats.innerHTML = statCards.join('');
-    el.stats.style.display = statCards.length ? '' : 'none';
-
+    const coreStats = [];
+    const extraStats = [];
+    const statCard = (arr, label, value, zero) => arr.push(`<div class="stat${zero ? ' zero' : ''}"><div class="k">${esc(label)}</div><div class="v">${value}</div></div>`);
+    const noteCount = (day && (day.notes || (day.note_items || []).length)) || 0;
+    statCard(coreStats, t('common.photos'), day ? day.photo_count || 0 : 0, !(day && day.photo_count));
+    statCard(coreStats, t('common.spending'), money(spend), !spend);
+    statCard(coreStats, t('common.messages'), dayMessages, !dayMessages);
+    statCard(coreStats, t('common.notes'), noteCount, !noteCount);
+    if (photos.length) statCard(extraStats, t('app.statsShown'), `${photos.length}<small>${t('app.of')} ${day ? day.photo_count || 0 : 0}</small>`, false);
+    if (day && day.distance_km) statCard(extraStats, t('common.km'), `${Number(day.distance_km).toFixed(1)}<small>${t('app.forDay')}</small>`, false);
+    if (day && day.workout_count) statCard(extraStats, t('common.workouts'), `${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' ' + t('app.min') : ''}</small>`, false);
+    el.stats.innerHTML = `<div class="stats stats-core">${coreStats.join('')}</div>` +
+      (extraStats.length ? `<div class="stats stats-extra">${extraStats.join('')}</div>` : '');
+    el.stats.style.display = '';
     el.photos.innerHTML = '';
     if (photos.length) {
       for (const p of photos) {
@@ -1484,10 +1493,10 @@
       }).join('');
     }
 
-    const dayBooks = (day && day.book_items) || [];
+    const dayBooks = ((day && day.book_items) || []).filter((b) => !isJunkBookTitle(b.title));
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
-      `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || t('common.books'))}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
+      `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || t('common.books'))}${cleanAuthor(b.author) ? ' · ' + esc(cleanAuthor(b.author)) : ''}</button>`).join('');
 
     el.dayMusicBlock.style.display = musicEvents.length ? '' : 'none';
     el.dayMusicList.innerHTML = musicEvents.map(musicEventHTML).join('');
@@ -2237,11 +2246,11 @@
       el.storyNotes.innerHTML = `<b>${esc(note.title || t('common.note'))}</b>${esc((note.snippet || note.text || '').slice(0, 220))}`;
     }
 
-    const dayBooks = (day.book_items || []).slice(0, 3);
+    const dayBooks = (day.book_items || []).filter((b) => !isJunkBookTitle(b.title)).slice(0, 3);
     el.storyBooks.style.display = dayBooks.length ? '' : 'none';
     if (dayBooks.length) {
       el.storyBooks.innerHTML = '<b>' + t('app.read') + '</b>' + dayBooks.map((b) =>
-        esc(b.title || t('common.books')) + (b.author ? ' · ' + esc(b.author) : '')).join('<br>');
+        esc(b.title || t('common.books')) + (cleanAuthor(b.author) ? ' · ' + esc(cleanAuthor(b.author)) : '')).join('<br>');
     }
 
     const txs = (day.transactions || []).slice(0, 4);
@@ -2695,7 +2704,7 @@
     const tl = document.getElementById('timeline');
     if (tl) tl.classList.toggle('collapsed', state.collapsed);
     if (el.timelineToggle) {
-      setIcon(el.timelineToggle, state.collapsed ? 'up' : 'down');
+      setIcon(el.timelineToggle, state.collapsed ? 'expand' : 'collapse');
       el.timelineToggle.setAttribute('aria-expanded', String(!state.collapsed));
       el.timelineToggle.setAttribute('aria-label', t(state.collapsed ? 'app.expandTimeline' : 'app.collapseTimeline'));
     }
@@ -2793,7 +2802,9 @@
       data.workoutMin += d.workout_minutes || 0;
       for (const p of d.photos || []) data.photos.push({ p, day: d });
       for (const n of d.note_items || []) data.notes.push(n);
-      for (const b of d.book_items || []) data.books.set(b.id, b);
+      for (const b of d.book_items || []) {
+        if (!isJunkBookTitle(b.title)) data.books.set(b.id, b);
+      }
       for (const p of d.post_items || []) data.posts.push({ ...p, date: d.date });
       for (const v of d.video_items || []) data.videos.push({ ...v, date: d.date });
       for (const t of d.transactions || []) data.txs.push({ ...t, date: d.date });
@@ -2859,22 +2870,24 @@
       `<span>${esc(data.label)}</span>` +
       `<button type="button" data-period-shift="1" aria-label="${t('app.nextPeriod')}">›</button></div>`;
 
-    const cards = [];
-    const card = (k, v) => cards.push(`<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`);
-    if (data.days) card(t('common.days'), nf.format(data.days));
-    if (data.photoTotal) card(t('common.photos'), nf.format(data.photoTotal));
-    if (data.messageTotal) card(t('common.messages'), nf.format(data.messageTotal));
-    if (data.noteTotal) card(t('common.notes'), nf.format(data.noteTotal));
-    if (data.books.length) card(t('common.books'), nf.format(data.books.length));
-    if (data.music.length) card(t('common.music'), nf.format(data.music.length));
-    if (data.posts.length + data.videos.length) card(t('common.blogs'), nf.format(data.posts.length + data.videos.length));
-    if (data.km) card(t('common.distance'), `${nf.format(Math.round(data.km))} km`);
-    if (data.spend) card(t('common.spending'), money(data.spend));
-    if (data.workoutCount) card(t('common.workouts'), nf.format(data.workoutCount));
-    if (data.cities.size) card(t('common.cities'), nf.format(data.cities.size));
-    if (data.countries.size) card(t('common.countries'), nf.format(data.countries.size));
+    const core = [];
+    const extra = [];
+    const card = (arr, k, v, zero) => arr.push(`<div class="stat${zero ? ' zero' : ''}"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`);
+    card(core, t('common.days'), nf.format(data.days), !data.days);
+    card(core, t('common.photos'), nf.format(data.photoTotal), !data.photoTotal);
+    card(core, t('common.messages'), nf.format(data.messageTotal), !data.messageTotal);
+    card(core, t('common.notes'), nf.format(data.noteTotal), !data.noteTotal);
+    card(core, t('common.spending'), money(data.spend), !data.spend);
+    card(core, t('common.distance'), `${nf.format(Math.round(data.km))} km`, !data.km);
+    if (data.books.length) card(extra, t('common.books'), nf.format(data.books.length), false);
+    if (data.music.length) card(extra, t('common.music'), nf.format(data.music.length), false);
+    if (data.posts.length + data.videos.length) card(extra, t('common.blogs'), nf.format(data.posts.length + data.videos.length), false);
+    if (data.workoutCount) card(extra, t('common.workouts'), nf.format(data.workoutCount), false);
+    if (data.cities.size) card(extra, t('common.cities'), nf.format(data.cities.size), false);
+    if (data.countries.size) card(extra, t('common.countries'), nf.format(data.countries.size), false);
 
-    const parts = [nav, `<div class="stats">${cards.join('')}</div>`];
+    const parts = [nav, `<div class="stats stats-core">${core.join('')}</div>` +
+      (extra.length ? `<div class="stats stats-extra">${extra.join('')}</div>` : '')];
 
     if (data.photos.length) {
       const shown = data.photos.slice(0, lim.photos);
@@ -2889,7 +2902,7 @@
       const body = `<div class="year-books">${shown.map((b) =>
         `<a class="year-book" href="/books?book=${encodeURIComponent(b.id)}">` +
         `<span class="year-book-title">${esc(b.title || '')}</span>` +
-        `<span class="year-book-author">${esc(b.author || '')}</span></a>`).join('')}</div>`;
+        `<span class="year-book-author">${esc(cleanAuthor(b.author))}</span></a>`).join('')}</div>`;
       parts.push(periodSection(t('common.books'), data.books.length, body, periodMoreButton('books', data.books.length, lim.books)));
     }
 
@@ -3003,7 +3016,7 @@
     if (state.panelMode !== 'day') renderPeriodOverview(true);
   }
 
-  function setPanelMode(mode) {
+  function applyPanelMode(mode) {
     state.panelMode = mode === 'month' ? 'month' : mode === 'year' ? 'year' : 'day';
     const period = state.panelMode !== 'day';
     el.dayPanel.classList.toggle('period-mode', period);
@@ -3013,12 +3026,13 @@
         b.classList.toggle('active', b.dataset.panelMode === state.panelMode);
       });
     }
-    if (period) {
-      el.dayPanel.classList.add('open');
-      renderPeriodOverview(true);
-    } else {
-      renderDay();
-    }
+    if (period) el.dayPanel.classList.add('open');
+  }
+
+  function setPanelMode(mode) {
+    applyPanelMode(mode);
+    if (state.panelMode !== 'day') renderPeriodOverview(true);
+    else renderDay();
     syncURL();
   }
 
@@ -3031,7 +3045,6 @@
       setRange(r.from, r.to, r.zoom);
     }
     setSelected(ts, { focus: false, open: true });
-    renderPeriodOverview(true);
   }
 
   // ---------- wiring ----------

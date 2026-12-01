@@ -1,0 +1,38 @@
+# Testing
+
+## Static Pushkin demo
+
+Run Lighthouse on the static site:
+
+```bash
+cd docs
+python3 -m http.server 8080
+npx lighthouse http://127.0.0.1:8080/ --only-categories=performance,accessibility --view
+```
+
+The CI check is in `.github/workflows/lighthouse.yml`. It fails if
+**Cumulative Layout Shift** is above `0.1`.
+
+## Main app layout
+
+The main app needs a session cookie. Use the browser DevTools Performance panel,
+record one action, and check the **Experience → Layout shifts** track.
+
+The important case is paging the year overview. The expected result is one
+stable year header and one stable stats block. The date of the selected day must
+not appear between year pages.
+
+## Local measurement
+
+Use this in the browser console on a year overview:
+
+```js
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    if (!entry.hadRecentInput) console.log(entry.value);
+  }
+}).observe({ type: 'layout-shift', buffered: true });
+```
+
+A good result for one year page shift is below `0.01`.
+The current year-overview shift was measured at about `0.0015`.

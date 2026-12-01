@@ -336,6 +336,10 @@ func (s *Server) lightBootstrap() *Dataset {
 	light.MusicLibrary = nil
 	light.Books = make([]Book, 0, len(s.ds.Books))
 	for _, b := range s.ds.Books {
+		if isJunkBookTitle(b.Title) {
+			continue
+		}
+		b.Author = cleanBookAuthor(b.Author)
 		b.Note = ""
 		b.Description = ""
 		b.Annotations = nil
@@ -580,13 +584,55 @@ type bookListResponse struct {
 	Years []map[string]any `json:"years"`
 }
 
+var junkBookTitleRe = regexp.MustCompile(`(?i)^(youtube|brzengine|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)|boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод`)
+
+func cleanBookAuthor(value string) string {
+	s := strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r >= 0xE000 && r <= 0xF8FF {
+			return -1
+		}
+		return r
+	}, value))
+	switch strings.ToLower(s) {
+	case "unknownauthor", "unknown author", "автор неизвестен", "без автора":
+		return ""
+	}
+	return s
+}
+
+func isJunkBookTitle(value string) bool {
+	t := strings.TrimSpace(value)
+	if len([]rune(t)) < 2 {
+		return true
+	}
+	if junkBookTitleRe.MatchString(t) {
+		return true
+	}
+	if ok, _ := regexp.MatchString(`^[0-9a-f]{12,}$`, t); ok {
+		return true
+	}
+	if ok, _ := regexp.MatchString(`[0-9a-f]{16,}`, t); ok && len([]rune(t)) > 20 {
+		return true
+	}
+	return false
+}
+
 func (s *Server) handleBooksList(w http.ResponseWriter, r *http.Request) {
 	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
 	status := strings.TrimSpace(r.URL.Query().Get("status"))
 	s.dataMu.Lock()
-	all := make([]Book, len(s.ds.Books))
-	copy(all, s.ds.Books)
+	raw := make([]Book, len(s.ds.Books))
+	copy(raw, s.ds.Books)
 	s.dataMu.Unlock()
+
+	all := make([]Book, 0, len(raw))
+	for _, b := range raw {
+		if isJunkBookTitle(b.Title) {
+			continue
+		}
+		b.Author = cleanBookAuthor(b.Author)
+		all = append(all, b)
+	}
 
 	books := make([]Book, 0, len(all))
 	counts := map[string]int{"read": 0, "reading": 0, "unread": 0, "all": len(all)}
@@ -1161,6 +1207,9 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		count := 0
 		for i := range s.ds.Books {
 			b := &s.ds.Books[i]
+			if isJunkBookTitle(b.Title) {
+				continue
+			}
 			hay := b.Title + " " + b.Author + " " + b.Genre + " " + b.Note + " " + b.Description
 			if !match(hay) {
 				continue

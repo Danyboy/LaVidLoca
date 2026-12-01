@@ -7,6 +7,23 @@
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  function cleanAuthor(value) {
+    const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
+    return /^(unknown( author)?|автор неизвестен|без автора)$/i.test(s) ? '' : s;
+  }
+
+  function isJunkBook(title) {
+    const t = String(title || '').trim();
+    if (t.length < 2) return true;
+    if (/^(unknown( author)?|без названия|untitled)$/i.test(t)) return true;
+    if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(t)) return true;
+    if (/^(youtube|brzengine|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
+    if (/^\d{4}[_-][a-z0-9_]+$/i.test(t)) return true;
+    if (/^[0-9a-f]{12,}$/i.test(t)) return true;
+    if (/[0-9a-f]{16,}/i.test(t) && t.length > 20) return true;
+    return false;
+  }
+
   const CLOTHS = [
     ['#7b2434', '#4d101d'], ['#2f4d6e', '#1b2f47'], ['#5a3a22', '#3a2311'],
     ['#3f5a3a', '#263a24'], ['#5b3a6b', '#37224a'], ['#8a5a2b', '#5e3a15'],
@@ -132,8 +149,8 @@
   function groupsFor(books) {
     if (state.view === 'authors') {
       const map = new Map();
-      books.forEach((b) => {
-        const key = (b.author || '').trim() || t('noAuthor');
+      books.filter((b) => (b.author || '').trim()).forEach((b) => {
+        const key = (b.author || '').trim();
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(b);
       });
@@ -258,7 +275,7 @@
     if (res.status === 401) { location.href = '/login'; return; }
     if (!res.ok) return;
     const data = await res.json();
-    state.books = data.books || [];
+    state.books = (data.books || []).filter((b) => !isJunkBook(b.title)).map((b) => ({ ...b, author: cleanAuthor(b.author) }));
     state.meta = data.meta || {};
     if (!['shelves', 'authors', 'read', 'published', 'list'].includes(state.view)) state.view = 'shelves';
     els.tabs.querySelectorAll('[data-view]').forEach((b) => {

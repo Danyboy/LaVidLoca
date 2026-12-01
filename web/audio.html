@@ -10,8 +10,8 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=7"></script>
-  <script src="/assets/icons.js?v=2"></script>
+  <script src="/assets/i18n.js?v=8"></script>
+  <script src="/assets/icons.js?v=3"></script>
   <link rel="stylesheet" href="/assets/audio.css?v=7">
   <link rel="stylesheet" href="/assets/theme.css?v=11">
   <link rel="stylesheet" href="/assets/audio-theme.css?v=1">
@@ -22,16 +22,17 @@
     <header class="au-bar">
       <a class="au-btn au-back" href="/"><life-icon name="left"></life-icon> <span>life</span></a>
       <h1 class="au-title" id="auTitle" data-i18n="audio.title">Music</h1>
-      <div class="au-actions"><button id="auSearchToggle" class="au-btn au-search-toggle" type="button" data-i18n-title="audio.searchMusic" data-i18n-aria-label="audio.searchMusic" title="Search music" aria-label="Search music" aria-expanded="false"><life-icon name="search"></life-icon></button><a class="au-btn au-gear" href="/#settings" data-i18n-aria-label="audio.settings" data-i18n-title="audio.settings" aria-label="Settings" title="Settings"><life-icon name="settings"></life-icon></a></div>
+      <div class="au-actions"><a class="au-btn au-gear" href="/#settings" data-i18n-aria-label="audio.settings" data-i18n-title="audio.settings" aria-label="Settings" title="Settings"><life-icon name="settings"></life-icon></a></div>
     </header>
 
     <div class="au-subbar">
       <div class="au-views" id="auTabs" role="tablist">
-        <button type="button" class="au-view active" data-view="albums" data-i18n-title="audio.viewAlbums" data-i18n-aria-label="audio.viewAlbums" title="Albums" aria-label="Albums"><span class="au-view-icon"><life-icon name="album"></life-icon></span><span class="au-view-label" data-i18n="audio.albums">Albums</span></button>
-        <button type="button" class="au-view" data-view="artists" data-i18n-title="audio.viewArtists" data-i18n-aria-label="audio.viewArtists" title="Artists" aria-label="Artists"><span class="au-view-icon"><life-icon name="authors"></life-icon></span><span class="au-view-label" data-i18n="audio.artists">Artists</span></button>
-        <button type="button" class="au-view" data-view="listened" data-i18n-title="audio.viewListened" data-i18n-aria-label="audio.viewListened" title="When listened" aria-label="When listened"><span class="au-view-icon"><life-icon name="clock"></life-icon></span><span class="au-view-label" data-i18n="audio.listened">When listened</span></button>
+        <button type="button" class="au-view active" data-view="albums" data-i18n-title="audio.viewAlbums" data-i18n-aria-label="audio.viewAlbums" title="Albums" aria-label="Albums"><span class="au-view-icon"><life-icon name="disc"></life-icon></span><span class="au-view-label" data-i18n="audio.albums">Albums</span></button>
+        <button type="button" class="au-view" data-view="artists" data-i18n-title="audio.viewArtists" data-i18n-aria-label="audio.viewArtists" title="Artists" aria-label="Artists"><span class="au-view-icon"><life-icon name="mic"></life-icon></span><span class="au-view-label" data-i18n="audio.artists">Artists</span></button>
+        <button type="button" class="au-view" data-view="listened" data-i18n-title="audio.viewListened" data-i18n-aria-label="audio.viewListened" title="When listened" aria-label="When listened"><span class="au-view-icon"><life-icon name="headphones"></life-icon></span><span class="au-view-label" data-i18n="audio.listened">When listened</span></button>
         <button type="button" class="au-view" data-view="released" data-i18n-title="audio.viewReleased" data-i18n-aria-label="audio.viewReleased" title="When released" aria-label="When released"><span class="au-view-icon"><life-icon name="published"></life-icon></span><span class="au-view-label" data-i18n="audio.released">When released</span></button>
         <button type="button" class="au-view" data-view="tracks" data-i18n-title="audio.viewTracks" data-i18n-aria-label="audio.viewTracks" title="Tracks" aria-label="Tracks"><span class="au-view-icon"><life-icon name="list"></life-icon></span><span class="au-view-label" data-i18n="audio.tracks">Tracks</span></button>
+        <button id="auSearchToggle" class="au-view au-search-toggle" type="button" data-i18n-title="audio.searchMusic" data-i18n-aria-label="audio.searchMusic" title="Search music" aria-label="Search music" aria-expanded="false"><span class="au-view-icon"><life-icon name="search"></life-icon></span><span class="au-view-label" data-i18n="common.search">Search</span></button>
       </div>
       <label class="au-search">
         <span aria-hidden="true"><life-icon name="search"></life-icon></span>
