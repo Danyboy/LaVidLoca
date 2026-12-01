@@ -1032,12 +1032,20 @@
     }
     const s = state.stats[i];
     const wrapRect = el.canvasWrap.getBoundingClientRect();
+    const tipBits = [];
+    if (s.photos) tipBits.push(`фото ${s.photos}`);
+    if (s.spend) tipBits.push(`траты ${money(s.spend)}`);
+    if (s.messages) tipBits.push(`сообщений ${s.messages}`);
+    if (s.notes) tipBits.push(`заметок ${s.notes}`);
+    if (s.blogs) tipBits.push(`блогов ${s.blogs}`);
+    if (s.books) tipBits.push(`книг ${s.books}`);
+    if (s.music) tipBits.push(`♪ ${s.music}`);
+    if (s.km) tipBits.push(`${Number(s.km).toFixed(1)} км`);
+    if (!tipBits.length && !s.trip) tipBits.push('нет данных');
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
-      `фото ${s.photos} · траты ${s.spend ? money(s.spend) : '—'}<br>` +
-      `сообщений ${s.messages} · заметок ${s.notes} · блогов ${s.blogs}` +
-      ` · книг ${s.books} · ${Number(s.km).toFixed(1)} км` +
-      (s.trip ? ` · <span style="color:#86efac">${esc(s.trip)}</span>` : '');
+      tipBits.join(' · ') +
+      (s.trip ? ` · <span style="color:#a9c8ff">${esc(s.trip)}</span>` : '');
     el.tooltip.hidden = false;
     const tw = el.tooltip.offsetWidth;
     let left = e.clientX - wrapRect.left;
@@ -1140,7 +1148,7 @@
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
         <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
-        <div class="mt-count"><b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}${s.spend ? '<br>' + moneyShort(s.spend) : ''}</div>
+        <div class="mt-count">${s.photos ? `<b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}` : ''}${s.photos && s.spend ? '<br>' : ''}${s.spend ? moneyShort(s.spend) : ''}</div>
       </div>`);
     });
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[state.mobileRows.length - 1].range, 1)) {
@@ -2112,19 +2120,28 @@
 
     const photos = (day && day.photos) || [];
     const spend = day ? day.spend || 0 : 0;
-    const statCards = [
-      `<div class="stat"><div class="k">Фото</div><div class="v">${day ? day.photo_count || 0 : 0}<small>в Immich</small></div></div>`,
-    ];
+    const dayMessages = day ? (day.messages || 0) + (day.telegram || 0) : 0;
+    const statCards = [];
+    if (day && day.photo_count) {
+      statCards.push(`<div class="stat"><div class="k">Фото</div><div class="v">${day.photo_count}<small>в Immich</small></div></div>`);
+    }
     if (spend) {
       statCards.push(`<div class="stat"><div class="k">Траты</div><div class="v">${money(spend)}</div></div>`);
     }
-    statCards.push(
-      `<div class="stat"><div class="k">Сообщения</div><div class="v">${day && (day.messages || day.telegram) ? (day.messages || 0) + (day.telegram || 0) : '—'}</div></div>`,
-      `<div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`,
-      `<div class="stat"><div class="k">КМ</div><div class="v">${day && day.distance_km ? Number(day.distance_km).toFixed(1) : '—'}<small>за день</small></div></div>`,
-      `<div class="stat"><div class="k">Тренировки</div><div class="v">${day && day.workout_count ? day.workout_count : '—'}<small>${day && day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`
-    );
+    if (dayMessages) {
+      statCards.push(`<div class="stat"><div class="k">Сообщения</div><div class="v">${dayMessages}</div></div>`);
+    }
+    if (photos.length) {
+      statCards.push(`<div class="stat"><div class="k">Показано</div><div class="v">${photos.length}<small>из ${day ? day.photo_count || 0 : 0}</small></div></div>`);
+    }
+    if (day && day.distance_km) {
+      statCards.push(`<div class="stat"><div class="k">КМ</div><div class="v">${Number(day.distance_km).toFixed(1)}<small>за день</small></div></div>`);
+    }
+    if (day && day.workout_count) {
+      statCards.push(`<div class="stat"><div class="k">Тренировки</div><div class="v">${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`);
+    }
     el.stats.innerHTML = statCards.join('');
+    el.stats.style.display = statCards.length ? '' : 'none';
 
     el.photos.innerHTML = '';
     if (photos.length) {
