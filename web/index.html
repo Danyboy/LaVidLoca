@@ -104,7 +104,7 @@
       </div>
       <div class="panel-actions">
         <button id="zoomDay" class="ghost small" type="button" title="Приблизить к точке">Приблизить</button>
-        <button id="dayClose" class="ghost only-mobile" type="button" aria-label="Закрыть">×</button>
+        <button id="dayClose" class="ghost panel-close" type="button" aria-label="Закрыть" title="Закрыть">×</button>
       </div>
     </div>
     <div id="dayBadge" class="badges"></div>
@@ -204,6 +204,7 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
+  <button id="timelineExpand" class="timeline-expand" type="button" aria-label="Развернуть таймлайн" title="Развернуть таймлайн">⌃ <span>Таймлайн</span></button>
 
   <audio id="musicAudio" preload="none"></audio>
   <div id="musicModal" class="modal" hidden>
@@ -258,6 +259,7 @@
 
   <div id="placeModal" class="modal" hidden>
     <form id="placeForm" class="modal-card">
+      <button type="button" id="placeClose" class="ghost modal-x" aria-label="Закрыть" title="Закрыть">×</button>
       <h2>Куда поставить?</h2>
       <div id="placeChips" class="place-chips"></div>
       <div class="date-row">
@@ -274,6 +276,7 @@
 
   <div id="noteModal" class="modal" hidden>
     <form id="noteForm" class="modal-card">
+      <button type="button" id="noteClose" class="ghost modal-x" aria-label="Закрыть" title="Закрыть">×</button>
       <h2 id="noteModalTitle">Новая заметка</h2>
       <label>Заголовок<input id="noteTitle" maxlength="200" placeholder="О чём это"></label>
       <label>Текст<textarea id="noteText" rows="7" placeholder="Текст заметки"></textarea></label>

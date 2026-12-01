@@ -119,6 +119,37 @@ button { cursor: pointer; }
 #timeline.collapsed .canvas-wrap,
 #timeline.collapsed .mobile-timeline { display: none; }
 #app.timeline-collapsed .timeline-toggle { top: 6px; }
+.timeline-expand {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 45;
+  align-items: center;
+  gap: 6px;
+  padding: calc(8px * var(--ui-scale)) calc(14px * var(--ui-scale));
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 650;
+}
+.timeline-expand:hover { background: var(--surface-soft-2); }
+@media (max-width: 860px) {
+  #app.timeline-collapsed { grid-template-rows: minmax(0, 1fr); }
+  #app.timeline-collapsed #timeline { display: none; }
+  #app.timeline-collapsed .timeline-expand { display: inline-flex; }
+}
+@media (min-width: 861px) {
+  #app.panel-closed { grid-template-columns: minmax(0, 1fr) 0; }
+  #app.panel-closed #dayPanel { display: none; }
+  #app.panel-closed #topbar { right: 18px; }
+}
 .collapsed-label {
   display: none;
   align-items: center;
@@ -562,7 +593,8 @@ button { cursor: pointer; }
 
 .modal { position: fixed; inset: 0; z-index: 90; background: rgba(4, 6, 10, .8); display: flex; align-items: center; justify-content: center; padding: 18px; }
 .modal[hidden] { display: none; }
-.modal-card { width: min(520px, 100%); background: #0f131b; border: 1px solid var(--line-strong); border-radius: 14px; padding: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); }
+.modal-card { position: relative; width: min(520px, 100%); background: #0f131b; border: 1px solid var(--line-strong); border-radius: 14px; padding: 18px; box-shadow: 0 30px 90px rgba(0, 0, 0, .6); }
+.modal-x { position: absolute; top: calc(10px * var(--ui-scale)); right: calc(10px * var(--ui-scale)); width: calc(30px * var(--ui-scale)); height: calc(30px * var(--ui-scale)); padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; z-index: 2; }
 .modal-card h2 { margin: 0 0 14px; font-size: calc(18px * var(--ui-scale)); }
 .modal-card label { display: block; margin-bottom: 10px; color: var(--faint); font-size: calc(10px * var(--ui-scale)); text-transform: uppercase; letter-spacing: .07em; }
 .modal-card input, .modal-card textarea { display: block; width: 100%; margin-top: 5px; background: #0a0d13; border: 1px solid var(--line-strong); border-radius: 8px; padding: 9px 10px; color: var(--text); outline: none; resize: vertical; }

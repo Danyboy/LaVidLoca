@@ -23,7 +23,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const EN_TEXT = {
-    'Жизнь': 'Life', 'жизнь': 'life', 'Рождение': 'Birth', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
+    'Жизнь': 'Life', 'жизнь': 'life', 'Таймлайн': 'Timeline', 'Рождение': 'Birth', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
     'Квартал': 'Quarter', 'Месяц': 'Month', 'Неделя': 'Week', 'День': 'Day',
     'таймлайн': 'timeline', 'дома': 'home', 'поездка': 'trip', 'другое': 'other',
     'Дом': 'Home', 'Другое': 'Other', 'Фото': 'Photos', 'Траты': 'Spending',
@@ -1285,7 +1285,13 @@
     renderHUD();
     updateChrome();
     updateMap(false, !!opts.focus);
-    if (opts.open) el.dayPanel.classList.add('open');
+    if (opts.open) {
+      el.dayPanel.classList.add('open');
+      if (el.app && el.app.classList.contains('panel-closed')) {
+        el.app.classList.remove('panel-closed');
+        setTimeout(() => { if (state.map) state.map.resize(); }, 40);
+      }
+    }
     syncURL();
   }
 
@@ -4012,7 +4018,16 @@
       location.href = '/login';
     });
 
-    $('#dayClose').addEventListener('click', () => el.dayPanel.classList.remove('open'));
+    $('#dayClose').addEventListener('click', () => {
+      el.dayPanel.classList.remove('open');
+      if (window.matchMedia('(min-width: 861px)').matches) {
+        el.app.classList.add('panel-closed');
+        setTimeout(() => { if (state.map) state.map.resize(); }, 40);
+      }
+    });
+    $('#timelineExpand').addEventListener('click', () => applyCollapsed(false));
+    $('#placeClose').addEventListener('click', closePlaceModal);
+    $('#noteClose').addEventListener('click', closeNoteModal);
     const moneyKey = (e, which) => {
       if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -4178,7 +4193,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
+      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.app.classList.remove('panel-closed'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });
