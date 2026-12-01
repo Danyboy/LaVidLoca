@@ -335,12 +335,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		if dates == nil {
 			dates = []string{}
 		}
+		ann := b.Annotations
+		if ann == nil {
+			ann = []BookAnnotation{}
+		}
+		annJSON, _ := json.Marshal(ann)
 		bookRows = append(bookRows, []any{
 			b.ID, b.Title, b.Author, b.Status, b.Source, b.Note, b.Cover, dates, noteTime(b.Created),
+			b.Progress, b.Finished, b.DateFinished, b.LastOpened, b.Purchased, b.Genre,
+			b.Description, b.CoverURL, b.Approx, b.DateSource, annJSON,
 		})
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_books"}, []string{
 		"id", "title", "author", "status", "source", "note", "cover", "dates", "created",
+		"progress", "finished", "date_finished", "last_opened", "purchased", "genre",
+		"description", "cover_url", "approx", "date_source", "annotations",
 	}, pgx.CopyFromRows(bookRows)); err != nil {
 		return nil, err
 	}
@@ -348,7 +357,11 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	for _, b := range savedBooks {
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO life_books (id, title, author, status, source, note, cover, dates)
-			VALUES ($1,$2,$3,$4,'user',$5,$6,$7)`,
+			VALUES ($1,$2,$3,$4,'user',$5,$6,$7)
+			ON CONFLICT (id) DO UPDATE SET
+				title=EXCLUDED.title, author=EXCLUDED.author, status=EXCLUDED.status,
+				note=EXCLUDED.note, cover=EXCLUDED.cover, dates=EXCLUDED.dates,
+				source='user'`,
 			b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, b.Dates); err != nil {
 			return nil, err
 		}
@@ -376,7 +389,11 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		}
 		if _, err := tx.Exec(ctx, `
 			INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source, folder, updated)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9)`,
+			VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9)
+			ON CONFLICT (id) DO UPDATE SET
+				at_time=EXCLUDED.at_time, title=EXCLUDED.title, body=EXCLUDED.body,
+				tags=EXCLUDED.tags, folder=EXCLUDED.folder, updated=EXCLUDED.updated,
+				source='user'`,
 			sn.N.ID, sn.Day, noteTime(sn.N.Created), sn.N.Time, sn.N.Title, sn.N.Text, sn.N.Tags, sn.N.Folder, noteTime(sn.N.Updated)); err != nil {
 			return nil, err
 		}
@@ -452,16 +469,26 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	bookRows, err := s.pool.Query(ctx, `
 		SELECT id, title, coalesce(author,''), coalesce(status,''), coalesce(source,''),
 		       coalesce(note,''), coalesce(cover,''), dates,
-		       to_char(created,'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+		       to_char(created,'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+		       coalesce(progress,0), coalesce(finished,false), coalesce(date_finished,''),
+		       coalesce(last_opened,''), coalesce(purchased,''), coalesce(genre,''),
+		       coalesce(description,''), coalesce(cover_url,''), coalesce(approx,false),
+		       coalesce(date_source,''), coalesce(annotations,'[]'::jsonb)
 		FROM life_books ORDER BY created, title`)
 	if err != nil {
 		return nil, err
 	}
 	for bookRows.Next() {
 		var b Book
-		if err := bookRows.Scan(&b.ID, &b.Title, &b.Author, &b.Status, &b.Source, &b.Note, &b.Cover, &b.Dates, &b.Created); err != nil {
+		var annJSON []byte
+		if err := bookRows.Scan(&b.ID, &b.Title, &b.Author, &b.Status, &b.Source, &b.Note, &b.Cover, &b.Dates, &b.Created,
+			&b.Progress, &b.Finished, &b.DateFinished, &b.LastOpened, &b.Purchased, &b.Genre,
+			&b.Description, &b.CoverURL, &b.Approx, &b.DateSource, &annJSON); err != nil {
 			bookRows.Close()
 			return nil, err
+		}
+		if len(annJSON) > 0 {
+			_ = json.Unmarshal(annJSON, &b.Annotations)
 		}
 		ds.Books = append(ds.Books, b)
 	}
@@ -724,10 +751,19 @@ func (s *Store) SaveBook(ctx context.Context, b Book) error {
 	if dates == nil {
 		dates = []string{}
 	}
+	ann := b.Annotations
+	if ann == nil {
+		ann = []BookAnnotation{}
+	}
+	annJSON, _ := json.Marshal(ann)
 	_, err := s.pool.Exec(ctx, `
-		INSERT INTO life_books (id, title, author, status, source, note, cover, dates)
-		VALUES ($1,$2,$3,$4,'user',$5,$6,$7)`,
-		b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, dates)
+		INSERT INTO life_books (id, title, author, status, source, note, cover, dates,
+		                        progress, finished, date_finished, last_opened, purchased,
+		                        genre, description, cover_url, approx, date_source, annotations)
+		VALUES ($1,$2,$3,$4,'user',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+		b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, dates,
+		b.Progress, b.Finished, b.DateFinished, b.LastOpened, b.Purchased,
+		b.Genre, b.Description, b.CoverURL, b.Approx, b.DateSource, annJSON)
 	return err
 }
 

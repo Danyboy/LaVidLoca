@@ -163,16 +163,35 @@ type MusicEvent struct {
 	Tracks   []MusicTrack `json:"tracks,omitempty"`
 }
 
+type BookAnnotation struct {
+	Date string `json:"date,omitempty"`
+	Time string `json:"time,omitempty"`
+	Text string `json:"text"`
+	Note string `json:"note,omitempty"`
+	Type int    `json:"type,omitempty"`
+}
+
 type Book struct {
-	ID      string   `json:"id"`
-	Title   string   `json:"title"`
-	Author  string   `json:"author,omitempty"`
-	Status  string   `json:"status,omitempty"`
-	Source  string   `json:"source,omitempty"`
-	Note    string   `json:"note,omitempty"`
-	Cover   string   `json:"cover,omitempty"`
-	Dates   []string `json:"dates,omitempty"`
-	Created string   `json:"created,omitempty"`
+	ID           string           `json:"id"`
+	Title        string           `json:"title"`
+	Author       string           `json:"author,omitempty"`
+	Status       string           `json:"status,omitempty"`
+	Source       string           `json:"source,omitempty"`
+	Note         string           `json:"note,omitempty"`
+	Cover        string           `json:"cover,omitempty"`
+	Dates        []string         `json:"dates,omitempty"`
+	Created      string           `json:"created,omitempty"`
+	Progress     float64          `json:"progress,omitempty"`
+	Finished     bool             `json:"finished,omitempty"`
+	DateFinished string           `json:"date_finished,omitempty"`
+	LastOpened   string           `json:"last_opened,omitempty"`
+	Purchased    string           `json:"purchased,omitempty"`
+	Genre        string           `json:"genre,omitempty"`
+	Description  string           `json:"description,omitempty"`
+	CoverURL     string           `json:"cover_url,omitempty"`
+	Approx       bool             `json:"approx,omitempty"`
+	DateSource   string           `json:"date_source,omitempty"`
+	Annotations  []BookAnnotation `json:"annotations,omitempty"`
 }
 
 type Transaction struct {

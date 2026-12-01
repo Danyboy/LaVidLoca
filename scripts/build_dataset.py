@@ -140,6 +140,8 @@ def main():
                 "text": n["text"],
                 "tags": n.get("tags") or [],
                 "source": n.get("source") or "",
+                "folder": n.get("folder") or "",
+                "updated": n.get("updated") or "",
             }
             for n in ns
         ]

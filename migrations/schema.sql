@@ -95,16 +95,39 @@ CREATE TABLE IF NOT EXISTS life_messages (
 );
 
 CREATE TABLE IF NOT EXISTS life_books (
-    id        text PRIMARY KEY,
-    title     text NOT NULL,
-    author    text,
-    status    text,
-    source    text,
-    note      text,
-    cover     text,
-    dates     text[] NOT NULL DEFAULT '{}',
-    created   timestamptz NOT NULL DEFAULT now()
+    id            text PRIMARY KEY,
+    title         text NOT NULL,
+    author        text,
+    status        text,
+    source        text,
+    note          text,
+    cover         text,
+    dates         text[] NOT NULL DEFAULT '{}',
+    created       timestamptz NOT NULL DEFAULT now(),
+    progress      numeric(6,4) NOT NULL DEFAULT 0,
+    finished      boolean NOT NULL DEFAULT false,
+    date_finished text,
+    last_opened   text,
+    purchased     text,
+    genre         text,
+    description   text,
+    cover_url     text,
+    approx        boolean NOT NULL DEFAULT false,
+    date_source   text,
+    annotations   jsonb NOT NULL DEFAULT '[]'
 );
+
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS progress numeric(6,4) NOT NULL DEFAULT 0;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS finished boolean NOT NULL DEFAULT false;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS date_finished text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS last_opened text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS purchased text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS genre text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS description text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS cover_url text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS approx boolean NOT NULL DEFAULT false;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS date_source text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS annotations jsonb NOT NULL DEFAULT '[]';
 
 CREATE INDEX IF NOT EXISTS life_books_dates_idx ON life_books USING GIN(dates);
 

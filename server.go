@@ -64,6 +64,7 @@ type Server struct {
 	loginHTML    []byte
 	calendarHTML []byte
 	notesHTML    []byte
+	booksHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
 
@@ -88,6 +89,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	books, err := fs.ReadFile(webFS, "books.html")
+	if err != nil {
+		return nil, err
+	}
 	assets, err := fs.Sub(webFS, "assets")
 	if err != nil {
 		return nil, err
@@ -104,6 +109,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		loginHTML:    login,
 		calendarHTML: calendar,
 		notesHTML:    notes,
+		booksHTML:    books,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
 		},
@@ -148,6 +154,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/person/{id}", s.requireAuth(http.HandlerFunc(s.handlePerson)))
 	mux.Handle("GET /calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarPage)))
 	mux.Handle("GET /notes", s.requireAuth(http.HandlerFunc(s.handleNotesPage)))
+	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
+	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -421,6 +429,72 @@ func (s *Server) attachBook(b Book) {
 			d.Prov = append(d.Prov, "books")
 		}
 	}
+}
+
+func (s *Server) handleBooksPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(s.booksHTML)
+}
+
+type bookListResponse struct {
+	Books []Book           `json:"books"`
+	Meta  map[string]any   `json:"meta"`
+	Years []map[string]any `json:"years"`
+}
+
+func (s *Server) handleBooksList(w http.ResponseWriter, r *http.Request) {
+	q := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("q")))
+	status := strings.TrimSpace(r.URL.Query().Get("status"))
+	s.dataMu.Lock()
+	all := make([]Book, len(s.ds.Books))
+	copy(all, s.ds.Books)
+	s.dataMu.Unlock()
+
+	books := make([]Book, 0, len(all))
+	counts := map[string]int{"read": 0, "reading": 0, "unread": 0, "all": len(all)}
+	years := map[string]int{}
+	annotations := 0
+	for _, b := range all {
+		if status != "" && status != "all" && b.Status != status {
+			continue
+		}
+		if q != "" {
+			hay := strings.ToLower(b.Title + " " + b.Author + " " + b.Genre + " " + b.Note)
+			if !strings.Contains(hay, q) {
+				matched := false
+				for _, a := range b.Annotations {
+					if strings.Contains(strings.ToLower(a.Text+" "+a.Note), q) {
+						matched = true
+						break
+					}
+				}
+				if !matched {
+					continue
+				}
+			}
+		}
+		books = append(books, b)
+	}
+	for _, b := range all {
+		counts[b.Status]++
+		annotations += len(b.Annotations)
+		for _, d := range b.Dates {
+			if len(d) >= 4 {
+				years[d[:4]]++
+			}
+		}
+	}
+	yearList := make([]map[string]any, 0, len(years))
+	for y, n := range years {
+		yearList = append(yearList, map[string]any{"year": y, "count": n})
+	}
+	sort.Slice(yearList, func(i, j int) bool { return yearList[i]["year"].(string) > yearList[j]["year"].(string) })
+	meta := map[string]any{
+		"total": len(all), "shown": len(books), "annotations": annotations,
+		"read": counts["read"], "reading": counts["reading"], "unread": counts["unread"],
+	}
+	writeJSON(w, http.StatusOK, bookListResponse{Books: books, Meta: meta, Years: yearList})
 }
 
 func (s *Server) handleNotesPage(w http.ResponseWriter, r *http.Request) {
