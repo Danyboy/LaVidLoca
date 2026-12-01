@@ -465,15 +465,7 @@
   // ---------- boot ----------
 
   function setAppHeight() {
-    const standalone = (window.navigator && window.navigator.standalone) ||
-      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    const h = Math.max(
-      window.innerHeight || 0,
-      (window.visualViewport && window.visualViewport.height) || 0,
-      document.documentElement.clientHeight || 0,
-      standalone ? (window.screen && window.screen.height) || 0 : 0
-    );
-    if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+    if (window.LifeHeight && window.LifeHeight.fit) window.LifeHeight.fit();
   }
 
   async function boot() {

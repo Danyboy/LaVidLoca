@@ -495,3 +495,9 @@ html[data-size] .phone.touch .phone-screen { font-size: 5.5px; }
   html[data-size] .ib-cover-fallback b.l { font-size: 8px; }
   html[data-size] .ib-cover-fallback em { font-size: 6.5px; }
 }
+
+/* If a platform still leaves a sliver below the fixed app, match it to the
+   bottom of the timeline instead of showing the page background. */
+body.app-page { background: var(--bg-2); }
+html:is([data-theme="light"], [data-theme="coffee"]) body.app-page { background: var(--bg-2); }
+html[data-theme="skeuo"] body.app-page { background: #2c2f32; }
