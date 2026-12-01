@@ -33,8 +33,6 @@ RU_NAMES = {
     "Yury": "Юра",
     "Alexandra": "Александра",
     "Alexandra": "Александра",
-    "Stas": "Стас Коробейников",
-    "Your Name": "Your Name",
 }
 
 
@@ -66,7 +64,7 @@ def norm(s: str) -> str:
 def is_bot(name: str) -> bool:
     n = (name or "").strip().lower()
     return (not n or n == "—" or "bot" in n or "chat ai" in n
-            or n == "deleted account" or n == "your name" or n == "user")
+            or n == "deleted account" or n == os.environ.get("OWNER_NAME", "").lower())
 
 
 def load(path):
@@ -109,7 +107,7 @@ def main():
     ap.add_argument("--vk", default="data/vk.json")
     ap.add_argument("--aliases", default="data/people_aliases.json")
     ap.add_argument("--out", default="data/people.json")
-    ap.add_argument("--immich-url", default=os.getenv("IMMICH_URL", "https://photos.example.com"))
+    ap.add_argument("--immich-url", default=os.getenv("IMMICH_URL", "http://127.0.0.1:2283"))
     ap.add_argument("--immich-key", default=os.getenv("IMMICH_API_KEY", ""))
     ap.add_argument("--photos", type=int, default=48, help="photos kept per person")
     ap.add_argument("--no-photos", action="store_true")
@@ -196,7 +194,7 @@ def main():
     owner = [m for m in tg if norm(m.get("person")) == "your name"]
     if owner:
         dates = [m.get("date") for m in owner if m.get("date")]
-        identities.append({"platform": "telegram", "thread": "", "person": "Your Name",
+        identities.append({"platform": "telegram", "thread": "", "person": os.environ.get("OWNER_NAME", "Me"),
                            "count": len(owner), "from": min(dates), "to": max(dates)})
 
     # Match each source identity to an Immich person or create a conversation-only one.

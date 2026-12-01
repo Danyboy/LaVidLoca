@@ -132,6 +132,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("GET /openapi.yaml", func(w http.ResponseWriter, r *http.Request) { s.handleOpenAPI(w, "openapi.yaml", "application/yaml") })
+	mux.HandleFunc("GET /openapi.json", func(w http.ResponseWriter, r *http.Request) { s.handleOpenAPI(w, "openapi.json", "application/json") })
+	mux.HandleFunc("GET /api/openapi.yaml", func(w http.ResponseWriter, r *http.Request) { s.handleOpenAPI(w, "openapi.yaml", "application/yaml") })
+	mux.HandleFunc("GET /api/openapi.json", func(w http.ResponseWriter, r *http.Request) { s.handleOpenAPI(w, "openapi.json", "application/json") })
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		_, _ = io.WriteString(w, "User-agent: *\nDisallow: /\n")
@@ -208,6 +212,17 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		w.Header().Set("Content-Security-Policy", csp)
 		next.ServeHTTP(w, r)
 	})
+}
+
+func (s *Server) handleOpenAPI(w http.ResponseWriter, name, contentType string) {
+	b, err := fs.ReadFile(s.assets, name)
+	if err != nil {
+		http.NotFound(w, nil)
+		return
+	}
+	w.Header().Set("Content-Type", contentType+"; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-cache")
+	_, _ = w.Write(b)
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {

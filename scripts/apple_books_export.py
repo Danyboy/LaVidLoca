@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import glob
 import json
 import os
@@ -45,8 +46,8 @@ def first_match(pattern: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--library", default="/Users/user/Library/Containers/com.apple.iBooksX/Data/Documents/BKLibrary/BKLibrary-*.sqlite")
-    ap.add_argument("--annotations", default="/Users/user/Library/Containers/com.apple.iBooksX/Data/Documents/AEAnnotation/AEAnnotation_*.sqlite")
+    ap.add_argument("--library", default=os.path.expanduser("~/Library/Containers/com.apple.iBooksX/Data/Documents/BKLibrary/BKLibrary-*.sqlite"))
+    ap.add_argument("--annotations", default=os.path.expanduser("~/Library/Containers/com.apple.iBooksX/Data/Documents/AEAnnotation/AEAnnotation_*.sqlite"))
     ap.add_argument("--out", default="data/apple_books.json")
     args = ap.parse_args()
 

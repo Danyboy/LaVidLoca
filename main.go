@@ -28,7 +28,7 @@ func main() {
 		dataPath   = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
 		cacheDir   = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
 		bookCovers = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
-		immichURL  = flag.String("immich-url", envOr("IMMICH_URL", "https://photos.example.com"), "immich base url")
+		immichURL  = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
 		dbImport   = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
 	)
 	flag.Parse()
@@ -36,7 +36,7 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	slog.SetDefault(logger)
 
-	user := envOr("LIFE_USER", "site")
+	user := envOr("LIFE_USER", "admin")
 	pass := os.Getenv("LIFE_PASSWORD")
 	if pass == "" {
 		logger.Error("LIFE_PASSWORD is empty; refusing to start")

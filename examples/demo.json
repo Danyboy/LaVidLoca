@@ -1,0 +1,413 @@
+{
+  "meta": {
+    "title": "Demo archive",
+    "generated_at": "2024-05-04T00:00:00Z",
+    "min_date": "2024-05-01",
+    "max_date": "2024-05-03",
+    "photo_total": 0,
+    "days": 3,
+    "geocoded_days": 3,
+    "notes_total": 3,
+    "messages_total": 12,
+    "telegram_total": 0,
+    "posts_total": 0,
+    "videos_total": 0,
+    "books_total": 1,
+    "distance_km": 5,
+    "workout_km": 5,
+    "workouts_total": 1,
+    "bank": null,
+    "source": "demo"
+  },
+  "periods": [
+    {
+      "id": "demo",
+      "title": "Demo period",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "color": "#8b5cf6"
+    }
+  ],
+  "devices": [
+    {
+      "model": "Demo Phone",
+      "from": "2024-01-01",
+      "to": "2024-12-31",
+      "kind": "phone",
+      "form": "smart",
+      "era": "2024"
+    }
+  ],
+  "places": [
+    {
+      "id": "city",
+      "name": "Lisbon",
+      "kind": "city",
+      "lat": 38.7223,
+      "lon": -9.1393,
+      "radius_m": 40000,
+      "city": "Lisbon",
+      "country": "Portugal"
+    }
+  ],
+  "trips": [
+    {
+      "id": "trip_demo",
+      "title": "Portugal",
+      "from": "2024-05-01",
+      "to": "2024-05-03",
+      "countries": [
+        "Portugal"
+      ],
+      "cities": [
+        "Lisbon",
+        "Porto"
+      ],
+      "photo_count": 0,
+      "days": 3
+    }
+  ],
+  "people": [
+    {
+      "id": "person_demo",
+      "name": "Demo Person",
+      "aliases": [
+        "Demo"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "",
+      "to": ""
+    }
+  ],
+  "books": [
+    {
+      "id": "book_demo",
+      "title": "Demo Book",
+      "author": "Demo Author",
+      "status": "read",
+      "dates": [
+        "2024-05-01"
+      ],
+      "source": "demo"
+    }
+  ],
+  "workouts": [
+    {
+      "id": "w1",
+      "date": "2024-05-01",
+      "start": "18:00",
+      "end": "18:30",
+      "time": "18:00",
+      "type": "walk",
+      "name": "Evening walk",
+      "distance_km": 5,
+      "duration_min": 30,
+      "energy_kcal": 200,
+      "source": "demo"
+    }
+  ],
+  "music": [
+    {
+      "id": "music_demo",
+      "date": "2024-05-01",
+      "kind": "album",
+      "artist": "Demo Artist",
+      "title": "Demo Album",
+      "source": "demo"
+    }
+  ],
+  "music_library": [],
+  "days": [
+    {
+      "date": "2024-05-01",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Lisbon",
+      "country": "Portugal",
+      "country_key": "PO",
+      "place": "Lisbon",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "manual",
+      "place_confidence": 1.0,
+      "lat": 38.7223,
+      "lon": -9.1393,
+      "device": "Demo Phone",
+      "spend": 12.5,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": -12.5,
+          "amount_rub": -12.5,
+          "currency": "EUR",
+          "category": "Food",
+          "payee": "Cafe",
+          "comment": "demo"
+        }
+      ],
+      "messages": 4,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_2024-05-01",
+          "time": "10:00",
+          "created": "2024-05-01T10:00:00Z",
+          "title": "First demo day",
+          "text": "First demo day This is a synthetic demo note.",
+          "tags": [
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [
+        {
+          "id": "msg_2024-05-01",
+          "seq": 1,
+          "platform": "demo",
+          "date": "2024-05-01",
+          "time": "11:00",
+          "thread": "demo",
+          "person": "Demo Person",
+          "direction": "in",
+          "text": "Hello from the demo archive.",
+          "source": "demo"
+        }
+      ],
+      "thread_counts": {
+        "demo|demo": 4
+      },
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "book_demo",
+          "title": "Demo Book",
+          "author": "Demo Author"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 5,
+      "walk_km": 5,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 30,
+      "workout_count": 1,
+      "workout_items": [
+        {
+          "id": "w1",
+          "date": "2024-05-01",
+          "start": "18:00",
+          "end": "18:30",
+          "time": "18:00",
+          "type": "walk",
+          "name": "Evening walk",
+          "distance_km": 5,
+          "duration_min": 30,
+          "energy_kcal": 200,
+          "source": "demo"
+        }
+      ],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "2024-05-02",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Lisbon",
+      "country": "Portugal",
+      "country_key": "PO",
+      "place": "Lisbon",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "manual",
+      "place_confidence": 1.0,
+      "lat": 38.7223,
+      "lon": -9.1393,
+      "device": "Demo Phone",
+      "spend": 8,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": -8,
+          "amount_rub": -8,
+          "currency": "EUR",
+          "category": "Transport",
+          "payee": "Metro",
+          "comment": "demo"
+        }
+      ],
+      "messages": 2,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_2024-05-02",
+          "time": "10:00",
+          "created": "2024-05-02T10:00:00Z",
+          "title": "Second demo day",
+          "text": "Second demo day This is a synthetic demo note.",
+          "tags": [
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [
+        {
+          "id": "msg_2024-05-02",
+          "seq": 1,
+          "platform": "demo",
+          "date": "2024-05-02",
+          "time": "11:00",
+          "thread": "demo",
+          "person": "Demo Person",
+          "direction": "in",
+          "text": "Hello from the demo archive.",
+          "source": "demo"
+        }
+      ],
+      "thread_counts": {
+        "demo|demo": 2
+      },
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "2024-05-03",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Porto",
+      "country": "Portugal",
+      "country_key": "PO",
+      "place": "Porto",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "manual",
+      "place_confidence": 1.0,
+      "lat": 41.1579,
+      "lon": -8.6291,
+      "device": "Demo Phone",
+      "spend": 20,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "20:00",
+          "amount": -20,
+          "amount_rub": -20,
+          "currency": "EUR",
+          "category": "Food",
+          "payee": "Restaurant",
+          "comment": "demo"
+        }
+      ],
+      "messages": 6,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_2024-05-03",
+          "time": "10:00",
+          "created": "2024-05-03T10:00:00Z",
+          "title": "Third demo day",
+          "text": "Third demo day This is a synthetic demo note.",
+          "tags": [
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [
+        {
+          "id": "msg_2024-05-03",
+          "seq": 1,
+          "platform": "demo",
+          "date": "2024-05-03",
+          "time": "11:00",
+          "thread": "demo",
+          "person": "Demo Person",
+          "direction": "in",
+          "text": "Hello from the demo archive.",
+          "source": "demo"
+        }
+      ],
+      "thread_counts": {
+        "demo|demo": 6
+      },
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    }
+  ]
+}

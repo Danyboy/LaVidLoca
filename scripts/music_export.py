@@ -12,7 +12,7 @@ Sources:
       --messages data/vk.json \
       --curated scripts/music_curated.json \
       --out data/music.json \
-      --user site --pass '...'
+      --user USER --pass '...'
 
 Set --no-resolve to skip network calls (tracks stay unresolved and are
 matched on demand by the web app).
@@ -307,10 +307,10 @@ def main() -> None:
     ap.add_argument("--messages", default="data/vk.json")
     ap.add_argument("--curated", default="scripts/music_curated.json")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--navidrome-url", default=os.environ.get("NAVIDROME_URL", "https://music.example.com"))
+    ap.add_argument("--navidrome-url", default=os.environ.get("NAVIDROME_URL", "http://127.0.0.1:4533"))
     ap.add_argument("--user", default=os.environ.get("NAVIDROME_USER", ""))
     ap.add_argument("--pass", dest="password", default=os.environ.get("NAVIDROME_PASS", ""))
-    ap.add_argument("--playlists", default="vk,site-all")
+    ap.add_argument("--playlists", default=os.environ.get("NAVIDROME_PLAYLISTS", "favorites"))
     ap.add_argument("--spread-from", default="2010-01-01")
     ap.add_argument("--spread-to", default="2020-12-31")
     ap.add_argument("--no-spread", action="store_true")
@@ -421,7 +421,7 @@ def main() -> None:
 
     out = {
         "meta": {
-            "source": "VK audio + VK messages + example.com posts + curated releases",
+            "source": "VK audio + VK messages + site posts + curated releases",
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "events": len(events),
             "library": len(library),

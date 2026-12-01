@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from datetime import datetime
 
 HEADER = re.compile(r"^(\d{2})\.(\d{2})\.(\d{2})\s+([^:]{1,80}):\s*$")
-OWNER = {"user", "user", "user", "user", "user"}
+OWNER = {x.strip().lower() for x in os.environ.get("VK_OWNER_NAMES", "me").split(",") if x.strip()}
 
 
 def decode(path):

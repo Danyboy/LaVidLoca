@@ -7,7 +7,7 @@ writes candidate assets with dates, OCR text and title guesses to
 ``data/book_scan/thumbs`` so the result can be reviewed as a gallery.
 
 Example:
-  IMMICH_URL=https://photos.example.com IMMICH_API_KEY=... \
+  IMMICH_URL=http://127.0.0.1:2283 IMMICH_API_KEY=... \
     python3 scripts/books_scan.py --limit 60 --out data/book_scan/candidates.json
 """
 
@@ -126,7 +126,7 @@ def title_guesses(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--immich-url", default=os.getenv("IMMICH_URL", "https://photos.example.com"))
+    ap.add_argument("--immich-url", default=os.getenv("IMMICH_URL", "http://127.0.0.1:2283"))
     ap.add_argument("--immich-key", default=os.getenv("IMMICH_API_KEY", ""))
     ap.add_argument("--limit", type=int, default=60, help="smart-search results per query")
     ap.add_argument("--max", type=int, default=500, help="maximum unique assets")

@@ -16,6 +16,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import glob
 import json
 import os
@@ -130,9 +131,8 @@ def copy_cover(src: str, dst: str) -> bool:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--library", default=(
-        "/Users/user/Library/Containers/com.apple.iBooksX/Data/Documents/"
-        "BKLibrary/BKLibrary-*.sqlite"))
+    ap.add_argument("--library", default=os.path.expanduser(
+        "~/Library/Containers/com.apple.iBooksX/Data/Documents/BKLibrary/BKLibrary-*.sqlite"))
     ap.add_argument("--books", default="data/apple_books.json")
     ap.add_argument("--covers", default="data/book_covers")
     ap.add_argument("--meta", default="data/book_meta.json")

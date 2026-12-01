@@ -28,8 +28,8 @@ MONTHS = {
     "янв": 1, "фев": 2, "мар": 3, "апр": 4, "май": 5, "июн": 6,
     "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12,
 }
-OWNER = "Your Name"
-OWNER_NAMES = {"user", "user", "user", "userушка", "даннил", "дань", "user", "user", "userа"}
+OWNER = os.environ.get("VK_OWNER_NAME", "Me")
+OWNER_NAMES = {x.strip().lower() for x in os.environ.get("VK_OWNER_NAMES", "me").split(",") if x.strip()}
 STOP_NAMES = set("""
 привет здравствуй здравствуйте доброе добрый доброго спасибо пожалуйста
 да нет ну ага угу ок хорошо конечно извини прости пока свидания

@@ -34,10 +34,10 @@ import urllib.request
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 
-DEFAULT_URL = "https://photos.example.com"
+DEFAULT_URL = os.environ.get("IMMICH_URL", "http://127.0.0.1:2283")
 NOMINATIM = "https://nominatim.openstreetmap.org/reverse"
 BIGDATACLOUD = "https://api.bigdatacloud.net/data/reverse-geocode-client"
-UA = "life-archive/0.1 (personal photo timeline; contact: you@example.com)"
+UA = os.environ.get("LIFE_UA", "life-archive/0.1")
 
 COUNTRY = {
     "Russian Federation": ("RU", "Россия"),

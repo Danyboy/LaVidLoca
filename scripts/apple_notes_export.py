@@ -13,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import gzip
 import json
 import os
@@ -130,7 +131,7 @@ def clean_title(value: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--db", default="/Users/user/Library/Group Containers/group.com.apple.notes/NoteStore.sqlite")
+    ap.add_argument("--db", default=os.path.expanduser("~/Library/Group Containers/group.com.apple.notes/NoteStore.sqlite"))
     ap.add_argument("--out", default="data/apple_notes.json")
     args = ap.parse_args()
 

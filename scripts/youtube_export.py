@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Import the @site YouTube channel videos from the public RSS feed."""
+"""Import YouTube channel videos from the public RSS feed."""
 
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import os
 import re
@@ -31,7 +32,7 @@ def resolve_channel(handle):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--handle", default="site")
+    ap.add_argument("--handle", default=os.environ.get("YOUTUBE_HANDLE", ""))
     ap.add_argument("--channel", help="UC... (optional)")
     ap.add_argument("--out", default="data/youtube.json")
     args = ap.parse_args()
