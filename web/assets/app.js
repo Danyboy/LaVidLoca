@@ -2373,6 +2373,16 @@
   function runSearch() { return window.LifeSearch.run(); }
   function onSearchHit(i) { return window.LifeSearch.hit(i); }
 
+  function openShortcuts() {
+    const modal = $('#shortcutsModal');
+    if (modal) modal.hidden = false;
+  }
+
+  function closeShortcuts() {
+    const modal = $('#shortcutsModal');
+    if (modal) modal.hidden = true;
+  }
+
   function zoomToSelected() {
     const day = dayFor(state.selected);
     if (state.map && day && typeof day.lon === 'number' && typeof day.lat === 'number') {
@@ -3260,6 +3270,11 @@
     el.openSearch.addEventListener('click', openSearch);
     $('#searchClose').addEventListener('click', closeSearch);
     el.searchModal.addEventListener('click', (e) => { if (e.target === el.searchModal) closeSearch(); });
+    const shortcutsModal = $('#shortcutsModal');
+    if (shortcutsModal) {
+      $('#shortcutsClose').addEventListener('click', closeShortcuts);
+      shortcutsModal.addEventListener('click', (e) => { if (e.target === shortcutsModal) closeShortcuts(); });
+    }
     el.searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(runSearch, 220);
@@ -3422,11 +3437,39 @@
         closeSearch();
         return;
       }
-      const tag = (document.activeElement && document.activeElement.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepDay(-1); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); stepDay(1); }
-      else if (e.key === 'Escape') { closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread(); el.dayPanel.classList.remove('open'); el.settingsMenu.classList.remove('open'); el.settingsBtn.setAttribute('aria-expanded','false'); closeStats(); }
+      const active = document.activeElement;
+      const tag = (active && active.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (active && active.isContentEditable)) return;
+      const modalOpen = !!document.querySelector('.modal:not([hidden]), .lightbox:not([hidden])');
+      if (e.key === 'Escape') {
+        closeShortcuts(); closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread();
+        el.dayPanel.classList.remove('open');
+        el.settingsMenu.classList.remove('open');
+        el.settingsBtn.setAttribute('aria-expanded','false');
+        closeStats();
+        return;
+      }
+      if (modalOpen) return;
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+        e.preventDefault();
+        openShortcuts();
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        openSearch();
+        return;
+      }
+      if (e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'b') { e.preventDefault(); location.href = '/books'; return; }
+        if (k === 'm') { e.preventDefault(); location.href = '/audio'; return; }
+        if (k === 'n') { e.preventDefault(); location.href = '/notes'; return; }
+        if (k === 'c') { e.preventDefault(); location.href = '/calendar'; return; }
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); stepDay(-1); }
+      else if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); stepDay(1); }
+      else if (e.key === 't') { e.preventDefault(); setSelected(todayTs(), { open: true, focus: true }); }
       else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomStep(1); }
       else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomStep(-1); }
     });

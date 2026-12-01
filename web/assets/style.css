@@ -663,6 +663,14 @@ button { cursor: pointer; }
 .search-date { font-size: calc(10px * var(--ui-scale)); color: var(--faint); text-align: right; }
 .search-title { font-size: calc(12px * var(--ui-scale)); font-weight: 650; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .search-snippet { grid-column: 1 / -1; font-size: calc(11px * var(--ui-scale)); color: var(--muted); line-height: 1.45; }
+.shortcuts-card { width: min(520px, 100%); }
+.shortcuts-card .search-head h2 { flex: 1; margin: 0; font-size: calc(20px * var(--ui-scale)); }
+.shortcuts-list { display: flex; flex-direction: column; }
+.shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 7px 2px; border-bottom: 1px solid var(--line); color: var(--text); font-size: calc(12px * var(--ui-scale)); }
+.shortcut-row:last-child { border-bottom: 0; }
+.shortcut-keys { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.shortcut-keys kbd, kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; padding: 2px 6px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface-soft-2); color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(10px * var(--ui-scale)); line-height: 1.4; box-shadow: 0 1px 0 var(--line); }
+.shortcut-hint { margin: 10px 0 0; color: var(--faint); font-size: calc(11px * var(--ui-scale)); line-height: 1.45; }
 .search-empty { color: var(--faint); font-size: calc(12px * var(--ui-scale)); text-align: center; padding: 24px 0; }
 .period-summary { padding: 0 10px 5px; color: var(--faint); font-size: calc(10px * var(--ui-scale)); line-height: 1.4; display: flex; flex-wrap: wrap; gap: 3px 10px; }
 .period-summary b { color: var(--muted); font-weight: 650; }

@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=5"></script>
+  <script src="/assets/i18n.js?v=6"></script>
   <script src="/assets/icons.js?v=2"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=92">
+  <link rel="stylesheet" href="/assets/style.css?v=93">
   <link rel="stylesheet" href="/assets/theme.css?v=11">
   <link rel="stylesheet" href="/assets/components.css?v=3">
 </head>
@@ -326,6 +326,28 @@
     </div>
   </div>
 
+  <div id="shortcutsModal" class="modal" hidden>
+    <div class="modal-card shortcuts-card">
+      <div class="search-head">
+        <h2 data-i18n="app.shortcutsTitle">Keyboard shortcuts</h2>
+        <button id="shortcutsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button>
+      </div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span data-i18n="app.shortcutSearch">Search</span><span class="shortcut-keys"><kbd>⌘</kbd><kbd>K</kbd><kbd>/</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutPrevDay">Previous day</span><span class="shortcut-keys"><kbd>←</kbd><kbd>K</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutNextDay">Next day</span><span class="shortcut-keys"><kbd>→</kbd><kbd>J</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutToday">Jump to today</span><span class="shortcut-keys"><kbd>T</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutBooks">Library</span><span class="shortcut-keys"><kbd>Alt</kbd><kbd>B</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutAudio">Music</span><span class="shortcut-keys"><kbd>Alt</kbd><kbd>M</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutNotes">Notes</span><span class="shortcut-keys"><kbd>Alt</kbd><kbd>N</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutCalendar">Calendar</span><span class="shortcut-keys"><kbd>Alt</kbd><kbd>C</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutHelp">Show shortcuts</span><span class="shortcut-keys"><kbd>?</kbd></span></div>
+        <div class="shortcut-row"><span data-i18n="app.shortcutClose">Close dialogs</span><span class="shortcut-keys"><kbd>Esc</kbd></span></div>
+      </div>
+      <p class="shortcut-hint" data-i18n="app.shortcutHint">Shortcuts work when you are not typing in a field.</p>
+    </div>
+  </div>
+
   <div id="statsModal" class="modal" hidden>
     <div class="modal-card stats-card">
       <div class="stats-head">
@@ -382,9 +404,10 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=100"></script>
+<script src="/assets/app.js?v=101"></script>
 <script src="/assets/search.js?v=3"></script>
 <script src="/assets/map.js?v=2"></script>
 <script src="/assets/player.js?v=2"></script>
+<script src="/assets/focus.js?v=1"></script>
 </body>
 </html>
