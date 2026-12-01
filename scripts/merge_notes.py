@@ -55,6 +55,11 @@ def norm_folder(value: str) -> str:
     return FOLDER_MAP.get(low, value[:60])
 
 
+def clean_text(value: str) -> str:
+    """PostgreSQL text cannot contain NUL bytes."""
+    return (value or "").replace("\x00", "")
+
+
 def norm_text(value: str) -> str:
     value = (value or "").lower().replace("ё", "е")
     value = re.sub(r"[^\wа-я0-9]+", " ", value)
@@ -83,6 +88,8 @@ def main() -> None:
         item = dict(n)
         item["folder"] = folder
         item["source"] = "evernote"
+        item["title"] = clean_text(item.get("title"))
+        item["text"] = clean_text(item.get("text"))
         item.setdefault("updated", n.get("created"))
         item.setdefault("tags", [])
         key = note_key(item)
@@ -94,6 +101,8 @@ def main() -> None:
             continue
         item = dict(n)
         item["folder"] = folder
+        item["title"] = clean_text(item.get("title"))
+        item["text"] = clean_text(item.get("text"))
         key = note_key(item)
         previous = merged.get(key)
         if previous is None or len(item.get("text") or "") > len(previous.get("text") or ""):
