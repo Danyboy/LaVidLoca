@@ -5,7 +5,7 @@
 Run Lighthouse on the static site:
 
 ```bash
-cd docs
+cd web/pushkin
 python3 -m http.server 8080
 npx lighthouse http://127.0.0.1:8080/ --only-categories=performance,accessibility --view
 ```

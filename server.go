@@ -61,6 +61,7 @@ type Server struct {
 	store        *Store
 	dataMu       sync.Mutex
 	assets       fs.FS
+	demoFS       fs.FS
 	indexHTML    []byte
 	loginHTML    []byte
 	calendarHTML []byte
@@ -107,6 +108,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	demoFS, err := fs.Sub(webFS, "pushkin")
+	if err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(cfg.CacheDir, 0o755); err != nil {
 		return nil, err
 	}
@@ -115,6 +120,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		ds:           ds,
 		store:        store,
 		assets:       assets,
+		demoFS:       demoFS,
 		indexHTML:    index,
 		loginHTML:    login,
 		calendarHTML: calendar,
@@ -176,6 +182,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
+	mux.Handle("GET /pushkin/", http.StripPrefix("/pushkin/", cacheAssets(http.FileServer(http.FS(s.demoFS)))))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -192,9 +199,9 @@ func cacheAssets(next http.Handler) http.Handler {
 func (s *Server) securityHeaders(next http.Handler) http.Handler {
 	csp := strings.Join([]string{
 		"default-src 'self'",
-		"script-src 'self'",
-		"style-src 'self' 'unsafe-inline'",
-		"img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://*.ytimg.com https://i.ytimg.com https://img.youtube.com https://tiles.openfreemap.org",
+		"script-src 'self' https://unpkg.com",
+		"style-src 'self' 'unsafe-inline' https://unpkg.com",
+		"img-src 'self' data: blob: https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://*.ytimg.com https://i.ytimg.com https://img.youtube.com https://tiles.openfreemap.org https://upload.wikimedia.org https://*.wikimedia.org https://*.tile.openstreetmap.org https://tile.openstreetmap.org",
 		"connect-src 'self' https://basemaps.cartocdn.com https://*.basemaps.cartocdn.com https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org",
 		"font-src 'self' data: https://tiles.basemaps.cartocdn.com https://tiles.openfreemap.org",
 		"worker-src 'self' blob:",

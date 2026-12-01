@@ -19,6 +19,6 @@ jobs:
           node-version: 20
       - name: Run Lighthouse CI
         run: |
-          npx http-server docs -p 8080 -c-1 >/dev/null 2>&1 &
+          npx http-server web/pushkin -p 8080 -c-1 >/dev/null 2>&1 &
           sleep 3
           npx @lhci/cli@0.14.x autorun
