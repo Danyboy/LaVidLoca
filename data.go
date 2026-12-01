@@ -189,6 +189,8 @@ type Book struct {
 	Genre        string           `json:"genre,omitempty"`
 	Description  string           `json:"description,omitempty"`
 	CoverURL     string           `json:"cover_url,omitempty"`
+	CoverFile    string           `json:"cover_file,omitempty"`
+	Year         int              `json:"year,omitempty"`
 	Approx       bool             `json:"approx,omitempty"`
 	DateSource   string           `json:"date_source,omitempty"`
 	Annotations  []BookAnnotation `json:"annotations,omitempty"`

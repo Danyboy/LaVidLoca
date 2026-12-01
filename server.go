@@ -43,6 +43,7 @@ type Config struct {
 	Addr          string
 	DataPath      string
 	CacheDir      string
+	BookCoverDir  string
 	ImmichURL     string
 	ImmichKey     string
 	NavidromeURL  string
@@ -156,6 +157,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /notes", s.requireAuth(http.HandlerFunc(s.handleNotesPage)))
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
+	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -429,6 +431,34 @@ func (s *Server) attachBook(b Book) {
 			d.Prov = append(d.Prov, "books")
 		}
 	}
+}
+
+func (s *Server) handleBookCover(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	s.dataMu.Lock()
+	file := ""
+	for _, b := range s.ds.Books {
+		if b.ID == id {
+			file = b.CoverFile
+			break
+		}
+	}
+	s.dataMu.Unlock()
+	if file == "" || strings.ContainsAny(file, "/\\") || strings.Contains(file, "..") {
+		http.NotFound(w, r)
+		return
+	}
+	dir := s.cfg.BookCoverDir
+	if dir == "" {
+		dir = "data/book_covers"
+	}
+	path := filepath.Join(dir, file)
+	if st, err := os.Stat(path); err != nil || st.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	http.ServeFile(w, r, path)
 }
 
 func (s *Server) handleBooksPage(w http.ResponseWriter, r *http.Request) {

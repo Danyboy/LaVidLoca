@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS life_books (
     genre         text,
     description   text,
     cover_url     text,
+    cover_file    text,
+    year          integer,
     approx        boolean NOT NULL DEFAULT false,
     date_source   text,
     annotations   jsonb NOT NULL DEFAULT '[]'
@@ -125,6 +127,8 @@ ALTER TABLE life_books ADD COLUMN IF NOT EXISTS purchased text;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS genre text;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS description text;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS cover_url text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS cover_file text;
+ALTER TABLE life_books ADD COLUMN IF NOT EXISTS year integer;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS approx boolean NOT NULL DEFAULT false;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS date_source text;
 ALTER TABLE life_books ADD COLUMN IF NOT EXISTS annotations jsonb NOT NULL DEFAULT '[]';

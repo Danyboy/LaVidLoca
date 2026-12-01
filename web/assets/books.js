@@ -3,133 +3,270 @@
 
   const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
   document.documentElement.lang = LANG;
+
   const T = LANG === 'ru' ? {
-    books: 'Книги', search: 'Поиск книг и заметок', all: 'Все', reading: 'Читаю', read: 'Прочитано', unread: 'Не прочитано',
-    total: 'всего', highlights: 'заметок', approx: 'дата ~', finished: 'Дочитана', opened: 'Открыта', purchased: 'Куплена',
-    more: 'Показать ещё', empty: 'Книги не найдены', untitled: 'Без названия', unknownAuthor: 'Автор неизвестен',
-    progress: 'Прогресс', noAnnotations: 'Заметок к книге нет', dateApprox: 'дата приблизительная',
+    title: 'Библиотека', search: 'Поиск по библиотеке', empty: 'Книг не найдено',
+    shelves: 'Полки', authors: 'Авторы', read: 'Чтение', published: 'Издание',
+    books: 'книг', readN: 'прочитано', readingN: 'читаю', unreadN: 'не прочитано', notesN: 'заметок',
+    unknownAuthor: 'Автор неизвестен', unknownYear: 'Год издания неизвестен', unknownRead: 'Год не указан',
+    readLabel: 'Прочитана', readingLabel: 'Читаю', unreadLabel: 'Не прочитана',
+    progress: 'Прогресс', publishedLabel: 'Издана', purchased: 'Куплена', opened: 'Открыта', finished: 'Дочитана',
+    highlights: 'Выделения', noHighlights: 'Выделений нет', approx: 'дата приблизительная',
+    close: 'Закрыть', settings: 'Настройки', all: 'Все книги',
   } : {
-    books: 'Books', search: 'Search books and highlights', all: 'All', reading: 'Reading', read: 'Read', unread: 'Unread',
-    total: 'total', highlights: 'highlights', approx: 'date ~', finished: 'Finished', opened: 'Opened', purchased: 'Purchased',
-    more: 'Show more', empty: 'No books found', untitled: 'Untitled', unknownAuthor: 'Unknown author',
-    progress: 'Progress', noAnnotations: 'No highlights for this book', dateApprox: 'approximate date',
+    title: 'Library', search: 'Search library', empty: 'No books found',
+    shelves: 'Shelves', authors: 'Authors', read: 'Reading', published: 'Published',
+    books: 'books', readN: 'read', readingN: 'reading', unreadN: 'unread', notesN: 'highlights',
+    unknownAuthor: 'Unknown author', unknownYear: 'Unknown publication year', unknownRead: 'Year unknown',
+    readLabel: 'Read', readingLabel: 'Reading', unreadLabel: 'Unread',
+    progress: 'Progress', publishedLabel: 'Published', purchased: 'Purchased', opened: 'Opened', finished: 'Finished',
+    highlights: 'Highlights', noHighlights: 'No highlights', approx: 'approximate date',
+    close: 'Close', settings: 'Settings', all: 'All books',
   };
   const t = (k) => T[k] || k;
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  const CLOTHS = [
+    ['#7b2434', '#4d101d'], ['#2f4d6e', '#1b2f47'], ['#5a3a22', '#3a2311'],
+    ['#3f5a3a', '#263a24'], ['#5b3a6b', '#37224a'], ['#8a5a2b', '#5e3a15'],
+    ['#2c3d4f', '#182531'], ['#6b2f2f', '#421818'], ['#3a4a2b', '#222d18'],
+    ['#4a3b5a', '#2b2038'], ['#1f4a4a', '#123030'], ['#6e4a1f', '#4a2f10'],
+  ];
+
   const els = {
     brand: $('#booksBrand'), search: $('#bookSearch'), stats: $('#bookStats'),
-    filters: $('#bookFilters'), grid: $('#booksGrid'), more: $('#booksMore'),
-    loadMore: $('#loadMore'), empty: $('#booksEmpty'),
-    dialog: $('#bookDialog'), sheetTitle: $('#sheetTitle'), sheetAuthor: $('#sheetAuthor'),
-    sheetClose: $('#sheetClose'), sheetMeta: $('#sheetMeta'), sheetProgress: $('#sheetProgress'),
-    progressBar: $('#progressBar'), progressLabel: $('#progressLabel'),
-    sheetNote: $('#sheetNote'), sheetAnnotations: $('#sheetAnnotations'),
+    tabs: $('#viewTabs'), grid: $('#booksGrid'), empty: $('#booksEmpty'), case: $('.ib-case'),
+    dialog: $('#bookDialog'), sheetCover: $('#sheetCover'), sheetTitle: $('#sheetTitle'),
+    sheetAuthor: $('#sheetAuthor'), sheetMeta: $('#sheetMeta'), sheetClose: $('#sheetClose'),
+    sheetProgress: $('#sheetProgress'), progressBar: $('#progressBar'),
+    progressLabel: $('#progressLabel'), sheetNote: $('#sheetNote'),
+    sheetAnnotations: $('#sheetAnnotations'),
   };
 
-  const state = { q: '', status: 'all', books: [], meta: {}, shown: 60, all: [] };
-  const PAGE = 60;
+  const state = {
+    view: localStorage.getItem('life.books.view') || 'shelves',
+    q: '', books: [], meta: {},
+  };
 
-  const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+  const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-US', {
+    day: 'numeric', month: 'short', year: 'numeric',
+  });
 
-  function setLabels() {
-    document.title = LANG === 'ru' ? 'life — книги' : 'life — books';
-    els.brand.textContent = t('books');
-    els.search.placeholder = t('search');
-    els.empty.textContent = t('empty');
-    els.loadMore.textContent = t('more');
-    els.filters.querySelectorAll('.filter').forEach((b) => {
-      b.textContent = t(b.dataset.status === 'all' ? 'all' : b.dataset.status);
-    });
+  function hash(value) {
+    let h = 0;
+    for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) | 0;
+    return Math.abs(h);
   }
 
-  async function api(url) {
-    const res = await fetch(url, { headers: { accept: 'application/json' } });
-    if (res.status === 401) { location.href = '/login'; throw new Error('unauthorized'); }
-    return res;
+  function cloth(b) {
+    return CLOTHS[hash((b.title || '') + '|' + (b.author || '')) % CLOTHS.length];
+  }
+
+  function coverInner(b) {
+    const title = b.title || '—';
+    const author = b.author || t('unknownAuthor');
+    const cls = title.length <= 22 ? 's' : title.length <= 42 ? 'm' : 'l';
+    const img = b.cover_file
+      ? `<img src="/api/books/cover/${encodeURIComponent(b.id)}" alt="" loading="lazy">`
+      : '';
+    const pct = Math.round((b.progress || 0) * 100);
+    const progress = pct ? `<span class="ib-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '';
+    return `<span class="ib-cover-fallback">` +
+      `<span class="ib-rule"></span><b class="${cls}">${esc(title)}</b><span class="ib-rule"></span>` +
+      `<em>${esc(author)}</em></span>${img}${progress}`;
+  }
+
+  function bookHTML(b) {
+    const [c1, c2] = cloth(b);
+    const label = `${b.title || ''} — ${b.author || ''}`;
+    return `<button type="button" class="ib-book" data-id="${esc(b.id)}" title="${esc(label)}" aria-label="${esc(label)}">` +
+      `<span class="ib-cover" style="--cloth:${c1};--cloth2:${c2}">${coverInner(b)}</span></button>`;
+  }
+
+  function columns() {
+    const inner = document.querySelector('.ib-case-inner');
+    let w = inner ? inner.clientWidth : window.innerWidth;
+    if (!w) w = window.innerWidth;
+    let bw; let gap;
+    if (w <= 560) { bw = 76; gap = 12; } else if (w <= 900) { bw = 88; gap = 14; } else { bw = 104; gap = 18; }
+    return Math.max(3, Math.floor((w - 44 + gap) / (bw + gap)));
+  }
+
+  function shelves(books, cols) {
+    let out = '';
+    for (let i = 0; i < books.length; i += cols) {
+      const row = books.slice(i, i + cols);
+      out += `<div class="ib-shelf"><div class="ib-shelf-books">${row.map(bookHTML).join('')}</div><div class="ib-shelf-board"></div></div>`;
+    }
+    return out;
+  }
+
+  function groupHTML(title, books, cols) {
+    const head = title
+      ? `<div class="ib-group-head"><h2>${esc(title)}</h2><span class="ib-count">${books.length}</span></div>`
+      : '';
+    return `<section class="ib-group">${head}${shelves(books, cols)}</section>`;
+  }
+
+  function byDate(a, b) {
+    const da = (a.dates || [])[0] || '';
+    const db = (b.dates || [])[0] || '';
+    if (da !== db) return db.localeCompare(da);
+    return (a.title || '').localeCompare(b.title || '', LANG === 'ru' ? 'ru' : 'en');
+  }
+
+  function byTitle(a, b) {
+    return (a.title || '').localeCompare(b.title || '', LANG === 'ru' ? 'ru' : 'en');
+  }
+
+  function readYear(b) {
+    if (b.status !== 'read' && b.status !== 'reading') return '';
+    if (b.date_finished) return b.date_finished.slice(0, 4);
+    if (b.status === 'reading' && b.last_opened) return b.last_opened.slice(0, 4);
+    const d = (b.dates || [])[0] || '';
+    return d.slice(0, 4);
+  }
+
+  function groupsFor(books) {
+    if (state.view === 'authors') {
+      const map = new Map();
+      books.forEach((b) => {
+        const key = (b.author || '').trim() || t('unknownAuthor');
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(b);
+      });
+      return [...map.entries()]
+        .sort((a, b) => (b[1].length - a[1].length) || a[0].localeCompare(b[0], LANG === 'ru' ? 'ru' : 'en'))
+        .map(([title, list]) => ({ title, books: list.slice().sort(byTitle) }));
+    }
+    if (state.view === 'read') {
+      const map = new Map();
+      books.filter((b) => b.status === 'read' || b.status === 'reading').forEach((b) => {
+        const key = readYear(b) || t('unknownRead');
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(b);
+      });
+      return [...map.entries()]
+        .sort((a, b) => {
+          if (a[0] === t('unknownRead')) return 1;
+          if (b[0] === t('unknownRead')) return -1;
+          return b[0].localeCompare(a[0]);
+        })
+        .map(([title, list]) => ({ title, books: list.slice().sort(byDate) }));
+    }
+    if (state.view === 'published') {
+      const map = new Map();
+      books.forEach((b) => {
+        const key = b.year ? String(b.year) : t('unknownYear');
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(b);
+      });
+      return [...map.entries()]
+        .sort((a, b) => {
+          if (a[0] === t('unknownYear')) return 1;
+          if (b[0] === t('unknownYear')) return -1;
+          return b[0].localeCompare(a[0]);
+        })
+        .map(([title, list]) => ({ title, books: list.slice().sort(byTitle) }));
+    }
+    return [{ title: '', books: books.slice().sort(byDate) }];
+  }
+
+  function matches(b) {
+    if (!state.q) return true;
+    const q = state.q.toLowerCase();
+    const hay = [b.title, b.author, b.genre, b.note].join(' ').toLowerCase();
+    if (hay.includes(q)) return true;
+    return (b.annotations || []).some((a) => ((a.text || '') + ' ' + (a.note || '')).toLowerCase().includes(q));
   }
 
   function renderStats() {
-    const m = state.meta || {};
-    const cells = [
-      [m.total || 0, t('total')], [m.read || 0, t('read')],
-      [m.reading || 0, t('reading')], [m.unread || 0, t('unread')],
-      [m.annotations || 0, t('highlights')],
-    ];
-    els.stats.innerHTML = cells.map(([n, label]) => `<div class="stat"><b>${n}</b><span>${esc(label)}</span></div>`).join('');
-  }
-
-  function bookYear(b) {
-    return (b.dates && b.dates[0] ? b.dates[0].slice(0, 4) : '');
-  }
-
-  function card(b) {
-    const cover = b.cover_url
-      ? `<img src="${esc(b.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
-      : `<span class="cover-title">${esc(b.title || t('untitled'))}</span>`;
-    const badge = b.approx
-      ? `<span class="book-badge approx" title="${t('dateApprox')}">~${esc(bookYear(b))}</span>`
-      : (bookYear(b) ? `<span class="book-badge">${esc(bookYear(b))}</span>` : '');
-    const progress = b.progress ? `<div class="book-progress"><span style="width:${Math.min(100, Math.round(b.progress * 100))}%"></span></div>` : '';
-    const notes = b.annotations && b.annotations.length ? `<div class="book-notes">${b.annotations.length} ${t('highlights')}</div>` : '';
-    return `<button type="button" class="book-card" data-id="${esc(b.id)}">` +
-      `<div class="book-cover">${cover}${badge}</div>` +
-      `<div class="book-info"><div class="book-title">${esc(b.title || t('untitled'))}</div>` +
-      `<div class="book-author">${esc(b.author || t('unknownAuthor'))}</div>${progress}${notes}</div></button>`;
+    const all = state.books;
+    const read = all.filter((b) => b.status === 'read').length;
+    const reading = all.filter((b) => b.status === 'reading').length;
+    const unread = all.filter((b) => b.status === 'unread').length;
+    const ann = all.reduce((n, b) => n + (b.annotations || []).length, 0);
+    els.stats.textContent = `${all.length} ${t('books')} · ${read} ${t('readN')} · ${reading} ${t('readingN')} · ${unread} ${t('unreadN')} · ${ann} ${t('notesN')}`;
   }
 
   function render() {
+    const books = state.books.filter(matches);
+    const cols = columns();
+    els.grid.innerHTML = groupsFor(books).map((g) => groupHTML(g.title, g.books, cols)).join('');
+    els.empty.hidden = books.length > 0;
     renderStats();
-    const list = state.all.slice(0, state.shown);
-    els.grid.innerHTML = list.map(card).join('');
-    els.empty.hidden = state.all.length > 0;
-    els.more.hidden = state.all.length <= state.shown;
   }
 
   async function load() {
-    const url = '/api/books' + (state.q ? `?q=${encodeURIComponent(state.q)}` : '') +
-      (state.status !== 'all' ? `${state.q ? '&' : '?'}status=${encodeURIComponent(state.status)}` : '');
-    const res = await api(url);
+    const res = await fetch('/api/books', { headers: { accept: 'application/json' } });
+    if (res.status === 401) { location.href = '/login'; return; }
     if (!res.ok) return;
     const data = await res.json();
-    state.all = data.books || [];
+    state.books = data.books || [];
     state.meta = data.meta || {};
-    state.shown = PAGE;
+    if (!['shelves', 'authors', 'read', 'published'].includes(state.view)) state.view = 'shelves';
+    els.tabs.querySelectorAll('[data-view]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === state.view);
+    });
     render();
   }
 
-  function fmtDate(d) {
-    if (!d || d.length < 10) return '';
-    const dt = new Date(d + 'T12:00:00');
-    return isNaN(dt) ? d : dateFmt.format(dt);
+  function fmtDate(value) {
+    if (!value || value.length < 10) return '';
+    const d = new Date(value + 'T12:00:00');
+    return isNaN(d) ? value : dateFmt.format(d);
   }
 
   function openBook(id) {
-    const b = state.all.find((x) => x.id === id);
+    const b = state.books.find((x) => x.id === id);
     if (!b) return;
-    els.sheetTitle.textContent = b.title || t('untitled');
-    els.sheetAuthor.textContent = b.author || t('unknownAuthor');
+    const [c1, c2] = cloth(b);
+    els.sheetCover.innerHTML = coverInner(b);
+    els.sheetCover.style.background = `linear-gradient(160deg, ${c1}, ${c2})`;
+    els.sheetTitle.textContent = b.title || '—';
+    els.sheetAuthor.textContent = b.author ? b.author : t('unknownAuthor');
+
     const meta = [];
-    if (b.status) meta.push(`<span><b>${esc(t(b.status) || b.status)}</b></span>`);
+    const status = b.status === 'read' ? t('readLabel') : b.status === 'reading' ? t('readingLabel') : t('unreadLabel');
+    meta.push(`<span><b>${esc(status)}</b></span>`);
     if (b.genre) meta.push(`<span>${esc(b.genre)}</span>`);
+    if (b.year) meta.push(`<span>${t('publishedLabel')}: <b>${b.year}</b></span>`);
     const when = (b.dates || [])[0];
-    if (when) meta.push(`<span>${b.approx ? '~' : ''}${esc(fmtDate(when))}${b.approx ? ` · ${esc(t('dateApprox'))}` : ''}</span>`);
-    if (b.date_finished) meta.push(`<span>${t('finished')}: ${esc(fmtDate(b.date_finished))}</span>`);
+    if (when) {
+      const label = b.status === 'read' ? t('finished') : t('opened');
+      meta.push(`<span>${label}: <b>${b.approx ? '~' : ''}${esc(fmtDate(when))}</b></span>`);
+    }
     if (b.purchased) meta.push(`<span>${t('purchased')}: ${esc(fmtDate(b.purchased))}</span>`);
-    if (b.last_opened) meta.push(`<span>${t('opened')}: ${esc(fmtDate(b.last_opened))}</span>`);
     els.sheetMeta.innerHTML = meta.join('');
+
     const pct = Math.round((b.progress || 0) * 100);
     els.sheetProgress.hidden = !pct;
     els.progressBar.style.width = Math.min(100, pct) + '%';
-    els.progressLabel.textContent = `${t('progress')}: ${pct}%`;
+    els.progressLabel.textContent = `${t('progress')}: ${pct}%` + (b.approx ? ` · ${t('approx')}` : '');
     els.sheetNote.hidden = !b.note;
     els.sheetNote.textContent = b.note || '';
+
     const anns = b.annotations || [];
     els.sheetAnnotations.innerHTML = `<h3>${t('highlights')} (${anns.length})</h3>` + (anns.length
-      ? anns.map((a) => `<div class="annotation"><time>${esc([fmtDate(a.date), a.time].filter(Boolean).join(' · '))}</time><p>${esc(a.text)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ''}</div>`).join('')
-      : `<div class="sheet-empty">${t('noAnnotations')}</div>`);
+      ? anns.map((a) => `<div class="ib-annotation"><time>${esc([fmtDate(a.date), a.time].filter(Boolean).join(' · '))}</time>` +
+        `<p>${esc(a.text)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ''}</div>`).join('')
+      : `<div class="ib-sheet-empty">${t('noHighlights')}</div>`);
+
     els.dialog.showModal();
+  }
+
+  function setLabels() {
+    document.title = LANG === 'ru' ? 'life — библиотека' : 'life — library';
+    els.brand.textContent = t('title');
+    els.search.placeholder = t('search');
+    els.empty.textContent = t('empty');
+    els.sheetClose.setAttribute('aria-label', t('close'));
+    els.tabs.querySelector('[data-view="shelves"] .ib-view-label').textContent = t('shelves');
+    els.tabs.querySelector('[data-view="authors"] .ib-view-label').textContent = t('authors');
+    els.tabs.querySelector('[data-view="read"] .ib-view-label').textContent = t('read');
+    els.tabs.querySelector('[data-view="published"] .ib-view-label').textContent = t('published');
+    document.querySelector('.ib-gear').setAttribute('title', t('settings'));
   }
 
   function wire() {
@@ -137,22 +274,34 @@
     let timer = 0;
     els.search.addEventListener('input', () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { state.q = els.search.value.trim(); load(); }, 220);
+      timer = setTimeout(() => { state.q = els.search.value.trim(); render(); }, 200);
     });
-    els.filters.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-status]');
+    els.tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-view]');
       if (!b) return;
-      state.status = b.dataset.status;
-      els.filters.querySelectorAll('.filter').forEach((x) => x.classList.toggle('active', x === b));
-      load();
+      state.view = b.dataset.view;
+      localStorage.setItem('life.books.view', state.view);
+      els.tabs.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('active', x === b));
+      render();
+      els.case.scrollTop = 0;
     });
     els.grid.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-id]');
+      const b = e.target.closest('.ib-book');
       if (b) openBook(b.dataset.id);
     });
-    els.loadMore.addEventListener('click', () => { state.shown += PAGE; render(); });
+    els.grid.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.target.remove();
+    }, true);
+    els.sheetCover.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.target.remove();
+    }, true);
     els.sheetClose.addEventListener('click', () => els.dialog.close());
     els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) els.dialog.close(); });
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 180);
+    });
   }
 
   wire();

@@ -34,7 +34,7 @@
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
-    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', '▤ Заметки': '▤ Notes', '▥ Книги': '▥ Books', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
+    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', '▤ Заметки': '▤ Notes', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -369,7 +369,6 @@
     openMusic: $('#openMusic'),
     calendarBtn: $('#calendarBtn'),
     notesBtn: $('#notesBtn'),
-    booksBtn: $('#booksBtn'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -2651,11 +2650,7 @@
   }
 
   function openLibrary() {
-    if (story.active) stopStory();
-    el.libraryModal.hidden = false;
-    el.bookForm.hidden = true;
-    renderLibrary();
-    syncURL();
+    location.href = '/books';
   }
 
   function closeLibrary() {
@@ -3419,7 +3414,7 @@
     const place = p.get('place') || '';
     if (place) selectPlace(place, { date });
     if (p.get('play') === '1') startStory();
-    if (p.get('library') === '1') openLibrary();
+    if (p.get('library') === '1') { location.replace('/books'); return; }
     if (p.get('stats') === '1') openStats();
     syncURL(true);
   }
@@ -3823,9 +3818,6 @@
     }
     if (el.notesBtn) el.notesBtn.addEventListener('click', () => {
       location.href = '/notes';
-    });
-    if (el.booksBtn) el.booksBtn.addEventListener('click', () => {
-      location.href = '/books';
     });
     if (el.calendarBtn) el.calendarBtn.addEventListener('click', () => {
       const map = {

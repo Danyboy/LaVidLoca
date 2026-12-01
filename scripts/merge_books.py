@@ -51,11 +51,15 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--curated", default="data/books.json")
     ap.add_argument("--apple", default="data/apple_books.json")
+    ap.add_argument("--meta", default="data/book_meta.json")
     ap.add_argument("--out", default="data/books.json")
     args = ap.parse_args()
 
     curated = json.load(open(args.curated, encoding="utf-8")).get("books", [])
     apple = json.load(open(args.apple, encoding="utf-8")).get("books", [])
+    book_meta = {}
+    if os.path.exists(args.meta):
+        book_meta = json.load(open(args.meta, encoding="utf-8"))
 
     merged: dict[str, dict] = {}
     for b in curated:
@@ -108,6 +112,12 @@ def main() -> None:
 
     books = list(merged.values())
     for b in books:
+        extra = book_meta.get(b.get("id") or "")
+        if extra:
+            if extra.get("year"):
+                b["year"] = int(extra["year"])
+            if extra.get("cover_file"):
+                b["cover_file"] = extra["cover_file"]
         b.setdefault("dates", [])
         b["dates"] = sorted({d for d in b["dates"] if len(d) == 10})
         if b.get("approx", False) and not b.get("dates"):
@@ -123,6 +133,8 @@ def main() -> None:
             "apple": len(apple),
             "approx": sum(1 for b in books if b.get("approx")),
             "annotations": sum(len(b.get("annotations") or []) for b in books),
+            "with_year": sum(1 for b in books if b.get("year")),
+            "with_cover": sum(1 for b in books if b.get("cover_file")),
             "from": min(dates) if dates else None,
             "to": max(dates) if dates else None,
         },

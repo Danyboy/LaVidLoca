@@ -343,13 +343,13 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		bookRows = append(bookRows, []any{
 			b.ID, b.Title, b.Author, b.Status, b.Source, b.Note, b.Cover, dates, noteTime(b.Created),
 			b.Progress, b.Finished, b.DateFinished, b.LastOpened, b.Purchased, b.Genre,
-			b.Description, b.CoverURL, b.Approx, b.DateSource, annJSON,
+			b.Description, b.CoverURL, b.CoverFile, b.Year, b.Approx, b.DateSource, annJSON,
 		})
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_books"}, []string{
 		"id", "title", "author", "status", "source", "note", "cover", "dates", "created",
 		"progress", "finished", "date_finished", "last_opened", "purchased", "genre",
-		"description", "cover_url", "approx", "date_source", "annotations",
+		"description", "cover_url", "cover_file", "year", "approx", "date_source", "annotations",
 	}, pgx.CopyFromRows(bookRows)); err != nil {
 		return nil, err
 	}
@@ -472,7 +472,8 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		       to_char(created,'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
 		       coalesce(progress,0), coalesce(finished,false), coalesce(date_finished,''),
 		       coalesce(last_opened,''), coalesce(purchased,''), coalesce(genre,''),
-		       coalesce(description,''), coalesce(cover_url,''), coalesce(approx,false),
+		       coalesce(description,''), coalesce(cover_url,''), coalesce(cover_file,''),
+		       coalesce(year,0), coalesce(approx,false),
 		       coalesce(date_source,''), coalesce(annotations,'[]'::jsonb)
 		FROM life_books ORDER BY created, title`)
 	if err != nil {
@@ -483,7 +484,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 		var annJSON []byte
 		if err := bookRows.Scan(&b.ID, &b.Title, &b.Author, &b.Status, &b.Source, &b.Note, &b.Cover, &b.Dates, &b.Created,
 			&b.Progress, &b.Finished, &b.DateFinished, &b.LastOpened, &b.Purchased, &b.Genre,
-			&b.Description, &b.CoverURL, &b.Approx, &b.DateSource, &annJSON); err != nil {
+			&b.Description, &b.CoverURL, &b.CoverFile, &b.Year, &b.Approx, &b.DateSource, &annJSON); err != nil {
 			bookRows.Close()
 			return nil, err
 		}
@@ -759,11 +760,11 @@ func (s *Store) SaveBook(ctx context.Context, b Book) error {
 	_, err := s.pool.Exec(ctx, `
 		INSERT INTO life_books (id, title, author, status, source, note, cover, dates,
 		                        progress, finished, date_finished, last_opened, purchased,
-		                        genre, description, cover_url, approx, date_source, annotations)
-		VALUES ($1,$2,$3,$4,'user',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+		                        genre, description, cover_url, cover_file, year, approx, date_source, annotations)
+		VALUES ($1,$2,$3,$4,'user',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
 		b.ID, b.Title, b.Author, b.Status, b.Note, b.Cover, dates,
 		b.Progress, b.Finished, b.DateFinished, b.LastOpened, b.Purchased,
-		b.Genre, b.Description, b.CoverURL, b.Approx, b.DateSource, annJSON)
+		b.Genre, b.Description, b.CoverURL, b.CoverFile, b.Year, b.Approx, b.DateSource, annJSON)
 	return err
 }
 

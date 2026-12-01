@@ -24,11 +24,12 @@ func init() {
 
 func main() {
 	var (
-		addr      = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
-		dataPath  = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
-		cacheDir  = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
-		immichURL = flag.String("immich-url", envOr("IMMICH_URL", "https://photos.example.com"), "immich base url")
-		dbImport  = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
+		addr       = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
+		dataPath   = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
+		cacheDir   = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
+		bookCovers = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
+		immichURL  = flag.String("immich-url", envOr("IMMICH_URL", "https://photos.example.com"), "immich base url")
+		dbImport   = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
 	)
 	flag.Parse()
 
@@ -106,6 +107,7 @@ func main() {
 		Addr:          *addr,
 		DataPath:      *dataPath,
 		CacheDir:      *cacheDir,
+		BookCoverDir:  *bookCovers,
 		ImmichURL:     *immichURL,
 		ImmichKey:     os.Getenv("IMMICH_API_KEY"),
 		NavidromeURL:  strings.TrimRight(os.Getenv("NAVIDROME_URL"), "/"),
