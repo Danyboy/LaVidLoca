@@ -142,6 +142,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /assets/", http.StripPrefix("/assets/", cacheAssets(http.FileServer(http.FS(s.assets)))))
 	mux.Handle("GET /api/bootstrap", s.requireAuth(http.HandlerFunc(s.handleBootstrap)))
 	mux.Handle("GET /api/day/{date}", s.requireAuth(http.HandlerFunc(s.handleDay)))
+	mux.Handle("GET /api/period", s.requireAuth(http.HandlerFunc(s.handlePeriod)))
 	mux.Handle("GET /api/me", s.requireAuth(http.HandlerFunc(s.handleMe)))
 	mux.Handle("GET /api/photo/{id}", s.requireAuth(http.HandlerFunc(s.handlePhoto)))
 	mux.Handle("GET /api/photo/{id}/people", s.requireAuth(http.HandlerFunc(s.handlePhotoPeople)))
@@ -328,18 +329,14 @@ func (s *Server) lightBootstrap() *Dataset {
 	light.Days = make([]Day, len(s.ds.Days))
 	for i, d := range s.ds.Days {
 		nd := d
-		if len(d.NoteItems) > 0 {
-			nd.NoteItems = make([]Note, len(d.NoteItems))
-			for j, n := range d.NoteItems {
-				n.Snippet = truncateRunes(n.Text, 360)
-				n.Text = ""
-				n.History = nil
-				nd.NoteItems[j] = n
-			}
-		}
-		if len(d.MessageItems) > 0 {
-			nd.MessageItems = lastMessagesByThread(d.MessageItems, 24)
-		}
+		// Texts and event lists are loaded on demand through /api/day and
+		// /api/period, so the first paint only carries counts and geometry.
+		nd.NoteItems = nil
+		nd.MessageItems = nil
+		nd.PostItems = nil
+		nd.VideoItems = nil
+		nd.Transactions = nil
+		nd.WorkoutItems = nil
 		light.Days[i] = nd
 	}
 	light.ByDate = nil
@@ -355,33 +352,24 @@ func (s *Server) invalidateBootstrap() {
 	s.bootstrapMu.Unlock()
 }
 
-func truncateRunes(value string, limit int) string {
-	r := []rune(value)
-	if len(r) <= limit {
-		return value
+func (s *Server) handlePeriod(w http.ResponseWriter, r *http.Request) {
+	from := r.URL.Query().Get("from")
+	to := r.URL.Query().Get("to")
+	if !dateRe.MatchString(from) || !dateRe.MatchString(to) || from >= to {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad range"})
+		return
 	}
-	return string(r[:limit])
-}
-
-func lastMessagesByThread(items []Message, limit int) []Message {
-	if len(items) <= limit {
-		return items
-	}
-	out := make([]Message, 0, limit)
-	seen := make(map[string]bool, limit)
-	for i := len(items) - 1; i >= 0 && len(out) < limit; i-- {
-		m := items[i]
-		key := m.Platform + "|" + m.Thread + "|" + m.Person
-		if seen[key] {
-			continue
+	days := make([]Day, 0, 32)
+	s.dataMu.Lock()
+	for i := range s.ds.Days {
+		d := s.ds.Days[i]
+		if d.Date >= from && d.Date < to {
+			days = append(days, d)
 		}
-		seen[key] = true
-		out = append(out, m)
 	}
-	for i, j := 0, len(out)-1; i < j; i, j = i+1, j-1 {
-		out[i], out[j] = out[j], out[i]
-	}
-	return out
+	s.dataMu.Unlock()
+	w.Header().Set("Cache-Control", "private, max-age=30")
+	writeJSON(w, http.StatusOK, map[string]any{"from": from, "to": to, "days": days})
 }
 
 func (s *Server) handleDay(w http.ResponseWriter, r *http.Request) {

@@ -1324,6 +1324,47 @@
   function updateMusicUI() { return window.LifePlayer.updateUI(); }
 
   let renderDayPhoneModel = '';
+  const dayFetching = new Set();
+  const periodLoading = new Set();
+  const periodFull = new Set();
+
+  async function hydrateDay(date) {
+    const day = state.byDate.get(date);
+    if (!day || day.__full || dayFetching.has(date)) return;
+    dayFetching.add(date);
+    try {
+      const res = await fetch('/api/day/' + encodeURIComponent(date), { headers: { accept: 'application/json' } });
+      if (!res.ok) return;
+      const full = await res.json();
+      Object.assign(day, full, { __full: true });
+      if (fmtD(state.selected) === date) {
+        renderDay();
+        renderHUD();
+      }
+    } catch (_) { /* keep the light day */ }
+    finally { dayFetching.delete(date); }
+  }
+
+  async function hydratePeriod(from, to, key) {
+    if (periodFull.has(key) || periodLoading.has(key)) return;
+    periodLoading.add(key);
+    try {
+      const res = await fetch('/api/period?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to), { headers: { accept: 'application/json' } });
+      if (!res.ok) return;
+      const data = await res.json();
+      for (const full of data.days || []) {
+        const day = state.byDate.get(full.date);
+        if (day) Object.assign(day, full, { __full: true });
+        else {
+          full.__full = true;
+          state.byDate.set(full.date, full);
+          state.days.push(full);
+        }
+      }
+      periodFull.add(key);
+    } catch (_) { /* keep the aggregate view */ }
+    finally { periodLoading.delete(key); }
+  }
 
   function renderDay() {
     const date = fmtD(state.selected);
@@ -1510,6 +1551,7 @@
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);
     el.prov.innerHTML = '<span>' + t('app.source') + '</span> ' + (prov.length ? esc(prov.join(' · ')) : t('app.noData'));
+    if (day && !day.__full) hydrateDay(date);
   }
 
   let noteEditing = null;
@@ -2138,6 +2180,13 @@
   function renderStory(i) {
     const day = story.queue[i];
     if (!day) { stopStory(); return; }
+    if (!day.__full && !day.__hydrating) {
+      day.__hydrating = true;
+      hydrateDay(day.date).then(() => {
+        day.__hydrating = false;
+        if (story.active && story.queue[story.i] === day) renderStory(story.i);
+      });
+    }
     const ts = parseD(day.date);
     setSelected(ts, { focus: false, open: false });
     setTimeout(() => { if (story.active && story.queue[story.i] === day) flyStory(day); }, 110);
@@ -2911,6 +2960,17 @@
       state.periodLimits = periodLimitsDefault();
     }
     paintPeriodOverview();
+    const from = fmtD(bounds.from);
+    const to = fmtD(bounds.to);
+    if (!periodFull.has(bounds.key) && !periodLoading.has(bounds.key)) {
+      hydratePeriod(from, to, bounds.key).then(() => {
+        if (state.panelMode === 'day') return;
+        const next = periodBounds(state.panelMode, state.selected);
+        if (next.key !== bounds.key) return;
+        state.periodData = buildPeriodData(bounds);
+        paintPeriodOverview();
+      });
+    }
   }
 
   function invalidatePeriodOverview() {
