@@ -605,6 +605,9 @@ func isJunkBookTitle(value string) bool {
 	if len([]rune(t)) < 2 {
 		return true
 	}
+	if strings.Contains(strings.ToLower(t), "brz") {
+		return false
+	}
 	if junkBookTitleRe.MatchString(t) {
 		return true
 	}

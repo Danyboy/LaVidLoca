@@ -16,6 +16,7 @@
     const t = String(title || '').trim();
     if (t.length < 2) return true;
     if (/^(unknown( author)?|без названия|untitled)$/i.test(t)) return true;
+    if (/brz/i.test(t)) return false;
     if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(t)) return true;
     if (/^(youtube|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
     if (/^\d{4}[_-][a-z0-9_]+$/i.test(t)) return true;

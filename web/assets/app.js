@@ -37,6 +37,7 @@
     const title = String(value || '').trim();
     if (title.length < 2) return true;
     if (/^(unknown( author)?|без названия|untitled)$/i.test(title)) return true;
+    if (/brz/i.test(title)) return false;
     if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(title)) return true;
     if (/^(youtube|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(title)) return true;
     if (/^\d{4}[_-][a-z0-9_]+$/i.test(title)) return true;
