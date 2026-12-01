@@ -235,7 +235,10 @@
       els.empty.hidden = false;
       els.sentinel.textContent = '';
     } finally {
-      if (seq === state.seq) state.loading = false;
+      if (seq === state.seq) {
+        state.loading = false;
+        updateChrome();
+      }
     }
   }
 
