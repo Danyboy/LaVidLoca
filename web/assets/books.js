@@ -86,12 +86,19 @@
   }
 
   function columns() {
+    const page = document.querySelector('.ibooks-page');
     const inner = document.querySelector('.ib-case-inner');
-    let w = inner ? inner.clientWidth : window.innerWidth;
-    if (!w) w = window.innerWidth;
-    let bw; let gap;
-    if (w <= 560) { bw = 76; gap = 12; } else if (w <= 900) { bw = 88; gap = 14; } else { bw = 104; gap = 18; }
-    return Math.max(3, Math.floor((w - 44 + gap) / (bw + gap)));
+    if (!page || !inner) return 4;
+    const pageStyle = getComputedStyle(page);
+    const innerStyle = getComputedStyle(inner);
+    const bw = parseFloat(pageStyle.getPropertyValue('--ib-book-w')) || 104;
+    const gap = parseFloat(pageStyle.getPropertyValue('--ib-book-gap')) || 18;
+    const pad = parseFloat(pageStyle.getPropertyValue('--ib-shelf-pad')) || 20;
+    const avail = inner.clientWidth
+      - (parseFloat(innerStyle.paddingLeft) || 0)
+      - (parseFloat(innerStyle.paddingRight) || 0)
+      - pad * 2;
+    return Math.max(2, Math.floor((avail + gap) / (bw + gap)));
   }
 
   function shelves(books, cols) {
