@@ -63,6 +63,7 @@ type Server struct {
 	indexHTML    []byte
 	loginHTML    []byte
 	calendarHTML []byte
+	notesHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
 
@@ -83,6 +84,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	notes, err := fs.ReadFile(webFS, "notes.html")
+	if err != nil {
+		return nil, err
+	}
 	assets, err := fs.Sub(webFS, "assets")
 	if err != nil {
 		return nil, err
@@ -98,6 +103,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		indexHTML:    index,
 		loginHTML:    login,
 		calendarHTML: calendar,
+		notesHTML:    notes,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
 		},
@@ -122,6 +128,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/me", s.requireAuth(http.HandlerFunc(s.handleMe)))
 	mux.Handle("GET /api/photo/{id}", s.requireAuth(http.HandlerFunc(s.handlePhoto)))
 	mux.Handle("GET /api/photo/{id}/people", s.requireAuth(http.HandlerFunc(s.handlePhotoPeople)))
+	mux.Handle("GET /api/notes", s.requireAuth(http.HandlerFunc(s.handleNotesList)))
+	mux.Handle("GET /api/notes/folders", s.requireAuth(http.HandlerFunc(s.handleNoteFolders)))
+	mux.Handle("GET /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDetail)))
 	mux.Handle("POST /api/notes", s.requireAuth(http.HandlerFunc(s.handleNoteCreate)))
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
@@ -138,6 +147,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/thread", s.requireAuth(http.HandlerFunc(s.handleThread)))
 	mux.Handle("GET /api/person/{id}", s.requireAuth(http.HandlerFunc(s.handlePerson)))
 	mux.Handle("GET /calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarPage)))
+	mux.Handle("GET /notes", s.requireAuth(http.HandlerFunc(s.handleNotesPage)))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }
@@ -283,11 +293,12 @@ func (s *Server) handleDay(w http.ResponseWriter, r *http.Request) {
 }
 
 type noteRequest struct {
-	Date  string   `json:"date"`
-	Time  string   `json:"time"`
-	Title string   `json:"title"`
-	Text  string   `json:"text"`
-	Tags  []string `json:"tags"`
+	Date   string   `json:"date"`
+	Time   string   `json:"time"`
+	Title  string   `json:"title"`
+	Text   string   `json:"text"`
+	Tags   []string `json:"tags"`
+	Folder string   `json:"folder"`
 }
 
 var noteIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
@@ -327,6 +338,7 @@ func (s *Server) noteFromRequest(r *http.Request, id string) (Note, error) {
 		Title:   title,
 		Text:    req.Text,
 		Tags:    tags,
+		Folder:  strings.TrimSpace(req.Folder),
 		Source:  "user",
 	}, nil
 }
@@ -411,6 +423,66 @@ func (s *Server) attachBook(b Book) {
 	}
 }
 
+func (s *Server) handleNotesPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(s.notesHTML)
+}
+
+func (s *Server) handleNotesList(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"notes": []Note{}})
+		return
+	}
+	q := strings.TrimSpace(r.URL.Query().Get("q"))
+	folder := strings.TrimSpace(r.URL.Query().Get("folder"))
+	limit, offset := 600, 0
+	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 && n <= 2000 {
+		limit = n
+	}
+	if n, err := strconv.Atoi(r.URL.Query().Get("offset")); err == nil && n >= 0 {
+		offset = n
+	}
+	notes, hasMore, err := s.store.ListNotes(r.Context(), q, folder, limit, offset)
+	if err != nil {
+		s.log.Error("list notes failed", "err", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list failed"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"notes": notes, "hasMore": hasMore, "offset": offset})
+}
+
+func (s *Server) handleNoteFolders(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusOK, map[string]any{"folders": []any{}})
+		return
+	}
+	folders, err := s.store.NoteFolders(r.Context())
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "folders failed"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"folders": folders})
+}
+
+func (s *Server) handleNoteDetail(w http.ResponseWriter, r *http.Request) {
+	if s.store == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
+		return
+	}
+	id := r.PathValue("id")
+	n, err := s.store.GetNote(r.Context(), id)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
+		return
+	}
+	history, err := s.store.NoteHistory(r.Context(), id)
+	if err == nil {
+		n.History = history
+	}
+	writeJSON(w, http.StatusOK, n)
+}
+
 func (s *Server) handleNoteCreate(w http.ResponseWriter, r *http.Request) {
 	if s.store == nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "database is not configured"})
@@ -446,10 +518,24 @@ func (s *Server) handleNoteUpdate(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 		return
 	}
+	existing, err := s.store.GetNote(r.Context(), id)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "note not found"})
+		return
+	}
+	n.Created = existing.Created
+	n.Time = existing.Time
+	n.Updated = ""
+	if strings.TrimSpace(n.Folder) == "" {
+		n.Folder = existing.Folder
+	}
 	if err := s.store.SaveNote(r.Context(), n); err != nil {
 		s.log.Error("update note failed", "err", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "save failed"})
 		return
+	}
+	if saved, err := s.store.GetNote(r.Context(), id); err == nil {
+		n = saved
 	}
 	s.upsertNote(n)
 	writeJSON(w, http.StatusOK, n)

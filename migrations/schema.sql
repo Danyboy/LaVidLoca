@@ -158,8 +158,26 @@ CREATE TABLE IF NOT EXISTS life_notes (
     title   text,
     body    text,
     tags    text[] NOT NULL DEFAULT '{}',
-    source  text
+    source  text,
+    folder  text,
+    updated timestamptz
 );
+
+ALTER TABLE life_notes ADD COLUMN IF NOT EXISTS folder text;
+ALTER TABLE life_notes ADD COLUMN IF NOT EXISTS updated timestamptz;
+
+CREATE TABLE IF NOT EXISTS life_note_history (
+    seq       bigserial PRIMARY KEY,
+    note_id   text NOT NULL,
+    edited_at timestamptz NOT NULL DEFAULT now(),
+    title     text,
+    body      text,
+    folder    text,
+    tags      text[] NOT NULL DEFAULT '{}'
+);
+
+CREATE INDEX IF NOT EXISTS life_note_history_note_idx
+    ON life_note_history(note_id, edited_at);
 
 ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
 ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS platform text;

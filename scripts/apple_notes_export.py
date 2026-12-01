@@ -135,6 +135,16 @@ def main() -> None:
     args = ap.parse_args()
 
     con = sqlite3.connect("file:" + args.db + "?mode=ro", uri=True)
+    folder_rows = con.execute("""
+        SELECT Z_PK, coalesce(ZTITLE2,''), coalesce(ZUSERTITLE,''), coalesce(ZNAME,''), coalesce(ZFOLDERTYPE,0)
+        FROM ZICCLOUDSYNCINGOBJECT
+        WHERE ZTITLE2 IS NOT NULL OR ZUSERTITLE IS NOT NULL OR ZFOLDERTYPE IS NOT NULL
+    """).fetchall()
+    folders = {}
+    for pk, title2, user_title, name, ftype in folder_rows:
+        name = (user_title or title2 or name or "").strip()
+        if name:
+            folders[pk] = name
     rows = con.execute("""
         SELECT o.Z_PK, o.ZTITLE1, o.ZSNIPPET, o.ZIDENTIFIER, o.ZFOLDER,
                o.ZCREATIONDATE3, o.ZCREATIONDATE2, o.ZCREATIONDATE1,
@@ -158,16 +168,21 @@ def main() -> None:
             title = clean_title(first) or clean_title(snippet or "") or "Заметка"
         if not text:
             text = (snippet or "").strip()
+        folder_name = folders.get(folder, "Notes") if folder else "Notes"
+        if folder_name == "Recently Deleted":
+            continue
+        updated = core_date(m1) or core_date(md) or created
         notes.append({
             "id": "apple_note_" + (ident or str(pk)),
             "date": created.strftime("%Y-%m-%d"),
             "time": created.strftime("%H:%M"),
             "created": created.isoformat(timespec="seconds"),
+            "updated": updated.isoformat(timespec="seconds"),
             "title": title,
             "text": text,
-            "tags": ["apple_notes"],
+            "tags": ["apple_notes", folder_name] if folder_name else ["apple_notes"],
             "source": "apple_notes",
-            "folder": "Apple Notes" if folder else "",
+            "folder": folder_name,
         })
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

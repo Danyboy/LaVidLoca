@@ -4,6 +4,7 @@ import (
 	"context"
 	_ "embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -103,19 +104,21 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	saved := []savedNote{}
 	urows, err := tx.Query(ctx, `
 		SELECT id, to_char(day,'YYYY-MM-DD'), created, coalesce(at_time,''),
-		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,'')
+		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,''),
+		       coalesce(folder,''), coalesce(updated, created)
 		FROM life_notes WHERE source='user'`)
 	if err != nil {
 		return nil, err
 	}
 	for urows.Next() {
 		var sn savedNote
-		var created time.Time
-		if err := urows.Scan(&sn.N.ID, &sn.Day, &created, &sn.N.Time, &sn.N.Title, &sn.N.Text, &sn.N.Tags, &sn.N.Source); err != nil {
+		var created, updated time.Time
+		if err := urows.Scan(&sn.N.ID, &sn.Day, &created, &sn.N.Time, &sn.N.Title, &sn.N.Text, &sn.N.Tags, &sn.N.Source, &sn.N.Folder, &updated); err != nil {
 			urows.Close()
 			return nil, err
 		}
 		sn.N.Created = created.UTC().Format(time.RFC3339)
+		sn.N.Updated = updated.UTC().Format(time.RFC3339)
 		saved = append(saved, sn)
 	}
 	urows.Close()
@@ -266,13 +269,17 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 			if tags == nil {
 				tags = []string{}
 			}
+			updated := noteTime(n.Updated)
+			if updated.IsZero() {
+				updated = noteTime(n.Created)
+			}
 			noteRows = append(noteRows, []any{
-				n.ID, day, noteTime(n.Created), n.Time, n.Title, n.Text, tags, n.Source,
+				n.ID, day, noteTime(n.Created), n.Time, n.Title, n.Text, tags, n.Source, n.Folder, updated,
 			})
 		}
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_notes"}, []string{
-		"id", "day", "created", "at_time", "title", "body", "tags", "source",
+		"id", "day", "created", "at_time", "title", "body", "tags", "source", "folder", "updated",
 	}, pgx.CopyFromRows(noteRows)); err != nil {
 		return nil, err
 	}
@@ -368,9 +375,9 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 			return nil, err
 		}
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,'user')`,
-			sn.N.ID, sn.Day, noteTime(sn.N.Created), sn.N.Time, sn.N.Title, sn.N.Text, sn.N.Tags); err != nil {
+			INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source, folder, updated)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9)`,
+			sn.N.ID, sn.Day, noteTime(sn.N.Created), sn.N.Time, sn.N.Title, sn.N.Text, sn.N.Tags, sn.N.Folder, noteTime(sn.N.Updated)); err != nil {
 			return nil, err
 		}
 		if _, err := tx.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, sn.Day); err != nil {
@@ -559,7 +566,8 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 
 	nrows, err := s.pool.Query(ctx, `
 		SELECT id, to_char(day,'YYYY-MM-DD'), created, coalesce(at_time,''),
-		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,'')
+		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,''),
+		       coalesce(folder,''), coalesce(updated, created)
 		FROM life_notes ORDER BY created`)
 	if err != nil {
 		return nil, err
@@ -567,12 +575,13 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	for nrows.Next() {
 		var n Note
 		var day string
-		var created time.Time
-		if err := nrows.Scan(&n.ID, &day, &created, &n.Time, &n.Title, &n.Text, &n.Tags, &n.Source); err != nil {
+		var created, updated time.Time
+		if err := nrows.Scan(&n.ID, &day, &created, &n.Time, &n.Title, &n.Text, &n.Tags, &n.Source, &n.Folder, &updated); err != nil {
 			nrows.Close()
 			return nil, err
 		}
 		n.Created = created.UTC().Format(time.RFC3339)
+		n.Updated = updated.UTC().Format(time.RFC3339)
 		if d := byDate[day]; d != nil {
 			d.NoteItems = append(d.NoteItems, n)
 		}
@@ -731,20 +740,172 @@ func (s *Store) SaveNote(ctx context.Context, n Note) error {
 	if tags == nil {
 		tags = []string{}
 	}
-	if _, err := s.pool.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, day); err != nil {
-		return err
+	updated := noteTime(n.Updated)
+	if updated.IsZero() {
+		updated = time.Now().UTC()
 	}
-	_, err := s.pool.Exec(ctx, `
-		INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source)
-		VALUES ($1,$2,$3,$4,$5,$6,$7,'user')
-		ON CONFLICT (id) DO UPDATE SET
-			day = EXCLUDED.day, created = EXCLUDED.created, at_time = EXCLUDED.at_time,
-			title = EXCLUDED.title, body = EXCLUDED.body, tags = EXCLUDED.tags, source = 'user'`,
-		n.ID, day, noteTime(n.Created), n.Time, n.Title, n.Text, tags)
+	tx, err := s.pool.Begin(ctx)
 	if err != nil {
 		return err
 	}
-	return s.updateNoteCount(ctx, day)
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	var old Note
+	var oldDay string
+	var oldTitle, oldBody, oldFolder string
+	var oldTags []string
+	err = tx.QueryRow(ctx, `
+		SELECT to_char(day,'YYYY-MM-DD'), coalesce(title,''), coalesce(body,''),
+		       coalesce(folder,''), tags
+		FROM life_notes WHERE id=$1 FOR UPDATE`, n.ID).
+		Scan(&oldDay, &oldTitle, &oldBody, &oldFolder, &oldTags)
+	exists := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	if exists {
+		old.ID, old.Title, old.Text, old.Folder, old.Tags = n.ID, oldTitle, oldBody, oldFolder, oldTags
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO life_note_history (note_id, edited_at, title, body, folder, tags)
+			VALUES ($1, now(), $2, $3, $4, $5)`,
+			n.ID, oldTitle, oldBody, oldFolder, oldTags); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO life_days ("date") VALUES ($1) ON CONFLICT ("date") DO NOTHING`, day); err != nil {
+		return err
+	}
+	if exists {
+		// The creation day and created timestamp never change on edit.
+		_, err = tx.Exec(ctx, `
+			UPDATE life_notes SET at_time=$2, title=$3, body=$4, tags=$5,
+			       folder=$6, updated=$7, source='user'
+			WHERE id=$1`,
+			n.ID, n.Time, n.Title, n.Text, tags, n.Folder, updated)
+	} else {
+		_, err = tx.Exec(ctx, `
+			INSERT INTO life_notes (id, day, created, at_time, title, body, tags, source, folder, updated)
+			VALUES ($1,$2,$3,$4,$5,$6,$7,'user',$8,$9)`,
+			n.ID, day, noteTime(n.Created), n.Time, n.Title, n.Text, tags, n.Folder, updated)
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, day); err != nil {
+		return err
+	}
+	if exists && oldDay != day {
+		if _, err := tx.Exec(ctx, `UPDATE life_days SET notes_count=(SELECT count(*) FROM life_notes WHERE day=$1) WHERE "date"=$1`, oldDay); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(ctx)
+}
+
+func (s *Store) GetNote(ctx context.Context, id string) (Note, error) {
+	var n Note
+	var day string
+	var created, updated time.Time
+	err := s.pool.QueryRow(ctx, `
+		SELECT id, to_char(day,'YYYY-MM-DD'), created, coalesce(at_time,''),
+		       coalesce(title,''), coalesce(body,''), tags, coalesce(source,''),
+		       coalesce(folder,''), coalesce(updated, created)
+		FROM life_notes WHERE id=$1`, id).
+		Scan(&n.ID, &day, &created, &n.Time, &n.Title, &n.Text, &n.Tags, &n.Source, &n.Folder, &updated)
+	if err != nil {
+		return Note{}, err
+	}
+	n.Created = created.UTC().Format(time.RFC3339)
+	n.Updated = updated.UTC().Format(time.RFC3339)
+	return n, nil
+}
+
+func (s *Store) NoteHistory(ctx context.Context, id string) ([]NoteRevision, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT edited_at, coalesce(title,''), coalesce(body,''), coalesce(folder,''), tags
+		FROM life_note_history WHERE note_id=$1 ORDER BY edited_at DESC, seq DESC`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []NoteRevision{}
+	for rows.Next() {
+		var rev NoteRevision
+		var at time.Time
+		if err := rows.Scan(&at, &rev.Title, &rev.Text, &rev.Folder, &rev.Tags); err != nil {
+			return nil, err
+		}
+		rev.Edited = at.UTC().Format(time.RFC3339)
+		out = append(out, rev)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) ListNotes(ctx context.Context, q, folder string, limit, offset int) ([]Note, bool, error) {
+	args := []any{}
+	where := []string{"1=1"}
+	if q != "" {
+		args = append(args, "%"+q+"%")
+		where = append(where, "(title ILIKE $"+fmt.Sprint(len(args))+" OR body ILIKE $"+fmt.Sprint(len(args))+")")
+	}
+	if folder != "" {
+		if folder == "__none__" {
+			where = append(where, "coalesce(folder,'') = ''")
+		} else {
+			args = append(args, folder)
+			where = append(where, "coalesce(folder,'') = $"+fmt.Sprint(len(args)))
+		}
+	}
+	args = append(args, limit+1, offset)
+	sql := `
+		SELECT id, to_char(day,'YYYY-MM-DD'), created, coalesce(at_time,''),
+		       coalesce(title,''), left(coalesce(body,''), 320), tags, coalesce(source,''),
+		       coalesce(folder,''), coalesce(updated, created)
+		FROM life_notes WHERE ` + strings.Join(where, " AND ") + `
+		ORDER BY coalesce(updated, created) DESC, created DESC
+		LIMIT $` + fmt.Sprint(len(args)-1) + ` OFFSET $` + fmt.Sprint(len(args))
+	rows, err := s.pool.Query(ctx, sql, args...)
+	if err != nil {
+		return nil, false, err
+	}
+	defer rows.Close()
+	out := []Note{}
+	for rows.Next() {
+		var n Note
+		var day string
+		var created, updated time.Time
+		if err := rows.Scan(&n.ID, &day, &created, &n.Time, &n.Title, &n.Snippet, &n.Tags, &n.Source, &n.Folder, &updated); err != nil {
+			return nil, false, err
+		}
+		n.Created = created.UTC().Format(time.RFC3339)
+		n.Updated = updated.UTC().Format(time.RFC3339)
+		out = append(out, n)
+	}
+	hasMore := len(out) > limit
+	if hasMore {
+		out = out[:limit]
+	}
+	return out, hasMore, rows.Err()
+}
+
+func (s *Store) NoteFolders(ctx context.Context) ([]map[string]any, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT coalesce(nullif(folder,''),'Разное') AS f, count(*)
+		FROM life_notes GROUP BY f ORDER BY count(*) DESC, f`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []map[string]any{}
+	for rows.Next() {
+		var name string
+		var count int
+		if err := rows.Scan(&name, &count); err != nil {
+			return nil, err
+		}
+		out = append(out, map[string]any{"name": name, "count": count})
+	}
+	return out, rows.Err()
 }
 
 func (s *Store) DeleteNote(ctx context.Context, id string) (string, error) {

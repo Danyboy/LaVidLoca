@@ -19,14 +19,26 @@ type Photo struct {
 	Video    bool     `json:"video"`
 }
 
+type NoteRevision struct {
+	Edited string   `json:"edited"`
+	Title  string   `json:"title,omitempty"`
+	Text   string   `json:"text,omitempty"`
+	Folder string   `json:"folder,omitempty"`
+	Tags   []string `json:"tags,omitempty"`
+}
+
 type Note struct {
-	ID      string   `json:"id"`
-	Time    string   `json:"time"`
-	Created string   `json:"created"`
-	Title   string   `json:"title"`
-	Text    string   `json:"text"`
-	Tags    []string `json:"tags"`
-	Source  string   `json:"source"`
+	ID      string         `json:"id"`
+	Time    string         `json:"time"`
+	Created string         `json:"created"`
+	Updated string         `json:"updated,omitempty"`
+	Title   string         `json:"title"`
+	Text    string         `json:"text"`
+	Tags    []string       `json:"tags"`
+	Source  string         `json:"source"`
+	Folder  string         `json:"folder,omitempty"`
+	Snippet string         `json:"snippet,omitempty"`
+	History []NoteRevision `json:"history,omitempty"`
 }
 
 type Post struct {

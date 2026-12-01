@@ -34,7 +34,7 @@
     'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
     'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
     'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
-    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
+    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', '▤ Заметки': '▤ Notes', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
     'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
     'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
     'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
@@ -368,6 +368,7 @@
     musicAlbumDetail: $('#musicAlbumDetail'),
     openMusic: $('#openMusic'),
     calendarBtn: $('#calendarBtn'),
+    notesBtn: $('#notesBtn'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -3814,6 +3815,9 @@
     el.settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setSettings(!el.settingsMenu.classList.contains('open'));
+    });
+    if (el.notesBtn) el.notesBtn.addEventListener('click', () => {
+      location.href = '/notes';
     });
     if (el.calendarBtn) el.calendarBtn.addEventListener('click', () => {
       const map = {
