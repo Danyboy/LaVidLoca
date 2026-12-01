@@ -98,7 +98,12 @@
     observeSentinel('albums');
   }
 
+  function albumURL(id) {
+    try { history.replaceState(null, '', '/audio' + (id ? '?album=' + encodeURIComponent(id) : '')); } catch (_) { /* noop */ }
+  }
+
   async function openAlbum(id) {
+    albumURL(id);
     els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`;
     try {
       const res = await api('/api/music/album/' + encodeURIComponent(id));
@@ -141,6 +146,7 @@
     });
     els.main.querySelector('[data-back]').addEventListener('click', () => {
       state.detail = null;
+      albumURL('');
       renderCurrentList();
       els.main.scrollTop = 0;
     });
@@ -512,6 +518,7 @@
   function setView(view) {
     state.view = view;
     state.detail = null;
+    albumURL('');
     state.trackLimit = 200;
     els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     els.search.placeholder = view === 'tracks' ? t('searchTracks') : view === 'listened' ? t('searchMusic') : t('searchAlbums');
@@ -585,7 +592,13 @@
     }, true);
     els.miniCover.addEventListener('error', () => { els.miniCover.hidden = true; els.miniEmpty.hidden = false; });
     wirePlayer();
-    setView('albums');
+    const deepAlbum = new URLSearchParams(location.search).get('album');
+    if (deepAlbum) {
+      els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'albums'));
+      openAlbum(deepAlbum);
+    } else {
+      setView('albums');
+    }
   }
 
   wire();

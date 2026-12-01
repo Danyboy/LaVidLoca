@@ -360,9 +360,16 @@
     state.range = { from: state.minTs, to: state.maxTs + DAY, zoom: 'life' };
     const bootDate = state.bootParams.get('date') || '';
     const bootZoom = state.bootParams.get('zoom') || '';
+    const bootYear = state.bootParams.get('year') || '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(bootDate)) {
       const ts = parseD(bootDate);
       if (Number.isFinite(ts)) state.selected = clamp(ts);
+    } else if (/^\d{4}$/.test(bootYear)) {
+      const ts = parseD(bootYear + '-01-01');
+      if (Number.isFinite(ts)) {
+        state.selected = clamp(ts);
+        state.range = rangeFor('year', state.selected);
+      }
     }
     if (ZOOMS.includes(bootZoom)) {
       state.range = rangeFor(bootZoom, state.selected);
@@ -2530,6 +2537,14 @@
     if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const ts = parseD(date);
       if (Number.isFinite(ts)) setSelected(clamp(ts), { open: true, focus: true });
+    }
+    const year = p.get('year') || '';
+    if (/^\d{4}$/.test(year)) {
+      const ts = parseD(year + '-01-01');
+      if (Number.isFinite(ts)) {
+        setSelected(clamp(ts), { open: true, focus: false });
+        setPanelMode('year');
+      }
     }
     const q = p.get('q') || '';
     if (q.length >= 2) {
