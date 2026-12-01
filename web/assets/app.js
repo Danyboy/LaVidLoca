@@ -1554,7 +1554,7 @@
 
     const prov = [];
     const map = { birth: 'Рождение', gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
-    for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
+    for (const p of (day && day.prov) || []) prov.push(map[p] || p);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);
     el.prov.innerHTML = '<span>' + t('app.source') + '</span> ' + (prov.length ? esc(prov.join(' · ')) : t('app.noData'));
