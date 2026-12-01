@@ -564,6 +564,53 @@ html[data-theme="skeuo"] .ib-bar {
   box-shadow: inset 0 1px 0 #fff6dd, 0 2px 7px rgba(0, 0, 0, 0.5);
 }
 
+
+/* ---------- audio page ---------- */
+html:is([data-theme="light"], [data-theme="coffee"]) .au-bar,
+html:is([data-theme="light"], [data-theme="coffee"]) .au-player {
+  box-shadow: 0 2px 14px rgba(15, 23, 42, 0.1);
+}
+html:is([data-theme="light"], [data-theme="coffee"]) .au-cover,
+html:is([data-theme="light"], [data-theme="coffee"]) .au-detail-cover {
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="skeuo"] .au-bar {
+  background: linear-gradient(180deg, #484c50, #2c2f32 45%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+html[data-theme="skeuo"] .au-subbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.08));
+}
+html[data-theme="skeuo"] :is(.au-btn, .au-back-inline) {
+  background: linear-gradient(180deg, #a7acb1, #6a7076 50%, #4f5459);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="skeuo"] :is(.au-view.active, .au-play-all, .au-main-ctrl) {
+  background: linear-gradient(180deg, #8fc0f5, #3f79c4 50%, #2f5f9e);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+html[data-theme="skeuo"] .au-view.active { background: transparent; box-shadow: none; color: #8fc0f5; }
+html[data-theme="skeuo"] .au-player {
+  background: linear-gradient(180deg, #3e4246, #2a2d30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 -10px 32px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="skeuo"] .au-views {
+  background: linear-gradient(180deg, #3e4246, #2a2d30);
+}
+html[data-theme="skeuo"] .au-album:hover .au-cover img { filter: grayscale(1) contrast(1.04); }
+
+.au-btn { padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale)); }
+.au-view { padding: calc(7px * var(--ui-scale)) calc(11px * var(--ui-scale)); }
+.au-search { padding: calc(6px * var(--ui-scale)) calc(10px * var(--ui-scale)); }
+.au-play-all { padding: calc(8px * var(--ui-scale)) calc(14px * var(--ui-scale)); }
+.au-back-inline { padding: calc(7px * var(--ui-scale)) calc(10px * var(--ui-scale)); }
+.au-ctrl { width: calc(34px * var(--ui-scale)); height: calc(34px * var(--ui-scale)); }
+.au-mini-cover, .au-mini-empty { width: calc(40px * var(--ui-scale)); height: calc(40px * var(--ui-scale)); }
+
 /* ---------- calendar page ---------- */
 html:is([data-theme="light"], [data-theme="coffee"]) .cal-head {
   background: var(--chrome);

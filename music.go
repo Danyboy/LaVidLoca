@@ -125,6 +125,17 @@ func musicTrackFromSong(s subsonicSong) MusicTrack {
 	}
 }
 
+func (s *Server) handleMusicLibrary(w http.ResponseWriter, r *http.Request) {
+	s.dataMu.Lock()
+	tracks := s.ds.MusicLibrary
+	s.dataMu.Unlock()
+	if tracks == nil {
+		tracks = []MusicTrack{}
+	}
+	w.Header().Set("Cache-Control", "private, max-age=30")
+	writeJSON(w, http.StatusOK, map[string]any{"tracks": tracks})
+}
+
 func (s *Server) handleMusicSearch(w http.ResponseWriter, r *http.Request) {
 	if !s.navidromeConfigured() {
 		writeJSON(w, http.StatusOK, map[string]any{"songs": []MusicTrack{}, "configured": false})

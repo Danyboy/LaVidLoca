@@ -66,6 +66,7 @@ type Server struct {
 	calendarHTML []byte
 	notesHTML    []byte
 	booksHTML    []byte
+	audioHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
 
@@ -94,6 +95,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	audio, err := fs.ReadFile(webFS, "audio.html")
+	if err != nil {
+		return nil, err
+	}
 	assets, err := fs.Sub(webFS, "assets")
 	if err != nil {
 		return nil, err
@@ -111,6 +116,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		calendarHTML: calendar,
 		notesHTML:    notes,
 		booksHTML:    books,
+		audioHTML:    audio,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
 		},
@@ -156,6 +162,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarPage)))
 	mux.Handle("GET /notes", s.requireAuth(http.HandlerFunc(s.handleNotesPage)))
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
+	mux.Handle("GET /audio", s.requireAuth(http.HandlerFunc(s.handleAudioPage)))
+	mux.Handle("GET /api/music/library", s.requireAuth(http.HandlerFunc(s.handleMusicLibrary)))
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
 	mux.HandleFunc("GET /", s.handleIndex)
@@ -459,6 +467,12 @@ func (s *Server) handleBookCover(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "private, max-age=86400")
 	http.ServeFile(w, r, path)
+}
+
+func (s *Server) handleAudioPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(s.audioHTML)
 }
 
 func (s *Server) handleBooksPage(w http.ResponseWriter, r *http.Request) {

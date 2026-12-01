@@ -1971,10 +1971,10 @@
     el.openMusic.addEventListener('click', () => {
       el.settingsMenu.classList.remove('open');
       el.settingsBtn.setAttribute('aria-expanded', 'false');
-      openMusicModal('albums');
+      location.href = '/audio';
     });
-    if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => openMusicModal('albums'));
-    if (el.audioBtn) el.audioBtn.addEventListener('click', () => openMusicModal('albums'));
+    if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => { location.href = '/audio'; });
+    if (el.audioBtn) el.audioBtn.addEventListener('click', () => { location.href = '/audio'; });
     el.musicModalClose.addEventListener('click', closeMusicModal);
     el.musicModal.addEventListener('click', (e) => { if (e.target === el.musicModal) closeMusicModal(); });
     el.musicTabs.addEventListener('click', (e) => {

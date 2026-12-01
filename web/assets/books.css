@@ -524,3 +524,39 @@ button { cursor: pointer; }
   .ib-sheet { padding: 14px; }
   .ib-sheet-cover { width: 66px; height: 99px; }
 }
+
+/* mobile: the section menu lives at the bottom, within thumb reach */
+@media (max-width: 700px) {
+  .ib-views {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 0;
+    border-top: 1px solid var(--ib-bar-border);
+    border-radius: 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+    background: var(--ib-bar-bg);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow: visible;
+  }
+  .ib-view {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 2px calc(7px + env(safe-area-inset-bottom));
+    border-right: 0;
+    background: transparent;
+    font-size: calc(9.5px * var(--ui-scale));
+  }
+  .ib-view.active {
+    background: var(--ib-view-active-bg);
+    color: var(--ib-view-active-ink);
+    box-shadow: none;
+  }
+  .ib-view-label { display: block; }
+  .ib-case-inner { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+}
