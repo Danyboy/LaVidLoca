@@ -6,7 +6,7 @@
 
   const T = LANG === 'ru' ? {
     title: 'Библиотека', search: 'Поиск по библиотеке', empty: 'Книг не найдено',
-    shelves: 'Полки', authors: 'Авторы', read: 'Чтение', published: 'Издание',
+    shelves: 'Полки', authors: 'Авторы', read: 'Чтение', published: 'Издание', list: 'Список',
     books: 'книг', readN: 'прочитано', readingN: 'читаю', unreadN: 'не прочитано', notesN: 'заметок',
     unknownAuthor: 'Автор неизвестен', unknownYear: 'Год издания неизвестен', unknownRead: 'Год не указан',
     readLabel: 'Прочитана', readingLabel: 'Читаю', unreadLabel: 'Не прочитана',
@@ -15,7 +15,7 @@
     close: 'Закрыть', settings: 'Настройки', all: 'Все книги',
   } : {
     title: 'Library', search: 'Search library', empty: 'No books found',
-    shelves: 'Shelves', authors: 'Authors', read: 'Reading', published: 'Published',
+    shelves: 'Shelves', authors: 'Authors', read: 'Reading', published: 'Published', list: 'List',
     books: 'books', readN: 'read', readingN: 'reading', unreadN: 'unread', notesN: 'highlights',
     unknownAuthor: 'Unknown author', unknownYear: 'Unknown publication year', unknownRead: 'Year unknown',
     readLabel: 'Read', readingLabel: 'Reading', unreadLabel: 'Unread',
@@ -46,8 +46,9 @@
 
   const state = {
     view: localStorage.getItem('life.books.view') || 'shelves',
-    q: '', books: [], meta: {},
+    q: '', books: [], meta: {}, listLimit: 80, listBooks: [],
   };
+  let listObs = null;
 
   const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-US', {
     day: 'numeric', month: 'short', year: 'numeric',
@@ -109,15 +110,28 @@
     return `<section class="ib-group">${head}${shelves(books, cols)}</section>`;
   }
 
+  const CYR = /[А-Яа-яЁё]/;
+
+  function langOf(value) {
+    return CYR.test(value || '') ? 'ru' : 'en';
+  }
+
+  function textCmp(a, b) {
+    const la = langOf(a);
+    const lb = langOf(b);
+    if (la !== lb) return la === 'ru' ? -1 : 1;
+    return String(a || '').localeCompare(String(b || ''), la);
+  }
+
   function byDate(a, b) {
     const da = (a.dates || [])[0] || '';
     const db = (b.dates || [])[0] || '';
     if (da !== db) return db.localeCompare(da);
-    return (a.title || '').localeCompare(b.title || '', LANG === 'ru' ? 'ru' : 'en');
+    return textCmp(a.title, b.title);
   }
 
   function byTitle(a, b) {
-    return (a.title || '').localeCompare(b.title || '', LANG === 'ru' ? 'ru' : 'en');
+    return textCmp(a.title, b.title);
   }
 
   function readYear(b) {
@@ -137,7 +151,7 @@
         map.get(key).push(b);
       });
       return [...map.entries()]
-        .sort((a, b) => (b[1].length - a[1].length) || a[0].localeCompare(b[0], LANG === 'ru' ? 'ru' : 'en'))
+        .sort((a, b) => (b[1].length - a[1].length) || textCmp(a[0], b[0]))
         .map(([title, list]) => ({ title, books: list.slice().sort(byTitle) }));
     }
     if (state.view === 'read') {
@@ -190,8 +204,62 @@
     els.stats.textContent = `${all.length} ${t('books')} · ${read} ${t('readN')} · ${reading} ${t('readingN')} · ${unread} ${t('unreadN')} · ${ann} ${t('notesN')}`;
   }
 
+  function initial(value) {
+    const text = (value || '').trim();
+    return text ? text[0] : '—';
+  }
+
+  function bookRowHTML(b) {
+    const [c1, c2] = cloth(b);
+    const status = b.status === 'read' ? t('readLabel') : b.status === 'reading' ? t('readingLabel') : t('unreadLabel');
+    const when = readYear(b);
+    const sub = [b.author || t('unknownAuthor'), b.year ? String(b.year) : '', when].filter(Boolean).join(' · ');
+    const pct = Math.round((b.progress || 0) * 100);
+    const ann = (b.annotations || []).length;
+    const img = b.cover_file
+      ? `<img src="/api/books/cover/${encodeURIComponent(b.id)}" alt="" loading="lazy">`
+      : '';
+    return `<button type="button" class="ib-row" data-id="${esc(b.id)}">` +
+      `<span class="ib-row-cover" style="--cloth:${c1};--cloth2:${c2}"><span class="ib-row-cloth">${esc(initial(b.title))}</span>${img}</span>` +
+      `<span class="ib-row-main"><span class="ib-row-title">${esc(b.title || '—')}</span><span class="ib-row-sub">${esc(sub)}</span></span>` +
+      `<span class="ib-row-side"><span class="ib-row-status ${esc(b.status || '')}">${esc(status)}</span>` +
+      (ann ? `<span class="ib-row-notes">✎ ${ann}</span>` : '') +
+      (pct ? `<span class="ib-row-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '') +
+      `</span></button>`;
+  }
+
+  function observeList() {
+    if (listObs) listObs.disconnect();
+    const sentinel = els.grid.querySelector('.ib-sentinel');
+    if (!sentinel) return;
+    listObs = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      if (state.listLimit >= state.listBooks.length) return;
+      state.listLimit = Math.min(state.listLimit + 80, state.listBooks.length);
+      renderList();
+    }, { root: els.case, rootMargin: '800px' });
+    listObs.observe(sentinel);
+  }
+
+  function renderList() {
+    const total = state.listBooks.length;
+    const shown = state.listBooks.slice(0, state.listLimit);
+    els.grid.innerHTML = `<div class="ib-list">${shown.map(bookRowHTML).join('')}` +
+      (state.listLimit < total ? '<div class="ib-sentinel"></div>' : '') + '</div>';
+    if (state.listLimit < total) observeList();
+  }
+
   function render() {
     const books = state.books.filter(matches);
+    if (state.view === 'list') {
+      state.listBooks = books.slice().sort(byTitle);
+      if (state.listLimit < 80) state.listLimit = 80;
+      renderList();
+      els.empty.hidden = books.length > 0;
+      renderStats();
+      return;
+    }
+    if (listObs) { listObs.disconnect(); listObs = null; }
     const cols = columns();
     els.grid.innerHTML = groupsFor(books).map((g) => groupHTML(g.title, g.books, cols)).join('');
     els.empty.hidden = books.length > 0;
@@ -205,7 +273,7 @@
     const data = await res.json();
     state.books = data.books || [];
     state.meta = data.meta || {};
-    if (!['shelves', 'authors', 'read', 'published'].includes(state.view)) state.view = 'shelves';
+    if (!['shelves', 'authors', 'read', 'published', 'list'].includes(state.view)) state.view = 'shelves';
     els.tabs.querySelectorAll('[data-view]').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === state.view);
     });
@@ -266,6 +334,7 @@
     els.tabs.querySelector('[data-view="authors"] .ib-view-label').textContent = t('authors');
     els.tabs.querySelector('[data-view="read"] .ib-view-label').textContent = t('read');
     els.tabs.querySelector('[data-view="published"] .ib-view-label').textContent = t('published');
+    els.tabs.querySelector('[data-view="list"] .ib-view-label').textContent = t('list');
     document.querySelector('.ib-gear').setAttribute('title', t('settings'));
   }
 
@@ -274,12 +343,13 @@
     let timer = 0;
     els.search.addEventListener('input', () => {
       clearTimeout(timer);
-      timer = setTimeout(() => { state.q = els.search.value.trim(); render(); }, 200);
+      timer = setTimeout(() => { state.q = els.search.value.trim(); state.listLimit = 80; render(); }, 200);
     });
     els.tabs.addEventListener('click', (e) => {
       const b = e.target.closest('[data-view]');
       if (!b) return;
       state.view = b.dataset.view;
+      state.listLimit = 80;
       localStorage.setItem('life.books.view', state.view);
       els.tabs.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('active', x === b));
       render();

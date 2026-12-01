@@ -28,7 +28,7 @@
   const els = {
     search: $('#noteSearch'), newNote: $('#newNote'), brand: $('#notesBrand'),
     foldersHead: $('#foldersHead'), folderList: $('#folderList'), folderSelect: $('#folderSelect'),
-    listTitle: $('#listTitle'), listCount: $('#listCount'), list: $('#noteList'), loadMore: $('#loadMore'),
+    listTitle: $('#listTitle'), listCount: $('#listCount'), list: $('#noteList'),
     empty: $('#editorEmpty'), pane: $('#editorPane'), title: $('#noteTitle'), text: $('#noteText'),
     folder: $('#noteFolder'), tags: $('#noteTags'), folderOptions: $('#folderOptions'),
     save: $('#saveNote'), del: $('#deleteNote'), created: $('#noteCreated'), updated: $('#noteUpdated'),
@@ -40,6 +40,19 @@
     notes: [], folders: [], total: 0, offset: 0, hasMore: false,
     q: '', folder: '', current: null, dirty: false, loading: false,
   };
+  let listObs = null;
+
+  function observeSentinel() {
+    if (listObs) listObs.disconnect();
+    const sentinel = document.getElementById('listSentinel');
+    if (!sentinel) return;
+    listObs = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && state.hasMore && !state.loading) {
+        loadNotes(false);
+      }
+    }, { root: els.list, rootMargin: '300px' });
+    listObs.observe(sentinel);
+  }
 
   const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-US', {
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -62,7 +75,6 @@
     els.tags.placeholder = t('tagsPlaceholder');
     els.folder.parentElement.firstChild.textContent = t('folder');
     els.tags.parentElement.firstChild.textContent = t('tags');
-    els.loadMore.textContent = t('more');
     els.historyBox.querySelector('summary').firstChild.textContent = t('history') + ' ';
   }
 
@@ -119,9 +131,11 @@
   }
 
   function renderList() {
-    els.list.innerHTML = state.notes.length ? state.notes.map(noteRow).join('') : `<div class="editor-empty">${t('noNotes')}</div>`;
+    els.list.innerHTML = state.notes.length
+      ? state.notes.map(noteRow).join('') + (state.hasMore ? '<div id="listSentinel" class="list-sentinel"></div>' : '')
+      : `<div class="editor-empty">${t('noNotes')}</div>`;
     els.listCount.textContent = state.notes.length;
-    els.loadMore.hidden = !state.hasMore;
+    observeSentinel();
     const folderName = state.folder === '__none__' ? t('unfiled') : (state.folder || t('all'));
     els.listTitle.textContent = state.q ? `“${state.q}”` : folderName;
   }
@@ -271,7 +285,6 @@
         loadNotes(true);
       }, 220);
     });
-    els.loadMore.addEventListener('click', () => loadNotes(false));
     els.newNote.addEventListener('click', newNote);
     els.save.addEventListener('click', saveNote);
     els.del.addEventListener('click', deleteNote);
