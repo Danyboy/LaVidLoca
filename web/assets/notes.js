@@ -1,28 +1,8 @@
 (() => {
   'use strict';
 
-  const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
-  document.documentElement.lang = LANG;
-  const T = LANG === 'ru' ? {
-    notes: 'Заметки', search: 'Поиск заметок', newNote: 'Новая', folders: 'Папки',
-    all: 'Все заметки', unfiled: 'Без папки', noNotes: 'Заметок нет',
-    empty: 'Выберите заметку или создайте новую', title: 'Заголовок',
-    save: 'Сохранить', del: 'Удалить', folder: 'Папка', tags: 'Теги',
-    created: 'Создана', edited: 'Изменена', history: 'История изменений',
-    restore: 'Вернуть в редактор', saved: 'Сохранено', dirty: 'Есть несохранённые изменения',
-    more: 'Показать ещё', confirmDelete: 'Удалить заметку?', confirmDiscard: 'Есть несохранённые изменения. Продолжить?',
-    noTitle: 'Без названия', folderPlaceholder: 'Папка', tagsPlaceholder: 'тег1, тег2', textPlaceholder: 'Начните писать…',
-  } : {
-    notes: 'Notes', search: 'Search notes', newNote: 'New', folders: 'Folders',
-    all: 'All Notes', unfiled: 'Unfiled', noNotes: 'No notes',
-    empty: 'Select a note or create a new one', title: 'Title',
-    save: 'Save', del: 'Delete', folder: 'Folder', tags: 'Tags',
-    created: 'Created', edited: 'Edited', history: 'Edit history',
-    restore: 'Restore into editor', saved: 'Saved', dirty: 'Unsaved changes',
-    more: 'Show more', confirmDelete: 'Delete this note?', confirmDiscard: 'Unsaved changes. Continue?',
-    noTitle: 'Untitled', folderPlaceholder: 'Folder', tagsPlaceholder: 'tag1, tag2', textPlaceholder: 'Start writing…',
-  };
-
+  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const t = (k) => (window.LifeI18n ? window.LifeI18n.t('notes.' + k) : k);
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const els = {
@@ -58,10 +38,8 @@
     day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
   });
 
-  function t(key) { return T[key] || key; }
-
   function setLabels() {
-    document.title = LANG === 'ru' ? 'life — заметки' : 'life — notes';
+    document.title = t('pageTitle') === 'Заметки' ? 'life — заметки' : 'life — notes';
     els.brand.textContent = t('notes');
     els.search.placeholder = t('search');
     els.newNote.innerHTML = `＋ <span>${t('newNote')}</span>`;

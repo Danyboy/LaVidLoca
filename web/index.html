@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,12 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="life">
-  <title>life — карта жизни</title>
+  <title data-i18n="app.title">life — life map</title>
   <link rel="manifest" href="/assets/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
+  <script src="/assets/i18n.js?v=2"></script>
   <link rel="stylesheet" href="/assets/style.css?v=91">
   <link rel="stylesheet" href="/assets/theme.css?v=10">
 </head>
@@ -34,82 +35,82 @@
   </div>
 
   <header id="hud" aria-live="polite">
-    <div class="phone" id="phone" title="Телефон эпохи">
+    <div class="phone" id="phone" data-i18n-title="app.phone" title="Phone of the era">
       <span class="phone-speaker"></span>
       <div class="phone-screen"><span id="phoneModel">—</span></div>
       <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
       <span class="phone-home"></span>
-      <button id="phonePlay" class="phone-play" type="button" title="Музыка" aria-label="Музыка" hidden>⏸</button>
+      <button id="phonePlay" class="phone-play" type="button" data-i18n-title="app.eraMusic" data-i18n-aria-label="app.eraMusic" title="Music" aria-label="Music" hidden>⏸</button>
     </div>
     <div class="when">
       <div id="hudDate" class="hud-date">—</div>
       <div id="hudPlace" class="hud-place"></div>
       <div id="hudDoing" class="hud-doing"></div>
-      <div id="hudMoney" class="hud-money" title="Остаток и траты за выбранный период">
-        <div id="moneyTotal" class="money-total" role="button" tabindex="0" title="Всего — нажми, чтобы скрыть">—</div>
-        <div id="moneySpent" class="money-spent" role="button" tabindex="0" title="За день/период — нажми, чтобы скрыть">—</div>
+      <div id="hudMoney" class="hud-money" data-i18n-title="app.moneyLeft" title="Balance and spending for the selected period">
+        <div id="moneyTotal" class="money-total" role="button" tabindex="0" data-i18n-title="app.moneyTotal" title="Total — click to hide">—</div>
+        <div id="moneySpent" class="money-spent" role="button" tabindex="0" data-i18n-title="app.moneySpent" title="Day/period — click to hide">—</div>
       </div>
     </div>
-    <button id="settingsBtn" class="settings-btn" type="button" title="Настройки" aria-label="Настройки" aria-expanded="false">⚙</button>
+    <button id="settingsBtn" class="settings-btn" type="button" data-i18n-title="common.settings" data-i18n-aria-label="common.settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
   </header>
     <div id="settingsMenu" class="settings-menu">
-      <div class="settings-head"><span>Настройки</span><button id="settingsClose" class="ghost" type="button" aria-label="Закрыть">×</button></div>
-      <input id="jumpDate" type="date" aria-label="Перейти к дате">
-      <button id="openMusic" class="ghost settings-item" type="button">♫ Аудио</button>
-      <button id="notesBtn" class="ghost settings-item" type="button">▤ Заметки</button>
-      <button id="calendarBtn" class="ghost settings-item" type="button">▦ Календарь</button>
-      <button id="statsBtn" class="ghost settings-item" type="button">▥ Статистика</button>
-      <button id="openPlaces" class="ghost settings-item" type="button" title="Массово указать место">⌖ Массово указать место</button>
-      <label class="settings-lang"><span id="langLabel">Language</span>
+      <div class="settings-head"><span data-i18n="common.settings">Settings</span><button id="settingsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button></div>
+      <input id="jumpDate" type="date" data-i18n-aria-label="app.jumpDate" aria-label="Jump to date">
+      <button id="openMusic" class="ghost settings-item" type="button" data-i18n="common.audio">♫ Audio</button>
+      <button id="notesBtn" class="ghost settings-item" type="button" data-i18n="common.notes">▤ Notes</button>
+      <button id="calendarBtn" class="ghost settings-item" type="button" data-i18n="common.calendar">▦ Calendar</button>
+      <button id="statsBtn" class="ghost settings-item" type="button" data-i18n="common.statistics">▥ Statistics</button>
+      <button id="openPlaces" class="ghost settings-item" type="button" data-i18n="app.bulkPlace" data-i18n-title="app.bulkPlace" title="Bulk set place">⌖ Bulk set place</button>
+      <label class="settings-lang"><span id="langLabel" data-i18n="app.language">Language</span>
         <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
       </label>
-      <label class="settings-lang"><span id="themeLabel">Тема</span>
+      <label class="settings-lang"><span id="themeLabel" data-i18n="common.theme">Theme</span>
         <select id="themeSelect">
-          <option value="dark">Тёмная</option>
-          <option value="light">Светлая</option>
-          <option value="coffee">Кофе с молоком</option>
-          <option value="skeuo">Скевоморфизм</option>
+          <option value="dark" data-i18n="app.themeDark">Dark</option>
+          <option value="light" data-i18n="app.themeLight">Light</option>
+          <option value="coffee" data-i18n="app.themeCoffee">Coffee with milk</option>
+          <option value="skeuo" data-i18n="app.themeSkeuo">Skeuomorphism</option>
         </select>
       </label>
-      <label class="settings-lang"><span id="sizeLabel">Размер</span>
+      <label class="settings-lang"><span id="sizeLabel" data-i18n="common.size">Size</span>
         <select id="sizeSelect">
-          <option value="s">Обычный</option>
-          <option value="m">Средний</option>
-          <option value="l">Большой</option>
+          <option value="s" data-i18n="app.sizeRegular">Regular</option>
+          <option value="m" data-i18n="app.sizeMedium">Medium</option>
+          <option value="l" data-i18n="app.sizeLarge">Large</option>
         </select>
       </label>
-      <label class="settings-lang"><span id="bottomLabel">Нижняя панель</span>
+      <label class="settings-lang"><span id="bottomLabel" data-i18n="common.bottomPanel">Bottom panel</span>
         <select id="bottomSelect">
-          <option value="1">Показывать</option>
-          <option value="0">Скрыть</option>
+          <option value="1" data-i18n="common.show">Show</option>
+          <option value="0" data-i18n="common.hide">Hide</option>
         </select>
       </label>
-      <label class="settings-lang"><span id="cacheLabel">Кэш главной</span>
+      <label class="settings-lang"><span id="cacheLabel" data-i18n="common.cache">Main cache</span>
         <select id="cacheSelect">
-          <option value="1">Включён</option>
-          <option value="0">Выключен</option>
+          <option value="1" data-i18n="common.on">On</option>
+          <option value="0" data-i18n="common.off">Off</option>
         </select>
       </label>
-      <button id="cacheReset" class="ghost settings-item" type="button">Сбросить кэш</button>
-      <button id="btnLogout" class="ghost settings-item" type="button">Выйти</button>
+      <button id="cacheReset" class="ghost settings-item" type="button" data-i18n="common.resetCache">Clear cache</button>
+      <button id="btnLogout" class="ghost settings-item" type="button" data-i18n="common.logout">Log out</button>
     </div>
 
 
   <div id="topbar">
-    <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub">архив</span></div>
+    <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub" data-i18n="app.archive">archive</span></div>
     <div class="top-actions">
       <div id="topPrimary" class="top-primary">
-        <button id="libraryBtn" class="ghost top-icon" type="button" title="Библиотека" aria-label="Библиотека">▤</button>
-        <button id="audioBtn" class="ghost top-icon" type="button" title="Аудио" aria-label="Аудио">♫</button>
-        <button id="openSearch" class="ghost top-icon" type="button" title="Поиск" aria-label="Поиск">⌕</button>
-        <button id="playBtn" class="ghost top-play" type="button" title="Смотреть жизнь" aria-label="Смотреть жизнь">▶</button>
-        <button id="scrubToggle" class="scrub-toggle" type="button" title="Перемотка времени" aria-label="Перемотка времени" aria-expanded="false"></button>
+        <button id="libraryBtn" class="ghost top-icon" type="button" data-i18n-title="common.library" data-i18n-aria-label="common.library" title="Library" aria-label="Library">▤</button>
+        <button id="audioBtn" class="ghost top-icon" type="button" data-i18n-title="common.audio" data-i18n-aria-label="common.audio" title="Audio" aria-label="Audio">♫</button>
+        <button id="openSearch" class="ghost top-icon" type="button" data-i18n-title="common.search" data-i18n-aria-label="common.search" title="Search" aria-label="Search">⌕</button>
+        <button id="playBtn" class="ghost top-play" type="button" data-i18n-title="app.watchLife" data-i18n-aria-label="app.watchLife" title="Watch life" aria-label="Watch life">▶</button>
+        <button id="scrubToggle" class="scrub-toggle" type="button" data-i18n-title="app.scrub" data-i18n-aria-label="app.scrub" title="Time scrubber" aria-label="Time scrubber" aria-expanded="false"></button>
       </div>
     </div>
   </div>
 
-  <aside id="dayPanel" class="panel" aria-label="День">
+  <aside id="dayPanel" class="panel" data-i18n-aria-label="app.panelDay" aria-label="Day">
     <div class="panel-head">
       <div>
         <div id="dayDate" class="day-date">—</div>
@@ -117,104 +118,104 @@
         <div id="quickPlaces" class="quick-places"></div>
       </div>
       <div class="panel-actions">
-        <button id="zoomDay" class="ghost small" type="button" title="Приблизить к точке">Приблизить</button>
-        <button id="dayClose" class="ghost panel-close" type="button" aria-label="Закрыть" title="Закрыть">×</button>
+        <button id="zoomDay" class="ghost small" type="button" data-i18n="common.zoom" title="Zoom to point">Zoom in</button>
+        <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
       </div>
     </div>
     <div class="panel-modes" id="panelModes">
-      <button type="button" data-panel-mode="day" class="active">День</button>
-      <button type="button" data-panel-mode="month">Месяц</button>
-      <button type="button" data-panel-mode="year">Год</button>
+      <button type="button" data-panel-mode="day" class="active" data-i18n="common.day">Day</button>
+      <button type="button" data-panel-mode="month" data-i18n="common.month">Month</button>
+      <button type="button" data-panel-mode="year" data-i18n="common.year">Year</button>
     </div>
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
     <div id="dayWorkoutBlock" style="display:none">
-      <h3>Движение</h3>
+      <h3 data-i18n="app.movement">Movement</h3>
       <div id="dayWorkoutSummary" class="workout-summary"></div>
       <div id="dayWorkoutsList" class="workout-list"></div>
     </div>
     <div id="dayBooksBlock" style="display:none">
-      <h3>Книги</h3>
+      <h3 data-i18n="app.books">Books</h3>
       <div id="dayBooksList" class="books-mini"></div>
     </div>
     <div id="dayMusicBlock" style="display:none">
       <div class="block-head">
-        <h3>Музыка</h3>
-        <button id="musicAllBtn" class="ghost small" type="button" title="Вся музыка VK">♫ Вся музыка</button>
+        <h3 data-i18n="app.music">Music</h3>
+        <button id="musicAllBtn" class="ghost small" type="button" data-i18n="app.allMusic" title="All music">♫ All music</button>
       </div>
       <div id="dayMusicList" class="music-list"></div>
     </div>
     <div id="notesBlock" style="display:none">
       <div class="block-head">
-        <h3>Заметки</h3>
-        <button id="addNote" class="ghost small" type="button" title="Новая заметка">＋</button>
+        <h3 data-i18n="app.notes">Notes</h3>
+        <button id="addNote" class="ghost small" type="button" data-i18n-title="app.addNote" title="New note">＋</button>
       </div>
       <div id="notesList" class="notes-list"></div>
     </div>
     <div id="messagesBlock" style="display:none">
-      <h3>Сообщения</h3>
+      <h3 data-i18n="app.messages">Messages</h3>
       <div id="messagesList" class="messages-list"></div>
     </div>
     <div id="postsBlock" style="display:none">
-      <h3>Блоги</h3>
+      <h3 data-i18n="app.blogs">Blogs</h3>
       <div id="postsList" class="posts-list"></div>
     </div>
     <div id="videosBlock" style="display:none">
-      <h3>YouTube</h3>
+      <h3 data-i18n="app.youtube">YouTube</h3>
       <div id="videosList" class="videos-list"></div>
     </div>
     <div id="photos" class="photos"></div>
     <div id="txBlock">
-      <h3>Траты</h3>
+      <h3 data-i18n="app.spending">Spending</h3>
       <div id="txList" class="tx-list"></div>
     </div>
     <div id="prov" class="prov"></div>
     <div id="yearBody" class="year-body" hidden></div>
   </aside>
 
-  <section id="timeline" aria-label="Таймлайн">
+  <section id="timeline" data-i18n-aria-label="app.timeline" aria-label="Timeline">
     <div id="musicBar" class="music-bar" hidden>
-      <button id="musicPrev" class="music-ctrl" type="button" title="Предыдущий" aria-label="Предыдущий">⏮</button>
-      <button id="musicPlay" class="music-ctrl music-main" type="button" title="Пауза" aria-label="Пауза">⏸</button>
-      <button id="musicNext" class="music-ctrl" type="button" title="Следующий" aria-label="Следующий">⏭</button>
+      <button id="musicPrev" class="music-ctrl" type="button" data-i18n-title="app.prevTrack" data-i18n-aria-label="app.prevTrack" title="Previous" aria-label="Previous">⏮</button>
+      <button id="musicPlay" class="music-ctrl music-main" type="button" data-i18n-title="app.pause" data-i18n-aria-label="app.pause" title="Pause" aria-label="Pause">⏸</button>
+      <button id="musicNext" class="music-ctrl" type="button" data-i18n-title="app.nextTrack" data-i18n-aria-label="app.nextTrack" title="Next" aria-label="Next">⏭</button>
       <div class="music-now"><b id="musicTitle">—</b><span id="musicArtist"></span></div>
       <div class="music-progress" aria-hidden="true"><i id="musicProgress"></i></div>
-      <button id="musicClose" class="music-ctrl" type="button" title="Закрыть" aria-label="Закрыть">×</button>
+      <button id="musicClose" class="music-ctrl" type="button" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close">×</button>
     </div>
-    <button id="timelineToggle" class="timeline-toggle" type="button" title="Свернуть/развернуть таймлайн" aria-label="Свернуть таймлайн">⌄</button>
+    <button id="timelineToggle" class="timeline-toggle" type="button" data-i18n-title="app.toggleTimeline" data-i18n-aria-label="app.collapseTimeline" title="Collapse/expand timeline" aria-label="Collapse timeline">⌄</button>
     <div id="collapsedLabel" class="collapsed-label">
       <span id="collapsedRange">—</span>
-      <span class="collapsed-hint">таймлайн</span>
+      <span class="collapsed-hint" data-i18n="app.timeline">timeline</span>
     </div>
     <div class="timeline-top">
       <div class="zooms" id="zooms">
-        <button type="button" data-zoom="life">Жизнь</button>
-        <button type="button" data-zoom="year10">10 лет</button>
-        <button type="button" data-zoom="year3">3 года</button>
-        <button type="button" data-zoom="year">Год</button>
-        <button type="button" data-zoom="quarter">Квартал</button>
-        <button type="button" data-zoom="month">Месяц</button>
-        <button type="button" data-zoom="week">Неделя</button>
-        <button type="button" data-zoom="day">День</button>
+        <button type="button" data-zoom="life" data-i18n="common.life">Life</button>
+        <button type="button" data-zoom="year10" data-i18n="common.tenYears">10 years</button>
+        <button type="button" data-zoom="year3" data-i18n="common.threeYears">3 years</button>
+        <button type="button" data-zoom="year" data-i18n="common.year">Year</button>
+        <button type="button" data-zoom="quarter" data-i18n="common.quarter">Quarter</button>
+        <button type="button" data-zoom="month" data-i18n="common.month">Month</button>
+        <button type="button" data-zoom="week" data-i18n="common.week">Week</button>
+        <button type="button" data-zoom="day" data-i18n="common.day">Day</button>
       </div>
       <div class="legend" aria-hidden="true">
-        <span><i class="legend-dot legend-photo"></i>фото</span>
-        <span><i class="legend-dot legend-spend"></i>траты</span>
-        <span><i class="legend-dot legend-messages"></i>сообщения</span>
-        <span><i class="legend-dot legend-notes"></i>заметки</span>
-        <span><i class="legend-dot legend-blogs"></i>блоги</span>
-        <span><i class="legend-dot legend-books"></i>книги</span>
-        <span><i class="legend-dot legend-music"></i>музыка</span>
-        <span><i class="legend-dot legend-km"></i>километры</span>
-        <span><i class="legend-dot legend-trip"></i>поездка</span>
-        <span><i class="legend-dot legend-home"></i>дома</span>
-        <span><i class="legend-dot legend-other"></i>другое</span>
+        <span><i class="legend-dot legend-photo"></i><span data-i18n="app.legendPhoto">photos</span></span>
+        <span><i class="legend-dot legend-spend"></i><span data-i18n="app.legendSpend">spending</span></span>
+        <span><i class="legend-dot legend-messages"></i><span data-i18n="app.legendMessages">messages</span></span>
+        <span><i class="legend-dot legend-notes"></i><span data-i18n="app.legendNotes">notes</span></span>
+        <span><i class="legend-dot legend-blogs"></i><span data-i18n="app.legendBlogs">blogs</span></span>
+        <span><i class="legend-dot legend-books"></i><span data-i18n="app.legendBooks">books</span></span>
+        <span><i class="legend-dot legend-music"></i><span data-i18n="app.legendMusic">music</span></span>
+        <span><i class="legend-dot legend-km"></i><span data-i18n="app.legendKm">distance</span></span>
+        <span><i class="legend-dot legend-trip"></i><span data-i18n="app.legendTrip">trip</span></span>
+        <span><i class="legend-dot legend-home"></i><span data-i18n="app.legendHome">home</span></span>
+        <span><i class="legend-dot legend-other"></i><span data-i18n="app.legendOther">other</span></span>
         <button type="button" id="legendMore" class="legend-more" hidden>…</button>
       </div>
       <div class="range-nav">
-        <button id="prev" class="ghost" type="button" aria-label="Назад">←</button>
+        <button id="prev" class="ghost" type="button" data-i18n-aria-label="app.prev" aria-label="Back">←</button>
         <span id="rangeLabel">—</span>
-        <button id="next" class="ghost" type="button" aria-label="Вперёд">→</button>
+        <button id="next" class="ghost" type="button" data-i18n-aria-label="app.next" aria-label="Forward">→</button>
       </div>
     </div>
     <div id="periodSummary" class="period-summary"></div>
@@ -224,22 +225,22 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
-  <button id="timelineExpand" class="timeline-expand" type="button" aria-label="Развернуть таймлайн" title="Развернуть таймлайн">⌃ <span>Таймлайн</span></button>
+  <button id="timelineExpand" class="timeline-expand" type="button" data-i18n-aria-label="app.expandTimeline" data-i18n-title="app.expandTimeline" aria-label="Expand timeline" title="Expand timeline">⌃ <span data-i18n="app.timeline">Timeline</span></button>
 
   <audio id="musicAudio" preload="none"></audio>
   <div id="searchModal" class="modal" hidden>
     <div class="modal-card search-card">
       <div class="search-head">
-        <input id="searchInput" type="search" placeholder="Поиск: текст, человек, тема, источник…" autocomplete="off">
-        <button id="searchClose" class="ghost" type="button" title="Закрыть">×</button>
+        <input id="searchInput" type="search" data-i18n-placeholder="app.searchPlaceholder" placeholder="Search: text, person, topic, source…" autocomplete="off">
+        <button id="searchClose" class="ghost" type="button" data-i18n-title="common.close" title="Close">×</button>
       </div>
       <div id="searchFilters" class="search-filters">
-        <button type="button" data-kind="all" class="active">Всё</button>
-        <button type="button" data-kind="people">Люди</button>
-        <button type="button" data-kind="messages">Сообщения</button>
-        <button type="button" data-kind="notes">Заметки</button>
-        <button type="button" data-kind="blogs">Блоги</button>
-        <button type="button" data-kind="transactions">Траты</button>
+        <button type="button" data-kind="all" class="active" data-i18n="app.searchAll">All</button>
+        <button type="button" data-kind="people" data-i18n="app.searchPeople">People</button>
+        <button type="button" data-kind="messages" data-i18n="app.searchMessages">Messages</button>
+        <button type="button" data-kind="notes" data-i18n="app.searchNotes">Notes</button>
+        <button type="button" data-kind="blogs" data-i18n="app.searchBlogs">Blogs</button>
+        <button type="button" data-kind="transactions" data-i18n="app.searchSpending">Spending</button>
       </div>
       <div id="searchMeta" class="search-meta"></div>
       <div id="searchResults" class="search-results"></div>
@@ -249,13 +250,13 @@
   <div id="threadModal" class="modal" hidden>
     <div class="modal-card thread-card">
       <div class="thread-head">
-        <button type="button" id="threadPrev" class="ghost" title="Предыдущий день">←</button>
+        <button type="button" id="threadPrev" class="ghost" data-i18n-title="app.prevDay" title="Previous day">←</button>
         <div class="thread-title">
           <h2 id="threadPerson">—</h2>
           <div id="threadDate" class="thread-date"></div>
         </div>
-        <button type="button" id="threadNext" class="ghost" title="Следующий день">→</button>
-        <button type="button" id="threadClose" class="ghost" title="Закрыть">×</button>
+        <button type="button" id="threadNext" class="ghost" data-i18n-title="app.nextDay" title="Next day">→</button>
+        <button type="button" id="threadClose" class="ghost" data-i18n-title="common.close" title="Close">×</button>
       </div>
       <div id="threadMessages" class="thread-messages"></div>
     </div>
@@ -263,31 +264,31 @@
 
   <div id="placeModal" class="modal" hidden>
     <form id="placeForm" class="modal-card">
-      <button type="button" id="placeClose" class="ghost modal-x" aria-label="Закрыть" title="Закрыть">×</button>
-      <h2>Куда поставить?</h2>
+      <button type="button" id="placeClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
+      <h2 data-i18n="app.placeTitle">Set place</h2>
       <div id="placeChips" class="place-chips"></div>
       <div class="date-row">
-        <label>С<input id="placeFrom" type="date"></label>
-        <label>По<input id="placeTo" type="date"></label>
+        <label><span data-i18n="app.from">From</span><input id="placeFrom" type="date"></label>
+        <label><span data-i18n="app.to">To</span><input id="placeTo" type="date"></label>
       </div>
-      <label class="check-row"><input id="placeOnlyEmpty" type="checkbox" checked> только где нет места</label>
+      <label class="check-row"><input id="placeOnlyEmpty" type="checkbox" checked> <span data-i18n="app.onlyEmpty">only empty places</span></label>
       <div class="modal-actions">
-        <button type="button" id="placeCancel" class="ghost">Отмена</button>
-        <button type="submit" class="primary">Применить</button>
+        <button type="button" id="placeCancel" class="ghost" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="primary" data-i18n="app.apply">Apply</button>
       </div>
     </form>
   </div>
 
   <div id="noteModal" class="modal" hidden>
     <form id="noteForm" class="modal-card">
-      <button type="button" id="noteClose" class="ghost modal-x" aria-label="Закрыть" title="Закрыть">×</button>
-      <h2 id="noteModalTitle">Новая заметка</h2>
-      <label>Заголовок<input id="noteTitle" maxlength="200" placeholder="О чём это"></label>
-      <label>Текст<textarea id="noteText" rows="7" placeholder="Текст заметки"></textarea></label>
-      <label>Теги<input id="noteTags" placeholder="через запятую"></label>
+      <button type="button" id="noteClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
+      <h2 id="noteModalTitle" data-i18n="app.newNote">New note</h2>
+      <label><span data-i18n="app.noteTitle">Title</span><input id="noteTitle" maxlength="200" data-i18n-placeholder="app.noteWhat" placeholder="What is it about"></label>
+      <label><span data-i18n="app.noteText">Text</span><textarea id="noteText" rows="7" data-i18n-placeholder="app.noteTextPlaceholder" placeholder="Note text"></textarea></label>
+      <label><span data-i18n="app.noteTags">Tags</span><input id="noteTags" data-i18n-placeholder="app.noteTagsPlaceholder" placeholder="comma separated"></label>
       <div class="modal-actions">
-        <button type="button" id="noteCancel" class="ghost">Отмена</button>
-        <button type="submit" class="primary">Сохранить</button>
+        <button type="button" id="noteCancel" class="ghost" data-i18n="common.cancel">Cancel</button>
+        <button type="submit" class="primary" data-i18n="common.save">Save</button>
       </div>
     </form>
   </div>
@@ -300,20 +301,20 @@
           <h2 id="personName">—</h2>
           <div id="personMeta" class="person-meta"></div>
         </div>
-        <button id="personClose" class="ghost" type="button" aria-label="Закрыть">×</button>
+        <button id="personClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
       </div>
       <div id="personStats" class="person-stats"></div>
       <div id="personPhotosBlock">
-        <h3>Фото</h3>
+        <h3 data-i18n="common.photos">Photos</h3>
         <div id="personPhotos" class="person-photos"></div>
       </div>
       <div class="person-columns">
         <div>
-          <h3>Переписки</h3>
+          <h3 data-i18n="app.conversations">Conversations</h3>
           <div id="personThreads" class="person-threads"></div>
         </div>
         <div>
-          <h3>Последние сообщения</h3>
+          <h3 data-i18n="app.latestMessages">Latest messages</h3>
           <div id="personMessages" class="person-messages"></div>
         </div>
       </div>
@@ -323,12 +324,12 @@
   <div id="statsModal" class="modal" hidden>
     <div class="modal-card stats-card">
       <div class="stats-head">
-        <div><h2>Statistics</h2><div id="statsSub" class="stats-sub"></div></div>
-        <button id="statsClose" class="ghost" type="button" aria-label="Close">×</button>
+        <div><h2 data-i18n="common.statistics">Statistics</h2><div id="statsSub" class="stats-sub"></div></div>
+        <button id="statsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
       </div>
       <div id="statsGrid" class="stats-grid"></div>
       <div class="stats-years-wrap">
-        <h3>By year</h3>
+        <h3 data-i18n="app.byYear">By year</h3>
         <div id="statsYears" class="stats-years"></div>
       </div>
     </div>
@@ -339,11 +340,11 @@
     <div class="story-top">
       <div class="story-progress"><i id="storyProgress"></i></div>
       <div class="story-controls">
-        <button id="storyMusic" type="button" title="Музыка" hidden>⏸</button>
-        <button id="storyPrev" type="button" title="Предыдущий день">‹</button>
-        <button id="storyToggle" type="button" title="Пауза">⏸</button>
-        <button id="storyNext" type="button" title="Следующий день">›</button>
-        <button id="storyClose" type="button" title="Закрыть">×</button>
+        <button id="storyMusic" type="button" data-i18n-title="app.eraMusic" title="Music" hidden>⏸</button>
+        <button id="storyPrev" type="button" data-i18n-title="app.prevDay" title="Previous day">‹</button>
+        <button id="storyToggle" type="button" data-i18n-title="app.pause" title="Pause">⏸</button>
+        <button id="storyNext" type="button" data-i18n-title="app.nextDay" title="Next day">›</button>
+        <button id="storyClose" type="button" data-i18n-title="common.close" title="Close">×</button>
       </div>
     </div>
     <div id="storyCard" class="story-card">
@@ -369,13 +370,13 @@
   <div id="toast" class="toast" hidden></div>
 
   <div id="lightbox" class="lightbox" hidden>
-    <button id="lightboxClose" type="button" aria-label="Закрыть">×</button>
+    <button id="lightboxClose" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
     <img id="lightboxImg" alt="">
     <div id="lightboxCap"></div>
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=93"></script>
+<script src="/assets/app.js?v=94"></script>
 </body>
 </html>

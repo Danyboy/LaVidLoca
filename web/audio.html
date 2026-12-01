@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0e14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>life — музыка</title>
+  <title data-i18n="audio.title">life — music</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
+  <script src="/assets/i18n.js?v=2"></script>
   <link rel="stylesheet" href="/assets/audio.css?v=5">
   <link rel="stylesheet" href="/assets/theme.css?v=10">
   <link rel="stylesheet" href="/assets/audio-theme.css?v=1">
@@ -18,21 +19,21 @@
   <div class="au-app">
     <header class="au-bar">
       <a class="au-btn au-back" href="/">‹ <span>life</span></a>
-      <h1 class="au-title" id="auTitle">Музыка</h1>
-      <a class="au-btn au-gear" href="/#settings" aria-label="Настройки" title="Настройки">⚙</a>
+      <h1 class="au-title" id="auTitle" data-i18n="audio.title">Music</h1>
+      <a class="au-btn au-gear" href="/#settings" data-i18n-aria-label="audio.settings" data-i18n-title="audio.settings" aria-label="Settings" title="Settings">⚙</a>
     </header>
 
     <div class="au-subbar">
       <div class="au-views" id="auTabs" role="tablist">
-        <button type="button" class="au-view active" data-view="albums" title="Альбомы"><span class="au-view-icon">▦</span><span class="au-view-label">Альбомы</span></button>
-        <button type="button" class="au-view" data-view="artists" title="Артисты"><span class="au-view-icon">◉</span><span class="au-view-label">Артисты</span></button>
-        <button type="button" class="au-view" data-view="listened" title="Когда слушал"><span class="au-view-icon">◷</span><span class="au-view-label">Слушал</span></button>
-        <button type="button" class="au-view" data-view="released" title="Когда вышло"><span class="au-view-icon">©</span><span class="au-view-label">Вышло</span></button>
-        <button type="button" class="au-view" data-view="tracks" title="Треки"><span class="au-view-icon">≡</span><span class="au-view-label">Треки</span></button>
+        <button type="button" class="au-view active" data-view="albums" data-i18n-title="audio.viewAlbums" data-i18n-aria-label="audio.viewAlbums" title="Albums" aria-label="Albums"><span class="au-view-icon">▦</span><span class="au-view-label" data-i18n="audio.albums">Albums</span></button>
+        <button type="button" class="au-view" data-view="artists" data-i18n-title="audio.viewArtists" data-i18n-aria-label="audio.viewArtists" title="Artists" aria-label="Artists"><span class="au-view-icon">◉</span><span class="au-view-label" data-i18n="audio.artists">Artists</span></button>
+        <button type="button" class="au-view" data-view="listened" data-i18n-title="audio.viewListened" data-i18n-aria-label="audio.viewListened" title="When listened" aria-label="When listened"><span class="au-view-icon">◷</span><span class="au-view-label" data-i18n="audio.listened">When listened</span></button>
+        <button type="button" class="au-view" data-view="released" data-i18n-title="audio.viewReleased" data-i18n-aria-label="audio.viewReleased" title="When released" aria-label="When released"><span class="au-view-icon">©</span><span class="au-view-label" data-i18n="audio.released">When released</span></button>
+        <button type="button" class="au-view" data-view="tracks" data-i18n-title="audio.viewTracks" data-i18n-aria-label="audio.viewTracks" title="Tracks" aria-label="Tracks"><span class="au-view-icon">≡</span><span class="au-view-label" data-i18n="audio.tracks">Tracks</span></button>
       </div>
       <label class="au-search">
         <span aria-hidden="true">⌕</span>
-        <input id="auSearch" type="search" placeholder="Поиск альбомов" autocomplete="off">
+        <input id="auSearch" type="search" data-i18n-placeholder="audio.searchAlbums" placeholder="Search albums" autocomplete="off">
       </label>
       <div class="au-stats" id="auStats"></div>
     </div>
@@ -41,19 +42,19 @@
   </div>
 
   <div class="au-player" id="auPlayer" hidden>
-    <div class="au-progress" id="auProgressTrack" role="slider" aria-label="Прогресс" tabindex="0"><i id="auProgress"></i></div>
+    <div class="au-progress" id="auProgressTrack" role="slider" data-i18n-aria-label="audio.progressLabel" aria-label="Progress" tabindex="0"><i id="auProgress"></i></div>
     <img class="au-mini-cover" id="auMiniCover" alt="" hidden>
     <span class="au-mini-empty" id="auMiniEmpty">♪</span>
     <div class="au-now">
       <b id="auNowTitle">—</b>
       <span id="auNowArtist"></span>
     </div>
-    <button type="button" class="au-ctrl" id="auPrev" aria-label="Предыдущий">⏮</button>
-    <button type="button" class="au-ctrl au-main-ctrl" id="auPlay" aria-label="Пауза">⏸</button>
-    <button type="button" class="au-ctrl" id="auNext" aria-label="Следующий">⏭</button>
+    <button type="button" class="au-ctrl" id="auPrev" data-i18n-aria-label="audio.prev" aria-label="Previous">⏮</button>
+    <button type="button" class="au-ctrl au-main-ctrl" id="auPlay" data-i18n-aria-label="audio.pause" aria-label="Pause">⏸</button>
+    <button type="button" class="au-ctrl" id="auNext" data-i18n-aria-label="audio.next" aria-label="Next">⏭</button>
   </div>
   <audio id="auAudio" preload="none"></audio>
 
-  <script src="/assets/audio.js?v=3"></script>
+  <script src="/assets/audio.js?v=4"></script>
 </body>
 </html>

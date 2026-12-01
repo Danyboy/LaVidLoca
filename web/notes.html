@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0e14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>life — notes</title>
+  <title data-i18n="notes.pageTitle">life — notes</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
+  <script src="/assets/i18n.js?v=2"></script>
   <link rel="stylesheet" href="/assets/notes.css?v=6">
   <link rel="stylesheet" href="/assets/theme.css?v=10">
   <link rel="stylesheet" href="/assets/notes-theme.css?v=1">
@@ -18,46 +19,46 @@
   <div class="notes-app">
     <header class="notes-top">
       <a class="notes-home" href="/">← life</a>
-      <div class="notes-brand" id="notesBrand">Notes</div>
-      <input id="noteSearch" class="notes-search" type="search" placeholder="Search notes">
-      <button id="newNote" class="notes-new" type="button">＋ <span>New</span></button>
-      <a class="notes-settings" href="/#settings" title="Settings" aria-label="Settings">⚙</a>
+      <div class="notes-brand" id="notesBrand" data-i18n="notes.pageTitle">Notes</div>
+      <input id="noteSearch" class="notes-search" type="search" data-i18n-placeholder="notes.search" placeholder="Search notes">
+      <button id="newNote" class="notes-new" type="button">＋ <span data-i18n="notes.newNote">New</span></button>
+      <a class="notes-settings" href="/#settings" data-i18n-title="notes.settings" data-i18n-aria-label="notes.settings" title="Settings" aria-label="Settings">⚙</a>
     </header>
 
     <div class="notes-body">
       <aside class="notes-folders">
-        <div class="folders-head" id="foldersHead">Folders</div>
+        <div class="folders-head" id="foldersHead" data-i18n="notes.folders">Folders</div>
         <div id="folderList" class="folder-list"></div>
         <div class="folder-folders" id="folderSelectWrap">
-          <select id="folderSelect" aria-label="Folders"></select>
+          <select id="folderSelect" data-i18n-aria-label="notes.folderSelect" aria-label="Folders"></select>
         </div>
       </aside>
 
       <section class="notes-list-wrap">
         <div class="list-head">
-          <span id="listTitle">All Notes</span>
+          <span id="listTitle" data-i18n="notes.all">All Notes</span>
           <span id="listCount"></span>
         </div>
         <div id="noteList" class="note-list"></div>
       </section>
 
       <main class="note-editor">
-        <div id="editorEmpty" class="editor-empty">Select a note or create a new one</div>
+        <div id="editorEmpty" class="editor-empty" data-i18n="notes.empty">Select a note or create a new one</div>
         <div id="editorPane" class="editor-pane" hidden>
           <div class="editor-tools">
-            <input id="noteTitle" class="note-title-input" placeholder="Title" autocomplete="off">
-            <button id="saveNote" class="save-btn" type="button">Save</button>
-            <button id="deleteNote" class="ghost-btn" type="button">Delete</button>
+            <input id="noteTitle" class="note-title-input" data-i18n-placeholder="notes.title" placeholder="Title" autocomplete="off">
+            <button id="saveNote" class="save-btn" type="button" data-i18n="notes.save">Save</button>
+            <button id="deleteNote" class="ghost-btn" type="button" data-i18n="notes.del">Delete</button>
           </div>
           <div class="note-meta"><span id="noteCreated"></span><span id="noteUpdated"></span></div>
           <div class="note-fields">
-            <label>Folder<input id="noteFolder" list="folderOptions" placeholder="Folder" autocomplete="off"></label>
-            <label>Tags<input id="noteTags" placeholder="tag1, tag2" autocomplete="off"></label>
+            <label><span data-i18n="notes.folder">Folder</span><input id="noteFolder" list="folderOptions" data-i18n-placeholder="notes.folderPlaceholder" placeholder="Folder" autocomplete="off"></label>
+            <label><span data-i18n="notes.tags">Tags</span><input id="noteTags" data-i18n-placeholder="notes.tagsPlaceholder" placeholder="tag1, tag2" autocomplete="off"></label>
             <datalist id="folderOptions"></datalist>
           </div>
-          <textarea id="noteText" class="note-text" placeholder="Start writing…" spellcheck="true"></textarea>
+          <textarea id="noteText" class="note-text" data-i18n-placeholder="notes.textPlaceholder" placeholder="Start writing…" spellcheck="true"></textarea>
           <details id="historyBox" class="note-history" hidden>
-            <summary>Edit history <span id="historyCount"></span></summary>
+            <summary><span data-i18n="notes.history">Edit history</span> <span id="historyCount"></span></summary>
             <div id="historyList"></div>
           </details>
           <div id="editorStatus" class="editor-status"></div>
@@ -66,6 +67,6 @@
     </div>
   </div>
   <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/notes.js?v=4"></script>
+<script src="/assets/notes.js?v=5"></script>
 </body>
 </html>

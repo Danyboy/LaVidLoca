@@ -1,29 +1,8 @@
 (() => {
   'use strict';
 
-  const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
-  document.documentElement.lang = LANG;
-
-  const T = LANG === 'ru' ? {
-    title: 'Библиотека', search: 'Поиск по библиотеке', empty: 'Книг не найдено',
-    shelves: 'Полки', authors: 'Авторы', read: 'Чтение', published: 'Издание', list: 'Список',
-    books: 'книг', readN: 'прочитано', readingN: 'читаю', unreadN: 'не прочитано', notesN: 'заметок',
-    noAuthor: 'Без автора', unknownYear: 'Год издания неизвестен', unknownRead: 'Год не указан',
-    readLabel: 'Прочитана', readingLabel: 'Читаю', unreadLabel: 'Не прочитана',
-    progress: 'Прогресс', publishedLabel: 'Издана', purchased: 'Куплена', opened: 'Открыта', finished: 'Дочитана',
-    highlights: 'Выделения', noHighlights: 'Выделений нет', approx: 'дата приблизительная',
-    close: 'Закрыть', settings: 'Настройки', all: 'Все книги',
-  } : {
-    title: 'Library', search: 'Search library', empty: 'No books found',
-    shelves: 'Shelves', authors: 'Authors', read: 'Reading', published: 'Published', list: 'List',
-    books: 'books', readN: 'read', readingN: 'reading', unreadN: 'unread', notesN: 'highlights',
-    noAuthor: 'No author', unknownYear: 'Unknown publication year', unknownRead: 'Year unknown',
-    readLabel: 'Read', readingLabel: 'Reading', unreadLabel: 'Unread',
-    progress: 'Progress', publishedLabel: 'Published', purchased: 'Purchased', opened: 'Opened', finished: 'Finished',
-    highlights: 'Highlights', noHighlights: 'No highlights', approx: 'approximate date',
-    close: 'Close', settings: 'Settings', all: 'All books',
-  };
-  const t = (k) => T[k] || k;
+  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const t = (k) => (window.LifeI18n ? window.LifeI18n.t('books.' + k) : k);
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

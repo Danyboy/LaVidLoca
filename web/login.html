@@ -4,27 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0e14">
-  <title>life — sign in</title>
+  <title data-i18n="login.title">life — sign in</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
+  <script src="/assets/i18n.js?v=2"></script>
   <link rel="stylesheet" href="/assets/style.css?v=91">
   <link rel="stylesheet" href="/assets/theme.css?v=10">
 </head>
 <body class="login-body login-page">
   <main class="login-card">
     <div class="login-brand"><span class="brand-dot"></span>life</div>
-    <p class="login-lead">Life map. Personal archive.</p>
+    <p class="login-lead" data-i18n="login.lead">Life map. Personal archive.</p>
     <form method="post" action="/login" autocomplete="on">
       <label>
-        <span>Login</span>
+        <span data-i18n="login.login">Login</span>
         <input name="user" autocomplete="username" required autofocus>
       </label>
       <label>
-        <span>Password</span>
+        <span data-i18n="login.password">Password</span>
         <input name="password" type="password" autocomplete="current-password" required>
       </label>
-      <button class="primary" type="submit">Sign in</button>
+      <button class="primary" type="submit" data-i18n="login.submit">Sign in</button>
       <div id="loginError" class="login-error" hidden></div>
     </form>
   </main>

@@ -1,33 +1,8 @@
 (() => {
   'use strict';
 
-  const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
-  document.documentElement.lang = LANG;
-
-  const T = LANG === 'ru' ? {
-    title: 'Музыка', albums: 'Альбомы', artists: 'Артисты', listened: 'Слушал', released: 'Вышло', tracks: 'Треки',
-    searchAlbums: 'Поиск альбомов и исполнителей', searchTracks: 'Поиск треков и исполнителей',
-    emptyAlbums: 'Альбомы не найдены', emptyTracks: 'Треки не найдены',
-    loading: 'Загружаю…', back: 'Назад', play: 'Слушать', pause: 'Пауза',
-    album: 'альбом', albumsN: 'альбомов', tracksN: 'треков', eventsN: 'событий', track: 'трек',
-    searchMusic: 'Поиск по музыке',
-    noCover: 'Без обложки', unknownAlbum: 'Без названия', noArtist: 'Без артиста', unknownYear: 'Год неизвестен', noEvents: 'Событий нет', playAll: 'Слушать',
-    cannotPlay: 'Не удалось воспроизвести трек', notConfigured: 'Музыка не настроена',
-    loadError: 'Не удалось загрузить музыку', prev: 'Предыдущий', next: 'Следующий',
-    progress: 'Прогресс', settings: 'Настройки',
-  } : {
-    title: 'Music', albums: 'Albums', artists: 'Artists', listened: 'Listened', released: 'Released', tracks: 'Tracks',
-    searchAlbums: 'Search albums and artists', searchTracks: 'Search tracks and artists',
-    emptyAlbums: 'No albums found', emptyTracks: 'No tracks found',
-    loading: 'Loading…', back: 'Back', play: 'Play', pause: 'Pause',
-    album: 'album', albumsN: 'albums', tracksN: 'tracks', eventsN: 'events', track: 'track',
-    searchMusic: 'Search music',
-    noCover: 'No cover', unknownAlbum: 'Untitled', noArtist: 'No artist', unknownYear: 'Year unknown', noEvents: 'No events', playAll: 'Play',
-    cannotPlay: 'Could not play this track', notConfigured: 'Music is not configured',
-    loadError: 'Could not load music', prev: 'Previous', next: 'Next',
-    progress: 'Progress', settings: 'Settings',
-  };
-  const t = (k) => T[k] || k;
+  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const t = (k) => (window.LifeI18n ? window.LifeI18n.t('audio.' + k) : k);
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (v) => String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();

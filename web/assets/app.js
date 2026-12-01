@@ -3,8 +3,9 @@
 
   const DAY = 86400000;
   const HOUR = 3600000;
-  let LANG = 'en';
-  try { LANG = localStorage.getItem('life.lang') || 'en'; } catch (_) { /* noop */ }
+  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const t = (key, vars) => (window.LifeI18n ? window.LifeI18n.t(key, vars) : key);
+  const T = t;
   const MONTHS = LANG === 'en'
     ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -24,180 +25,6 @@
 
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-  const EN_TEXT = {
-    'Жизнь': 'Life', 'жизнь': 'life', 'Таймлайн': 'Timeline', 'Рождение': 'Birth', 'дом': 'home', 'архив': 'archive', '10 лет': '10 years', '3 года': '3 years', 'Год': 'Year',
-    'Квартал': 'Quarter', 'Месяц': 'Month', 'Неделя': 'Week', 'День': 'Day',
-    'таймлайн': 'timeline', 'дома': 'home', 'поездка': 'trip', 'другое': 'other',
-    'Дом': 'Home', 'Другое': 'Other', 'Фото': 'Photos', 'Траты': 'Spending',
-    'Сообщения': 'Messages', 'Заметки': 'Notes', 'Блоги': 'Blogs',
-    'Книги': 'Books', 'КМ': 'KM', 'Тренировки': 'Workouts', 'Показано': 'Shown',
-    'Движение': 'Movement', 'фото': 'photos', 'траты': 'spending',
-    'сообщения': 'messages', 'сообщений': 'messages', 'заметки': 'notes', 'заметок': 'notes', 'блоги': 'blogs', 'блогов': 'blogs',
-    'книга': 'book', 'книги': 'books', 'книг': 'books', 'километры': 'distance', 'поездка': 'trip',
-    'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
-    'музыка': 'music', 'Музыка': 'Music', '♫ Музыка': '♫ Music', '♫ Вся музыка': '♫ All music', 'Вся музыка': 'All music', 'Из музыки VK': 'From VK music',
-    '♫ Аудио': '♫ Audio', 'Аудио': 'Audio', '▦ Календарь': '▦ Calendar', '▤ Заметки': '▤ Notes', 'Альбомы': 'Albums', 'Треки': 'Tracks', 'Слушать': 'Play',
-    'день': 'day', 'дня': 'days', 'дней': 'days', 'месяц': 'month', 'месяца': 'months', 'месяцев': 'months', 'год': 'year', 'года': 'years', 'лет': 'years',
-    'Приблизить': 'Zoom in', 'Закрыть': 'Close', 'Выйти': 'Log out',
-    'Настройки': 'Settings', '▥ Статистика': '▥ Statistics', 'Язык': 'Language', 'Language': 'Language',
-    'Массово указать место': 'Bulk set place', '⌖ Массово указать место': '⌖ Bulk set place', 'Всё': 'All', 'Люди': 'People',
-    'Поиск': 'Search', 'Поиск: текст, человек, тема, источник…': 'Search: text, person, topic, source…', 'Библиотека': 'Library', 'Найти книгу или автора': 'Search books or authors',
-    'Добавить книгу': 'Add book', 'Название': 'Title', 'Автор': 'Author',
-    'Дата прочтения': 'Date read', 'Статус': 'Status', 'Заметка': 'Note',
-    'Добавить': 'Add', 'Отмена': 'Cancel', 'Сохранить': 'Save',
-    'Заголовок': 'Title', 'Текст': 'Text', 'Теги': 'Tags',
-    'через запятую': 'comma separated', 'О чём это': 'What is it about',
-    'Текст заметки': 'Note text', 'Новая заметка': 'New note',
-    'Куда поставить?': 'Set place', 'С': 'From', 'По': 'To',
-    'только где нет места': 'only empty places', 'Применить': 'Apply',
-    'прочитано': 'read', 'читаю': 'reading', 'хочу прочитать': 'want to read',
-    'ПРОЧИТАНО': 'READ', 'ЧИТАЮ': 'READING', 'ХОЧУ ПРОЧИТАТЬ': 'WANT TO READ',
-    'Смотреть жизнь': 'Watch life', 'Пауза': 'Pause', 'Продолжить': 'Resume',
-    'Предыдущий день': 'Previous day', 'Следующий день': 'Next day',
-    'ЖИЗНЬ': 'LIFE', 'ДОМ': 'HOME', 'ПОЕЗДКА': 'TRIP', 'ДВИЖЕНИЕ': 'MOVEMENT',
-    'на фото:': 'in photo:', 'Итого за день': 'Day total', 'итого за день': 'day total',
-    'поступление': 'income', 'расход': 'expense', 'ходьба': 'walking',
-    'хайкинг': 'hiking', 'бег': 'running', 'велосипед': 'cycling',
-    'плавание': 'swimming', 'мин': 'min', 'ккал': 'kcal', 'км': 'km',
-    'весь архив': 'whole archive', 'сейчас': 'now', 'Работа': 'Work',
-    'Школа': 'School', 'Университет': 'University', 'Детство': 'Childhood',
-    'место — предположение': 'place — guess', 'Источник:': 'Source:',
-    'Нет фото за этот день.': 'No photos this day.',
-    'Нет фото и данных о месте.': 'No photos or place data.',
-    'Нет сообщений за этот день': 'No messages this day',
-    'Нет транзакций за день.': 'No transactions this day.',
-    'Время в старых VK-выгрузках не сохранилось — только дата и порядок.':
-      'Time in old VK exports is unavailable — only the date and order.',
-    'Переписок нет': 'No conversations', 'Сообщений нет': 'No messages',
-    'Загрузка…': 'Loading…', 'Ошибка': 'Error', 'Ошибка поиска:': 'Search error:',
-    'Ничего не найдено': 'Nothing found', 'Введите минимум 2 символа': 'Type at least 2 characters',
-    'человек': 'person', 'сообщение': 'message', 'заметка': 'note',
-    'блог': 'blog', 'трата': 'expense',
-    'в городе': 'in the city', 'в поездке': 'traveling',
-    'в школе': 'at school', 'в университете': 'at university',
-    'на даче': 'at the dacha', 'в аренде': 'renting', 'нет данных': '',
-    'Язык интерфейса': 'Interface language', 'English': 'English', 'Русский': 'Russian',
-    'Тема': 'Theme', 'Тёмная': 'Dark', 'Светлая': 'Light', 'Кофе с молоком': 'Coffee with milk', 'Скевоморфизм': 'Skeuomorphism',
-    'Размер': 'Size', 'Обычный': 'Regular', 'Средний': 'Medium', 'Большой': 'Large',
-    'Нижняя панель': 'Bottom panel', 'Показывать': 'Show', 'Скрыть': 'Hide',
-    'Кэш главной': 'Main cache', 'Включён': 'On', 'Выключен': 'Off', 'Сбросить кэш': 'Clear cache',
-    'Фото': 'Photos', 'Переписки': 'Conversations', 'Последние сообщения': 'Latest messages',
-    'р.': 'b.', 'Всё': 'All', 'Посты': 'Posts', 'Instagram': 'Instagram',
-    'дальше ↓': 'more ↓', 'раньше ↑': 'earlier ↑', 'без даты': 'no date', 'пост': 'post',
-    'комментарий': 'comment', 'ПОСТ': 'POST', 'КОММЕНТАРИЙ': 'COMMENT',
-    'Таймлайн': 'Timeline', 'Перейти к дате': 'Jump to date',
-    'Прокрутка времени': 'Time scrubber', 'День': 'Day', 'Телефон эпохи': 'Phone of the era',
-    'Развернуть таймлайн': 'Expand timeline', 'Свернуть таймлайн': 'Collapse timeline',
-    'Свернуть/развернуть таймлайн': 'Collapse/expand timeline', 'Назад': 'Back',
-    'Вперёд': 'Forward', 'Показать': 'Show', 'Скрыть': 'Hide',
-    'Всего': 'Total', 'за день/период': 'for day/period', 'за день': 'for the day',
-    'Добавить книгу': 'Add book', 'Новая заметка': 'New note',
-    'Ошибка:': 'Error:', 'Ошибка поиска:': 'Search error:',
-    'Данные банка:': 'Bank data:', 'Нет транзакций за день.': 'No transactions this day.',
-    'Приблизить к точке': 'Zoom to point', 'Закрыть': 'Close',
-    'Предыдущий день': 'Previous day', 'Следующий день': 'Next day',
-    'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
-    'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
-    'Дом 121': 'Home 121', 'Питер': 'Piter', 'Школа 623': 'School 623', 'ИТМО': 'ITMO', 'Дача Полосы': 'Dacha Polosy', 'Приморский': 'Primorsky', 'Сиджес': 'Sitges', 'Бугры': 'Bugry',
-    'читал': 'read', 'ЧИТАЛ': 'READ', 'движение': 'movement',
-    'Книга добавлена': 'Book added', 'Не удалось добавить книгу': 'Could not add book',
-    'У книги нет даты — можно добавить дату в библиотеке': 'This book has no date — add one in the library',
-    'Дальше нет дней с событиями': 'No more days with events',
-    'Это был весь архив': 'That was the whole archive',
-    'в Immich': 'in Immich',
-  };
-
-  const I18N_SKIP = [
-    '.bubble', '.note-text', '.post-text', '.msg-text', '.story-msg',
-    '.book-title', '.book-author', '.person-msg', '.search-title', '.search-snippet',
-    '.story-place', '.scrub-info span', '.book-mini', '.msg-preview',
-    '#daySub', '#hudPlace', '.photo figcaption', '.video-card .vt', '.video-card .vd',
-    '.tx .what', '.tx .amt', '.story-notes', '.person-name', '#personName',
-  ].join(',');
-
-  function tr(s) {
-    const key = String(s || '').trim();
-    return EN_TEXT[key] != null ? EN_TEXT[key] : s;
-  }
-
-  function translateText(value) {
-    if (LANG !== 'en' || !value || !value.trim()) return value;
-    const leading = value.match(/^\s*/)[0];
-    const trailing = value.match(/\s*$/)[0];
-    let s = value.trim();
-    if (EN_TEXT[s] != null) return leading + EN_TEXT[s] + trailing;
-    const num = (x) => Number(String(x).replace(/\s/g, '')) || 0;
-    s = s.replace(/(\d[\d\s]*)\s+сообщени(?:е|я|й)/gi, (m, n) => `${n} message${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+замет(?:ка|ки|ок)/gi, (m, n) => `${n} note${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+трениров(?:ка|ки|ок)/gi, (m, n) => `${n} workout${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+книг(?:а|и|)/gi, (m, n) => `${n} book${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+пост(?:а|ов|)/gi, (m, n) => `${n} post${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+блог(?:а|ов|)/gi, (m, n) => `${n} blog${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+фото/gi, (m, n) => `${n} photo${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+видео/gi, (m, n) => `${n} video${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+д(?:ень|ня|ней)/gi, (m, n) => `${n} day${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+месяц(?:а|ев|)/gi, (m, n) => `${n} month${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+(?:год|года|лет)/gi, (m, n) => `${n} year${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/(\d[\d\s]*)\s+км/gi, '$1 km');
-    s = s.replace(/(\d[\d\s]*)\s+мин/gi, '$1 min');
-    s = s.replace(/(\d[\d\s]*)\s+ккал/gi, '$1 kcal');
-    s = s.replace(/(\d[\d\s]*)\s+из\s+(\d+)/gi, '$1 of $2');
-    s = s.replace(/^из\s+(\d+)$/i, 'of $1');
-    s = s.replace(/(\d[\d\s]*)\s+результатов/gi, (m, n) => `${n} result${num(n) === 1 ? '' : 's'}`);
-    s = s.replace(/р\.\s*([0-9])/g, 'b. $1');
-    s = s.replace(/—\s*сейчас\b/gi, '— now');
-    s = s.replace(/·\s*10 лет/gi, '· 10 years');
-    s = s.replace(/·\s*3 года/gi, '· 3 years');
-    s = s.replace(/^весь архив$/i, 'whole archive');
-    s = s.replace(/^Плейлист из (\d+) песен$/i, (m, n) => `Playlist of ${n} songs`);
-    s = s.replace(/^Список песен из сообщения VK/i, 'Songs from a VK message');
-    s = s.replace(/^Условная дата: треки из VK распределены по 2010–2020\.$/i, 'Approximate date: VK tracks spread across 2010–2020.');
-    s = s.replace(/(\d[\d\s]*) км всего/gi, '$1 km total');
-    s = s.replace(/ходьба/gi, 'walking');
-    s = s.replace(/хайкинг/gi, 'hiking');
-    s = s.replace(/велосипед/gi, 'cycling');
-    s = s.replace(/плавание/gi, 'swimming');
-    s = s.replace(/бег/gi, 'running');
-    s = s.replace(/на фото:/gi, 'in photo:');
-    s = s.replace(/\sвсего/gi, ' total');
-    s = s.replace(/^Ошибка:/i, 'Error:');
-    s = s.replace(/^Ошибка поиска:/i, 'Search error:');
-    s = s.replace(/^Нет транзакций за день\./i, 'No transactions this day.');
-    s = s.replace(/^Данные банка:/i, 'Bank data:');
-    s = s.replace(/GPS из фото/gi, 'GPS from photos');
-    s = s.replace(/город из EXIF/gi, 'city from EXIF');
-    s = s.replace(/город по координатам/gi, 'city from coordinates');
-    s = s.replace(/место по соседнему дню \(предположение\)/gi, 'place from neighboring day (guess)');
-    s = s.replace(/банковская выписка/gi, 'bank statement');
-    s = s.replace(/VK \(старые выгрузки\)/gi, 'VK (old exports)');
-    s = s.replace(/устройство:/gi, 'device:');
-    return leading + s + trailing;
-  }
-
-  function localizeUI() {
-    if (LANG !== 'en') return;
-    if (document.title) document.title = 'life — life map';
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (w.nextNode()) nodes.push(w.currentNode);
-    for (const n of nodes) {
-      const p = n.parentElement;
-      if (!p || p.closest(I18N_SKIP) || /^(SCRIPT|STYLE)$/.test(p.tagName)) continue;
-      const v = translateText(n.nodeValue);
-      if (v !== n.nodeValue) n.nodeValue = v;
-    }
-    document.querySelectorAll('[placeholder],[title],[aria-label]').forEach((e) => {
-      for (const a of ['placeholder', 'title', 'aria-label']) {
-        const v = e.getAttribute(a);
-        if (v) {
-          const t = translateText(v);
-          if (t !== v) e.setAttribute(a, t);
-        }
-      }
-    });
-  }
-
 
   const state = {
     ds: null,
@@ -429,8 +256,20 @@
     else s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
     return (t.amount < 0 ? '+' : '−') + s;
   }
+  const PLURAL_EN = {
+    'трек': 'track', 'трека': 'tracks', 'треков': 'tracks',
+    'альбом': 'album', 'альбома': 'albums', 'альбомов': 'albums',
+    'заметка': 'note', 'заметки': 'notes', 'заметок': 'notes',
+    'пост': 'post', 'поста': 'posts', 'постов': 'posts',
+    'книга': 'book', 'книги': 'books', 'книг': 'books',
+    'тренировка': 'workout', 'тренировки': 'workouts', 'тренировок': 'workouts',
+    'сообщение': 'message', 'сообщения': 'messages', 'сообщений': 'messages',
+    'день': 'day', 'дня': 'days', 'дней': 'days',
+    'блог': 'blog', 'блога': 'blogs', 'блогов': 'blogs',
+  };
+
   function plural(n, one, few, many) {
-    if (LANG === 'en') return n === 1 ? tr(one) : tr(many);
+    if (LANG === 'en') return n === 1 ? (PLURAL_EN[one] || one) : (PLURAL_EN[many] || many);
     const a = Math.abs(n) % 100;
     const b = a % 10;
     if (a > 10 && a < 20) return many;
@@ -485,13 +324,13 @@
         });
       } catch (e) {
         if (cached && cached.ds) ds = cached.ds;
-        else { fail('Не удалось загрузить данные.'); return; }
+        else { fail(t('app.loadFailed')); return; }
       }
       if (res) {
         if (res.status === 401) { location.href = '/login'; return; }
         if (!res.ok) {
           if (cached && cached.ds) ds = cached.ds;
-          else { fail('Сервер вернул ошибку ' + res.status + '.'); return; }
+          else { fail(t('app.serverError') + ' ' + res.status + '.'); return; }
         } else {
           ds = await res.json();
           if (cacheEnabled && window.LifeCache) window.LifeCache.set(ds).catch(() => {});
@@ -499,7 +338,7 @@
       }
       if (bust) { try { localStorage.removeItem('life.cacheBust'); } catch (_) { /* noop */ } }
     }
-    if (!ds) { fail('Не удалось загрузить данные.'); return; }
+    if (!ds) { fail(t('app.loadFailed')); return; }
     state.ds = ds;
     buildMusicIndex();
     state.days = (ds.days || []).slice().sort((a, b) => a.date.localeCompare(b.date));
@@ -508,7 +347,7 @@
       if (!d.photos) d.photos = [];
     }
     if (!state.days.length) {
-      fail('В данных пока нет дней.');
+      fail(t('app.noDays'));
       return;
     }
     state.minTs = parseD(ds.meta.min_date || state.days[0].date);
@@ -550,26 +389,17 @@
     const bootView = state.bootParams.get('view');
     if (bootView === 'year' || bootView === 'month') setPanelMode(bootView);
     if (el.langSelect) el.langSelect.value = LANG;
-    if (LANG === 'ru' && el.langLabel) el.langLabel.textContent = 'Язык';
     if (el.themeSelect && window.LifeTheme) el.themeSelect.value = window.LifeTheme.theme();
     if (el.sizeSelect && window.LifeTheme) el.sizeSelect.value = window.LifeTheme.size();
     if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
     if (el.cacheSelect) {
       try { el.cacheSelect.value = localStorage.getItem('life.cache') === '0' ? '0' : '1'; } catch (_) { /* noop */ }
     }
-    localizeUI();
     layoutLegend();
-    if (LANG === 'en' && window.MutationObserver) {
-      let t = 0;
-      new MutationObserver(() => {
-        clearTimeout(t);
-        t = setTimeout(localizeUI, 25);
-      }).observe(document.body, { childList: true, subtree: true });
-    }
   }
 
   function fail(msg) {
-    el.dayDate.textContent = 'Ошибка';
+    el.dayDate.textContent = t('common.error');
     el.daySub.textContent = msg;
     el.dayBadge.innerHTML = '';
     el.stats.innerHTML = '';
@@ -792,7 +622,7 @@
       workoutCount += d.workout_count || 0;
       tx += d.tx_count || 0;
       picks += d.photos ? d.photos.length : 0;
-      if (d.trip_id) trip = d.trip_title || 'поездка';
+      if (d.trip_id) trip = d.trip_title || t('app.legendTrip');
       if (d.city) cities.add(d.city);
       const score = (d.photo_count || 0) * 2 + (d.tx_count || 0) + (d.photos ? d.photos.length : 0);
       if (score > best) {
@@ -905,7 +735,7 @@
         ctx.fillStyle = p.color || '#6ea8fe';
         ctx.font = `600 ${10 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
         ctx.textAlign = 'left';
-        ctx.fillText(p.id === 'university' ? (LANG === 'en' ? 'University' : 'Универ') : tr(p.title), x0 + 4, 12);
+        ctx.fillText(p.id === 'university' ? t('app.university') : p.title, x0 + 4, 12);
       }
     }
 
@@ -1015,7 +845,7 @@
       ctx.fillStyle = nowColor;
       ctx.font = `600 ${9 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'right';
-      ctx.fillText(LANG === 'en' ? 'now' : 'сейчас', xn - 4, 12);
+      ctx.fillText(t('common.now'), xn - 4, 12);
       ctx.restore();
     }
 
@@ -1035,7 +865,7 @@
       ctx.fillStyle = emptyColor;
       ctx.font = `${12 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'center';
-      ctx.fillText(LANG === 'en' ? 'No data for this period' : 'Нет данных за этот период', pad.l + iw / 2, pad.t + ih / 2);
+      ctx.fillText(t('common.noPeriodData'), pad.l + iw / 2, pad.t + ih / 2);
     }
   }
 
@@ -1076,7 +906,7 @@
     if (s.books) tipBits.push(`книг ${s.books}`);
     if (s.music) tipBits.push(`♪ ${s.music}`);
     if (s.km) tipBits.push(`${Number(s.km).toFixed(1)} км`);
-    if (!tipBits.length && !s.trip) tipBits.push('нет данных');
+    if (!tipBits.length && !s.trip) tipBits.push(t('app.noData'));
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
       tipBits.join(' · ') +
@@ -1136,7 +966,7 @@
     }
     const rows = [];
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[0].range, -1)) {
-      rows.push('<div class="mt-more">раньше ↑</div>');
+      rows.push(`<div class="mt-more">${t('app.earlierUp')}</div>`);
     }
     let lastPeriod = '';
     let lastYear = null;
@@ -1188,11 +1018,11 @@
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}${boundary}" data-i="${i}">
         <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
-        <div class="mt-count">${s.photos ? `<b>${s.photos}</b> ${LANG === 'en' ? 'ph' : 'ф'}` : ''}${s.photos && s.spend ? '<br>' : ''}${s.spend ? moneyShort(s.spend) : ''}</div>
+        <div class="mt-count">${s.photos ? `<b>${s.photos}</b> ${t('app.photoShort')}` : ''}${s.photos && s.spend ? '<br>' : ''}${s.spend ? moneyShort(s.spend) : ''}</div>
       </div>`);
     });
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[state.mobileRows.length - 1].range, 1)) {
-      rows.push('<div class="mt-more">дальше ↓</div>');
+      rows.push(`<div class="mt-more">${t('app.moreDown')}</div>`);
     }
     el.mobileTimeline.innerHTML = rows.join('');
     if (state.scrollMobile) {
@@ -1350,14 +1180,14 @@
 
   function doingFor(day) {
     if (!day) return '';
-    if (day.trip_id) return 'в поездке' + (day.trip_title ? ' · ' + day.trip_title : '');
+    if (day.trip_id) return t('app.traveling') + (day.trip_title ? ' · ' + day.trip_title : '');
     const k = day.place_kind;
-    if (k === 'home') return 'дома';
-    if (k === 'rent') return 'в аренде';
-    if (k === 'dacha') return 'на даче';
-    if (k === 'school') return 'в школе';
-    if (k === 'university') return 'в университете';
-    if (k === 'city') return 'в городе';
+    if (k === 'home') return t('app.legendHome');
+    if (k === 'rent') return t('app.renting');
+    if (k === 'dacha') return t('app.atDacha');
+    if (k === 'school') return t('app.atSchool');
+    if (k === 'university') return t('app.atUniversity');
+    if (k === 'city') return t('app.inCity');
     return '';
   }
 
@@ -1370,16 +1200,16 @@
     renderDayPhoneModel = dev ? dev.model : '—';
     el.phoneModel.textContent = state.music.current ? (state.music.playing ? '♪' : 'Ⅱ') : renderDayPhoneModel;
     el.phone.title = state.music.current
-      ? (state.music.playing ? 'Музыка: пауза' : 'Музыка: играть')
-      : (dev ? 'Телефон: ' + dev.model : 'Музыка');
+      ? (state.music.playing ? t('app.eraMusic') + ': ' + t('app.pause') : t('app.eraMusic') + ': ' + t('app.play'))
+      : (dev ? t('app.phone') + ': ' + dev.model : t('app.eraMusic'));
     el.hudDate.textContent = fmtRu(ts);
     const total = day && day.balance != null ? day.balance : 0;
     el.moneyTotal.textContent = moneyHidden.total ? '•••' : moneyGTA(total);
     el.moneySpent.textContent = moneyHidden.spent ? '•••' : moneyGTA(state.periodSpend || 0);
     el.moneyTotal.classList.toggle('hidden-money', moneyHidden.total);
     el.moneySpent.classList.toggle('hidden-money', moneyHidden.spent);
-    el.moneyTotal.title = (moneyHidden.total ? 'Показать' : 'Скрыть') + ' всего';
-    el.moneySpent.title = (moneyHidden.spent ? 'Показать' : 'Скрыть') + ' за день/период';
+    el.moneyTotal.title = (moneyHidden.total ? t('common.show') : t('common.hide')) + ' · ' + t('app.total');
+    el.moneySpent.title = (moneyHidden.spent ? t('common.show') : t('common.hide')) + ' · ' + t('app.perDay');
     if (!day) {
       el.hudPlace.textContent = '';
       el.hudDoing.textContent = '';
@@ -1427,7 +1257,7 @@
       `<button type="button" data-id="${esc(p.id)}" class="${day && day.place_id === p.id ? 'selected' : ''}">${esc(placeShort(p))}</button>`
     ).join('');
     if (all.length > base.length || state.quickPlacesExpanded) {
-      html += `<button type="button" class="quick-more" data-more="1" title="${state.quickPlacesExpanded ? 'Hide places' : 'More places'}">${state.quickPlacesExpanded ? '×' : '…'}</button>`;
+      html += `<button type="button" class="quick-more" data-more="1" title="${state.quickPlacesExpanded ? t('app.hidePlaces') : t('app.morePlaces')}">${state.quickPlacesExpanded ? '×' : '…'}</button>`;
     }
     el.quickPlaces.innerHTML = html;
   }
@@ -1464,7 +1294,7 @@
       if (window.LifeCache) window.LifeCache.clear();
       renderHUD();
     } catch (err) {
-      alert('Не удалось применить место: ' + err.message);
+      alert(t('app.applyPlaceFailed') + ' ' + err.message);
     }
   }
 
@@ -1496,12 +1326,12 @@
   }
 
   function musicTracksLabel(n) {
-    if (LANG === 'en') return `${n} track${n === 1 ? '' : 's'}`;
+    if (LANG === 'en') return `${n} ${n === 1 ? t('audio.track') : t('audio.tracksN')}`;
     return `${n} ${plural(n, 'трек', 'трека', 'треков')}`;
   }
 
   function musicAlbumsLabel(n) {
-    if (LANG === 'en') return `${n} album${n === 1 ? '' : 's'}`;
+    if (LANG === 'en') return `${n} ${n === 1 ? t('audio.album') : t('audio.albumsN')}`;
     return `${n} ${plural(n, 'альбом', 'альбома', 'альбомов')}`;
   }
 
@@ -1515,7 +1345,7 @@
     const playable = !!t.id;
     return `<button type="button" class="music-track${playable ? '' : ' unresolved'}" data-me="${evIndex}" data-mt="${trIndex}" title="${esc(t.artist || '')} — ${esc(t.title || '')}">` +
       `<span class="music-track-play">${playable ? '▶' : '…'}</span>` +
-      `<span class="music-track-name"><b>${esc(t.title || 'Трек')}</b><small>${esc(t.artist || '')}${t.album ? ' · ' + esc(t.album) : ''}</small></span>` +
+      `<span class="music-track-name"><b>${esc(t.title || T('app.trackFallback'))}</b><small>${esc(t.artist || '')}${t.album ? ' · ' + esc(t.album) : ''}</small></span>` +
       `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span>` +
       `</button>`;
   }
@@ -1529,23 +1359,23 @@
       : `<span class="music-cover music-cover-empty">♪</span>`;
     const sub = [ev.artist, ev.year].filter(Boolean).join(' · ');
     const source = [ev.pre_birth
-      ? (LANG === 'en' ? 'before birth' : 'до рождения')
+      ? t('common.beforeBirth')
       : ev.approx
-        ? (LANG === 'en' ? '≈ approximate date' : '≈ условная дата')
+        ? t('common.approx')
         : musicKindLabel(ev.kind), ev.source].filter(Boolean).join(' · ');
     const pre = ev.pre_birth && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')
-      ? `<div class="music-event-pre">${LANG === 'en' ? 'Released' : 'Вышел'} ${esc(fmtLong(parseD(ev.date)))}</div>`
+      ? `<div class="music-event-pre">${t('common.released')} ${esc(fmtLong(parseD(ev.date)))}</div>`
       : '';
     return `<article class="music-event${ev.approx ? ' approx' : ''}">` +
       `<div class="music-event-head">${cover}<div class="music-event-meta">` +
-      `<div class="music-event-title">${esc(ev.title || ev.album || 'Музыка')}</div>` +
+      `<div class="music-event-title">${esc(ev.title || ev.album || t('common.music'))}</div>` +
       (sub ? `<div class="music-event-sub">${esc(sub)}</div>` : '') +
       (source ? `<div class="music-event-kind">${esc(source)}</div>` : '') +
       pre +
       `</div></div>` +
       (ev.text ? `<div class="music-event-text">${esc(ev.text)}</div>` : '') +
       `<div class="music-tracks">${shown.map((t, i) => musicTrackHTML(t, index, i)).join('')}</div>` +
-      (rest > 0 ? `<details class="music-more"><summary>${LANG === 'en' ? 'More' : 'Ещё'} ${rest}</summary><div class="music-tracks">` +
+      (rest > 0 ? `<details class="music-more"><summary>${t('common.more')} ${rest}</summary><div class="music-tracks">` +
         tracks.slice(shown.length).map((t, i) => musicTrackHTML(t, index, shown.length + i)).join('') +
         `</div></details>` : '') +
       `</article>`;
@@ -1648,7 +1478,7 @@
         return true;
       } catch (e) {
         if (auto) continue;
-        showToast('Нажмите ▶ ещё раз, чтобы включить');
+        showToast(t('app.playAgain'));
         return false;
       }
     }
@@ -1662,7 +1492,7 @@
     state.music.index = musicQueueIndex(track);
     const resolved = await resolveMusicTrack(track);
     if (!resolved || !resolved.id) {
-      showToast('Не нашёл этот трек в Navidrome');
+      showToast(t('app.trackNotFound'));
       updateMusicUI();
       return;
     }
@@ -1674,7 +1504,7 @@
     try {
       await a.play();
     } catch (e) {
-      showToast('Нажмите ▶ ещё раз, чтобы включить');
+      showToast(T('app.playAgain'));
     }
   }
 
@@ -1685,7 +1515,7 @@
     state.music.playing = playing;
     if (el.musicBar) el.musicBar.hidden = !t;
     if (el.app) el.app.classList.toggle('music-open', !!t);
-    if (el.musicTitle) el.musicTitle.textContent = t ? t.title || 'Трек' : '—';
+    if (el.musicTitle) el.musicTitle.textContent = t ? t.title || T('app.trackFallback') : '—';
     if (el.musicArtist) {
       const bits = t ? [t.artist, t.album].filter(Boolean) : [];
       if (t && t._day && /^\d{4}-\d{2}-\d{2}$/.test(t._day)) {
@@ -1696,22 +1526,22 @@
     }
     if (el.musicPlay) {
       el.musicPlay.textContent = playing ? '⏸' : '▶';
-      el.musicPlay.title = playing ? 'Пауза' : 'Играть';
-      el.musicPlay.setAttribute('aria-label', playing ? 'Пауза' : 'Играть');
+      el.musicPlay.title = playing ? T('app.pause') : T('app.play');
+      el.musicPlay.setAttribute('aria-label', playing ? T('app.pause') : T('app.play'));
     }
     if (el.phonePlay) {
       el.phonePlay.hidden = !t;
       el.phonePlay.textContent = playing ? '⏸' : '▶';
-      el.phonePlay.title = playing ? 'Пауза' : 'Играть';
+      el.phonePlay.title = playing ? T('app.pause') : T('app.play');
     }
     if (el.storyMusic) {
       el.storyMusic.hidden = !t;
       el.storyMusic.textContent = playing ? '⏸' : '▶';
-      el.storyMusic.title = playing ? 'Пауза' : 'Играть';
+      el.storyMusic.title = playing ? T('app.pause') : T('app.play');
     }
     if (el.phone) {
       el.phone.classList.toggle('music-active', !!t);
-      el.phone.title = t ? (playing ? 'Музыка: пауза' : 'Музыка: играть') : 'Музыка';
+      el.phone.title = t ? (playing ? T('app.eraMusic') + ': ' + T('app.pause') : T('app.eraMusic') + ': ' + T('app.play')) : T('app.eraMusic');
     }
     if (el.phoneModel) {
       if (t) el.phoneModel.textContent = playing ? '♪' : 'Ⅱ';
@@ -1738,7 +1568,7 @@
     if (!state.music.current) { location.href = '/audio'; return; }
     if (a.paused) {
       if (!a.src) { musicPlayAt(Math.max(0, state.music.index)); return; }
-      a.play().catch(() => showToast('Не удалось включить'));
+      a.play().catch(() => showToast(T('app.playFailed')));
     } else {
       a.pause();
     }
@@ -1760,7 +1590,7 @@
     if (!state.music.current) return;
     unlockMusicAudio();
     musicPlayAt(state.music.index + dir, true).then((ok) => {
-      if (!ok) showToast(dir > 0 ? 'Это был последний трек' : 'Это был первый трек');
+      if (!ok) showToast(dir > 0 ? t('app.lastTrack') : t('app.firstTrack'));
     });
   }
 
@@ -1788,7 +1618,7 @@
       musicPlayAt(state.music.index + 1, true).then((ok) => { if (!ok) closeMusic(); });
     });
     a.addEventListener('error', () => {
-      if (state.music.current) showToast('Не удалось воспроизвести трек');
+      if (state.music.current) showToast(t('app.playTrackFailed'));
     });
     if ('mediaSession' in navigator) {
       try {
@@ -1918,7 +1748,7 @@
       statCards.push(`<div class="stat"><div class="k">КМ</div><div class="v">${Number(day.distance_km).toFixed(1)}<small>за день</small></div></div>`);
     }
     if (day && day.workout_count) {
-      statCards.push(`<div class="stat"><div class="k">Тренировки</div><div class="v">${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`);
+      statCards.push(`<div class="stat"><div class="k">${t('common.workouts')}</div><div class="v">${day.workout_count}<small>${day.workout_minutes ? day.workout_minutes + ' мин' : ''}</small></div></div>`);
     }
     el.stats.innerHTML = statCards.join('');
     el.stats.style.display = statCards.length ? '' : 'none';
@@ -1944,7 +1774,7 @@
     } else {
       const empty = document.createElement('div');
       empty.className = 'empty';
-      empty.textContent = day && (day.city || day.notes) ? 'Нет фото за этот день.' : 'Нет фото и данных о месте.';
+      empty.textContent = day && (day.city || day.notes) ? t('app.noPhotos') : t('app.noPhotosPlace');
       el.photos.appendChild(empty);
     }
 
@@ -1963,17 +1793,17 @@
       if (day.workout_count) chips.push(`${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}`);
       el.dayWorkoutSummary.innerHTML = chips.map((x) => `<span class="workout-chip">${esc(x)}</span>`).join('');
       el.dayWorkoutsList.innerHTML = dayWorkouts.slice(0, 10).map((w) => {
-        const meta = [w.time, w.duration_min ? w.duration_min + ' мин' : '', w.energy_kcal ? Math.round(w.energy_kcal) + ' ккал' : ''].filter(Boolean).join(' · ');
-        return `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || 'Тренировка')}</span>` +
+        const meta = [w.time, w.duration_min ? w.duration_min + ' ' + t('app.min') : '', w.energy_kcal ? Math.round(w.energy_kcal) + ' ' + t('app.kcal') : ''].filter(Boolean).join(' · ');
+        return `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || t('common.workout'))}</span>` +
           `<span class="wi-meta">${esc(meta)}</span>` +
-          `<span class="wi-km">${w.distance_km ? Number(w.distance_km).toFixed(1) + ' км' : ''}</span></div>`;
+          `<span class="wi-km">${w.distance_km ? Number(w.distance_km).toFixed(1) + ' ' + t('app.kmShort') : ''}</span></div>`;
       }).join('');
     }
 
     const dayBooks = (day && day.book_items) || [];
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
-      `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || 'Книга')}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
+      `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || t('common.books'))}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
 
     el.dayMusicBlock.style.display = musicEvents.length ? '' : 'none';
     el.dayMusicList.innerHTML = musicEvents.map(musicEventHTML).join('');
@@ -1983,7 +1813,7 @@
     el.notesList.innerHTML = noteItems.map((n) => {
       const tags = (n.tags && n.tags.length)
         ? `<div class="tags">${n.tags.map(esc).join(' · ')}</div>` : '';
-      return `<details class="note" data-id="${esc(n.id)}" data-full="${n.text ? '1' : ''}"><summary><span>${esc(n.title || 'Заметка')}</span><small>${esc(n.time || '')}</small></summary>` +
+      return `<details class="note" data-id="${esc(n.id)}" data-full="${n.text ? '1' : ''}"><summary><span>${esc(n.title || t('common.note'))}</span><small>${esc(n.time || '')}</small></summary>` +
         `<div class="note-text">${esc(n.snippet || n.text || '')}</div>${tags}` +
         `<div class="note-actions"><button type="button" class="note-edit" data-id="${esc(n.id)}">✎</button><button type="button" class="note-del" data-id="${esc(n.id)}">×</button></div></details>`;
     }).join('');
@@ -2009,7 +1839,7 @@
     const vids = (day && day.video_items) || [];
     el.postsBlock.style.display = (posts.length || vids.length) ? '' : 'none';
     el.postsList.innerHTML = posts.map((p) => {
-      const kind = p.kind === 'comment' ? 'комментарий' : 'пост';
+      const kind = p.kind === 'comment' ? t('app.comment') : t('app.post');
       const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">открыть</a>` : '';
       return `<article class="post"><div class="post-head"><span class="post-kind">${esc(kind)}</span>` +
         `<b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.time || '')}</small></div>` +
@@ -2042,8 +1872,8 @@
     const map = { birth: 'Рождение', gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
     for (const p of (day && day.prov) || []) if (map[p]) prov.push(map[p]);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
-    if (dev) prov.push('устройство: ' + dev.model);
-    el.prov.innerHTML = '<span>Источник:</span> ' + (prov.length ? esc(prov.join(' · ')) : 'нет данных');
+    if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);
+    el.prov.innerHTML = '<span>' + t('app.source') + '</span> ' + (prov.length ? esc(prov.join(' · ')) : t('app.noData'));
   }
 
   let noteEditing = null;
@@ -2070,7 +1900,7 @@
       } catch (_) { /* keep the snippet */ }
     }
     noteEditing = full || null;
-    el.noteModalTitle.textContent = full ? 'Редактировать заметку' : 'Новая заметка';
+    el.noteModalTitle.textContent = full ? t('app.editNote') : t('app.newNote');
     el.noteTitle.value = full ? (full.title || '') : '';
     el.noteText.value = full ? (full.text || '') : '';
     el.noteTags.value = full && full.tags ? full.tags.join(', ') : '';
@@ -2138,12 +1968,12 @@
       applyNoteLocal(note);
       closeNoteModal();
     } catch (err) {
-      alert('Не удалось сохранить заметку: ' + err.message);
+      alert(t('app.saveNoteFailed') + ' ' + err.message);
     }
   }
 
   async function deleteNote(id) {
-    if (!confirm('Удалить заметку?')) return;
+    if (!confirm(t('app.deleteNoteConfirm'))) return;
     try {
       const res = await fetch('/api/notes/' + encodeURIComponent(id), { method: 'DELETE' });
       if (!res.ok && res.status !== 204) throw new Error('HTTP ' + res.status);
@@ -2161,7 +1991,7 @@
       if (window.LifeCache) window.LifeCache.clear();
       renderHUD();
     } catch (err) {
-      alert('Не удалось удалить: ' + err.message);
+      alert(t('app.deleteNoteFailed') + ' ' + err.message);
     }
   }
 
@@ -2233,9 +2063,9 @@
       const ds = (m.date || threadDate).split('-');
       const dateText = ds.length === 3 ? `${ds[2]}.${ds[1]}.${ds[0]}` : '';
       return `<div class="bubble ${out ? 'out' : 'in'}"><div class="meta">${esc(dateText)} · ${esc(m.time || '—')} · ${esc(m.person || '')}</div>${esc(m.text || '')}</div>`;
-    }).join('') : '<div class="thread-empty">Нет сообщений за этот день</div>';
+    }).join('') : `<div class="thread-empty">${t('app.noMessagesDay')}</div>`;
     if (msgs.length && !hasTime) {
-      el.threadMessages.insertAdjacentHTML('afterbegin', '<div class="thread-hint">Время в старых VK-выгрузках не сохранилось — только дата и порядок.</div>');
+      el.threadMessages.insertAdjacentHTML('afterbegin', `<div class="thread-hint">${t('app.vkTimeShort')}</div>`);
     }
     el.threadPrev.disabled = !findThreadDay(-1);
     el.threadNext.disabled = !findThreadDay(1);
@@ -2287,7 +2117,7 @@
       : esc((p.name || '?').slice(0, 1).toUpperCase());
     el.personName.textContent = p.name || '—';
     const meta = [];
-    if (p.birth_date) meta.push('р. ' + fmtRu(parseD(p.birth_date)));
+    if (p.birth_date) meta.push(t('app.personBorn') + ' ' + fmtRu(parseD(p.birth_date)));
     if (p.from && p.to) meta.push(fmtRu(parseD(p.from)) + ' — ' + fmtRu(parseD(p.to)));
     if ((p.immich || []).length) meta.push('Immich');
     el.personMeta.textContent = meta.join(' · ');
@@ -2295,7 +2125,7 @@
     if (counts.vk) stats.push(`<span class="person-stat"><b>VK</b> ${counts.vk}</span>`);
     if (counts.telegram) stats.push(`<span class="person-stat"><b>Telegram</b> ${counts.telegram}</span>`);
     if (counts.photos) stats.push(`<span class="person-stat"><b>Фото</b> ${counts.photos}</span>`);
-    if (!stats.length) stats.push('<span class="person-stat">нет данных</span>');
+    if (!stats.length) stats.push(`<span class="person-stat">${t('app.noData')}</span>`);
     el.personStats.innerHTML = stats.join('');
 
     const photos = p.photo_items || [];
@@ -2318,15 +2148,15 @@
         ? `VK · ${id.thread}`
         : `Telegram · ${id.thread} · ${id.person || ''}`;
       threads.push(`<button type="button" class="person-thread" data-i="${n}">` +
-        `<b>${esc(label)}</b><span>${id.count ? id.count + ' ' + plural(id.count, 'сообщение', 'сообщения', 'сообщений') : 'открыть переписку'}</span></button>`);
+        `<b>${esc(label)}</b><span>${id.count ? id.count + ' ' + plural(id.count, 'сообщение', 'сообщения', 'сообщений') : t('app.openThread')}</span></button>`);
     }
-    el.personThreads.innerHTML = threads.length ? threads.join('') : '<div class="person-loading">Переписок нет</div>';
+    el.personThreads.innerHTML = threads.length ? threads.join('') : `<div class="person-loading">${t('app.noThreads')}</div>`;
 
     el.personMessages.innerHTML = msgs.length ? msgs.slice(0, 40).map((m, i) =>
       `<button type="button" class="person-msg" data-i="${i}">` +
       `<span class="pm-meta">${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')} · ${esc(fmtD(parseD(m.date)))}` +
       `${m.time ? ' · ' + esc(m.time) : ''} · ${esc(m.thread || '')}</span>${esc((m.text || '').slice(0, 180))}</button>`).join('')
-      : '<div class="person-loading">Сообщений нет</div>';
+      : `<div class="person-loading">${t('app.noMessagesShort')}</div>`;
   }
 
   async function openPerson(id) {
@@ -2336,7 +2166,7 @@
     el.personMeta.textContent = '';
     el.personStats.innerHTML = '';
     el.personPhotos.innerHTML = '';
-    el.personThreads.innerHTML = '<div class="person-loading">Загрузка…</div>';
+    el.personThreads.innerHTML = `<div class="person-loading">${t('app.loadingShort')}</div>`;
     el.personMessages.innerHTML = '';
     try {
       const res = await fetch('/api/person/' + encodeURIComponent(id));
@@ -2406,21 +2236,19 @@
   // ---------- statistics ----------
 
   function statsLabels() {
-    const en = LANG === 'en';
     return {
-      days: en ? 'Days' : 'Дней', photos: en ? 'Photos' : 'Фото',
-      distance: en ? 'Distance' : 'Дистанция', workouts: en ? 'Workouts' : 'Тренировки',
-      messages: en ? 'Messages' : 'Сообщения', notes: en ? 'Notes' : 'Заметки',
-      blogs: en ? 'Blogs' : 'Блоги', videos: en ? 'Videos' : 'Видео',
-      books: en ? 'Books' : 'Книги', people: en ? 'People' : 'Люди',
-      trips: en ? 'Trips' : 'Поездки', spend: en ? 'Spent' : 'Потрачено',
-      balance: en ? 'Balance' : 'Баланс', cities: en ? 'Cities' : 'Города',
-      countries: en ? 'Countries' : 'Страны', period: en ? 'Period' : 'Период',
-      selected: en ? 'selected' : 'выбрано', total: en ? 'total' : 'всего',
-      year: en ? 'Year' : 'Год', km: en ? 'Km' : 'Км',
-      title: en ? 'Statistics' : 'Статистика',
-      sub: en ? 'All data and kilometres in one place' : 'Все данные и километры в одном месте',
-      byYear: en ? 'By year' : 'По годам',
+      days: t('common.days'), photos: t('common.photos'),
+      distance: t('common.distance'), workouts: t('common.workouts'),
+      messages: t('common.messages'), notes: t('common.notes'),
+      blogs: t('common.blogs'), videos: t('app.videos'),
+      books: t('common.books'), people: t('app.people'),
+      trips: t('app.trips'), spend: t('app.statsSpent'),
+      balance: t('app.statsBalance'), cities: t('common.cities'),
+      countries: t('common.countries'), period: t('app.statsPeriod'),
+      selected: t('app.statsSelected'), total: t('app.statsTotal'),
+      year: t('common.year'), km: t('common.km'),
+      title: t('common.statistics'), sub: t('app.statsSub'),
+      byYear: t('app.byYear'),
     };
   }
 
@@ -2566,7 +2394,7 @@
     const out = m.direction === 'out';
     return `<button type="button" class="story-msg${out ? ' out' : ''}"` +
       ` data-date="${esc(m.date || '')}" data-thread="${esc(m.thread || '')}" data-platform="${esc(m.platform || 'vk')}">` +
-      `<b>${esc(m.person || (out ? 'я' : 'сообщение'))}` +
+      `<b>${esc(m.person || (out ? t('app.personBorn') : t('app.message')))}` +
       ` · ${esc((m.platform || 'vk') === 'telegram' ? 'Telegram' : 'VK')}</b>${esc((m.text || '').slice(0, 240))}</button>`;
   }
 
@@ -2668,7 +2496,7 @@
       }
     }));
     if (token !== story.token) return;
-    el.storyPeople.textContent = names.length ? 'на фото: ' + names.join(', ') : '';
+    el.storyPeople.textContent = names.length ? t('app.photoPeople') + ' ' + names.join(', ') : '';
   }
 
   function renderStory(i) {
@@ -2687,7 +2515,7 @@
           ` style="animation-delay:${k * 55}ms">`).join('')
       : '<div class="story-no-photo"></div>';
 
-    el.storyEyebrow.textContent = day.trip_title ? 'поездка' : (day.place_kind === 'home' ? 'дом' : 'жизнь');
+    el.storyEyebrow.textContent = day.trip_title ? t('app.legendTrip') : (day.place_kind === 'home' ? t('app.legendHome') : t('app.life'));
     el.storyDate.textContent = fmtRu(ts);
     const place = [];
     if (day.place) place.push(day.place);
@@ -2708,20 +2536,20 @@
       if (day.workout_minutes) parts.push(`${day.workout_minutes} мин`);
       if (day.workout_count) parts.push(`${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}`);
       const names = ws.map((w) => esc(w.name || w.type)).join(' · ');
-      el.storyWorkout.innerHTML = '<b>движение</b>' + esc(parts.join(' · ')) + (names ? '<br>' + names : '');
+      el.storyWorkout.innerHTML = '<b>' + t('app.movement') + '</b>' + esc(parts.join(' · ')) + (names ? '<br>' + names : '');
     }
 
     const note = (day.note_items || [])[0];
     el.storyNotes.style.display = note ? '' : 'none';
     if (note) {
-      el.storyNotes.innerHTML = `<b>${esc(note.title || 'Заметка')}</b>${esc((note.snippet || note.text || '').slice(0, 220))}`;
+      el.storyNotes.innerHTML = `<b>${esc(note.title || t('common.note'))}</b>${esc((note.snippet || note.text || '').slice(0, 220))}`;
     }
 
     const dayBooks = (day.book_items || []).slice(0, 3);
     el.storyBooks.style.display = dayBooks.length ? '' : 'none';
     if (dayBooks.length) {
-      el.storyBooks.innerHTML = '<b>читал</b>' + dayBooks.map((b) =>
-        esc(b.title || 'Книга') + (b.author ? ' · ' + esc(b.author) : '')).join('<br>');
+      el.storyBooks.innerHTML = '<b>' + t('app.read') + '</b>' + dayBooks.map((b) =>
+        esc(b.title || t('common.books')) + (b.author ? ' · ' + esc(b.author) : '')).join('<br>');
     }
 
     const txs = (day.transactions || []).slice(0, 4);
@@ -2730,7 +2558,7 @@
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
       const net = txs.reduce((a, t) => a - rub(t), 0);
       el.storyReceipt.innerHTML = txs.map((t) =>
-        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? 'поступление' : 'расход'))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? t('app.income') : t('app.expense')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
         `<div class="rline"><span>итого за день</span><span>${net > 0 ? '+' : ''}${esc(money(net))}</span></div>`;
     }
 
@@ -2766,7 +2594,7 @@
   function startStory() {
     if (story.active) { if (story.paused) toggleStory(); return; }
     const queue = storyQueue(state.selected);
-    if (!queue.length) { showToast('Дальше нет дней с событиями'); return; }
+    if (!queue.length) { showToast(t('app.noMoreDays')); return; }
     story.active = true;
     story.queue = queue;
     story.i = 0;
@@ -2776,9 +2604,9 @@
     el.story.hidden = false;
     el.scrub.hidden = true;
     el.playBtn.textContent = '⏸';
-    el.playBtn.title = LANG === 'en' ? 'Pause' : 'Пауза';
+    el.playBtn.title = t('app.pause');
     el.storyToggle.textContent = '⏸';
-    el.storyToggle.title = LANG === 'en' ? 'Pause' : 'Пауза';
+    el.storyToggle.title = t('app.pause');
     document.body.classList.add('story-mode');
     renderStory(0);
     startStoryTicker();
@@ -2793,9 +2621,9 @@
     el.story.hidden = true;
     updateScrub();
     el.playBtn.textContent = '▶';
-    el.playBtn.title = LANG === 'en' ? 'Watch life' : 'Смотреть жизнь';
+    el.playBtn.title = t('app.watchLife');
     el.storyToggle.textContent = '⏸';
-    el.storyToggle.title = LANG === 'en' ? 'Pause' : 'Пауза';
+    el.storyToggle.title = t('app.pause');
     document.body.classList.remove('story-mode');
     setTimeout(() => { if (state.map) state.map.resize(); }, 80);
     syncURL();
@@ -2805,7 +2633,7 @@
     if (!story.active) { startStory(); return; }
     story.paused = !story.paused;
     el.storyToggle.textContent = story.paused ? '▶' : '⏸';
-    el.storyToggle.title = LANG === 'en' ? (story.paused ? 'Resume' : 'Pause') : (story.paused ? 'Продолжить' : 'Пауза');
+    el.storyToggle.title = story.paused ? t('app.resume') : t('app.pause');
     el.playBtn.textContent = story.paused ? '▶' : '⏸';
     if (story.paused) {
       cancelAnimationFrame(story.raf);
@@ -2818,7 +2646,7 @@
   function storyNext() {
     if (!story.active) return;
     if (story.i + 1 >= story.queue.length) {
-      showToast('Это был весь архив');
+      showToast(t('app.storyEnd'));
       stopStory();
       return;
     }
@@ -2862,15 +2690,15 @@
   }
 
   function searchKindLabel(k) {
-    return { person: 'человек', message: 'сообщение', note: 'заметка', post: 'блог', video: 'блог', transaction: 'трата' }[k] || k;
+    return { person: t('app.person'), message: t('app.message'), note: t('app.note'), post: t('app.blog'), video: t('app.blog'), transaction: t('app.expenseWord') }[k] || k;
   }
 
   function renderSearchResults(data) {
     searchData = data.results || [];
     const q = el.searchInput.value.trim();
-    el.searchMeta.textContent = q ? `${searchData.length} результатов · ${q}` : 'Введите минимум 2 символа';
+    el.searchMeta.textContent = q ? `${searchData.length} · ${q}` : t('app.searchMin');
     if (!searchData.length) {
-      el.searchResults.innerHTML = q ? '<div class="search-empty">Ничего не найдено</div>' : '';
+      el.searchResults.innerHTML = q ? `<div class="search-empty">${t('app.nothingFound')}</div>` : '';
       return;
     }
     el.searchResults.innerHTML = searchData.map((r, i) => {
@@ -2888,7 +2716,7 @@
     const q = el.searchInput.value.trim();
     if (q.length < 2) {
       el.searchResults.innerHTML = '';
-      el.searchMeta.textContent = 'Введите минимум 2 символа';
+      el.searchMeta.textContent = t('app.searchMin');
       return;
     }
     const params = new URLSearchParams({ q, kind: searchKind, limit: '80' });
@@ -2898,7 +2726,7 @@
       renderSearchResults(await res.json());
       syncURL();
     } catch (err) {
-      el.searchMeta.textContent = 'Ошибка поиска: ' + err.message;
+      el.searchMeta.textContent = t('app.searchError') + ' ' + err.message;
     }
   }
 
@@ -2968,7 +2796,7 @@
     const { from, to, zoom } = state.range;
     let label = '';
     if (zoom === 'life') {
-      label = `${dateParts(from).y} — ${LANG === 'en' ? 'now' : 'сейчас'}`;
+      label = `${dateParts(from).y} — ${t('common.now')}`;
     } else if (zoom === 'year10') {
       label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 10 лет`;
     } else if (zoom === 'year3') {
@@ -3605,7 +3433,7 @@
 
   function periodMoreButton(key, total, limit) {
     if (!total || total <= limit) return '';
-    const label = LANG === 'en' ? 'Show more' : 'Показать ещё';
+    const label = t('common.showMore');
     return `<button type="button" class="year-more" data-year-more="${key}">${label}</button>`;
   }
 
@@ -3622,28 +3450,26 @@
     const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU');
     const isMonth = data.kind === 'month';
     el.dayDate.textContent = data.label;
-    el.daySub.textContent = isMonth
-      ? `${LANG === 'en' ? 'Month' : 'Месяц'} · ${data.days} ${LANG === 'en' ? 'days' : 'дней'} · ${nf.format(data.photoTotal)} ${LANG === 'en' ? 'photos' : 'фото'}`
-      : `${LANG === 'en' ? 'Year' : 'Год'} · ${data.days} ${LANG === 'en' ? 'days' : 'дней'} · ${nf.format(data.photoTotal)} ${LANG === 'en' ? 'photos' : 'фото'}`;
+    el.daySub.textContent = `${isMonth ? t('common.month') : t('common.year')} · ${data.days} ${t('app.daysWord')} · ${nf.format(data.photoTotal)} ${t('app.photosWord')}`;
 
-    const nav = `<div class="period-nav"><button type="button" data-period-shift="-1" aria-label="${LANG === 'en' ? 'Previous' : 'Предыдущий'}">‹</button>` +
+    const nav = `<div class="period-nav"><button type="button" data-period-shift="-1" aria-label="${t('app.prevPeriod')}">‹</button>` +
       `<span>${esc(data.label)}</span>` +
-      `<button type="button" data-period-shift="1" aria-label="${LANG === 'en' ? 'Next' : 'Следующий'}">›</button></div>`;
+      `<button type="button" data-period-shift="1" aria-label="${t('app.nextPeriod')}">›</button></div>`;
 
     const cards = [];
     const card = (k, v) => cards.push(`<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`);
-    if (data.days) card(LANG === 'en' ? 'Days' : 'Дней', nf.format(data.days));
-    if (data.photoTotal) card(LANG === 'en' ? 'Photos' : 'Фото', nf.format(data.photoTotal));
-    if (data.messageTotal) card(LANG === 'en' ? 'Messages' : 'Сообщения', nf.format(data.messageTotal));
-    if (data.noteTotal) card(LANG === 'en' ? 'Notes' : 'Заметки', nf.format(data.noteTotal));
-    if (data.books.length) card(LANG === 'en' ? 'Books' : 'Книги', nf.format(data.books.length));
-    if (data.music.length) card(LANG === 'en' ? 'Music' : 'Музыка', nf.format(data.music.length));
-    if (data.posts.length + data.videos.length) card(LANG === 'en' ? 'Blogs' : 'Блоги', nf.format(data.posts.length + data.videos.length));
-    if (data.km) card(LANG === 'en' ? 'Distance' : 'КМ', `${nf.format(Math.round(data.km))} km`);
-    if (data.spend) card(LANG === 'en' ? 'Spending' : 'Траты', money(data.spend));
-    if (data.workoutCount) card(LANG === 'en' ? 'Workouts' : 'Тренировки', nf.format(data.workoutCount));
-    if (data.cities.size) card(LANG === 'en' ? 'Cities' : 'Города', nf.format(data.cities.size));
-    if (data.countries.size) card(LANG === 'en' ? 'Countries' : 'Страны', nf.format(data.countries.size));
+    if (data.days) card(t('common.days'), nf.format(data.days));
+    if (data.photoTotal) card(t('common.photos'), nf.format(data.photoTotal));
+    if (data.messageTotal) card(t('common.messages'), nf.format(data.messageTotal));
+    if (data.noteTotal) card(t('common.notes'), nf.format(data.noteTotal));
+    if (data.books.length) card(t('common.books'), nf.format(data.books.length));
+    if (data.music.length) card(t('common.music'), nf.format(data.music.length));
+    if (data.posts.length + data.videos.length) card(t('common.blogs'), nf.format(data.posts.length + data.videos.length));
+    if (data.km) card(t('common.distance'), `${nf.format(Math.round(data.km))} km`);
+    if (data.spend) card(t('common.spending'), money(data.spend));
+    if (data.workoutCount) card(t('common.workouts'), nf.format(data.workoutCount));
+    if (data.cities.size) card(t('common.cities'), nf.format(data.cities.size));
+    if (data.countries.size) card(t('common.countries'), nf.format(data.countries.size));
 
     const parts = [nav, `<div class="stats">${cards.join('')}</div>`];
 
@@ -3652,7 +3478,7 @@
       const body = `<div class="year-photos">${shown.map((item, i) =>
         `<figure class="photo" data-yphoto="${i}"><img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(item.p.id)}?size=thumb" alt="">` +
         `<figcaption>${esc(item.p.t || item.day.date)}${item.p.city ? ' · ' + esc(item.p.city) : ''}</figcaption></figure>`).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Photos' : 'Фото', data.photos.length, body, periodMoreButton('photos', data.photos.length, lim.photos)));
+      parts.push(periodSection(t('common.photos'), data.photos.length, body, periodMoreButton('photos', data.photos.length, lim.photos)));
     }
 
     if (data.books.length) {
@@ -3661,36 +3487,36 @@
         `<a class="year-book" href="/books?book=${encodeURIComponent(b.id)}">` +
         `<span class="year-book-title">${esc(b.title || '')}</span>` +
         `<span class="year-book-author">${esc(b.author || '')}</span></a>`).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Books' : 'Книги', data.books.length, body, periodMoreButton('books', data.books.length, lim.books)));
+      parts.push(periodSection(t('common.books'), data.books.length, body, periodMoreButton('books', data.books.length, lim.books)));
     }
 
     if (data.music.length) {
       const shown = data.music.slice(0, lim.music);
       const body = shown.map((ev, i) => {
-        const meta = [ev.artist, ev.date, ev.tracks && ev.tracks.length ? `${ev.tracks.length} ${LANG === 'en' ? 'tracks' : 'треков'}` : ''].filter(Boolean).join(' · ');
-        return `<button type="button" class="year-music-item" data-ymusic="${i}"><b>${esc(ev.title || ev.album || (LANG === 'en' ? 'Music' : 'Музыка'))}</b><small>${esc(meta)}</small></button>`;
+        const meta = [ev.artist, ev.date, ev.tracks && ev.tracks.length ? `${ev.tracks.length} ${t('common.tracks')}` : ''].filter(Boolean).join(' · ');
+        return `<button type="button" class="year-music-item" data-ymusic="${i}"><b>${esc(ev.title || ev.album || t('common.music'))}</b><small>${esc(meta)}</small></button>`;
       }).join('');
-      parts.push(periodSection(LANG === 'en' ? 'Music' : 'Музыка', data.music.length, body, periodMoreButton('music', data.music.length, lim.music)));
+      parts.push(periodSection(t('common.music'), data.music.length, body, periodMoreButton('music', data.music.length, lim.music)));
     }
 
     if (data.notes.length) {
       const shown = data.notes.slice(0, lim.notes);
       const body = `<div class="notes-list">${shown.map((n) =>
-        `<details class="note"><summary>${esc(n.title || (LANG === 'en' ? 'Note' : 'Заметка'))}<small>${esc(String(n.created || '').slice(0, 10))}</small></summary>` +
+        `<details class="note"><summary>${esc(n.title || t('common.note'))}<small>${esc(String(n.created || '').slice(0, 10))}</small></summary>` +
         `<div class="note-text">${esc(String(n.text || '').slice(0, 1400))}</div>` +
         (n.folder ? `<div class="tags">${esc(n.folder)}</div>` : '') + `</details>`).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Notes' : 'Заметки', data.notes.length, body, periodMoreButton('notes', data.notes.length, lim.notes)));
+      parts.push(periodSection(t('common.notes'), data.notes.length, body, periodMoreButton('notes', data.notes.length, lim.notes)));
     }
 
     if (data.messages.length) {
       const shown = data.messages.slice(0, lim.messages);
       const body = `<div class="messages-list">${shown.map((g) => {
-        const count = LANG === 'en' ? `${g.count} msgs` : `${g.count} ${plural(g.count, 'сообщение', 'сообщения', 'сообщений')}`;
+        const count = `${g.count} ${t('app.msgShort')}`;
         return `<button type="button" class="msg-group" data-ythread="${esc(g.key)}" data-ydate="${esc(g.date)}">` +
           `<span class="msg-person">${esc(threadName(g.key))}</span><span class="msg-count">${esc(count)}</span>` +
           `<span class="msg-preview">${esc(String(g.last && g.last.text || '').slice(0, 90))}</span></button>`;
       }).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Messages' : 'Сообщения', data.messages.length, body, periodMoreButton('messages', data.messages.length, lim.messages)));
+      parts.push(periodSection(t('common.messages'), data.messages.length, body, periodMoreButton('messages', data.messages.length, lim.messages)));
     }
 
     const feed = [
@@ -3704,11 +3530,11 @@
           const img = p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="" loading="lazy">` : '';
           return `<a class="video-card" href="${esc(p.url)}" target="_blank" rel="noopener">${img}<div><div class="vt">${esc(p.title || 'YouTube')}</div><div class="vd">${esc(p.date || '')}</div></div></a>`;
         }
-        const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">${LANG === 'en' ? 'open' : 'открыть'}</a>` : '';
+        const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">${t('common.openLink')}</a>` : '';
         return `<article class="post"><div class="post-head"><span class="post-kind">${esc(p.platform || 'VK')}</span><b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.date || '')}</small></div>` +
           `<div class="post-text">${esc(String(p.text || '').slice(0, 700))}</div>${link}</article>`;
       }).join('');
-      parts.push(periodSection(LANG === 'en' ? 'Blogs and video' : 'Блоги и видео', feed.length, body, periodMoreButton('posts', feed.length, lim.posts)));
+      parts.push(periodSection(t('common.blogs'), feed.length, body, periodMoreButton('posts', feed.length, lim.posts)));
     }
 
     if (data.txs.length) {
@@ -3720,19 +3546,19 @@
           `<div class="what">${esc(t.payee || t.category || '—')}<small>${t.t ? esc(t.t) + ' · ' : ''}${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>` +
           `<div class="amt${neg ? ' income' : ''}">${txAmount(t)}</div></div>`;
       }).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Spending' : 'Траты', data.txs.length, body, periodMoreButton('txs', data.txs.length, lim.txs)));
+      parts.push(periodSection(t('common.spending'), data.txs.length, body, periodMoreButton('txs', data.txs.length, lim.txs)));
     }
 
     if (data.workouts.length) {
       const shown = data.workouts.slice(0, lim.workouts);
       const chips = [];
       if (data.workoutKm) chips.push(`${nf.format(Math.round(data.workoutKm))} km`);
-      if (data.workoutMin) chips.push(`${nf.format(data.workoutMin)} ${LANG === 'en' ? 'min' : 'мин'}`);
+      if (data.workoutMin) chips.push(`${nf.format(data.workoutMin)} ${t('app.min')}`);
       const body = `<div class="workout-summary">${chips.map((c) => `<span class="workout-chip">${esc(c)}</span>`).join('')}</div>` +
         `<div class="workout-list">${shown.map((w) =>
-          `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || (LANG === 'en' ? 'Workout' : 'Тренировка'))}</span>` +
+          `<div class="workout-item"><span class="wi-name">${esc(w.name || w.type || t('common.workout'))}</span>` +
           `<span class="wi-meta">${esc(w.date || '')}</span><span class="wi-km">${w.distance_km ? Number(w.distance_km).toFixed(1) + ' km' : ''}</span></div>`).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Workouts' : 'Тренировки', data.workouts.length, body, periodMoreButton('workouts', data.workouts.length, lim.workouts)));
+      parts.push(periodSection(t('common.workouts'), data.workouts.length, body, periodMoreButton('workouts', data.workouts.length, lim.workouts)));
     }
 
     if (data.cities.size || data.countries.size || data.trips.length) {
@@ -3742,10 +3568,10 @@
       if (countries.length) body += `<div>${countries.map(([name, n]) => `<span class="year-place">${esc(name)} <b>${n}</b></span>`).join('')}</div>`;
       if (cities.length) body += `<div>${cities.map(([name, n]) => `<span class="year-place">${esc(name)} <b>${n}</b></span>`).join('')}</div>`;
       if (data.trips.length) body += `<div>${data.trips.map((name) => `<span class="year-place">${esc(name)}</span>`).join('')}</div>`;
-      parts.push(periodSection(LANG === 'en' ? 'Places and trips' : 'Места и поездки', null, body, ''));
+      parts.push(periodSection(t('common.placesTrips'), null, body, ''));
     }
 
-    el.yearBody.innerHTML = parts.join('') || `<div class="year-empty">${LANG === 'en' ? 'No data for this period.' : 'За этот период данных нет.'}</div>`;
+    el.yearBody.innerHTML = parts.join('') || `<div class="year-empty">${t('common.noPeriodData')}</div>`;
   }
 
   function renderPeriodOverview(force) {

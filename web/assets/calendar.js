@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const LANG = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
-  document.documentElement.lang = LANG;
-  document.title = LANG === 'ru' ? 'life — календарь' : 'life — calendar';
+  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
+  const t = (k) => (window.LifeI18n ? window.LifeI18n.t(k) : k);
+  document.title = t('calendar.title');
 
   const $ = (s) => document.querySelector(s);
   const DAY = 86400000;
@@ -94,13 +94,13 @@
   }
 
   const zoomLabels = {
-    life: LANG === 'ru' ? 'Вся жизнь' : 'Life',
-    year10: LANG === 'ru' ? '10 лет' : '10 years',
-    year3: LANG === 'ru' ? '3 года' : '3 years',
-    year: LANG === 'ru' ? 'Год' : 'Year',
-    quarter: LANG === 'ru' ? 'Квартал' : 'Quarter',
-    month: LANG === 'ru' ? 'Месяц' : 'Month',
-    day: LANG === 'ru' ? 'День' : 'Day',
+    life: t('calendar.life'),
+    year10: t('calendar.year10'),
+    year3: t('calendar.year3'),
+    year: t('calendar.year'),
+    quarter: t('calendar.quarter'),
+    month: t('calendar.month'),
+    day: t('calendar.day'),
   };
 
   function rangeFor(zoom, anchor) {
@@ -187,9 +187,9 @@
     const p = d.photo || {};
     const big = state.zoom !== 'day' && index > 0 && index % 19 === 0;
     const badges = [];
-    if (d.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${d.messages}</span>`);
-    if (d.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${d.notes}</span>`);
-    if (d.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(d.spend)}</span>`);
+    if (d.messages) badges.push(`<span class="cal-badge" title="${t('calendar.messages')}"><i>✉</i>${d.messages}</span>`);
+    if (d.notes) badges.push(`<span class="cal-badge" title="${t('calendar.notes')}"><i>✎</i>${d.notes}</span>`);
+    if (d.spend) badges.push(`<span class="cal-badge" title="${t('calendar.spending')}"><i>₽</i>${moneyShort(d.spend)}</span>`);
     const music = musicBadge(d);
     if (music) badges.push(music);
     const size = big ? 'preview' : 'thumb';
