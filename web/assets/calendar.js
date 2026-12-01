@@ -210,9 +210,11 @@
 
   function groupHTML(g) {
     const list = g.photos || [];
+    const cls = list.length === 1 ? ' solo' : list.length === 2 ? ' duo' : '';
+    const size = list.length <= 2 ? 'preview' : 'thumb';
     const photos = list.map((p) =>
-      `<div class="cal-group-photo" data-date="${esc(p.date)}" role="link" tabindex="0">` +
-      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=thumb" alt="${esc(p.date)}">` +
+      `<div class="cal-group-photo${cls}" data-date="${esc(p.date)}" role="link" tabindex="0">` +
+      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=${size}" alt="${esc(p.date)}">` +
       `</div>`).join('');
     const badges = [];
     if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);

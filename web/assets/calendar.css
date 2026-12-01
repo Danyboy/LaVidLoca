@@ -284,6 +284,8 @@ a { color: inherit; }
   background: #11151d;
   cursor: pointer;
 }
+.cal-group-photo.solo { flex-basis: 300px; }
+.cal-group-photo.duo { flex-basis: 260px; }
 .cal-group-photo img {
   display: block;
   width: 100%;
@@ -294,6 +296,7 @@ a { color: inherit; }
 .cal-group-photo:hover img { transform: scale(1.025); }
 @media (max-width: 520px) {
   .cal-group-photo { flex-basis: calc((100% - 6px) / 3); }
+  .cal-group-photo.solo, .cal-group-photo.duo { flex-basis: calc((100% - 3px) / 2); }
   .cal-group-head { margin-top: 8px; }
   .cal-group-title { font-size: 13px; }
   .cal-group-days { font-size: 9px; }
