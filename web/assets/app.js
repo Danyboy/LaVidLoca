@@ -1008,7 +1008,7 @@
       const s = row.s;
       const active = state.selected >= b.from && state.selected < b.to &&
         state.range.from === row.range.from && state.range.to === row.range.to;
-      const p = periodFor(b.from);
+      const p = periodForRange(b.from, b.to);
       if (p && p.id !== lastPeriod) {
         lastPeriod = p.id;
         rows.push(`<div class="mt-period-head"><i style="background:${esc(p.color)}"></i>${esc(p.title)}</div>`);
@@ -1204,6 +1204,10 @@
   function periodFor(ts) {
     const ps = periodsFor(ts);
     return ps.length ? ps[ps.length - 1] : null;
+  }
+
+  function periodForRange(from, to) {
+    return (state.ds.periods || []).find((p) => parseD(p.from) < to && parseD(p.to) > from) || null;
   }
 
   function dayFor(ts) {
