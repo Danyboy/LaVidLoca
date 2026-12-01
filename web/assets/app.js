@@ -822,6 +822,15 @@
 
   // ---------- timeline canvas ----------
 
+  function shareSegments(weights, minShare = 0.04) {
+    const n = weights.length;
+    if (!n) return [];
+    const min = Math.min(minShare, 0.9 / n);
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    const rest = 1 - min * n;
+    return weights.map((w) => min + (w / total) * rest);
+  }
+
   function drawTimeline() {
     const canvas = el.bars;
     const wrap = el.canvasWrap;
@@ -917,23 +926,17 @@
       const gx = bx + (bw - groupW) / 2;
       const present = metrics.filter((m) => (s[m.key] || 0) > 0);
       if (present.length) {
-        let totalWeight = 0;
-        const weights = present.map((m) => {
-          const raw = s[m.key] || 0;
-          return m.log ? Math.log1p(raw) : raw;
+        const weights = present.map((m) => Math.log1p(s[m.key] || 0));
+        const shares = shareSegments(weights);
+        let y = pad.t + ih;
+        present.forEach((m, k) => {
+          const h = shares[k] * ih;
+          y -= h;
+          ctx.fillStyle = m.color;
+          ctx.globalAlpha = 0.92;
+          ctx.fillRect(gx, y, groupW, h);
+          ctx.globalAlpha = 1;
         });
-        for (const w of weights) totalWeight += w;
-        if (totalWeight > 0) {
-          let y = pad.t + ih;
-          present.forEach((m, k) => {
-            const h = (weights[k] / totalWeight) * ih;
-            y -= h;
-            ctx.fillStyle = m.color;
-            ctx.globalAlpha = 0.92;
-            ctx.fillRect(gx, y, groupW, h);
-            ctx.globalAlpha = 1;
-          });
-        }
       }
       if (s.music) {
         ctx.fillStyle = '#cfd6e2';
@@ -1129,20 +1132,19 @@
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
         : b.label;
-      const weight = (v) => (v > 0 ? Math.log1p(v) : 0);
       const vals = [
-        ['photos', weight(s.photos)],
-        ['spend', weight(s.spend)],
-        ['msg', s.messages],
-        ['notes', s.notes],
-        ['blogs', s.blogs],
-        ['books', s.books],
-        ['music', s.music],
-        ['km', weight(s.km)],
-      ];
-      const vsum = vals.reduce((a, x) => a + x[1], 0);
-      const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
-        `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
+        ['photos', Math.log1p(s.photos)],
+        ['spend', Math.log1p(s.spend)],
+        ['msg', Math.log1p(s.messages)],
+        ['notes', Math.log1p(s.notes)],
+        ['blogs', Math.log1p(s.blogs)],
+        ['books', Math.log1p(s.books)],
+        ['music', Math.log1p(s.music)],
+        ['km', Math.log1p(s.km)],
+      ].filter((x) => x[1] > 0);
+      const shares = shareSegments(vals.map((x) => x[1]));
+      const segs = vals.map((x, i) =>
+        `<i class="mt-${x[0]}" style="width:${(shares[i] * 100).toFixed(2)}%"></i>`).join('');
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
         ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
