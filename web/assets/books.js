@@ -326,7 +326,6 @@
     els.tabs.querySelector('[data-view="read"] .ib-view-label').textContent = t('read');
     els.tabs.querySelector('[data-view="published"] .ib-view-label').textContent = t('published');
     els.tabs.querySelector('[data-view="list"] .ib-view-label').textContent = t('list');
-    document.querySelector('.ib-gear').setAttribute('title', t('settings'));
   }
 
   function wire() {

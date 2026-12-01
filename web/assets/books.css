@@ -150,7 +150,6 @@ button { cursor: pointer; }
   color: var(--ib-view-active-ink);
   box-shadow: inset 0 2px 5px rgba(50, 25, 0, 0.5);
 }
-.ib-gear { justify-self: end; padding: 6px 9px; font-size: calc(14px * var(--ui-scale)); }
 .ib-search-toggle { padding: 6px 9px; font-size: calc(14px * var(--ui-scale)); }
 .ib-search { display: none; }
 body.search-open .ib-search { display: flex; }
@@ -504,7 +503,6 @@ body.search-open .ib-search { display: flex; }
   .ib-back span { display: none; }
   .ib-view { padding: 6px 8px; font-size: calc(12px * var(--ui-scale)); }
   .ib-view-label { display: none; }
-  .ib-gear { padding: 6px 7px; }
   .ib-subbar { flex-wrap: wrap; gap: 6px; padding: 6px 10px; }
   .ib-search { flex-basis: 100%; max-width: none; }
   .ib-stats { margin-left: 0; font-size: calc(10px * var(--ui-scale)); }
@@ -545,7 +543,6 @@ body.search-open .ib-search { display: flex; }
   .ib-title { font-size: calc(15px * var(--ui-scale)); }
   .ib-back { padding: 6px 8px; }
   .ib-back span { display: none; }
-  .ib-gear { padding: 6px 8px; }
   .ib-subbar {
     position: fixed;
     left: 0;
