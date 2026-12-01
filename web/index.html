@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=6"></script>
+  <script src="/assets/i18n.js?v=7"></script>
   <script src="/assets/icons.js?v=2"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=93">
+  <link rel="stylesheet" href="/assets/style.css?v=95">
   <link rel="stylesheet" href="/assets/theme.css?v=11">
   <link rel="stylesheet" href="/assets/components.css?v=3">
 </head>
@@ -59,36 +59,41 @@
     <div id="settingsMenu" class="settings-menu">
       <div class="settings-head"><span data-i18n="common.settings">Settings</span><button id="settingsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button></div>
       <input id="jumpDate" type="date" data-i18n-aria-label="app.jumpDate" aria-label="Jump to date">
-      <button id="openMusic" class="ghost settings-item" type="button"><life-icon name="music"></life-icon><span data-i18n="common.audio">Audio</span></button>
-      <button id="notesBtn" class="ghost settings-item" type="button"><life-icon name="notes"></life-icon><span data-i18n="common.notes">Notes</span></button>
-      <button id="calendarBtn" class="ghost settings-item" type="button"><life-icon name="calendar"></life-icon><span data-i18n="common.calendar">Calendar</span></button>
-      <button id="statsBtn" class="ghost settings-item" type="button"><life-icon name="stats"></life-icon><span data-i18n="common.statistics">Statistics</span></button>
-      <button id="openPlaces" class="ghost settings-item" type="button" data-i18n-title="app.bulkPlace" title="Bulk set place"><life-icon name="pin"></life-icon><span data-i18n="app.bulkPlace">Bulk set place</span></button>
+      <div class="settings-nav">
+        <button id="openMusic" class="ghost settings-item" type="button"><life-icon name="music"></life-icon><span data-i18n="common.audio">Audio</span></button>
+        <button id="notesBtn" class="ghost settings-item" type="button"><life-icon name="notes"></life-icon><span data-i18n="common.notes">Notes</span></button>
+        <button id="calendarBtn" class="ghost settings-item" type="button"><life-icon name="calendar"></life-icon><span data-i18n="common.calendar">Calendar</span></button>
+        <button id="statsBtn" class="ghost settings-item" type="button"><life-icon name="stats"></life-icon><span data-i18n="common.statistics">Statistics</span></button>
+        <button id="openPlaces" class="ghost settings-item" type="button" data-i18n-title="app.bulkPlace" title="Bulk set place"><life-icon name="pin"></life-icon><span data-i18n="app.bulkPlace">Bulk set place</span></button>
+      </div>
       <label class="settings-lang"><span id="langLabel" data-i18n="app.language">Language</span>
         <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
       </label>
-      <label class="settings-lang"><span id="themeLabel" data-i18n="common.theme">Theme</span>
-        <select id="themeSelect">
-          <option value="system" selected data-i18n="app.themeSystem">System</option>
-          <option value="dark" data-i18n="app.themeDark">Dark</option>
-          <option value="light" data-i18n="app.themeLight">Light</option>
-          <option value="coffee" data-i18n="app.themeCoffee">Coffee with milk</option>
-          <option value="skeuo" data-i18n="app.themeSkeuo">Skeuomorphism</option>
-        </select>
-      </label>
-      <label class="settings-lang"><span id="sizeLabel" data-i18n="common.size">Size</span>
-        <select id="sizeSelect">
-          <option value="s" data-i18n="app.sizeRegular">Regular</option>
-          <option value="m" data-i18n="app.sizeMedium">Medium</option>
-          <option value="l" data-i18n="app.sizeLarge">Large</option>
-        </select>
-      </label>
-      <label class="settings-lang"><span id="bottomLabel" data-i18n="common.bottomPanel">Bottom panel</span>
-        <select id="bottomSelect">
-          <option value="1" data-i18n="common.show">Show</option>
-          <option value="0" data-i18n="common.hide">Hide</option>
-        </select>
-      </label>
+      <details id="designSettings" class="settings-advanced">
+        <summary data-i18n="app.design">Design</summary>
+        <label class="settings-lang"><span id="themeLabel" data-i18n="common.theme">Theme</span>
+          <select id="themeSelect">
+            <option value="system" selected data-i18n="app.themeSystem">System</option>
+            <option value="dark" data-i18n="app.themeDark">Dark</option>
+            <option value="light" data-i18n="app.themeLight">Light</option>
+            <option value="coffee" data-i18n="app.themeCoffee">Coffee with milk</option>
+            <option value="skeuo" data-i18n="app.themeSkeuo">Skeuomorphism</option>
+          </select>
+        </label>
+        <label class="settings-lang"><span id="sizeLabel" data-i18n="common.size">Size</span>
+          <select id="sizeSelect">
+            <option value="s" data-i18n="app.sizeRegular">Regular</option>
+            <option value="m" data-i18n="app.sizeMedium">Medium</option>
+            <option value="l" data-i18n="app.sizeLarge">Large</option>
+          </select>
+        </label>
+        <label class="settings-lang"><span id="bottomLabel" data-i18n="common.bottomPanel">Bottom panel</span>
+          <select id="bottomSelect">
+            <option value="1" data-i18n="common.show">Show</option>
+            <option value="0" data-i18n="common.hide">Hide</option>
+          </select>
+        </label>
+      </details>
       <label class="settings-lang"><span id="cacheLabel" data-i18n="common.cache">Main cache</span>
         <select id="cacheSelect">
           <option value="1" data-i18n="common.on">On</option>
@@ -404,7 +409,7 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=101"></script>
+<script src="/assets/app.js?v=102"></script>
 <script src="/assets/search.js?v=3"></script>
 <script src="/assets/map.js?v=2"></script>
 <script src="/assets/player.js?v=2"></script>

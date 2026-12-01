@@ -3068,6 +3068,14 @@
       setSettings(true);
       history.replaceState(null, '', location.pathname + location.search);
     }
+    const designSettings = $('#designSettings');
+    if (designSettings) {
+      try { designSettings.open = localStorage.getItem('life.settings.design') === '1'; } catch (_) { /* noop */ }
+      designSettings.addEventListener('toggle', () => {
+        try { localStorage.setItem('life.settings.design', designSettings.open ? '1' : '0'); } catch (_) { /* noop */ }
+        positionSettingsMenu();
+      });
+    }
     if (el.notesBtn) el.notesBtn.addEventListener('click', () => {
       location.href = '/notes';
     });
