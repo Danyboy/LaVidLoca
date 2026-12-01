@@ -245,11 +245,17 @@ a { color: inherit; }
   background: #11151d;
   cursor: pointer;
 }
-.cal-group-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; }
+.cal-group-grid { display: grid; grid-auto-rows: 170px; gap: 2px; }
+.cal-group-grid.p1 { grid-template-columns: 1fr; }
+.cal-group-grid.p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cal-group-grid.p3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cal-group-grid.p4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cal-group-grid.p5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cal-group-grid.p6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .cal-group-grid img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   object-fit: cover;
   background: #11151d;
 }
@@ -283,7 +289,11 @@ a { color: inherit; }
 }
 .cal-group:hover .cal-group-grid img { opacity: 0.92; }
 @media (max-width: 520px) {
-  .cal-group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cal-group-grid { grid-auto-rows: 110px; }
+  .cal-group-grid.p2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-group-grid.p3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cal-group-grid.p4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cal-group-grid.p5, .cal-group-grid.p6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cal-group-title { top: 6px; left: 6px; font-size: 13px; }
   .cal-group-badges { left: 6px; right: 6px; bottom: 6px; }
 }

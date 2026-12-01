@@ -209,8 +209,11 @@
   }
 
   function groupHTML(g) {
-    const photos = (g.photos || []).map((p) =>
-      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=thumb" alt="${esc(p.date)}">`).join('');
+    const list = g.photos || [];
+    const size = list.length === 1 ? 'preview' : 'thumb';
+    const photos = list.map((p) =>
+      `<img loading="lazy" decoding="async" src="/api/photo/${encodeURIComponent(p.id)}?size=${size}" alt="${esc(p.date)}">`).join('');
+    const cols = 'p' + Math.min(Math.max(list.length, 1), 6);
     const badges = [];
     if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);
     if (g.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${g.notes}</span>`);
@@ -218,7 +221,7 @@
     const music = musicBadge(g);
     if (music) badges.push(music);
     return `<section class="cal-group" data-key="${esc(g.key)}" data-from="${esc(g.from)}" role="button" tabindex="0">` +
-      `<div class="cal-group-grid">${photos}</div>` +
+      `<div class="cal-group-grid ${cols}">${photos}</div>` +
       `<div class="cal-group-title">${esc(groupLabel(g.key))}<span>${esc(daysLabel(g.days))}</span></div>` +
       `<div class="cal-group-badges">${badges.join('')}</div>` +
       `</section>`;
