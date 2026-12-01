@@ -525,29 +525,62 @@ button { cursor: pointer; }
   .ib-sheet-cover { width: 66px; height: 99px; }
 }
 
-/* mobile: the section menu lives at the bottom, within thumb reach */
+/* mobile: the whole book menu lives at the bottom, within thumb reach */
 @media (max-width: 700px) {
-  .ib-views {
+  .ib-bar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 45;
+    z-index: 52;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ib-bar-border);
+    border-bottom: 0;
+    background: var(--ib-bar-bg);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .ib-title { font-size: calc(15px * var(--ui-scale)); }
+  .ib-back { padding: 6px 8px; }
+  .ib-back span { display: none; }
+  .ib-gear { padding: 6px 8px; }
+  .ib-subbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(44px + env(safe-area-inset-bottom));
+    z-index: 51;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 6px 10px;
+    border-top: 1px solid var(--ib-bar-border);
+    border-bottom: 0;
+    background: var(--ib-bar-bg);
+  }
+  .ib-search { flex: 1 1 100%; max-width: none; }
+  .ib-stats { display: none; }
+  .ib-views {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    z-index: 50;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     border: 0;
     border-top: 1px solid var(--ib-bar-border);
+    border-bottom: 1px solid var(--ib-bar-border);
     border-radius: 0;
-    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+    box-shadow: none;
     background: var(--ib-bar-bg);
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 0;
     overflow: visible;
   }
   .ib-view {
     flex-direction: column;
     justify-content: center;
     gap: 3px;
-    padding: 7px 2px calc(7px + env(safe-area-inset-bottom));
+    padding: 7px 2px;
     border-right: 0;
     background: transparent;
     font-size: calc(9.5px * var(--ui-scale));
@@ -558,5 +591,8 @@ button { cursor: pointer; }
     box-shadow: none;
   }
   .ib-view-label { display: block; }
-  .ib-case-inner { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .ib-case-inner {
+    padding-top: calc(10px + env(safe-area-inset-top));
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
 }
