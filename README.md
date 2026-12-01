@@ -120,7 +120,7 @@ It needs no database.
 - Static GitHub Pages version: `web/pushkin/index.html`
 - GitHub Pages: `https://OWNER.github.io/myLife/`
 
-The demo cookie lives for 30 minutes. The main archive is not changed.
+The demo stays on until you open `/pushkin/exit`. The main archive is not changed.
 
 Enable **Settings → Pages → Source: GitHub Actions** in the repository.
 

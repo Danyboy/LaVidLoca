@@ -215,6 +215,7 @@ func main() {
 }
 
 const demoCookieName = "life_demo"
+const demoCookieMaxAge = 10 * 365 * 24 * 60 * 60
 
 func isDemoRequest(r *http.Request) bool {
 	c, err := r.Cookie(demoCookieName)
@@ -229,7 +230,7 @@ func setDemoCookie(w http.ResponseWriter, on, secure bool) {
 		HttpOnly: false,
 		SameSite: http.SameSiteLaxMode,
 		Secure:   secure,
-		MaxAge:   1800,
+		MaxAge:   demoCookieMaxAge,
 	}
 	if !on {
 		c.Value = ""
