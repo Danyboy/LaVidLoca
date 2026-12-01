@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=86">
-  <link rel="stylesheet" href="/assets/theme.css?v=5">
+  <link rel="stylesheet" href="/assets/style.css?v=87">
+  <link rel="stylesheet" href="/assets/theme.css?v=6">
 </head>
 <body class="app-page">
 <div id="app">
@@ -114,6 +114,10 @@
         <button id="dayClose" class="ghost panel-close" type="button" aria-label="Закрыть" title="Закрыть">×</button>
       </div>
     </div>
+    <div class="panel-modes" id="panelModes">
+      <button type="button" data-panel-mode="day" class="active">День</button>
+      <button type="button" data-panel-mode="year">Год</button>
+    </div>
     <div id="dayBadge" class="badges"></div>
     <div id="stats" class="stats"></div>
     <div id="dayWorkoutBlock" style="display:none">
@@ -157,6 +161,7 @@
       <div id="txList" class="tx-list"></div>
     </div>
     <div id="prov" class="prov"></div>
+    <div id="yearBody" class="year-body" hidden></div>
   </aside>
 
   <section id="timeline" aria-label="Таймлайн">
@@ -412,6 +417,6 @@
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
-<script src="/assets/app.js?v=88"></script>
+<script src="/assets/app.js?v=89"></script>
 </body>
 </html>

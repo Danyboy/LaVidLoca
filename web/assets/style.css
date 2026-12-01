@@ -1443,3 +1443,88 @@ img.ma-cover { filter: grayscale(1) contrast(1.05); }
 @media (max-width: 560px) {
   .music-album-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- year overview ---------- */
+.panel-modes {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 12px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+.panel-modes button {
+  flex: 1;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 600;
+}
+.panel-modes button.active {
+  background: var(--panel-solid);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.panel.year-mode > :not(.panel-head):not(.panel-modes):not(#yearBody) { display: none !important; }
+.panel.year-mode #quickPlaces,
+.panel.year-mode #zoomDay { display: none !important; }
+.panel.year-mode #yearBody { display: block; }
+.year-body[hidden] { display: none; }
+.year-section { margin: 16px 0; }
+.year-section h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: var(--faint);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.year-section h3 b { color: var(--muted); font-weight: 500; font-size: calc(10px * var(--ui-scale)); }
+.year-more {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: calc(11px * var(--ui-scale));
+}
+.year-more:hover { background: var(--surface-soft-2); color: var(--text); }
+.year-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.year-photos .photo { aspect-ratio: 1 / 1; margin: 0; }
+.year-photos .photo:first-child { grid-column: span 3; aspect-ratio: 16 / 9; }
+.year-place {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0 5px 5px 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: calc(10px * var(--ui-scale));
+}
+.year-place b { color: var(--text); font-weight: 600; }
+.year-music-item {
+  display: block;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+}
+.year-music-item:hover { background: var(--surface-soft-2); }
+.year-music-item b { display: block; font-size: calc(12px * var(--ui-scale)); font-weight: 600; }
+.year-music-item small { display: block; margin-top: 2px; color: var(--muted); font-size: calc(10px * var(--ui-scale)); }
+.year-empty { color: var(--faint); font-size: calc(12px * var(--ui-scale)); padding: 8px 0; }

@@ -135,3 +135,42 @@ button { cursor: pointer; }
   .note-text { min-height: 32vh; }
   .note-title-input { font-size: calc(18px * var(--ui-scale)); }
 }
+
+/* mobile: the notes menu lives at the bottom */
+@media (max-width: 760px) {
+  .notes-top {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 60;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+    background: var(--bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .notes-body { padding-top: env(safe-area-inset-top); }
+  .notes-folders {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 59;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+    padding: 5px 8px;
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+    background: var(--bg);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .note-list { padding-bottom: calc(145px + env(safe-area-inset-bottom)); }
+  .note-editor { padding-bottom: calc(145px + env(safe-area-inset-bottom)); }
+}

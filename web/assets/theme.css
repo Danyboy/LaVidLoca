@@ -180,6 +180,10 @@ html:is([data-theme="light"], [data-theme="coffee"]) :is(.hud-place, .tx .what, 
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.note summary, .story-notes) { color: var(--notes); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.post-head b, .msg-person, .msg summary, .search-title, .story-msg, .story-copy) { color: var(--text); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-books, .book-date) { color: var(--book); }
+html:is([data-theme="light"], [data-theme="coffee"]) .book-mini {
+  color: var(--book);
+  background: rgba(181, 138, 31, 0.12);
+}
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-workout, .workout-chip) { color: var(--km); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-msg.out, .bubble.out) { color: var(--text); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.photo, .music-cover, .ma-cover, .book-cover, .person-avatar, .person-photo, .story-collage, .video-card img, .scrub-photos img) {
