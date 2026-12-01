@@ -43,16 +43,17 @@ type Note struct {
 }
 
 type Post struct {
-	ID       string `json:"id"`
-	Kind     string `json:"kind"`
-	Platform string `json:"platform"`
-	Date     string `json:"date"`
-	Time     string `json:"time"`
-	Author   string `json:"author"`
-	Title    string `json:"title"`
-	Text     string `json:"text"`
-	URL      string `json:"url"`
-	Source   string `json:"source"`
+	ID       string   `json:"id"`
+	Kind     string   `json:"kind"`
+	Platform string   `json:"platform"`
+	Date     string   `json:"date"`
+	Time     string   `json:"time"`
+	Author   string   `json:"author"`
+	Title    string   `json:"title"`
+	Text     string   `json:"text"`
+	URL      string   `json:"url"`
+	Source   string   `json:"source"`
+	Photos   []string `json:"photos,omitempty"`
 }
 
 type Video struct {

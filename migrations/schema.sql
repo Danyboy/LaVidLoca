@@ -174,7 +174,8 @@ CREATE TABLE IF NOT EXISTS life_posts (
     title     text,
     body      text,
     url       text,
-    source    text
+    source    text,
+    photos    text[] NOT NULL DEFAULT '{}'
 );
 
 CREATE TABLE IF NOT EXISTS life_notes (
@@ -224,6 +225,7 @@ ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_minutes integer NOT NULL 
 ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_count integer NOT NULL DEFAULT 0;
 
 ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
+ALTER TABLE life_posts ADD COLUMN IF NOT EXISTS photos text[] NOT NULL DEFAULT '{}';
 
 CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
 CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);

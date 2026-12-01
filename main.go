@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"encoding/json"
 	"flag"
 	"io/fs"
 	"log/slog"
@@ -24,13 +25,15 @@ func init() {
 
 func main() {
 	var (
-		addr       = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
-		dataPath   = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
-		cacheDir   = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
-		bookCovers = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
-		immichURL  = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
-		demoData   = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public demo dataset")
-		dbImport   = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
+		addr        = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
+		dataPath    = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
+		cacheDir    = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
+		bookCovers  = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
+		postPhotos  = flag.String("post-photos", envOr("LIFE_POST_PHOTOS", "data/post_photos"), "post photo directory")
+		immichURL   = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
+		demoData    = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public demo dataset")
+		dbImport    = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
+		importPosts = flag.String("import-posts", "", "import blog posts JSON into PostgreSQL and exit")
 	)
 	flag.Parse()
 
@@ -63,6 +66,30 @@ func main() {
 		}
 		store = st
 		defer store.Close()
+
+		if *importPosts != "" {
+			raw, err := os.ReadFile(*importPosts)
+			if err != nil {
+				logger.Error("read posts failed", "path", *importPosts, "err", err)
+				os.Exit(1)
+			}
+			var file struct {
+				Posts []Post `json:"posts"`
+			}
+			if err := json.Unmarshal(raw, &file); err != nil {
+				logger.Error("parse posts failed", "path", *importPosts, "err", err)
+				os.Exit(1)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+			n, err := store.UpsertPosts(ctx, file.Posts)
+			cancel()
+			if err != nil {
+				logger.Error("import posts failed", "err", err)
+				os.Exit(1)
+			}
+			logger.Info("posts import done", "count", n)
+			return
+		}
 
 		if *dbImport {
 			d, err := LoadDataset(*dataPath)
@@ -109,6 +136,7 @@ func main() {
 		DataPath:      *dataPath,
 		CacheDir:      *cacheDir,
 		BookCoverDir:  *bookCovers,
+		PostPhotoDir:  *postPhotos,
 		ImmichURL:     *immichURL,
 		ImmichKey:     os.Getenv("IMMICH_API_KEY"),
 		NavidromeURL:  strings.TrimRight(os.Getenv("NAVIDROME_URL"), "/"),

@@ -1549,9 +1549,12 @@
     el.postsList.innerHTML = posts.map((p) => {
       const kind = p.kind === 'comment' ? t('app.comment') : t('app.post');
       const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">открыть</a>` : '';
+      const photos = (p.photos || []).map((f) =>
+        `<img src="/api/post-photo/${encodeURIComponent(f)}" alt="" loading="lazy">`).join('');
       return `<article class="post"><div class="post-head"><span class="post-kind">${esc(kind)}</span>` +
         `<b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.time || '')}</small></div>` +
-        `<div class="post-text">${esc(p.text || '')}</div>${link}</article>`;
+        `<div class="post-text">${esc(p.text || '')}</div>` +
+        (photos ? `<div class="post-photos">${photos}</div>` : '') + `${link}</article>`;
     }).join('') + vids.map((v) => {
       const img = v.thumbnail ? `<img src="${esc(v.thumbnail)}" alt="" loading="lazy">` : '';
       const date = v.date ? fmtD(parseD(v.date)) : '';
@@ -2965,8 +2968,11 @@
           return `<a class="video-card" href="${esc(p.url)}" target="_blank" rel="noopener">${img}<div><div class="vt">${esc(p.title || 'YouTube')}</div><div class="vd">${esc(p.date || '')}</div></div></a>`;
         }
         const link = p.url ? `<a class="post-link" href="${esc(p.url)}" target="_blank" rel="noopener">${t('common.openLink')}</a>` : '';
+        const photos = (p.photos || []).map((f) =>
+          `<img src="/api/post-photo/${encodeURIComponent(f)}" alt="" loading="lazy">`).join('');
         return `<article class="post"><div class="post-head"><span class="post-kind">${esc(p.platform || 'VK')}</span><b>${esc(p.author || p.platform || 'VK')}</b><small>${esc(p.date || '')}</small></div>` +
-          `<div class="post-text">${esc(String(p.text || '').slice(0, 700))}</div>${link}</article>`;
+          `<div class="post-text">${esc(String(p.text || '').slice(0, 700))}</div>` +
+          (photos ? `<div class="post-photos">${photos}</div>` : '') + `${link}</article>`;
       }).join('');
       parts.push(periodSection(t('common.blogs'), feed.length, body, periodMoreButton('posts', feed.length, lim.posts)));
     }

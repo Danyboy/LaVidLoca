@@ -50,6 +50,7 @@ that you provide.
 | Money | `scripts/money_export.py` | `data/money.json` |
 | VK HTML export | `scripts/vk_html_export.py` | `data/vk.json`, `data/vk_posts.json` |
 | Telegram | `scripts/telegram_export.py` | `data/telegram.json` |
+| Telegram blogs with photos | `scripts/telegram_blogs_export.py` | `data/telegram_blogs.json`, `data/post_photos/` |
 | Notes | `scripts/notes_export.py` | `data/notes.json` |
 | Apple Notes | `scripts/apple_notes_export.py` | `data/apple_notes.json` |
 | Books | `scripts/merge_books.py` | `data/books.json` |
@@ -63,6 +64,15 @@ that you provide.
 
 Copy `scripts/music_curated.example.json` to `scripts/music_curated.json` if
 you want to add your own music releases.
+
+## Import blog posts into PostgreSQL
+
+```bash
+./bin/life -import-posts data/telegram_blogs.json
+```
+
+The command copies nothing. Put post photos in `data/post_photos` first, or use
+`--photo-out` in the export script.
 
 ## Merge notes, books and music
 

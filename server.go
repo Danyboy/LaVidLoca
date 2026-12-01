@@ -44,6 +44,7 @@ type Config struct {
 	DataPath      string
 	CacheDir      string
 	BookCoverDir  string
+	PostPhotoDir  string
 	ImmichURL     string
 	ImmichKey     string
 	NavidromeURL  string
@@ -183,6 +184,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
+	mux.Handle("GET /api/post-photo/{file}", s.requireAuth(http.HandlerFunc(s.handlePostPhoto)))
 	mux.Handle("GET /pushkin/", http.StripPrefix("/pushkin/", cacheAssets(http.FileServer(http.FS(s.demoFS)))))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
@@ -1458,6 +1460,16 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"user": s.cfg.User})
+}
+
+func (s *Server) handlePostPhoto(w http.ResponseWriter, r *http.Request) {
+	name := filepath.Base(r.PathValue("file"))
+	if name == "" || name == "." || name == "/" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	http.ServeFile(w, r, filepath.Join(s.cfg.PostPhotoDir, name))
 }
 
 func (s *Server) handlePhotoPeople(w http.ResponseWriter, r *http.Request) {
