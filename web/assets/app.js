@@ -226,13 +226,10 @@
     periodData: null,
     periodLimits: null,
     musicByDay: new Map(),
-    musicLibrary: [],
     dayMusic: [],
     music: {
       queue: [], index: -1, current: null, playing: false,
-      cache: new Map(), resolveSeq: 0, libraryLoaded: false, libraryResults: [], highlightId: '', unlocked: false,
-      tab: 'albums', albums: [], albumOffset: 0, albumHasMore: true, albumLoading: false, albumDetail: null,
-      albumSeq: 0, libraryLimit: 400, dayPlaylist: [],
+      cache: new Map(), resolveSeq: 0, highlightId: '', unlocked: false, dayPlaylist: [],
     },
   };
 
@@ -329,16 +326,6 @@
     cacheReset: $('#cacheReset'),
     libraryBtn: $('#libraryBtn'),
     audioBtn: $('#audioBtn'),
-    libraryModal: $('#libraryModal'),
-    librarySearch: $('#librarySearch'),
-    libraryStats: $('#libraryStats'),
-    libraryGrid: $('#libraryGrid'),
-    bookForm: $('#bookForm'),
-    bookTitle: $('#bookTitle'),
-    bookAuthor: $('#bookAuthor'),
-    bookDate: $('#bookDate'),
-    bookStatus: $('#bookStatus'),
-    bookNote: $('#bookNote'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
     dayWorkoutBlock: $('#dayWorkoutBlock'),
@@ -379,14 +366,6 @@
     musicProgress: $('#musicProgress'),
     musicAudio: $('#musicAudio'),
     phonePlay: $('#phonePlay'),
-    musicModal: $('#musicModal'),
-    musicSearch: $('#musicSearch'),
-    musicResults: $('#musicResults'),
-    musicHint: $('#musicHint'),
-    musicModalClose: $('#musicModalClose'),
-    musicTabs: $('#musicTabs'),
-    musicAlbumView: $('#musicAlbumView'),
-    musicAlbumDetail: $('#musicAlbumDetail'),
     openMusic: $('#openMusic'),
     calendarBtn: $('#calendarBtn'),
     notesBtn: $('#notesBtn'),
@@ -836,7 +815,6 @@
       if (!state.musicByDay.has(day)) state.musicByDay.set(day, []);
       state.musicByDay.get(day).push(ev);
     }
-    state.musicLibrary = (state.ds && state.ds.music_library) || [];
     const musicEvents = ((state.ds && state.ds.music) || []).slice().sort((a, b) =>
       String(a.day || a.date || '').localeCompare(String(b.day || b.date || '')));
     const dayPlaylist = [];
@@ -1751,19 +1729,13 @@
         const tr = ev && ev.tracks && ev.tracks[+x.dataset.mt];
         x.classList.toggle('playing', !!(tr && tr.id && tr.id === highlightId));
       });
-      if (state.music.albumDetail) {
-        el.musicAlbumDetail.querySelectorAll('.album-track').forEach((x) => {
-          const tr = state.music.albumDetail.tracks[+x.dataset.at];
-          x.classList.toggle('playing', !!(tr && tr.id && tr.id === highlightId));
-        });
-      }
     }
   }
 
   function toggleMusic() {
     unlockMusicAudio();
     const a = el.musicAudio;
-    if (!state.music.current) { openMusicModal(); return; }
+    if (!state.music.current) { location.href = '/audio'; return; }
     if (a.paused) {
       if (!a.src) { musicPlayAt(Math.max(0, state.music.index)); return; }
       a.play().catch(() => showToast('Не удалось включить'));
@@ -1828,279 +1800,16 @@
     }
   }
 
-  function openMusicModal(tab = 'albums') {
-    if (story.active) stopStory();
-    el.musicModal.hidden = false;
-    el.musicSearch.value = '';
-    setMusicTab(tab);
-    setTimeout(() => el.musicSearch.focus(), 30);
-  }
-
-  function closeMusicModal() {
-    el.musicModal.hidden = true;
-  }
-
-  function setMusicTab(tab) {
-    state.music.tab = tab;
-    state.music.albumDetail = null;
-    [...el.musicTabs.querySelectorAll('button')].forEach((b) => {
-      b.classList.toggle('active', b.dataset.mtab === tab);
-    });
-    const albums = tab === 'albums';
-    el.musicAlbumView.hidden = !albums;
-    el.musicAlbumDetail.hidden = true;
-    el.musicResults.hidden = albums;
-    el.musicSearch.placeholder = albums
-      ? (LANG === 'en' ? 'Search albums or artists…' : 'Найти альбом или исполнителя…')
-      : (LANG === 'en' ? 'Search tracks or artists…' : 'Найти песню или исполнителя…');
-    if (albums) {
-      if (state.music.albums.length) renderMusicAlbums();
-      else loadMusicAlbums(true);
-    } else {
-      state.music.libraryLoaded = true;
-      renderMusicLibrary(el.musicSearch.value);
-    }
-  }
-
-  async function loadMusicAlbums(reset) {
-    if (!el.musicAlbumView) return;
-    const seq = (state.music.albumSeq = (state.music.albumSeq || 0) + 1);
-    state.music.albumLoading = true;
-    if (reset) {
-      state.music.albums = [];
-      state.music.albumOffset = 0;
-      state.music.albumHasMore = true;
-    }
-    const q = (el.musicSearch.value || '').trim();
-    if (el.musicHint) el.musicHint.textContent = LANG === 'en' ? 'Loading albums…' : 'Загружаю альбомы…';
-    try {
-      const res = await fetch('/api/music/albums?offset=' + state.music.albumOffset + '&size=60' +
-        (q ? '&q=' + encodeURIComponent(q) : ''), { headers: { accept: 'application/json' } });
-      if (!res.ok) throw new Error('albums ' + res.status);
-      const data = await res.json();
-      if (seq !== state.music.albumSeq || state.music.tab !== 'albums') return;
-      state.music.albums = reset ? (data.albums || []) : state.music.albums.concat(data.albums || []);
-      state.music.albumOffset = data.nextOffset != null
-        ? data.nextOffset
-        : state.music.albumOffset + (data.albums || []).length;
-      state.music.albumHasMore = !!data.hasMore;
-      renderMusicAlbums();
-    } catch (e) {
-      if (seq !== state.music.albumSeq) return;
-      if (el.musicAlbumView) el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Could not load albums' : 'Не удалось загрузить альбомы'}</div>`;
-      if (el.musicHint) el.musicHint.textContent = '';
-    } finally {
-      if (seq === state.music.albumSeq) state.music.albumLoading = false;
-    }
-  }
-
-  function albumDisplayName(name) {
-    let n = String(name || '').replace(/^!\s*/, '').trim();
-    if (!n || n === '?' || n === '[Unknown Album]') return LANG === 'en' ? 'Untitled album' : 'Без названия';
-    return n.charAt(0).toUpperCase() + n.slice(1);
-  }
-
-  function albumCardHTML(a) {
-    const cover = a.cover
-      ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(a.cover)}?size=180" alt="" loading="lazy">`
-      : `<span class="ma-cover ma-cover-empty">♪</span>`;
-    const bits = [a.artist, a.year, a.songCount ? musicTracksLabel(a.songCount) : ''].filter(Boolean);
-    return `<button type="button" class="music-album-card" data-mid="${esc(a.id)}">${cover}` +
-      `<span class="ma-meta"><b>${esc(albumDisplayName(a.name))}</b><small>${esc(bits.join(' · '))}</small></span></button>`;
-  }
-
-  function renderMusicAlbums() {
-    if (!el.musicAlbumView) return;
-    if (state.music.albumDetail) { renderMusicAlbumDetail(); return; }
-    el.musicAlbumView.hidden = false;
-    el.musicResults.hidden = true;
-    el.musicAlbumDetail.hidden = true;
-    const albums = state.music.albums;
-    if (!albums.length) {
-      el.musicAlbumView.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'No albums found' : 'Альбомы не найдены'}</div>` +
-        (state.music.albumHasMore
-          ? `<button type="button" class="music-load-more" data-more-albums>${LANG === 'en' ? 'Load more' : 'Показать ещё'}</button>`
-          : '');
-      if (el.musicHint) el.musicHint.textContent = '';
-      return;
-    }
-    el.musicAlbumView.innerHTML = `<div class="music-album-grid">${albums.map(albumCardHTML).join('')}</div>` +
-      (state.music.albumHasMore
-        ? `<button type="button" class="music-load-more" data-more-albums>${LANG === 'en' ? 'Load more' : 'Показать ещё'}</button>`
-        : '');
-    if (el.musicHint) {
-      el.musicHint.textContent = musicAlbumsLabel(albums.length);
-    }
-  }
-
-  async function openMusicAlbum(id) {
-    el.musicAlbumView.hidden = true;
-    el.musicResults.hidden = true;
-    el.musicAlbumDetail.hidden = false;
-    el.musicAlbumDetail.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Loading…' : 'Загружаю…'}</div>`;
-    try {
-      const res = await fetch('/api/music/album/' + encodeURIComponent(id), { headers: { accept: 'application/json' } });
-      if (!res.ok) throw new Error('album ' + res.status);
-      const data = await res.json();
-      if (state.music.tab !== 'albums') return;
-      state.music.albumDetail = data;
-      renderMusicAlbumDetail();
-    } catch (e) {
-      el.musicAlbumDetail.innerHTML = `<button type="button" class="music-back" data-album-back>←</button>` +
-        `<div class="music-empty">${LANG === 'en' ? 'Album unavailable' : 'Альбом недоступен'}</div>`;
-    }
-  }
-
-  function renderMusicAlbumDetail() {
-    const d = state.music.albumDetail;
-    if (!d || !d.album) return;
-    const album = d.album;
-    const tracks = d.tracks || [];
-    const cover = album.cover
-      ? `<img class="ma-cover" src="/api/music/cover/${encodeURIComponent(album.cover)}?size=180" alt="">`
-      : `<span class="ma-cover ma-cover-empty">♪</span>`;
-    const bits = [album.artist, album.year, musicTracksLabel(tracks.length)].filter(Boolean);
-    el.musicAlbumDetail.innerHTML = `<div class="music-album-head">` +
-      `<button type="button" class="music-back" data-album-back title="${LANG === 'en' ? 'Back' : 'Назад'}">←</button>` +
-      cover +
-      `<div class="music-album-meta"><b>${esc(albumDisplayName(album.name))}</b><small>${esc(bits.join(' · '))}</small></div>` +
-      `<button type="button" class="music-album-play" data-album-play>▶ ${LANG === 'en' ? 'Play' : 'Слушать'}</button>` +
-      `</div><div class="music-tracks">` +
-      tracks.map((t, i) => `<button type="button" class="music-track album-track" data-at="${i}">` +
-        `<span class="music-track-play">▶</span>` +
-        `<span class="music-track-name"><b>${esc(t.title || '')}</b><small>${esc(t.artist || '')}</small></span>` +
-        `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span></button>`).join('') +
-      `</div>`;
-    if (el.musicHint) el.musicHint.textContent = musicTracksLabel(tracks.length);
-    const current = state.music.current;
-    if (current && current.id) {
-      el.musicAlbumDetail.querySelectorAll('.album-track').forEach((x) => {
-        const tr = tracks[+x.dataset.at];
-        x.classList.toggle('playing', !!(tr && tr.id === current.id));
+  function initMusic() {
+    if (el.openMusic) {
+      el.openMusic.addEventListener('click', () => {
+        el.settingsMenu.classList.remove('open');
+        el.settingsBtn.setAttribute('aria-expanded', 'false');
+        location.href = '/audio';
       });
     }
-  }
-
-  function renderMusicLibrary(query) {
-    if (!el.musicResults) return;
-    el.musicAlbumView.hidden = true;
-    el.musicAlbumDetail.hidden = true;
-    el.musicResults.hidden = false;
-    const q = musicNorm(query);
-    const items = q
-      ? state.musicLibrary.filter((x) => musicNorm((x.artist || '') + ' ' + (x.title || '')).includes(q))
-      : state.musicLibrary.slice();
-    state.music.libraryResults = items;
-    const playable = items.filter((x) => x.id).length;
-    if (el.musicHint) {
-      el.musicHint.textContent = q
-        ? `${items.length} ${LANG === 'en' ? 'matches' : 'совпадений'} · ${playable} ${LANG === 'en' ? 'playable' : 'играет'}`
-        : `${items.length} ${LANG === 'en' ? 'tracks' : 'треков'} · ${playable} ${LANG === 'en' ? 'playable' : 'играет'}`;
-    }
-    if (!items.length) {
-      el.musicResults.innerHTML = `<div class="music-empty">${LANG === 'en' ? 'Nothing found' : 'Ничего не найдено'}</div>`;
-      return;
-    }
-    const limit = state.music.libraryLimit || 400;
-    const list = items.slice(0, limit);
-    el.musicResults.innerHTML = list.map((x, i) =>
-      `<button type="button" class="music-row${x.id ? '' : ' unresolved'}" data-mi="${i}">` +
-      `<span class="music-row-play">${x.id ? '▶' : '…'}</span>` +
-      `<span class="music-row-name"><b>${esc(x.title || '')}</b><small>${esc(x.artist || '')}</small></span>` +
-      `</button>`).join('') +
-      (items.length > list.length
-        ? `<button type="button" class="music-load-more" data-more-tracks>${LANG === 'en' ? 'Show more' : 'Показать ещё'}</button>`
-        : '');
-  }
-
-  function initMusicModal() {
-    if (!el.musicModal) return;
-    el.openMusic.addEventListener('click', () => {
-      el.settingsMenu.classList.remove('open');
-      el.settingsBtn.setAttribute('aria-expanded', 'false');
-      location.href = '/audio';
-    });
     if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => { location.href = '/audio'; });
     if (el.audioBtn) el.audioBtn.addEventListener('click', () => { location.href = '/audio'; });
-    el.musicModalClose.addEventListener('click', closeMusicModal);
-    el.musicModal.addEventListener('click', (e) => { if (e.target === el.musicModal) closeMusicModal(); });
-    el.musicTabs.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-mtab]');
-      if (b) setMusicTab(b.dataset.mtab);
-    });
-    const coverFallback = (e) => {
-      const img = e.target;
-      if (!img || img.tagName !== 'IMG' || !img.classList.contains('ma-cover')) return;
-      const span = document.createElement('span');
-      span.className = 'ma-cover ma-cover-empty';
-      span.textContent = '♪';
-      img.replaceWith(span);
-    };
-    el.musicAlbumView.addEventListener('error', coverFallback, true);
-    el.musicAlbumDetail.addEventListener('error', coverFallback, true);
-    let musicSearchTimer = 0;
-    el.musicSearch.addEventListener('input', () => {
-      clearTimeout(musicSearchTimer);
-      musicSearchTimer = setTimeout(() => {
-        state.music.libraryLimit = 400;
-        if (state.music.tab === 'albums') {
-          state.music.albumDetail = null;
-          loadMusicAlbums(true);
-        } else {
-          renderMusicLibrary(el.musicSearch.value);
-        }
-      }, 280);
-    });
-    el.musicAlbumView.addEventListener('click', (e) => {
-      const more = e.target.closest('[data-more-albums]');
-      if (more) { loadMusicAlbums(false); return; }
-      const card = e.target.closest('[data-mid]');
-      if (card) openMusicAlbum(card.dataset.mid);
-    });
-    el.musicAlbumDetail.addEventListener('click', (e) => {
-      if (e.target.closest('[data-album-back]')) {
-        state.music.albumDetail = null;
-        el.musicAlbumDetail.hidden = true;
-        renderMusicAlbums();
-        return;
-      }
-      const play = e.target.closest('[data-album-play]');
-      if (play) {
-        const d = state.music.albumDetail;
-        if (d && d.tracks && d.tracks.length) playMusicTrack(d.tracks[0], d.tracks);
-        return;
-      }
-      const b = e.target.closest('.album-track[data-at]');
-      if (b) {
-        const d = state.music.albumDetail;
-        const tr = d && d.tracks && d.tracks[+b.dataset.at];
-        if (tr) playMusicTrack(tr, d.tracks);
-      }
-    });
-    el.musicResults.addEventListener('click', (e) => {
-      const more = e.target.closest('[data-more-tracks]');
-      if (more) {
-        state.music.libraryLimit = (state.music.libraryLimit || 400) + 400;
-        renderMusicLibrary(el.musicSearch.value);
-        return;
-      }
-      const b = e.target.closest('.music-row');
-      if (!b) return;
-      const item = state.music.libraryResults[+b.dataset.mi];
-      if (!item) return;
-      b.classList.add('loading');
-      playMusicTrack(item, state.music.libraryResults).finally(() => {
-        b.classList.remove('loading');
-        const glyph = b.querySelector('.music-row-play');
-        if (!item.id) {
-          b.classList.add('unavailable');
-          if (glyph) glyph.textContent = '—';
-        } else {
-          b.classList.remove('unavailable', 'unresolved');
-          if (glyph) glyph.textContent = '▶';
-        }
-      });
-    });
     if (el.dayMusicList) {
       el.dayMusicList.addEventListener('click', (e) => {
         const b = e.target.closest('.music-track');
@@ -2264,7 +1973,7 @@
     const dayBooks = (day && day.book_items) || [];
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
-      `<button type="button" class="book-mini">${esc(b.title || 'Книга')}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
+      `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || 'Книга')}${b.author ? ' · ' + esc(b.author) : ''}</button>`).join('');
 
     el.dayMusicBlock.style.display = musicEvents.length ? '' : 'none';
     el.dayMusicList.innerHTML = musicEvents.map(musicEventHTML).join('');
@@ -2690,109 +2399,8 @@
 
   // ---------- library ----------
 
-  function bookStatusLabel(s) {
-    return { read: 'прочитано', reading: 'читаю', want: 'хочу прочитать' }[s] || 'книга';
-  }
-
-  function latestBookDate(b) {
-    const dates = (b.dates || []).slice().sort();
-    return dates.length ? dates[dates.length - 1] : '';
-  }
-
-  function renderLibrary() {
-    if (!el.libraryGrid) return;
-    const all = (state.ds && state.ds.books) || [];
-    const q = (el.librarySearch.value || '').trim().toLowerCase();
-    const books = all.filter((b) => !q ||
-      (b.title || '').toLowerCase().includes(q) ||
-      (b.author || '').toLowerCase().includes(q))
-      .slice().sort((a, b) => (latestBookDate(b) || '').localeCompare(latestBookDate(a) || ''));
-    el.libraryStats.textContent = `${books.length} из ${all.length}`;
-    if (!books.length) {
-      el.libraryGrid.innerHTML = '<div class="search-empty">Книг пока нет — добавь первую.</div>';
-      return;
-    }
-    el.libraryGrid.innerHTML = books.map((b) => {
-      const dates = (b.dates || []).slice().sort();
-      const cover = b.cover
-        ? `<img src="/api/photo/${encodeURIComponent(b.cover)}?size=thumbnail" alt="" loading="lazy">`
-        : esc((b.title || '?').slice(0, 1).toUpperCase());
-      return `<div class="book-card" data-book="${esc(b.id)}">` +
-        `<div class="book-cover">${cover}</div>` +
-        `<div class="book-body"><div class="book-title">${esc(b.title || 'Без названия')}</div>` +
-        `<div class="book-author">${esc(b.author || '')}</div>` +
-        `<div class="book-dates">${dates.length ? dates.map((d) =>
-          `<button type="button" class="book-date" data-book="${esc(b.id)}" data-date="${esc(d)}">${esc(fmtD(parseD(d)))}</button>`).join('')
-          : '<span class="book-date">без даты</span>'}</div>` +
-        `<div class="book-status">${esc(bookStatusLabel(b.status))}</div></div></div>`;
-    }).join('');
-  }
-
-  function openLibrary() {
-    location.href = '/books';
-  }
-
-  function closeLibrary() {
-    el.libraryModal.hidden = true;
-    syncURL();
-  }
-
-  function openBook(id, date) {
-    const b = ((state.ds && state.ds.books) || []).find((x) => x.id === id);
-    if (!b) return;
-    const d = date || latestBookDate(b);
-    if (!d) {
-      showToast('У книги нет даты — можно добавить дату в библиотеке');
-      return;
-    }
-    closeLibrary();
-    setZoom('month', parseD(d));
-    setSelected(parseD(d), { open: true, focus: true });
-  }
-
-  async function addBook(e) {
-    e.preventDefault();
-    const title = el.bookTitle.value.trim();
-    if (!title) return;
-    const date = el.bookDate.value || '';
-    const day = date ? state.byDate.get(date) : null;
-    const cover = day && day.photos && day.photos[0] ? day.photos[0].id : '';
-    const body = {
-      title,
-      author: el.bookAuthor.value.trim(),
-      date,
-      status: el.bookStatus.value,
-      note: el.bookNote.value.trim(),
-      cover,
-    };
-    try {
-      const res = await fetch('/api/books', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const book = await res.json();
-      if (!state.ds.books) state.ds.books = [];
-      state.ds.books.push(book);
-      for (const d of book.dates || []) {
-        const x = state.byDate.get(d);
-        if (x) {
-          x.books = (x.books || 0) + 1;
-          if (!x.book_items) x.book_items = [];
-          x.book_items.push({ id: book.id, title: book.title, author: book.author });
-        }
-      }
-      rebuild(false);
-      el.bookForm.reset();
-      el.bookForm.hidden = true;
-      renderLibrary();
-      invalidatePeriodOverview();
-      if (window.LifeCache) window.LifeCache.clear();
-      showToast('Книга добавлена');
-    } catch (err) {
-      showToast('Не удалось добавить книгу');
-    }
+  function openBooks(id) {
+    location.href = '/books' + (id ? '?book=' + encodeURIComponent(id) : '');
   }
 
   // ---------- statistics ----------
@@ -3456,7 +3064,6 @@
     }
     if (state.activePlace) p.set('place', state.activePlace);
     if (story.active) p.set('play', '1');
-    if (el.libraryModal && !el.libraryModal.hidden) p.set('library', '1');
     if (el.statsModal && !el.statsModal.hidden) p.set('stats', '1');
     const qs = p.toString();
     try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (_) { /* noop */ }
@@ -4203,7 +3810,7 @@
 
   function wire() {
     bindScrub();
-    initMusicModal();
+    initMusic();
     el.playBtn.addEventListener('click', () => {
       if (story.active) toggleStory();
       else startStory();
@@ -4287,29 +3894,14 @@
         setSettings(false);
       }
     });
-    el.libraryBtn.addEventListener('click', openLibrary);
+    el.libraryBtn.addEventListener('click', () => openBooks());
     $('#statsBtn').addEventListener('click', openStats);
     $('#statsClose').addEventListener('click', closeStats);
     el.statsModal.addEventListener('click', (e) => { if (e.target === el.statsModal) closeStats(); });
     el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
-    $('#libraryClose').addEventListener('click', closeLibrary);
-    el.libraryModal.addEventListener('click', (e) => { if (e.target === el.libraryModal) closeLibrary(); });
-    $('#libraryAdd').addEventListener('click', () => {
-      el.bookForm.hidden = !el.bookForm.hidden;
-      if (!el.bookForm.hidden) el.bookTitle.focus();
-    });
-    $('#bookCancel').addEventListener('click', () => { el.bookForm.hidden = true; });
-    el.bookForm.addEventListener('submit', addBook);
-    el.librarySearch.addEventListener('input', renderLibrary);
-    el.libraryGrid.addEventListener('click', (e) => {
-      const d = e.target.closest('.book-date[data-date]');
-      if (d) { e.stopPropagation(); openBook(d.dataset.book, d.dataset.date); return; }
-      const card = e.target.closest('.book-card');
-      if (card) openBook(card.dataset.book);
-    });
     el.dayBooksList.addEventListener('click', (e) => {
-      const b = e.target.closest('.book-mini');
-      if (b) { openLibrary(); }
+      const b = e.target.closest('.book-mini[data-book]');
+      if (b) openBooks(b.dataset.book);
     });
     $('#storyClose').addEventListener('click', stopStory);
     $('#storyToggle').addEventListener('click', toggleStory);

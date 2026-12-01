@@ -160,14 +160,14 @@ html:is([data-theme="light"], [data-theme="coffee"]) #hud,
 html:is([data-theme="light"], [data-theme="coffee"]) .brand {
   box-shadow: 0 12px 40px rgba(15, 23, 42, 0.12);
 }
-html:is([data-theme="light"], [data-theme="coffee"]) :is(#jumpDate, .modal-card input, .modal-card textarea, .login-card input, .book-form select, .settings-lang select, .note-fields input, .note-text, .notes-search) {
+html:is([data-theme="light"], [data-theme="coffee"]) :is(#jumpDate, .modal-card input, .modal-card textarea, .login-card input, .settings-lang select, .note-fields input, .note-text, .notes-search) {
   background: var(--input-bg);
   color: var(--text);
 }
-html:is([data-theme="light"], [data-theme="coffee"]) :is(.ghost, .badge, .stat, .stats-tile, .quick-places button, .note, .post, .msg-group, .video-card, .workout-item, .person-thread, .search-hit, .book-card, .music-event, .music-album-card, .story-receipt, .music-bar, .search-filters button, .mt-burger, .music-tabs button.active, .music-album-play, .scrub-track, .story-progress) {
+html:is([data-theme="light"], [data-theme="coffee"]) :is(.ghost, .badge, .stat, .stats-tile, .quick-places button, .note, .post, .msg-group, .video-card, .workout-item, .person-thread, .search-hit, .music-event, .story-receipt, .music-bar, .search-filters button, .mt-burger, .scrub-track, .story-progress) {
   background: var(--surface-soft);
 }
-html:is([data-theme="light"], [data-theme="coffee"]) :is(.ghost:hover, .zooms button:hover, .search-hit:hover, .book-card:hover, .music-row:hover, .music-track:hover, .music-album-card:hover) {
+html:is([data-theme="light"], [data-theme="coffee"]) :is(.ghost:hover, .zooms button:hover, .search-hit:hover, .music-track:hover) {
   background: var(--surface-soft-2);
 }
 html:is([data-theme="light"], [data-theme="coffee"]) * { scrollbar-color: rgba(15, 23, 42, 0.28) transparent; }
@@ -179,14 +179,14 @@ html:is([data-theme="light"], [data-theme="coffee"]) :is(.hud-place, .tx .what, 
 }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.note summary, .story-notes) { color: var(--notes); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.post-head b, .msg-person, .msg summary, .search-title, .story-msg, .story-copy) { color: var(--text); }
-html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-books, .book-date) { color: var(--book); }
+html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-books) { color: var(--book); }
 html:is([data-theme="light"], [data-theme="coffee"]) .book-mini {
   color: var(--book);
   background: rgba(181, 138, 31, 0.12);
 }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-workout, .workout-chip) { color: var(--km); }
 html:is([data-theme="light"], [data-theme="coffee"]) :is(.story-msg.out, .bubble.out) { color: var(--text); }
-html:is([data-theme="light"], [data-theme="coffee"]) :is(.photo:not(.dot), .music-cover, .ma-cover, .book-cover, .person-avatar, .person-photo, .story-collage, .video-card img, .scrub-photos img) {
+html:is([data-theme="light"], [data-theme="coffee"]) :is(.photo:not(.dot), .music-cover, .person-avatar, .person-photo, .story-collage, .video-card img, .scrub-photos img) {
   background: var(--bg-2);
 }
 html:is([data-theme="light"], [data-theme="coffee"]) .legend-more {
@@ -290,11 +290,11 @@ html[data-theme="skeuo"] :is(.primary, .zooms button.active, .search-filters but
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5);
 }
-html[data-theme="skeuo"] :is(.stat, .stats-tile, .badge, .note, .post, .msg-group, .video-card, .workout-item, .person-thread, .search-hit, .book-card, .music-event, .music-album-card, .story-receipt, .music-bar) {
+html[data-theme="skeuo"] :is(.stat, .stats-tile, .badge, .note, .post, .msg-group, .video-card, .workout-item, .person-thread, .search-hit, .music-event, .story-receipt, .music-bar) {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-html[data-theme="skeuo"] :is(#jumpDate, .modal-card input, .modal-card textarea, .login-card input, .book-form select, .settings-lang select, .note-fields input, .note-text, .notes-search) {
+html[data-theme="skeuo"] :is(#jumpDate, .modal-card input, .modal-card textarea, .login-card input, .settings-lang select, .note-fields input, .note-text, .notes-search) {
   background: linear-gradient(180deg, #1c1e20, #25282b);
   color: #fff;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.08);

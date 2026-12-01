@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=89">
-  <link rel="stylesheet" href="/assets/theme.css?v=8">
+  <link rel="stylesheet" href="/assets/style.css?v=90">
+  <link rel="stylesheet" href="/assets/theme.css?v=9">
 </head>
 <body class="app-page">
 <div id="app">
@@ -227,22 +227,6 @@
   <button id="timelineExpand" class="timeline-expand" type="button" aria-label="Развернуть таймлайн" title="Развернуть таймлайн">⌃ <span>Таймлайн</span></button>
 
   <audio id="musicAudio" preload="none"></audio>
-  <div id="musicModal" class="modal" hidden>
-    <div class="modal-card music-card">
-      <div class="search-head">
-        <input id="musicSearch" type="search" placeholder="Найти альбом или исполнителя…" autocomplete="off">
-        <button id="musicModalClose" class="ghost" type="button" title="Закрыть">×</button>
-      </div>
-      <div id="musicTabs" class="music-tabs">
-        <button type="button" data-mtab="albums" class="active">Альбомы</button>
-        <button type="button" data-mtab="tracks">Треки</button>
-      </div>
-      <div id="musicAlbumView" class="music-albums"></div>
-      <div id="musicAlbumDetail" class="music-album-detail" hidden></div>
-      <div id="musicResults" class="music-results" hidden></div>
-      <div id="musicHint" class="music-hint"></div>
-    </div>
-  </div>
   <div id="searchModal" class="modal" hidden>
     <div class="modal-card search-card">
       <div class="search-head">
@@ -336,40 +320,6 @@
     </div>
   </div>
 
-  <div id="libraryModal" class="modal" hidden>
-    <div class="modal-card library-card">
-      <div class="library-head">
-        <h2>Библиотека</h2>
-        <button id="libraryAdd" class="ghost small" type="button" title="Добавить книгу">＋</button>
-        <button id="libraryClose" class="ghost" type="button" aria-label="Закрыть">×</button>
-      </div>
-      <div class="library-tools">
-        <input id="librarySearch" type="search" placeholder="Найти книгу или автора" autocomplete="off">
-        <span id="libraryStats" class="library-stats"></span>
-      </div>
-      <div id="libraryGrid" class="library-grid"></div>
-      <form id="bookForm" class="book-form" hidden>
-        <label>Название<input id="bookTitle" maxlength="300" required placeholder="Как называется книга"></label>
-        <label>Автор<input id="bookAuthor" maxlength="200" placeholder="Автор"></label>
-        <div class="book-form-row">
-          <label>Дата прочтения<input id="bookDate" type="date"></label>
-          <label>Статус
-            <select id="bookStatus">
-              <option value="read">прочитано</option>
-              <option value="reading">читаю</option>
-              <option value="want">хочу прочитать</option>
-            </select>
-          </label>
-        </div>
-        <label>Заметка<textarea id="bookNote" rows="2" placeholder="Мысли о книге"></textarea></label>
-        <div class="modal-actions">
-          <button type="button" id="bookCancel" class="ghost">Отмена</button>
-          <button type="submit" class="primary">Добавить</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="statsModal" class="modal" hidden>
     <div class="modal-card stats-card">
       <div class="stats-head">
@@ -426,6 +376,6 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=92"></script>
+<script src="/assets/app.js?v=93"></script>
 </body>
 </html>
