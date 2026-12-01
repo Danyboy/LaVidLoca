@@ -3,6 +3,8 @@
 
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
   const t = (k) => (window.LifeI18n ? window.LifeI18n.t('audio.' + k) : k);
+  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
+  const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (v) => String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
@@ -75,7 +77,7 @@
   function albumCard(a) {
     const cover = a.cover
       ? `<img class="au-img" src="/api/music/cover/${encodeURIComponent(a.cover)}?size=300" alt="" loading="lazy">`
-      : `<span class="au-cover-empty">♪</span>`;
+      : `<span class="au-cover-empty">${ico('music')}</span>`;
     const sub = [a.artist, a.year].filter(Boolean).join(' · ');
     return `<button type="button" class="au-album" data-album="${esc(a.id)}">` +
       `<span class="au-cover">${cover}</span>` +
@@ -111,7 +113,7 @@
 
   function trackRow(track, i, opts = {}) {
     const playing = state.current && track.id && state.current.id === track.id;
-    const glyph = opts.index ? `<span class="au-track-index">${i + 1}</span>` : `<span class="au-track-play">${playing ? '♪' : '▶'}</span>`;
+    const glyph = opts.index ? `<span class="au-track-index">${i + 1}</span>` : `<span class="au-track-play">${playing ? ico('pause') : ico('play')}</span>`;
     return `<button type="button" class="au-track${playing ? ' playing' : ''}" data-track="${i}">` +
       glyph +
       `<span class="au-track-name"><b>${esc(track.title || '')}</b><small>${esc(track.artist || '')}</small></span>` +
@@ -125,13 +127,13 @@
     const tracks = d.tracks || [];
     const cover = album.cover
       ? `<img class="au-img" src="/api/music/cover/${encodeURIComponent(album.cover)}?size=400" alt="">`
-      : `<span class="au-cover-empty">♪</span>`;
+      : `<span class="au-cover-empty">${ico('music')}</span>`;
     const bits = [album.artist, album.year, `${tracks.length} ${t('tracksN')}`].filter(Boolean);
     els.main.innerHTML = `<div class="au-detail-head">` +
       `<div class="au-detail-cover">${cover}</div>` +
       `<div class="au-detail-meta"><h2>${esc(albumName(album.name))}</h2><p>${esc(bits.join(' · '))}</p>` +
-      `<div class="au-detail-actions"><button type="button" class="au-play-all" data-play-all>▶ ${esc(t('playAll'))}</button>` +
-      `<button type="button" class="au-back-inline" data-back>← ${esc(t('back'))}</button></div></div></div>` +
+      `<div class="au-detail-actions"><button type="button" class="au-play-all" data-play-all>${ico('play')} ${esc(t('playAll'))}</button>` +
+      `<button type="button" class="au-back-inline" data-back>${ico('left')} ${esc(t('back'))}</button></div></div></div>` +
       `<div class="au-tracks">${tracks.map((tr, i) => trackRow(tr, i, { index: true })).join('')}</div>`;
     setStats(`${tracks.length} ${t('tracksN')}`);
     els.main.querySelector('[data-play-all]').addEventListener('click', () => {
@@ -315,7 +317,7 @@
         const n = (ev.tracks || []).length;
         const meta = [ev.artist, ev.date, n ? `${n} ${t('tracksN')}` : ''].filter(Boolean).join(' · ');
         return `<button type="button" class="au-event${n ? '' : ' unavailable'}" data-event="${i}">` +
-          `<span class="au-event-play">${n ? '▶' : '—'}</span>` +
+          `<span class="au-event-play">${n ? ico('play') : '—'}</span>` +
           `<span class="au-event-main"><b>${esc(ev.title || ev.album || (LANG === 'en' ? 'Music' : 'Музыка'))}</b>` +
           `<small>${esc(meta)}</small></span></button>`;
       }).join('') + `</div></section>`).join('');
@@ -435,7 +437,7 @@
     try {
       await els.audio.play();
     } catch (e) {
-      setStats(LANG === 'ru' ? 'Нажмите ▶, чтобы включить' : 'Tap ▶ to start');
+      setStats(t('tapPlay'));
     }
   }
 
@@ -443,7 +445,7 @@
     const cur = state.current;
     const playing = !!cur && !els.audio.paused;
     state.playing = playing;
-    els.play.textContent = playing ? '⏸' : '▶';
+    setIcon(els.play, playing ? 'pause' : 'play');
     els.play.setAttribute('aria-label', playing ? t('pause') : t('play'));
     els.nowTitle.textContent = cur ? (cur.title || '') : '—';
     els.nowArtist.textContent = cur ? [cur.artist, cur.album].filter(Boolean).join(' · ') : '';
@@ -578,7 +580,7 @@
       if (!img || img.tagName !== 'IMG' || !img.classList.contains('au-img')) return;
       const span = document.createElement('span');
       span.className = 'au-cover-empty';
-      span.textContent = '♪';
+      span.innerHTML = ico('music');
       img.replaceWith(span);
     }, true);
     els.miniCover.addEventListener('error', () => { els.miniCover.hidden = true; els.miniEmpty.hidden = false; });

@@ -10,32 +10,33 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=3"></script>
+  <script src="/assets/icons.js?v=2"></script>
   <link rel="stylesheet" href="/assets/books.css?v=12">
-  <link rel="stylesheet" href="/assets/theme.css?v=10">
+  <link rel="stylesheet" href="/assets/theme.css?v=11">
   <link rel="stylesheet" href="/assets/books-theme.css?v=1">
 </head>
 <body class="ibooks-page">
   <div class="ibooks-app">
     <header class="ib-bar">
-      <a class="ib-btn ib-back" href="/">‹ <span>life</span></a>
+      <a class="ib-btn ib-back" href="/"><life-icon name="left"></life-icon> <span>life</span></a>
       <h1 class="ib-title" id="booksBrand" data-i18n="books.title">Library</h1>
       <div class="ib-actions">
-        <button id="bookSearchToggle" class="ib-btn ib-search-toggle" type="button" data-i18n-title="books.search" data-i18n-aria-label="books.search" title="Search library" aria-label="Search library" aria-expanded="false">⌕</button>
-        <a class="ib-btn ib-gear" href="/#settings" data-i18n-title="books.settings" data-i18n-aria-label="books.settings" title="Settings" aria-label="Settings">⚙</a>
+        <button id="bookSearchToggle" class="ib-btn ib-search-toggle" type="button" data-i18n-title="books.search" data-i18n-aria-label="books.search" title="Search library" aria-label="Search library" aria-expanded="false"><life-icon name="search"></life-icon></button>
+        <a class="ib-btn ib-gear" href="/#settings" data-i18n-title="books.settings" data-i18n-aria-label="books.settings" title="Settings" aria-label="Settings"><life-icon name="settings"></life-icon></a>
       </div>
     </header>
 
     <div class="ib-subbar">
         <div class="ib-views" id="viewTabs" role="tablist">
-          <button type="button" class="ib-view active" data-view="shelves" data-i18n-title="books.viewShelves" data-i18n-aria-label="books.viewShelves" title="Shelves" aria-label="Shelves">▤<span class="ib-view-label" data-i18n="books.shelves">Shelves</span></button>
-          <button type="button" class="ib-view" data-view="authors" data-i18n-title="books.viewAuthors" data-i18n-aria-label="books.viewAuthors" title="By author" aria-label="By author">А<span class="ib-view-label" data-i18n="books.authors">Authors</span></button>
-          <button type="button" class="ib-view" data-view="read" data-i18n-title="books.viewRead" data-i18n-aria-label="books.viewRead" title="By reading year" aria-label="By reading year">◷<span class="ib-view-label" data-i18n="books.read">Reading</span></button>
-          <button type="button" class="ib-view" data-view="published" data-i18n-title="books.viewPublished" data-i18n-aria-label="books.viewPublished" title="By publication year" aria-label="By publication year">©<span class="ib-view-label" data-i18n="books.published">Published</span></button>
-          <button type="button" class="ib-view" data-view="list" data-i18n-title="books.viewList" data-i18n-aria-label="books.viewList" title="List" aria-label="List">☰<span class="ib-view-label" data-i18n="books.list">List</span></button>
+          <button type="button" class="ib-view active" data-view="shelves" data-i18n-title="books.viewShelves" data-i18n-aria-label="books.viewShelves" title="Shelves" aria-label="Shelves"><life-icon name="shelves"></life-icon><span class="ib-view-label" data-i18n="books.shelves">Shelves</span></button>
+          <button type="button" class="ib-view" data-view="authors" data-i18n-title="books.viewAuthors" data-i18n-aria-label="books.viewAuthors" title="By author" aria-label="By author"><life-icon name="authors"></life-icon><span class="ib-view-label" data-i18n="books.authors">Authors</span></button>
+          <button type="button" class="ib-view" data-view="read" data-i18n-title="books.viewRead" data-i18n-aria-label="books.viewRead" title="By reading year" aria-label="By reading year"><life-icon name="clock"></life-icon><span class="ib-view-label" data-i18n="books.read">Reading</span></button>
+          <button type="button" class="ib-view" data-view="published" data-i18n-title="books.viewPublished" data-i18n-aria-label="books.viewPublished" title="By publication year" aria-label="By publication year"><life-icon name="published"></life-icon><span class="ib-view-label" data-i18n="books.published">Published</span></button>
+          <button type="button" class="ib-view" data-view="list" data-i18n-title="books.viewList" data-i18n-aria-label="books.viewList" title="List" aria-label="List"><life-icon name="list"></life-icon><span class="ib-view-label" data-i18n="books.list">List</span></button>
         </div>
       <label class="ib-search">
-        <span aria-hidden="true">⌕</span>
+        <span aria-hidden="true"><life-icon name="search"></life-icon></span>
         <input id="bookSearch" type="search" data-i18n-placeholder="books.search" placeholder="Search library" autocomplete="off">
       </label>
       <div class="ib-stats" id="bookStats"></div>
@@ -58,7 +59,7 @@
           <p id="sheetAuthor"></p>
           <div class="ib-sheet-meta" id="sheetMeta"></div>
         </div>
-        <button id="sheetClose" class="ib-close" type="button" data-i18n-aria-label="books.close" aria-label="Close">✕</button>
+        <button id="sheetClose" class="ib-close" type="button" data-i18n-aria-label="books.close" aria-label="Close"><life-icon name="close"></life-icon></button>
       </header>
       <div class="ib-sheet-progress" id="sheetProgress" hidden>
         <div class="ib-progress-track"><span id="progressBar"></span></div>
@@ -69,6 +70,6 @@
     </article>
   </dialog>
 
-  <script src="/assets/books.js?v=7"></script>
+  <script src="/assets/books.js?v=8"></script>
 </body>
 </html>

@@ -10,22 +10,23 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=3"></script>
+  <script src="/assets/icons.js?v=2"></script>
   <link rel="stylesheet" href="/assets/calendar.css?v=11">
-  <link rel="stylesheet" href="/assets/theme.css?v=10">
+  <link rel="stylesheet" href="/assets/theme.css?v=11">
   <link rel="stylesheet" href="/assets/calendar-theme.css?v=1">
 </head>
 <body class="calendar-page">
   <header class="cal-head">
     <div class="cal-row">
-      <a class="cal-home" href="/">← life</a>
+      <a class="cal-home" href="/"><life-icon name="left"></life-icon> life</a>
       <div class="cal-zooms" id="calZooms"></div>
     </div>
     <div class="cal-row cal-range-row">
-      <button id="calPrev" type="button" data-i18n-aria-label="calendar.prev" aria-label="Back">←</button>
+      <button id="calPrev" type="button" data-i18n-aria-label="calendar.prev" aria-label="Back"><life-icon name="left"></life-icon></button>
       <span id="calLabel">—</span>
       <span id="calCount"></span>
-      <button id="calNext" type="button" data-i18n-aria-label="calendar.next" aria-label="Forward">→</button>
+      <button id="calNext" type="button" data-i18n-aria-label="calendar.next" aria-label="Forward"><life-icon name="right"></life-icon></button>
     </div>
   </header>
 
@@ -34,13 +35,13 @@
   <div id="calSentinel" class="cal-sentinel"></div>
 
   <div id="calPlayer" class="cal-player" hidden>
-    <button id="calPlay" class="cal-pbtn" type="button" data-i18n-aria-label="calendar.pause" aria-label="Pause">⏸</button>
+    <button id="calPlay" class="cal-pbtn" type="button" data-i18n-aria-label="calendar.pause" aria-label="Pause"><life-icon name="pause"></life-icon></button>
     <div class="cal-pmeta"><b id="calTitle">—</b><span id="calArtist"></span></div>
-    <button id="calClose" class="cal-pbtn" type="button" data-i18n-aria-label="calendar.close" aria-label="Close">×</button>
+    <button id="calClose" class="cal-pbtn" type="button" data-i18n-aria-label="calendar.close" aria-label="Close"><life-icon name="close"></life-icon></button>
     <div class="cal-progress"><i id="calProgress"></i></div>
   </div>
   <audio id="calAudio" preload="none"></audio>
 
-  <script src="/assets/calendar.js?v=8"></script>
+  <script src="/assets/calendar.js?v=9"></script>
 </body>
 </html>

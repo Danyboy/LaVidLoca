@@ -13,9 +13,10 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=1"></script>
-  <script src="/assets/i18n.js?v=2"></script>
+  <script src="/assets/i18n.js?v=3"></script>
+  <script src="/assets/icons.js?v=2"></script>
   <link rel="stylesheet" href="/assets/style.css?v=91">
-  <link rel="stylesheet" href="/assets/theme.css?v=10">
+  <link rel="stylesheet" href="/assets/theme.css?v=11">
 </head>
 <body class="app-page">
 <div id="app">
@@ -26,7 +27,7 @@
         <div id="scrubPhotos" class="scrub-photos"></div>
         <div class="scrub-info"><b id="scrubDate">—</b><span id="scrubText"></span></div>
       </div>
-      <div id="scrubTrack" class="scrub-track" role="slider" aria-label="Прокрутка времени" tabindex="0">
+      <div id="scrubTrack" class="scrub-track" role="slider" data-i18n-aria-label="app.scrub" aria-label="Time scrubber" tabindex="0">
         <div id="scrubFill" class="scrub-fill"></div>
         <div id="scrubThumb" class="scrub-thumb"></div>
         <div id="scrubLabel" class="scrub-label">—</div>
@@ -41,7 +42,7 @@
       <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
       <span class="phone-home"></span>
-      <button id="phonePlay" class="phone-play" type="button" data-i18n-title="app.eraMusic" data-i18n-aria-label="app.eraMusic" title="Music" aria-label="Music" hidden>⏸</button>
+      <button id="phonePlay" class="phone-play" type="button" data-i18n-title="app.eraMusic" data-i18n-aria-label="app.eraMusic" title="Music" aria-label="Music" hidden><life-icon name="pause"></life-icon></button>
     </div>
     <div class="when">
       <div id="hudDate" class="hud-date">—</div>
@@ -52,16 +53,16 @@
         <div id="moneySpent" class="money-spent" role="button" tabindex="0" data-i18n-title="app.moneySpent" title="Day/period — click to hide">—</div>
       </div>
     </div>
-    <button id="settingsBtn" class="settings-btn" type="button" data-i18n-title="common.settings" data-i18n-aria-label="common.settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
+    <button id="settingsBtn" class="settings-btn" type="button" data-i18n-title="common.settings" data-i18n-aria-label="common.settings" title="Settings" aria-label="Settings" aria-expanded="false"><life-icon name="settings"></life-icon></button>
   </header>
     <div id="settingsMenu" class="settings-menu">
-      <div class="settings-head"><span data-i18n="common.settings">Settings</span><button id="settingsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button></div>
+      <div class="settings-head"><span data-i18n="common.settings">Settings</span><button id="settingsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button></div>
       <input id="jumpDate" type="date" data-i18n-aria-label="app.jumpDate" aria-label="Jump to date">
-      <button id="openMusic" class="ghost settings-item" type="button" data-i18n="common.audio">♫ Audio</button>
-      <button id="notesBtn" class="ghost settings-item" type="button" data-i18n="common.notes">▤ Notes</button>
-      <button id="calendarBtn" class="ghost settings-item" type="button" data-i18n="common.calendar">▦ Calendar</button>
-      <button id="statsBtn" class="ghost settings-item" type="button" data-i18n="common.statistics">▥ Statistics</button>
-      <button id="openPlaces" class="ghost settings-item" type="button" data-i18n="app.bulkPlace" data-i18n-title="app.bulkPlace" title="Bulk set place">⌖ Bulk set place</button>
+      <button id="openMusic" class="ghost settings-item" type="button"><life-icon name="music"></life-icon><span data-i18n="common.audio">Audio</span></button>
+      <button id="notesBtn" class="ghost settings-item" type="button"><life-icon name="notes"></life-icon><span data-i18n="common.notes">Notes</span></button>
+      <button id="calendarBtn" class="ghost settings-item" type="button"><life-icon name="calendar"></life-icon><span data-i18n="common.calendar">Calendar</span></button>
+      <button id="statsBtn" class="ghost settings-item" type="button"><life-icon name="stats"></life-icon><span data-i18n="common.statistics">Statistics</span></button>
+      <button id="openPlaces" class="ghost settings-item" type="button" data-i18n-title="app.bulkPlace" title="Bulk set place"><life-icon name="pin"></life-icon><span data-i18n="app.bulkPlace">Bulk set place</span></button>
       <label class="settings-lang"><span id="langLabel" data-i18n="app.language">Language</span>
         <select id="langSelect"><option value="en">English</option><option value="ru">Русский</option></select>
       </label>
@@ -92,7 +93,7 @@
           <option value="0" data-i18n="common.off">Off</option>
         </select>
       </label>
-      <button id="cacheReset" class="ghost settings-item" type="button" data-i18n="common.resetCache">Clear cache</button>
+      <button id="cacheReset" class="ghost settings-item" type="button"><life-icon name="trash"></life-icon><span data-i18n="common.resetCache">Clear cache</span></button>
       <button id="btnLogout" class="ghost settings-item" type="button" data-i18n="common.logout">Log out</button>
     </div>
 
@@ -101,10 +102,10 @@
     <div class="brand"><span class="brand-dot"></span>life<span class="brand-sub" data-i18n="app.archive">archive</span></div>
     <div class="top-actions">
       <div id="topPrimary" class="top-primary">
-        <button id="libraryBtn" class="ghost top-icon" type="button" data-i18n-title="common.library" data-i18n-aria-label="common.library" title="Library" aria-label="Library">▤</button>
-        <button id="audioBtn" class="ghost top-icon" type="button" data-i18n-title="common.audio" data-i18n-aria-label="common.audio" title="Audio" aria-label="Audio">♫</button>
-        <button id="openSearch" class="ghost top-icon" type="button" data-i18n-title="common.search" data-i18n-aria-label="common.search" title="Search" aria-label="Search">⌕</button>
-        <button id="playBtn" class="ghost top-play" type="button" data-i18n-title="app.watchLife" data-i18n-aria-label="app.watchLife" title="Watch life" aria-label="Watch life">▶</button>
+        <button id="libraryBtn" class="ghost top-icon" type="button" data-i18n-title="common.library" data-i18n-aria-label="common.library" title="Library" aria-label="Library"><life-icon name="book"></life-icon></button>
+        <button id="audioBtn" class="ghost top-icon" type="button" data-i18n-title="common.audio" data-i18n-aria-label="common.audio" title="Audio" aria-label="Audio"><life-icon name="music"></life-icon></button>
+        <button id="openSearch" class="ghost top-icon" type="button" data-i18n-title="common.search" data-i18n-aria-label="common.search" title="Search" aria-label="Search"><life-icon name="search"></life-icon></button>
+        <button id="playBtn" class="ghost top-play" type="button" data-i18n-title="app.watchLife" data-i18n-aria-label="app.watchLife" title="Watch life" aria-label="Watch life"><life-icon name="play"></life-icon></button>
         <button id="scrubToggle" class="scrub-toggle" type="button" data-i18n-title="app.scrub" data-i18n-aria-label="app.scrub" title="Time scrubber" aria-label="Time scrubber" aria-expanded="false"></button>
       </div>
     </div>
@@ -119,7 +120,7 @@
       </div>
       <div class="panel-actions">
         <button id="zoomDay" class="ghost small" type="button" data-i18n="common.zoom" title="Zoom to point">Zoom in</button>
-        <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
+        <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
       </div>
     </div>
     <div class="panel-modes" id="panelModes">
@@ -141,14 +142,14 @@
     <div id="dayMusicBlock" style="display:none">
       <div class="block-head">
         <h3 data-i18n="app.music">Music</h3>
-        <button id="musicAllBtn" class="ghost small" type="button" data-i18n="app.allMusic" title="All music">♫ All music</button>
+        <button id="musicAllBtn" class="ghost small" type="button" title="All music"><life-icon name="music"></life-icon><span data-i18n="app.allMusic">All music</span></button>
       </div>
       <div id="dayMusicList" class="music-list"></div>
     </div>
     <div id="notesBlock" style="display:none">
       <div class="block-head">
         <h3 data-i18n="app.notes">Notes</h3>
-        <button id="addNote" class="ghost small" type="button" data-i18n-title="app.addNote" title="New note">＋</button>
+        <button id="addNote" class="ghost small" type="button" data-i18n-title="app.addNote" title="New note"><life-icon name="plus"></life-icon></button>
       </div>
       <div id="notesList" class="notes-list"></div>
     </div>
@@ -175,14 +176,14 @@
 
   <section id="timeline" data-i18n-aria-label="app.timeline" aria-label="Timeline">
     <div id="musicBar" class="music-bar" hidden>
-      <button id="musicPrev" class="music-ctrl" type="button" data-i18n-title="app.prevTrack" data-i18n-aria-label="app.prevTrack" title="Previous" aria-label="Previous">⏮</button>
-      <button id="musicPlay" class="music-ctrl music-main" type="button" data-i18n-title="app.pause" data-i18n-aria-label="app.pause" title="Pause" aria-label="Pause">⏸</button>
-      <button id="musicNext" class="music-ctrl" type="button" data-i18n-title="app.nextTrack" data-i18n-aria-label="app.nextTrack" title="Next" aria-label="Next">⏭</button>
+      <button id="musicPrev" class="music-ctrl" type="button" data-i18n-title="app.prevTrack" data-i18n-aria-label="app.prevTrack" title="Previous" aria-label="Previous"><life-icon name="prev"></life-icon></button>
+      <button id="musicPlay" class="music-ctrl music-main" type="button" data-i18n-title="app.pause" data-i18n-aria-label="app.pause" title="Pause" aria-label="Pause"><life-icon name="pause"></life-icon></button>
+      <button id="musicNext" class="music-ctrl" type="button" data-i18n-title="app.nextTrack" data-i18n-aria-label="app.nextTrack" title="Next" aria-label="Next"><life-icon name="next"></life-icon></button>
       <div class="music-now"><b id="musicTitle">—</b><span id="musicArtist"></span></div>
       <div class="music-progress" aria-hidden="true"><i id="musicProgress"></i></div>
-      <button id="musicClose" class="music-ctrl" type="button" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close">×</button>
+      <button id="musicClose" class="music-ctrl" type="button" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close"><life-icon name="close"></life-icon></button>
     </div>
-    <button id="timelineToggle" class="timeline-toggle" type="button" data-i18n-title="app.toggleTimeline" data-i18n-aria-label="app.collapseTimeline" title="Collapse/expand timeline" aria-label="Collapse timeline">⌄</button>
+    <button id="timelineToggle" class="timeline-toggle" type="button" data-i18n-title="app.toggleTimeline" data-i18n-aria-label="app.collapseTimeline" title="Collapse/expand timeline" aria-label="Collapse timeline"><life-icon name="down"></life-icon></button>
     <div id="collapsedLabel" class="collapsed-label">
       <span id="collapsedRange">—</span>
       <span class="collapsed-hint" data-i18n="app.timeline">timeline</span>
@@ -213,9 +214,9 @@
         <button type="button" id="legendMore" class="legend-more" hidden>…</button>
       </div>
       <div class="range-nav">
-        <button id="prev" class="ghost" type="button" data-i18n-aria-label="app.prev" aria-label="Back">←</button>
+        <button id="prev" class="ghost" type="button" data-i18n-aria-label="app.prev" aria-label="Back"><life-icon name="left"></life-icon></button>
         <span id="rangeLabel">—</span>
-        <button id="next" class="ghost" type="button" data-i18n-aria-label="app.next" aria-label="Forward">→</button>
+        <button id="next" class="ghost" type="button" data-i18n-aria-label="app.next" aria-label="Forward"><life-icon name="right"></life-icon></button>
       </div>
     </div>
     <div id="periodSummary" class="period-summary"></div>
@@ -225,14 +226,14 @@
     </div>
     <div id="mobileTimeline" class="mobile-timeline"></div>
   </section>
-  <button id="timelineExpand" class="timeline-expand" type="button" data-i18n-aria-label="app.expandTimeline" data-i18n-title="app.expandTimeline" aria-label="Expand timeline" title="Expand timeline">⌃ <span data-i18n="app.timeline">Timeline</span></button>
+  <button id="timelineExpand" class="timeline-expand" type="button" data-i18n-aria-label="app.expandTimeline" data-i18n-title="app.expandTimeline" aria-label="Expand timeline" title="Expand timeline"><life-icon name="up"></life-icon><span data-i18n="app.timeline">Timeline</span></button>
 
   <audio id="musicAudio" preload="none"></audio>
   <div id="searchModal" class="modal" hidden>
     <div class="modal-card search-card">
       <div class="search-head">
         <input id="searchInput" type="search" data-i18n-placeholder="app.searchPlaceholder" placeholder="Search: text, person, topic, source…" autocomplete="off">
-        <button id="searchClose" class="ghost" type="button" data-i18n-title="common.close" title="Close">×</button>
+        <button id="searchClose" class="ghost" type="button" data-i18n-title="common.close" title="Close"><life-icon name="close"></life-icon></button>
       </div>
       <div id="searchFilters" class="search-filters">
         <button type="button" data-kind="all" class="active" data-i18n="app.searchAll">All</button>
@@ -250,13 +251,13 @@
   <div id="threadModal" class="modal" hidden>
     <div class="modal-card thread-card">
       <div class="thread-head">
-        <button type="button" id="threadPrev" class="ghost" data-i18n-title="app.prevDay" title="Previous day">←</button>
+        <button type="button" id="threadPrev" class="ghost" data-i18n-title="app.prevDay" title="Previous day"><life-icon name="left"></life-icon></button>
         <div class="thread-title">
           <h2 id="threadPerson">—</h2>
           <div id="threadDate" class="thread-date"></div>
         </div>
-        <button type="button" id="threadNext" class="ghost" data-i18n-title="app.nextDay" title="Next day">→</button>
-        <button type="button" id="threadClose" class="ghost" data-i18n-title="common.close" title="Close">×</button>
+        <button type="button" id="threadNext" class="ghost" data-i18n-title="app.nextDay" title="Next day"><life-icon name="right"></life-icon></button>
+        <button type="button" id="threadClose" class="ghost" data-i18n-title="common.close" title="Close"><life-icon name="close"></life-icon></button>
       </div>
       <div id="threadMessages" class="thread-messages"></div>
     </div>
@@ -264,7 +265,7 @@
 
   <div id="placeModal" class="modal" hidden>
     <form id="placeForm" class="modal-card">
-      <button type="button" id="placeClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
+      <button type="button" id="placeClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
       <h2 data-i18n="app.placeTitle">Set place</h2>
       <div id="placeChips" class="place-chips"></div>
       <div class="date-row">
@@ -281,7 +282,7 @@
 
   <div id="noteModal" class="modal" hidden>
     <form id="noteForm" class="modal-card">
-      <button type="button" id="noteClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close">×</button>
+      <button type="button" id="noteClose" class="ghost modal-x" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
       <h2 id="noteModalTitle" data-i18n="app.newNote">New note</h2>
       <label><span data-i18n="app.noteTitle">Title</span><input id="noteTitle" maxlength="200" data-i18n-placeholder="app.noteWhat" placeholder="What is it about"></label>
       <label><span data-i18n="app.noteText">Text</span><textarea id="noteText" rows="7" data-i18n-placeholder="app.noteTextPlaceholder" placeholder="Note text"></textarea></label>
@@ -301,7 +302,7 @@
           <h2 id="personName">—</h2>
           <div id="personMeta" class="person-meta"></div>
         </div>
-        <button id="personClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
+        <button id="personClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button>
       </div>
       <div id="personStats" class="person-stats"></div>
       <div id="personPhotosBlock">
@@ -325,7 +326,7 @@
     <div class="modal-card stats-card">
       <div class="stats-head">
         <div><h2 data-i18n="common.statistics">Statistics</h2><div id="statsSub" class="stats-sub"></div></div>
-        <button id="statsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
+        <button id="statsClose" class="ghost" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button>
       </div>
       <div id="statsGrid" class="stats-grid"></div>
       <div class="stats-years-wrap">
@@ -340,11 +341,11 @@
     <div class="story-top">
       <div class="story-progress"><i id="storyProgress"></i></div>
       <div class="story-controls">
-        <button id="storyMusic" type="button" data-i18n-title="app.eraMusic" title="Music" hidden>⏸</button>
-        <button id="storyPrev" type="button" data-i18n-title="app.prevDay" title="Previous day">‹</button>
-        <button id="storyToggle" type="button" data-i18n-title="app.pause" title="Pause">⏸</button>
-        <button id="storyNext" type="button" data-i18n-title="app.nextDay" title="Next day">›</button>
-        <button id="storyClose" type="button" data-i18n-title="common.close" title="Close">×</button>
+        <button id="storyMusic" type="button" data-i18n-title="app.eraMusic" title="Music" hidden><life-icon name="pause"></life-icon></button>
+        <button id="storyPrev" type="button" data-i18n-title="app.prevDay" title="Previous day"><life-icon name="left"></life-icon></button>
+        <button id="storyToggle" type="button" data-i18n-title="app.pause" title="Pause"><life-icon name="pause"></life-icon></button>
+        <button id="storyNext" type="button" data-i18n-title="app.nextDay" title="Next day"><life-icon name="right"></life-icon></button>
+        <button id="storyClose" type="button" data-i18n-title="common.close" title="Close"><life-icon name="close"></life-icon></button>
       </div>
     </div>
     <div id="storyCard" class="story-card">
@@ -370,13 +371,13 @@
   <div id="toast" class="toast" hidden></div>
 
   <div id="lightbox" class="lightbox" hidden>
-    <button id="lightboxClose" type="button" data-i18n-aria-label="common.close" aria-label="Close">×</button>
+    <button id="lightboxClose" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button>
     <img id="lightboxImg" alt="">
     <div id="lightboxCap"></div>
   </div>
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=94"></script>
+<script src="/assets/app.js?v=95"></script>
 </body>
 </html>

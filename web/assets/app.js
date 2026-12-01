@@ -6,6 +6,8 @@
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
   const t = (key, vars) => (window.LifeI18n ? window.LifeI18n.t(key, vars) : key);
   const T = t;
+  const ico = (name, cls) => (window.LifeIcons ? window.LifeIcons.svg(name, cls) : '');
+  const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
   const MONTHS = LANG === 'en'
     ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     : ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -1344,7 +1346,7 @@
   function musicTrackHTML(t, evIndex, trIndex) {
     const playable = !!t.id;
     return `<button type="button" class="music-track${playable ? '' : ' unresolved'}" data-me="${evIndex}" data-mt="${trIndex}" title="${esc(t.artist || '')} — ${esc(t.title || '')}">` +
-      `<span class="music-track-play">${playable ? '▶' : '…'}</span>` +
+      `<span class="music-track-play">${playable ? ico('play') : '…'}</span>` +
       `<span class="music-track-name"><b>${esc(t.title || T('app.trackFallback'))}</b><small>${esc(t.artist || '')}${t.album ? ' · ' + esc(t.album) : ''}</small></span>` +
       `<span class="music-track-dur">${t.duration ? fmtDuration(t.duration) : ''}</span>` +
       `</button>`;
@@ -1525,18 +1527,18 @@
       el.musicArtist.textContent = bits.join(' · ');
     }
     if (el.musicPlay) {
-      el.musicPlay.textContent = playing ? '⏸' : '▶';
+      setIcon(el.musicPlay, playing ? 'pause' : 'play');
       el.musicPlay.title = playing ? T('app.pause') : T('app.play');
       el.musicPlay.setAttribute('aria-label', playing ? T('app.pause') : T('app.play'));
     }
     if (el.phonePlay) {
       el.phonePlay.hidden = !t;
-      el.phonePlay.textContent = playing ? '⏸' : '▶';
+      setIcon(el.phonePlay, playing ? 'pause' : 'play');
       el.phonePlay.title = playing ? T('app.pause') : T('app.play');
     }
     if (el.storyMusic) {
       el.storyMusic.hidden = !t;
-      el.storyMusic.textContent = playing ? '⏸' : '▶';
+      setIcon(el.storyMusic, playing ? 'pause' : 'play');
       el.storyMusic.title = playing ? T('app.pause') : T('app.play');
     }
     if (el.phone) {
@@ -1656,7 +1658,7 @@
             if (glyph) glyph.textContent = '—';
           } else {
             b.classList.remove('unresolved', 'unavailable');
-            if (glyph) glyph.textContent = '▶';
+            if (glyph) glyph.innerHTML = ico('play');
             const small = b.querySelector('.music-track-name small');
             if (small) small.textContent = [tr.artist, tr.album].filter(Boolean).join(' · ');
             const dur = b.querySelector('.music-track-dur');
@@ -1815,7 +1817,7 @@
         ? `<div class="tags">${n.tags.map(esc).join(' · ')}</div>` : '';
       return `<details class="note" data-id="${esc(n.id)}" data-full="${n.text ? '1' : ''}"><summary><span>${esc(n.title || t('common.note'))}</span><small>${esc(n.time || '')}</small></summary>` +
         `<div class="note-text">${esc(n.snippet || n.text || '')}</div>${tags}` +
-        `<div class="note-actions"><button type="button" class="note-edit" data-id="${esc(n.id)}">✎</button><button type="button" class="note-del" data-id="${esc(n.id)}">×</button></div></details>`;
+        `<div class="note-actions"><button type="button" class="note-edit" data-id="${esc(n.id)}" aria-label="${esc(t('app.editNote'))}">${ico('edit')}</button><button type="button" class="note-del" data-id="${esc(n.id)}" aria-label="${esc(t('common.delete'))}">${ico('trash')}</button></div></details>`;
     }).join('');
 
     const msgs = (day && day.message_items) || [];
@@ -2603,9 +2605,9 @@
     el.dayPanel.classList.remove('open');
     el.story.hidden = false;
     el.scrub.hidden = true;
-    el.playBtn.textContent = '⏸';
+    setIcon(el.playBtn, 'pause');
     el.playBtn.title = t('app.pause');
-    el.storyToggle.textContent = '⏸';
+    setIcon(el.storyToggle, 'pause');
     el.storyToggle.title = t('app.pause');
     document.body.classList.add('story-mode');
     renderStory(0);
@@ -2620,9 +2622,9 @@
     cancelAnimationFrame(story.raf);
     el.story.hidden = true;
     updateScrub();
-    el.playBtn.textContent = '▶';
+    setIcon(el.playBtn, 'play');
     el.playBtn.title = t('app.watchLife');
-    el.storyToggle.textContent = '⏸';
+    setIcon(el.storyToggle, 'pause');
     el.storyToggle.title = t('app.pause');
     document.body.classList.remove('story-mode');
     setTimeout(() => { if (state.map) state.map.resize(); }, 80);
@@ -2632,9 +2634,9 @@
   function toggleStory() {
     if (!story.active) { startStory(); return; }
     story.paused = !story.paused;
-    el.storyToggle.textContent = story.paused ? '▶' : '⏸';
+    setIcon(el.storyToggle, story.paused ? 'play' : 'pause');
     el.storyToggle.title = story.paused ? t('app.resume') : t('app.pause');
-    el.playBtn.textContent = story.paused ? '▶' : '⏸';
+    setIcon(el.playBtn, story.paused ? 'play' : 'pause');
     if (story.paused) {
       cancelAnimationFrame(story.raf);
     } else {
@@ -3055,9 +3057,9 @@
     const tl = document.getElementById('timeline');
     if (tl) tl.classList.toggle('collapsed', state.collapsed);
     if (el.timelineToggle) {
-      el.timelineToggle.textContent = state.collapsed ? '⌃' : '⌄';
+      setIcon(el.timelineToggle, state.collapsed ? 'up' : 'down');
       el.timelineToggle.setAttribute('aria-expanded', String(!state.collapsed));
-      el.timelineToggle.setAttribute('aria-label', state.collapsed ? 'Развернуть таймлайн' : 'Свернуть таймлайн');
+      el.timelineToggle.setAttribute('aria-label', t(state.collapsed ? 'app.expandTimeline' : 'app.collapseTimeline'));
     }
     if (el.bottomSelect) el.bottomSelect.value = state.collapsed ? '0' : '1';
     if (save) {

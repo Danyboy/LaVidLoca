@@ -3,6 +3,7 @@
 
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
   const t = (k) => (window.LifeI18n ? window.LifeI18n.t('books.' + k) : k);
+  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -209,7 +210,7 @@
       `<span class="ib-row-cover" style="--cloth:${c1};--cloth2:${c2}"><span class="ib-row-cloth">${esc(initial(b.title))}</span>${img}</span>` +
       `<span class="ib-row-main"><span class="ib-row-title">${esc(b.title || '—')}</span><span class="ib-row-sub">${esc(sub)}</span></span>` +
       `<span class="ib-row-side"><span class="ib-row-status ${esc(b.status || '')}">${esc(status)}</span>` +
-      (ann ? `<span class="ib-row-notes">✎ ${ann}</span>` : '') +
+      (ann ? `<span class="ib-row-notes">${ico('edit')} ${ann}</span>` : '') +
       (pct ? `<span class="ib-row-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '') +
       `</span></button>`;
   }

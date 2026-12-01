@@ -306,6 +306,7 @@
     'audio.viewReleased': 'When released',
     'audio.viewTracks': 'Tracks',
     'audio.progressLabel': 'Progress',
+    'audio.tapPlay': 'Tap play to start',
 
     // notes
     'notes.pageTitle': 'Notes',
@@ -712,6 +713,7 @@
     'audio.viewReleased': 'Когда вышло',
     'audio.viewTracks': 'Треки',
     'audio.progressLabel': 'Прогресс',
+    'audio.tapPlay': 'Нажмите play, чтобы включить',
 
     // notes
     'notes.pageTitle': 'Заметки',

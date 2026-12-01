@@ -3,6 +3,8 @@
 
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
   const t = (k) => (window.LifeI18n ? window.LifeI18n.t(k) : k);
+  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
+  const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
   document.title = t('calendar.title');
 
   const $ = (s) => document.querySelector(s);
@@ -180,7 +182,7 @@
     const t = tracks[0];
     const title = [t.artist, t.title].filter(Boolean).join(' — ');
     const playing = state.current && state.current.id === t.id ? ' playing' : '';
-    return `<button type="button" class="cal-badge cal-music${playing}" data-id="${esc(t.id)}" data-title="${esc(t.title || '')}" data-artist="${esc(t.artist || '')}" title="${esc(title)}" aria-label="${esc(title)}">▶</button>`;
+    return `<button type="button" class="cal-badge cal-music${playing}" data-id="${esc(t.id)}" data-title="${esc(t.title || '')}" data-artist="${esc(t.artist || '')}" title="${esc(title)}" aria-label="${esc(title)}">${ico('play')}</button>`;
   }
 
   function tileHTML(d, index) {
@@ -188,7 +190,7 @@
     const big = state.zoom !== 'day' && index > 0 && index % 19 === 0;
     const badges = [];
     if (d.messages) badges.push(`<span class="cal-badge" title="${t('calendar.messages')}"><i>✉</i>${d.messages}</span>`);
-    if (d.notes) badges.push(`<span class="cal-badge" title="${t('calendar.notes')}"><i>✎</i>${d.notes}</span>`);
+    if (d.notes) badges.push(`<span class="cal-badge" title="${t('calendar.notes')}">${ico('edit')}${d.notes}</span>`);
     if (d.spend) badges.push(`<span class="cal-badge" title="${t('calendar.spending')}"><i>₽</i>${moneyShort(d.spend)}</span>`);
     const music = musicBadge(d);
     if (music) badges.push(music);
@@ -218,7 +220,7 @@
       `</div>`).join('');
     const badges = [];
     if (g.messages) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Сообщения' : 'Messages'}"><i>✉</i>${g.messages}</span>`);
-    if (g.notes) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Заметки' : 'Notes'}"><i>✎</i>${g.notes}</span>`);
+    if (g.notes) badges.push(`<span class="cal-badge" title="${t('calendar.notes')}">${ico('edit')}${g.notes}</span>`);
     if (g.spend) badges.push(`<span class="cal-badge" title="${LANG === 'ru' ? 'Траты' : 'Spending'}"><i>₽</i>${moneyShort(g.spend)}</span>`);
     const music = musicBadge(g);
     if (music) badges.push(music);
@@ -329,7 +331,7 @@
 
   function markAudio() {
     const playing = !els.audio.paused && !!state.current;
-    els.play.textContent = playing ? '⏸' : '▶';
+    setIcon(els.play, playing ? 'pause' : 'play');
     els.play.setAttribute('aria-label', playing ? (LANG === 'ru' ? 'Пауза' : 'Pause') : (LANG === 'ru' ? 'Играть' : 'Play'));
   }
 
