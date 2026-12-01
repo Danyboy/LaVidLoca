@@ -1,0 +1,82 @@
+# Data
+
+The app reads one JSON dataset. The dataset has days, periods, places, people,
+books, workouts and music events.
+
+## Minimal dataset
+
+```json
+{
+  "meta": { "min_date": "2024-01-01", "max_date": "2024-01-03" },
+  "periods": [],
+  "devices": [],
+  "places": [],
+  "trips": [],
+  "people": [],
+  "books": [],
+  "workouts": [],
+  "music": [],
+  "music_library": [],
+  "days": [
+    { "date": "2024-01-01", "photos": [], "note_items": [], "message_items": [], "transactions": [] }
+  ]
+}
+```
+
+A full example is in `examples/demo.json`.
+
+## Add your own data
+
+1. Copy `scripts/demo_config.example.json` to `scripts/demo_config.json`.
+2. Set your birth date, places and periods.
+3. Export each source. The scripts write JSON files to `data/`.
+4. Build the dataset:
+
+```bash
+python3 scripts/build_dataset.py \
+  --base data/base.json \
+  --config scripts/demo_config.json \
+  --out data/demo.json
+```
+
+Use `--base` for an existing dataset. The builder replaces only the sources
+that you provide.
+
+## Importers
+
+| Source | Script | Output |
+|---|---|---|
+| Photos and places | `scripts/immich_export.py` | `data/demo.json` |
+| Money | `scripts/money_export.py` | `data/money.json` |
+| VK HTML export | `scripts/vk_html_export.py` | `data/vk.json`, `data/vk_posts.json` |
+| Telegram | `scripts/telegram_export.py` | `data/telegram.json` |
+| Notes | `scripts/notes_export.py` | `data/notes.json` |
+| Apple Notes | `scripts/apple_notes_export.py` | `data/apple_notes.json` |
+| Books | `scripts/merge_books.py` | `data/books.json` |
+| Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
+| Music | `scripts/music_export.py` | `data/music.json` |
+| Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
+| YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
+| WordPress site | `scripts/site_export.py` | `data/site_posts.json` |
+| Health | `scripts/health_export.py` | `data/health.json` |
+| People | `scripts/people_map.py` | `data/people.json` |
+
+Copy `scripts/music_curated.example.json` to `scripts/music_curated.json` if
+you want to add your own music releases.
+
+## Merge notes, books and music
+
+```bash
+python3 scripts/apply_merged.py \
+  --base data/demo.json \
+  --notes data/notes_merged.json \
+  --books data/books_merged.json \
+  --music data/music_merged.json \
+  --config scripts/demo_config.json \
+  --out data/full.json
+```
+
+## Privacy
+
+Data files are ignored by git. Keep `data/`, `.env` and export archives out of
+the repository. See [PRIVACY.md](PRIVACY.md).

@@ -1,0 +1,18 @@
+[Unit]
+Description=life archive
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/user/life
+EnvironmentFile=/home/user/life/.env
+ExecStart=/home/user/life/bin/life -addr 127.0.0.1:18080 -data /home/user/life/data/demo.json -cache /home/user/life/data/cache/photos
+Restart=on-failure
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
