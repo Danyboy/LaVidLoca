@@ -905,7 +905,7 @@
       { key: 'km', color: '#f48f8f', max: maxKm, log: true },
     ];
 
-    const groupW = Math.max(6, Math.min(bw * 0.9, 34));
+    const groupW = Math.max(3, Math.min(bw * 0.62, 24));
 
     for (let i = 0; i < n; i++) {
       const s = state.stats[i];
@@ -917,18 +917,22 @@
       const gx = bx + (bw - groupW) / 2;
       const present = metrics.filter((m) => (s[m.key] || 0) > 0);
       if (present.length) {
-        const gap = present.length > 1 ? Math.min(1.5, (groupW / present.length) * 0.12) : 0;
-        const subW = Math.max(0.8, (groupW - gap * (present.length - 1)) / present.length);
-        let x = gx;
-        for (const m of present) {
+        let totalWeight = 0;
+        const weights = present.map((m) => {
           const raw = s[m.key] || 0;
-          const ratio = m.log ? Math.log1p(raw) / Math.log1p(m.max) : raw / m.max;
-          const h = Math.max(1, ratio * ih);
-          ctx.fillStyle = m.color;
-          ctx.globalAlpha = 0.92;
-          ctx.fillRect(x, pad.t + ih - h, subW, h);
-          ctx.globalAlpha = 1;
-          x += subW + gap;
+          return m.log ? Math.log1p(raw) : raw;
+        });
+        for (const w of weights) totalWeight += w;
+        if (totalWeight > 0) {
+          let y = pad.t + ih;
+          present.forEach((m, k) => {
+            const h = (weights[k] / totalWeight) * ih;
+            y -= h;
+            ctx.fillStyle = m.color;
+            ctx.globalAlpha = 0.92;
+            ctx.fillRect(gx, y, groupW, h);
+            ctx.globalAlpha = 1;
+          });
         }
       }
       if (s.music) {
@@ -1090,14 +1094,6 @@
       el.mobileTimeline.innerHTML = '';
       return;
     }
-    const maxP = Math.max(1, ...state.mobileRows.map((r) => r.s.photos));
-    const maxS = Math.max(1, ...state.mobileRows.map((r) => r.s.spend));
-    const maxM = Math.max(1, ...state.mobileRows.map((r) => r.s.messages));
-    const maxN = Math.max(1, ...state.mobileRows.map((r) => r.s.notes));
-    const maxBl = Math.max(1, ...state.mobileRows.map((r) => r.s.blogs));
-    const maxB = Math.max(1, ...state.mobileRows.map((r) => r.s.books));
-    const maxMu = Math.max(1, ...state.mobileRows.map((r) => r.s.music));
-    const maxKm = Math.max(1, ...state.mobileRows.map((r) => r.s.km));
     const rows = [];
     if (state.range.zoom !== 'life' && adjacentRange(state.mobileRows[0].range, -1)) {
       rows.push('<div class="mt-more">раньше ↑</div>');
@@ -1125,19 +1121,20 @@
       const label = state.range.zoom === 'month' || state.range.zoom === 'week'
         ? `${dateParts(b.from).d} ${SHORT_MONTHS[dateParts(b.from).m]}`
         : b.label;
-      const logRatio = (v, max) => (v > 0 ? Math.log1p(v) / Math.log1p(max) : 0);
+      const weight = (v) => (v > 0 ? Math.log1p(v) : 0);
       const vals = [
-        ['photos', logRatio(s.photos, maxP)],
-        ['spend', logRatio(s.spend, maxS)],
-        ['msg', s.messages / maxM],
-        ['notes', s.notes / maxN],
-        ['blogs', s.blogs / maxBl],
-        ['books', s.books / maxB],
-        ['music', s.music / maxMu],
-        ['km', logRatio(s.km, maxKm)],
+        ['photos', weight(s.photos)],
+        ['spend', weight(s.spend)],
+        ['msg', s.messages],
+        ['notes', s.notes],
+        ['blogs', s.blogs],
+        ['books', s.books],
+        ['music', s.music],
+        ['km', weight(s.km)],
       ];
-      const segs = vals.filter((x) => x[1] > 0).map((x) =>
-        `<i class="mt-${x[0]}" style="height:${Math.max(4, Math.round(x[1] * 100))}%"></i>`).join('');
+      const vsum = vals.reduce((a, x) => a + x[1], 0);
+      const segs = vsum ? vals.filter((x) => x[1] > 0).map((x) =>
+        `<i class="mt-${x[0]}" style="width:${(x[1] / vsum) * 100}%"></i>`).join('') : '';
       const tip = `фото ${s.photos} · сообщения ${s.messages}` +
         ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}" data-i="${i}">
