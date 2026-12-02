@@ -130,6 +130,7 @@ func main() {
 		logger.Error("web fs", "err", err)
 		os.Exit(1)
 	}
+	previewHTML, _ := fs.ReadFile(webFS, "pushkin/index.html")
 
 	cfg := Config{
 		Addr:          *addr,
@@ -185,7 +186,7 @@ func main() {
 
 	httpSrv := &http.Server{
 		Addr:              *addr,
-		Handler:           withDemo(srv.Handler(), demoHandler, secureCookie),
+		Handler:           withDemo(srv.Handler(), demoHandler, secureCookie, previewHTML),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		WriteTimeout:      120 * time.Second,
@@ -239,9 +240,15 @@ func setDemoCookie(w http.ResponseWriter, on, secure bool) {
 	http.SetCookie(w, c)
 }
 
-func withDemo(mainHandler, demoHandler http.Handler, secure bool) http.Handler {
+func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
+			if len(previewHTML) > 0 && isSocialBot(r.UserAgent()) {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Cache-Control", "public, max-age=300")
+				_, _ = w.Write(previewHTML)
+				return
+			}
 			setDemoCookie(w, true, secure)
 			http.Redirect(w, r, "/?date=1799-06-06&zoom=life&play=1", http.StatusSeeOther)
 			return
@@ -257,6 +264,21 @@ func withDemo(mainHandler, demoHandler http.Handler, secure bool) http.Handler {
 		}
 		mainHandler.ServeHTTP(w, r)
 	})
+}
+
+func isSocialBot(ua string) bool {
+	ua = strings.ToLower(ua)
+	for _, bot := range []string{
+		"telegrambot", "facebookexternalhit", "twitterbot", "linkedinbot",
+		"slackbot", "discordbot", "whatsapp", "pinterest", "googlebot",
+		"bingbot", "applebot", "redditbot", "embedly", "vkshare", "mastodon",
+		"preview",
+	} {
+		if strings.Contains(ua, bot) {
+			return true
+		}
+	}
+	return false
 }
 
 func envOr(k, def string) string {
