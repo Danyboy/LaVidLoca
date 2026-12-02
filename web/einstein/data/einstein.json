@@ -1,0 +1,4612 @@
+{
+  "meta": {
+    "title": "Эйнштейн. Карта жизни",
+    "generated_at": "2026-12-02T00:00:00Z",
+    "min_date": "1879-03-14",
+    "max_date": "1955-04-18",
+    "photo_total": 35,
+    "days": 44,
+    "geocoded_days": 44,
+    "notes_total": 44,
+    "messages_total": 0,
+    "telegram_total": 0,
+    "posts_total": 0,
+    "videos_total": 0,
+    "books_total": 19,
+    "distance_km": 0,
+    "workout_km": 0,
+    "workouts_total": 0,
+    "source": "Демо на основе открытых биографических данных",
+    "fixed_max_date": true
+  },
+  "periods": [
+    {
+      "id": "childhood",
+      "title": "Детство",
+      "from": "1879-03-14",
+      "to": "1895-09-30",
+      "color": "#b45a55"
+    },
+    {
+      "id": "school",
+      "title": "Школа и Цюрих",
+      "from": "1895-10-01",
+      "to": "1901-12-31",
+      "color": "#c9a45c"
+    },
+    {
+      "id": "bern",
+      "title": "Берн. Патентное бюро",
+      "from": "1902-01-01",
+      "to": "1904-12-31",
+      "color": "#8bb8f8"
+    },
+    {
+      "id": "miracle",
+      "title": "Чудесный год",
+      "from": "1905-01-01",
+      "to": "1905-12-31",
+      "color": "#f29e6b"
+    },
+    {
+      "id": "academic",
+      "title": "Прага и Цюрих",
+      "from": "1906-01-01",
+      "to": "1913-12-31",
+      "color": "#a9c8ff"
+    },
+    {
+      "id": "berlin",
+      "title": "Берлин. Общая теория",
+      "from": "1914-01-01",
+      "to": "1919-12-31",
+      "color": "#c4a7f5"
+    },
+    {
+      "id": "fame",
+      "title": "Слава и путешествия",
+      "from": "1920-01-01",
+      "to": "1932-12-31",
+      "color": "#fde68a"
+    },
+    {
+      "id": "princeton",
+      "title": "Принстон. Война и мир",
+      "from": "1933-01-01",
+      "to": "1945-12-31",
+      "color": "#9ad1a0"
+    },
+    {
+      "id": "last",
+      "title": "Последние годы",
+      "from": "1946-01-01",
+      "to": "1955-04-18",
+      "color": "#b9c6dc"
+    }
+  ],
+  "devices": [],
+  "places": [
+    {
+      "id": "ulm",
+      "name": "Ульм",
+      "kind": "city",
+      "lat": 48.4011,
+      "lon": 9.9876,
+      "radius_m": 0,
+      "city": "Ульм",
+      "country": "Германская империя"
+    },
+    {
+      "id": "munich",
+      "name": "Мюнхен",
+      "kind": "city",
+      "lat": 48.1351,
+      "lon": 11.582,
+      "radius_m": 0,
+      "city": "Мюнхен",
+      "country": "Германская империя"
+    },
+    {
+      "id": "aarau",
+      "name": "Аарау",
+      "kind": "city",
+      "lat": 47.3904,
+      "lon": 8.045,
+      "radius_m": 0,
+      "city": "Аарау",
+      "country": "Швейцария"
+    },
+    {
+      "id": "zurich",
+      "name": "Цюрих",
+      "kind": "city",
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "radius_m": 0,
+      "city": "Цюрих",
+      "country": "Швейцария"
+    },
+    {
+      "id": "bern",
+      "name": "Берн",
+      "kind": "city",
+      "lat": 46.948,
+      "lon": 7.4474,
+      "radius_m": 0,
+      "city": "Берн",
+      "country": "Швейцария"
+    },
+    {
+      "id": "prague",
+      "name": "Прага",
+      "kind": "city",
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "radius_m": 0,
+      "city": "Прага",
+      "country": "Австро-Венгрия"
+    },
+    {
+      "id": "brussels",
+      "name": "Брюссель",
+      "kind": "city",
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "radius_m": 0,
+      "city": "Брюссель",
+      "country": "Бельгия"
+    },
+    {
+      "id": "berlin",
+      "name": "Берлин",
+      "kind": "city",
+      "lat": 52.52,
+      "lon": 13.405,
+      "radius_m": 0,
+      "city": "Берлин",
+      "country": "Германия"
+    },
+    {
+      "id": "sobral",
+      "name": "Собрал",
+      "kind": "city",
+      "lat": -3.6883,
+      "lon": -40.3497,
+      "radius_m": 0,
+      "city": "Собрал",
+      "country": "Бразилия"
+    },
+    {
+      "id": "london",
+      "name": "Лондон",
+      "kind": "city",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "radius_m": 0,
+      "city": "Лондон",
+      "country": "Великобритания"
+    },
+    {
+      "id": "newyork",
+      "name": "Нью-Йорк",
+      "kind": "city",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "radius_m": 0,
+      "city": "Нью-Йорк",
+      "country": "США"
+    },
+    {
+      "id": "princeton",
+      "name": "Принстон",
+      "kind": "city",
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "radius_m": 0,
+      "city": "Принстон",
+      "country": "США"
+    },
+    {
+      "id": "pasadena",
+      "name": "Пасадена",
+      "kind": "city",
+      "lat": 34.1478,
+      "lon": -118.1445,
+      "radius_m": 0,
+      "city": "Пасадена",
+      "country": "США"
+    },
+    {
+      "id": "chicago",
+      "name": "Чикаго",
+      "kind": "city",
+      "lat": 41.8781,
+      "lon": -87.6298,
+      "radius_m": 0,
+      "city": "Чикаго",
+      "country": "США"
+    },
+    {
+      "id": "stockholm",
+      "name": "Стокгольм",
+      "kind": "city",
+      "lat": 59.3293,
+      "lon": 18.0686,
+      "radius_m": 0,
+      "city": "Стокгольм",
+      "country": "Швеция"
+    },
+    {
+      "id": "tokyo",
+      "name": "Токио",
+      "kind": "city",
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "radius_m": 0,
+      "city": "Токио",
+      "country": "Япония"
+    },
+    {
+      "id": "kyoto",
+      "name": "Киото",
+      "kind": "city",
+      "lat": 35.0116,
+      "lon": 135.7681,
+      "radius_m": 0,
+      "city": "Киото",
+      "country": "Япония"
+    },
+    {
+      "id": "jerusalem",
+      "name": "Иерусалим",
+      "kind": "city",
+      "lat": 31.7683,
+      "lon": 35.2137,
+      "radius_m": 0,
+      "city": "Иерусалим",
+      "country": "Палестина"
+    },
+    {
+      "id": "barcelona",
+      "name": "Барселона",
+      "kind": "city",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "radius_m": 0,
+      "city": "Барселона",
+      "country": "Испания"
+    },
+    {
+      "id": "leiden",
+      "name": "Лейден",
+      "kind": "city",
+      "lat": 52.1601,
+      "lon": 4.497,
+      "radius_m": 0,
+      "city": "Лейден",
+      "country": "Нидерланды"
+    },
+    {
+      "id": "oxford",
+      "name": "Оксфорд",
+      "kind": "city",
+      "lat": 51.752,
+      "lon": -1.2577,
+      "radius_m": 0,
+      "city": "Оксфорд",
+      "country": "Великобритания"
+    },
+    {
+      "id": "caputh",
+      "name": "Капут",
+      "kind": "city",
+      "lat": 52.35,
+      "lon": 12.99,
+      "radius_m": 0,
+      "city": "Капут",
+      "country": "Германия"
+    }
+  ],
+  "trips": [
+    {
+      "id": "us-1921",
+      "title": "Первая поездка в США",
+      "from": "1921-04-02",
+      "to": "1921-05-30",
+      "countries": [
+        "США"
+      ],
+      "cities": [
+        "Нью-Йорк",
+        "Принстон",
+        "Чикаго"
+      ],
+      "photo_count": 0,
+      "days": 59,
+      "note": "Лекции и встречи в Принстоне, Нью-Йорке и Чикаго."
+    },
+    {
+      "id": "japan-1922",
+      "title": "Япония и Палестина",
+      "from": "1922-10-08",
+      "to": "1923-03-01",
+      "countries": [
+        "Япония",
+        "Палестина",
+        "Испания"
+      ],
+      "cities": [
+        "Токио",
+        "Киото",
+        "Иерусалим",
+        "Барселона"
+      ],
+      "photo_count": 0,
+      "days": 145,
+      "note": "Долгое путешествие: Япония, Палестина и Испания."
+    },
+    {
+      "id": "us-1930",
+      "title": "Калифорния",
+      "from": "1930-12-01",
+      "to": "1931-03-15",
+      "countries": [
+        "США"
+      ],
+      "cities": [
+        "Нью-Йорк",
+        "Пасадена"
+      ],
+      "photo_count": 0,
+      "days": 105,
+      "note": "Зимние лекции в Калтехе."
+    },
+    {
+      "id": "oxford-1931",
+      "title": "Оксфорд",
+      "from": "1931-05-01",
+      "to": "1931-06-30",
+      "countries": [
+        "Великобритания"
+      ],
+      "cities": [
+        "Оксфорд"
+      ],
+      "photo_count": 0,
+      "days": 61,
+      "note": "Лекции в Оксфорде."
+    },
+    {
+      "id": "emigration-1932",
+      "title": "Берлин — Принстон",
+      "from": "1932-12-01",
+      "to": "1933-10-17",
+      "countries": [
+        "Германия",
+        "США"
+      ],
+      "cities": [
+        "Берлин",
+        "Нью-Йорк",
+        "Принстон"
+      ],
+      "photo_count": 0,
+      "days": 321,
+      "note": "Отъезд из Германии и начало жизни в Принстоне."
+    },
+    {
+      "id": "caputh-1929",
+      "title": "Капут",
+      "from": "1929-05-01",
+      "to": "1929-09-30",
+      "countries": [
+        "Германия"
+      ],
+      "cities": [
+        "Капут"
+      ],
+      "photo_count": 0,
+      "days": 153,
+      "note": "Летний дом на озере."
+    }
+  ],
+  "people": [
+    {
+      "id": "einstein",
+      "name": "Альберт Эйнштейн",
+      "aliases": [
+        "Эйнштейн"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1879-03-14",
+      "to": "1955-04-18"
+    },
+    {
+      "id": "mileva",
+      "name": "Милева Марич",
+      "aliases": [
+        "Милева"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1875-12-19",
+      "to": "1948-08-04"
+    },
+    {
+      "id": "elsa",
+      "name": "Эльза Эйнштейн",
+      "aliases": [
+        "Эльза"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1876-01-18",
+      "to": "1936-12-20"
+    },
+    {
+      "id": "hans",
+      "name": "Ганс Альберт Эйнштейн",
+      "aliases": [
+        "Ганс Альберт"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1904-05-14",
+      "to": "1973-07-26"
+    },
+    {
+      "id": "eduard",
+      "name": "Эдуард Эйнштейн",
+      "aliases": [
+        "Эдуард"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1910-07-28",
+      "to": "1965-10-25"
+    },
+    {
+      "id": "grossmann",
+      "name": "Марсель Гроссман",
+      "aliases": [
+        "Гроссман"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1878-04-09",
+      "to": "1936-09-07"
+    },
+    {
+      "id": "besso",
+      "name": "Микеле Бессо",
+      "aliases": [
+        "Бессо"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1873-03-25",
+      "to": "1955-03-15"
+    },
+    {
+      "id": "planck",
+      "name": "Макс Планк",
+      "aliases": [
+        "Планк"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1858-04-23",
+      "to": "1947-10-04"
+    },
+    {
+      "id": "bohr",
+      "name": "Нильс Бор",
+      "aliases": [
+        "Бор"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1885-10-07",
+      "to": "1962-11-18"
+    },
+    {
+      "id": "lorentz",
+      "name": "Хендрик Лоренц",
+      "aliases": [
+        "Лоренц"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1853-07-18",
+      "to": "1928-02-04"
+    },
+    {
+      "id": "ehrenfest",
+      "name": "Пауль Эренфест",
+      "aliases": [
+        "Эренфест"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1880-01-18",
+      "to": "1933-09-25"
+    },
+    {
+      "id": "schrodinger",
+      "name": "Эрвин Шрёдингер",
+      "aliases": [
+        "Шрёдингер"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1887-08-12",
+      "to": "1961-01-04"
+    },
+    {
+      "id": "heisenberg",
+      "name": "Вернер Гейзенберг",
+      "aliases": [
+        "Гейзенберг"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1901-12-05",
+      "to": "1976-02-01"
+    },
+    {
+      "id": "curie",
+      "name": "Мария Кюри",
+      "aliases": [
+        "Кюри"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1867-11-07",
+      "to": "1934-07-04"
+    },
+    {
+      "id": "freud",
+      "name": "Зигмунд Фрейд",
+      "aliases": [
+        "Фрейд"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1856-05-06",
+      "to": "1939-09-23"
+    },
+    {
+      "id": "roosevelt",
+      "name": "Франклин Рузвельт",
+      "aliases": [
+        "Рузвельт"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1882-01-30",
+      "to": "1945-04-12"
+    },
+    {
+      "id": "szilard",
+      "name": "Лео Сцилард",
+      "aliases": [
+        "Сцилард"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1898-02-11",
+      "to": "1964-05-30"
+    },
+    {
+      "id": "godel",
+      "name": "Курт Гёдель",
+      "aliases": [
+        "Гёдель"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1906-04-28",
+      "to": "1978-01-14"
+    },
+    {
+      "id": "eddington",
+      "name": "Артур Эддингтон",
+      "aliases": [
+        "Эддингтон"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1882-12-28",
+      "to": "1944-11-22"
+    },
+    {
+      "id": "minkowski",
+      "name": "Герман Минковский",
+      "aliases": [
+        "Минковский"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1864-06-22",
+      "to": "1909-01-12"
+    },
+    {
+      "id": "lenard",
+      "name": "Филипп Ленард",
+      "aliases": [
+        "Ленард"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1862-06-07",
+      "to": "1947-05-20"
+    },
+    {
+      "id": "infeld",
+      "name": "Леопольд Инфельд",
+      "aliases": [
+        "Инфельд"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1898-08-20",
+      "to": "1968-01-15"
+    }
+  ],
+  "books": [
+    {
+      "id": "electrodynamics",
+      "title": "К электродинамике движущихся тел",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "статья",
+      "note": "Специальная теория относительности.",
+      "source": "demo"
+    },
+    {
+      "id": "brownian",
+      "title": "О движении малых частиц, взвешенных в покоящейся жидкости",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "статья",
+      "note": "Броуновское движение и атомы.",
+      "source": "demo"
+    },
+    {
+      "id": "photoelectric",
+      "title": "Об одной эвристической точке зрения, касающейся возникновения и превращения света",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "статья",
+      "note": "Кванты света и фотоэффект.",
+      "source": "demo"
+    },
+    {
+      "id": "emc2",
+      "title": "Зависит ли инерция тела от содержащейся в нём энергии?",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "статья",
+      "note": "Знаменитое E = mc².",
+      "source": "demo"
+    },
+    {
+      "id": "gr",
+      "title": "Основы общей теории относительности",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1916,
+      "genre": "статья",
+      "note": "Геометрия как физика.",
+      "source": "demo"
+    },
+    {
+      "id": "relativity",
+      "title": "Относительность: специальная и общая теория",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1917,
+      "genre": "книга",
+      "note": "Популярное изложение теории.",
+      "source": "demo"
+    },
+    {
+      "id": "meaning",
+      "title": "Сущность теории относительности",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1921,
+      "genre": "книга",
+      "note": "Лекции в Принстоне.",
+      "source": "demo"
+    },
+    {
+      "id": "world",
+      "title": "Мир, каким я его вижу",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1934,
+      "genre": "книга",
+      "note": "Эссе о науке, мире и политике.",
+      "source": "demo"
+    },
+    {
+      "id": "evolution",
+      "title": "Эволюция физики",
+      "author": "Альберт Эйнштейн, Леопольд Инфельд",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1938,
+      "genre": "книга",
+      "note": "История физических идей.",
+      "source": "demo"
+    },
+    {
+      "id": "whywar",
+      "title": "Почему война?",
+      "author": "Альберт Эйнштейн, Зигмунд Фрейд",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1933,
+      "genre": "переписка",
+      "note": "Письма о войне и человеческой агрессии.",
+      "source": "demo"
+    },
+    {
+      "id": "autobio",
+      "title": "Автобиографические заметки",
+      "author": "Альберт Эйнштейн",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1949,
+      "genre": "автобиография",
+      "note": "Взгляд на собственную жизнь.",
+      "source": "demo"
+    },
+    {
+      "id": "kant",
+      "title": "Критика чистого разума",
+      "author": "Иммануил Кант",
+      "kind": "read",
+      "status": "read",
+      "year": 1781,
+      "genre": "философия",
+      "note": "Юношеское чтение.",
+      "source": "demo"
+    },
+    {
+      "id": "spinoza",
+      "title": "Этика",
+      "author": "Бенедикт Спиноза",
+      "kind": "read",
+      "status": "read",
+      "year": 1677,
+      "genre": "философия",
+      "note": "Спинозовский пантеизм.",
+      "source": "demo"
+    },
+    {
+      "id": "mach",
+      "title": "Механика",
+      "author": "Эрнст Мах",
+      "kind": "read",
+      "status": "read",
+      "year": 1883,
+      "genre": "физика",
+      "note": "Критика абсолютного пространства.",
+      "source": "demo"
+    },
+    {
+      "id": "maxwell",
+      "title": "Трактат об электричестве и магнетизме",
+      "author": "Джеймс Клерк Максвелл",
+      "kind": "read",
+      "status": "read",
+      "year": 1873,
+      "genre": "физика",
+      "note": "Электромагнитная теория.",
+      "source": "demo"
+    },
+    {
+      "id": "newton",
+      "title": "Математические начала натуральной философии",
+      "author": "Исаак Ньютон",
+      "kind": "read",
+      "status": "read",
+      "year": 1687,
+      "genre": "физика",
+      "note": "Классическая механика.",
+      "source": "demo"
+    },
+    {
+      "id": "darwin",
+      "title": "Происхождение видов",
+      "author": "Чарльз Дарвин",
+      "kind": "read",
+      "status": "read",
+      "year": 1859,
+      "genre": "биология",
+      "note": "Эволюция и естественный отбор.",
+      "source": "demo"
+    },
+    {
+      "id": "poincare",
+      "title": "Наука и гипотеза",
+      "author": "Анри Пуанкаре",
+      "kind": "read",
+      "status": "read",
+      "year": 1902,
+      "genre": "физика",
+      "note": "Конвенционализм и относительность.",
+      "source": "demo"
+    },
+    {
+      "id": "riemann",
+      "title": "О гипотезах, лежащих в основании геометрии",
+      "author": "Бернхард Риман",
+      "kind": "read",
+      "status": "read",
+      "year": 1854,
+      "genre": "математика",
+      "note": "Геометрия искривлённого пространства.",
+      "source": "demo"
+    }
+  ],
+  "workouts": [],
+  "music": [],
+  "music_library": [],
+  "days": [
+    {
+      "date": "1879-03-14",
+      "title": "Рождение",
+      "summary": "Родился в Ульме, в еврейской семье Германа и Полины Эйнштейн.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1879-03-14",
+          "url": "assets/einstein-photos/ulm.jpg",
+          "t": "Рождение",
+          "w": 584,
+          "h": 1181,
+          "lat": 48.4011,
+          "lon": 9.9876,
+          "city": "Ульм",
+          "favorite": false,
+          "video": false,
+          "credit": "Patrick Six",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Ulm_Minster.jpg"
+        }
+      ],
+      "city": "Ульм",
+      "country": "Германская империя",
+      "country_key": "DE",
+      "place": "Ульм",
+      "place_kind": "home",
+      "place_id": "ulm",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.4011,
+      "lon": 9.9876,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1879-03-14",
+          "time": "12:00",
+          "created": "",
+          "title": "Ульм, 1879",
+          "text": "Отец занимался электротехникой; семья скоро переехала в Мюнхен.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1880-06-21",
+      "title": "Переезд в Мюнхен",
+      "summary": "Семья переезжает в Мюнхен, где отец и дядя открывают электротехническую фирму.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1880-06-21",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Переезд в Мюнхен",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Мюнхен",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Мюнхен",
+      "country": "Германская империя",
+      "country_key": "DE",
+      "place": "Мюнхен",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1880-06-21",
+          "time": "12:00",
+          "created": "",
+          "title": "Мюнхен",
+          "text": "Здесь прошло детство; маленький Альберт был замкнутым и любопытным.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1885-10-01",
+      "title": "Гимназия",
+      "summary": "Поступает в гимназию Луитпольда в Мюнхене.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1885-10-01",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Гимназия",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Мюнхен",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Мюнхен",
+      "country": "Германская империя",
+      "country_key": "DE",
+      "place": "Мюнхен",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1885-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Школа",
+          "text": "Строгая зубрёжка ему не нравилась; физикой и математикой он занимался сам.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1894-11-01",
+      "title": "Семья уезжает в Италию",
+      "summary": "Семья переезжает в Италию; Альберт остаётся в Мюнхене заканчивать гимназию.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1894-11-01",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Семья уезжает в Италию",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Мюнхен",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Мюнхен",
+      "country": "Германская империя",
+      "country_key": "DE",
+      "place": "Мюнхен",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1894-11-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Разлука",
+          "text": "Через год он покинет гимназию и присоединится к семье.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1895-10-01",
+      "title": "Школа в Аарау",
+      "summary": "Поступает в кантональную школу в Аарау, в Швейцарии.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Аарау",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Аарау",
+      "place_kind": "city",
+      "place_id": "aarau",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3904,
+      "lon": 8.045,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1895-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Аарау",
+          "text": "Здесь ему впервые понравилось учиться; учителя поощряли самостоятельность.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1896-10-01",
+      "title": "Политехникум в Цюрихе",
+      "summary": "Поступает в Швейцарский политехникум в Цюрихе.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1896-10-01",
+          "url": "assets/einstein-photos/eth-zurich.jpg",
+          "t": "Политехникум в Цюрихе",
+          "w": 1280,
+          "h": 335,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Цюрих",
+          "favorite": false,
+          "video": false,
+          "credit": "Nemanja Skoric",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:ETH_Zurich,_Main_building.jpg"
+        }
+      ],
+      "city": "Цюрих",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Цюрих",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1896-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Цюрих",
+          "text": "Знакомится с Милевой Марич и Марселем Гроссманом; читает Маха.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "mach",
+          "title": "Механика",
+          "author": "Эрнст Мах"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1900-07-27",
+      "title": "Диплом",
+      "summary": "Заканчивает Политехникум и получает диплом преподавателя физики и математики.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1900-07-27",
+          "url": "assets/einstein-photos/mileva.jpg",
+          "t": "Диплом",
+          "w": 900,
+          "h": 1024,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Цюрих",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Цюрих",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Цюрих",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1900-07-27",
+          "time": "12:00",
+          "created": "",
+          "title": "Выпуск",
+          "text": "Милева не получает диплом; отношения с ней становятся всё ближе.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1902-06-16",
+      "title": "Патентное бюро",
+      "summary": "Начинает работать экспертом III класса в Федеральном патентном бюро в Берне.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1902-06-16",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Патентное бюро",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1902-06-16",
+          "time": "12:00",
+          "created": "",
+          "title": "Берн",
+          "text": "Работа оставляла время для физики; здесь родились главные идеи 1905 года.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1903-01-06",
+      "title": "Свадьба с Милевой",
+      "summary": "Женится на Милеве Марич.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1903-01-06",
+          "url": "assets/einstein-photos/mileva.jpg",
+          "t": "Свадьба с Милевой",
+          "w": 900,
+          "h": 1024,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1903-01-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Семья",
+          "text": "У них родятся сыновья Ганс Альберт и Эдуард.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1904-05-14",
+      "title": "Ганс Альберт",
+      "summary": "Родился сын Ганс Альберт.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1904-05-14",
+          "time": "12:00",
+          "created": "",
+          "title": "Сын",
+          "text": "Семья жила скромно; Эйнштейн продолжал работать над физикой по вечерам.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-03-17",
+      "title": "Фотоэффект",
+      "summary": "Статья о квантах света объясняет фотоэффект.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-03-17",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Фотоэффект",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-03-17",
+          "time": "12:00",
+          "created": "",
+          "title": "Кванты света",
+          "text": "Именно за эту работу он получит Нобелевскую премию в 1921 году.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "photoelectric",
+          "title": "Об одной эвристической точке зрения, касающейся возникновения и превращения света",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-05-11",
+      "title": "Броуновское движение",
+      "summary": "Работа о движении малых частиц даёт способ увидеть атомы.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-05-11",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Броуновское движение",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-05-11",
+          "time": "12:00",
+          "created": "",
+          "title": "Атомы",
+          "text": "Теория вскоре подтвердится экспериментами Жана Перрена.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "brownian",
+          "title": "О движении малых частиц, взвешенных в покоящейся жидкости",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-06-30",
+      "title": "Специальная теория относительности",
+      "summary": "«К электродинамике движущихся тел» меняет представления о пространстве и времени.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-06-30",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Специальная теория относительности",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-06-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Пространство и время",
+          "text": "Скорость света постоянна; время и длина зависят от движения наблюдателя.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "electrodynamics",
+          "title": "К электродинамике движущихся тел",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-09-27",
+      "title": "E = mc²",
+      "summary": "Короткая статья связывает массу и энергию: E = mc².",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-09-27",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "E = mc²",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-09-27",
+          "time": "12:00",
+          "created": "",
+          "title": "Энергия",
+          "text": "«Масса тела есть мера содержащейся в нём энергии».",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "emc2",
+          "title": "Зависит ли инерция тела от содержащейся в нём энергии?",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-12-31",
+      "title": "Чудесный год",
+      "summary": "За один год — четыре статьи, изменившие физику.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-12-31",
+          "url": "assets/einstein-photos/einstein-1921.jpg",
+          "t": "Чудесный год",
+          "w": 1280,
+          "h": 1681,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Берн",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-12-31",
+          "time": "12:00",
+          "created": "",
+          "title": "Annus mirabilis",
+          "text": "Фотоэффект, броуновское движение, специальная теория относительности и E = mc².",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1908-02-28",
+      "title": "Приват-доцент",
+      "summary": "Получает право преподавать в Бернском университете.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Берн",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Берн",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1908-02-28",
+          "time": "12:00",
+          "created": "",
+          "title": "Преподавание",
+          "text": "Лекции по физике пользовались успехом у студентов.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1909-07-08",
+      "title": "Профессор в Цюрихе",
+      "summary": "Становится профессором Цюрихского университета.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1909-07-08",
+          "url": "assets/einstein-photos/eth-zurich.jpg",
+          "t": "Профессор в Цюрихе",
+          "w": 1280,
+          "h": 335,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Цюрих",
+          "favorite": false,
+          "video": false,
+          "credit": "Nemanja Skoric",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:ETH_Zurich,_Main_building.jpg"
+        }
+      ],
+      "city": "Цюрих",
+      "country": "Швейцария",
+      "country_key": "CH",
+      "place": "Цюрих",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1909-07-08",
+          "time": "12:00",
+          "created": "",
+          "title": "Цюрих",
+          "text": "Вместе с Гроссманом он начинает думать о геометрии и гравитации.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1911-03-01",
+      "title": "Профессор в Праге",
+      "summary": "Переезжает в Прагу, в Немецкий университет.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1911-03-01",
+          "url": "assets/einstein-photos/prague.jpg",
+          "t": "Профессор в Праге",
+          "w": 1280,
+          "h": 775,
+          "lat": 50.0755,
+          "lon": 14.4378,
+          "city": "Прага",
+          "favorite": false,
+          "video": false,
+          "credit": "Petar Milošević",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Prague_skyline_at_dawn.jpg"
+        }
+      ],
+      "city": "Прага",
+      "country": "Австро-Венгрия",
+      "country_key": "CZ",
+      "place": "Прага",
+      "place_kind": "city",
+      "place_id": "prague",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1911-03-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Прага",
+          "text": "Здесь он формулирует принцип эквивалентности.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1911-10-30",
+      "title": "Сольвеевский конгресс",
+      "summary": "Первый Сольвеевский конгресс в Брюсселе.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1911-10-30",
+          "url": "assets/einstein-photos/solvay-1911.jpg",
+          "t": "Сольвеевский конгресс",
+          "w": 1280,
+          "h": 908,
+          "lat": 50.8503,
+          "lon": 4.3517,
+          "city": "Брюссель",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Брюссель",
+      "country": "Бельгия",
+      "country_key": "BE",
+      "place": "Брюссель",
+      "place_kind": "city",
+      "place_id": "brussels",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1911-10-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Встречи",
+          "text": "Встречи с Планком, Кюри, Лоренцем и Пуанкаре.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1913-11-12",
+      "title": "Берлин",
+      "summary": "Избран членом Прусской академии наук и директором Института Кайзера Вильгельма.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1913-11-12",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Берлин",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1913-11-12",
+          "time": "12:00",
+          "created": "",
+          "title": "Берлин",
+          "text": "Переезд в Берлин; Милева с детьми остаётся в Цюрихе.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1914-04-01",
+      "title": "Война и разрыв",
+      "summary": "Начинается Первая мировая война; семья распадается.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1914-04-01",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Война и разрыв",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1914-04-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Война",
+          "text": "Эйнштейн подписывает пацифистский манифест, несмотря на давление.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1915-11-25",
+      "title": "Общая теория относительности",
+      "summary": "Эйнштейн завершает уравнения общей теории относительности.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1915-11-25",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Общая теория относительности",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1915-11-25",
+          "time": "12:00",
+          "created": "",
+          "title": "Гравитация",
+          "text": "Гравитация — это искривление пространства-времени.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "gr",
+          "title": "Основы общей теории относительности",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1916-03-20",
+      "title": "Основы общей теории",
+      "summary": "Публикует «Основы общей теории относительности».",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1916-03-20",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Основы общей теории",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1916-03-20",
+          "time": "12:00",
+          "created": "",
+          "title": "Публикация",
+          "text": "Теория объясняет движение Меркурия и предсказывает отклонение света.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "gr",
+          "title": "Основы общей теории относительности",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1917-02-01",
+      "title": "Книга об относительности",
+      "summary": "Выходит популярная книга «Относительность».",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1917-02-01",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Книга об относительности",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1917-02-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Книга",
+          "text": "В это время он тяжело болеет; за ним ухаживает Эльза.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "relativity",
+          "title": "Относительность: специальная и общая теория",
+          "author": "Альберт Эйнштейн"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-05-29",
+      "title": "Затмение",
+      "summary": "Экспедиции Эддингтона наблюдают отклонение света у Солнца.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1919-05-29",
+          "url": "assets/einstein-photos/eclipse-1919.jpg",
+          "t": "Затмение",
+          "w": 490,
+          "h": 533,
+          "lat": -3.6883,
+          "lon": -40.3497,
+          "city": "Собрал",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Собрал",
+      "country": "Бразилия",
+      "country_key": "BR",
+      "place": "Собрал",
+      "place_kind": "city",
+      "place_id": "sobral",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": -3.6883,
+      "lon": -40.3497,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-05-29",
+          "time": "12:00",
+          "created": "",
+          "title": "Эддингтон",
+          "text": "Наблюдения в Собрале и на Принсипи подтверждают общую теорию относительности.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-06-02",
+      "title": "Свадьба с Эльзой",
+      "summary": "Женится на Эльзе Лёвенталь.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-06-02",
+          "time": "12:00",
+          "created": "",
+          "title": "Эльза",
+          "text": "Эльза станет его спутницей в годы мировой славы.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-11-06",
+      "title": "Мировая слава",
+      "summary": "Объявление о подтверждении теории делает Эйнштейна мировой знаменитостью.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1919-11-06",
+          "url": "assets/einstein-photos/eclipse-1919.jpg",
+          "t": "Мировая слава",
+          "w": 490,
+          "h": 533,
+          "lat": 51.5074,
+          "lon": -0.1278,
+          "city": "Лондон",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Лондон",
+      "country": "Великобритания",
+      "country_key": "GB",
+      "place": "Лондон",
+      "place_kind": "city",
+      "place_id": "london",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-11-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Слава",
+          "text": "«Свет всех сдвинулся» — заголовки газет; теория становится символом новой эпохи.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1921-04-02",
+      "title": "Первая поездка в США",
+      "summary": "Эйнштейн впервые приезжает в США.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Нью-Йорк",
+      "country": "США",
+      "country_key": "US",
+      "place": "Нью-Йорк",
+      "place_kind": "city",
+      "place_id": "newyork",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.7128,
+      "lon": -74.006,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1921-04-02",
+          "time": "12:00",
+          "created": "",
+          "title": "Америка",
+          "text": "Лекции в Принстоне, Нью-Йорке и Чикаго; его встречают как звезду.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "us-1921",
+      "trip_title": "Первая поездка в США"
+    },
+    {
+      "date": "1921-11-13",
+      "title": "Нобелевская премия",
+      "summary": "Получает Нобелевскую премию по физике за 1921 год.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1921-11-13",
+          "url": "assets/einstein-photos/nobel-1922.jpg",
+          "t": "Нобелевская премия",
+          "w": 1280,
+          "h": 905,
+          "lat": 59.3293,
+          "lon": 18.0686,
+          "city": "Стокгольм",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Стокгольм",
+      "country": "Швеция",
+      "country_key": "SE",
+      "place": "Стокгольм",
+      "place_kind": "city",
+      "place_id": "stockholm",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 59.3293,
+      "lon": 18.0686,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1921-11-13",
+          "time": "12:00",
+          "created": "",
+          "title": "Нобель",
+          "text": "Премия присуждена за объяснение фотоэффекта, а не за относительность.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1922-10-08",
+      "title": "Япония",
+      "summary": "Начинается длинное путешествие в Японию.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1922-10-08",
+          "url": "assets/einstein-photos/einstein-japan-1922.jpg",
+          "t": "Япония",
+          "w": 1280,
+          "h": 926,
+          "lat": 35.6762,
+          "lon": 139.6503,
+          "city": "Токио",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Токио",
+      "country": "Япония",
+      "country_key": "JP",
+      "place": "Токио",
+      "place_kind": "city",
+      "place_id": "tokyo",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1922-10-08",
+          "time": "12:00",
+          "created": "",
+          "title": "Япония",
+          "text": "Толпы, лекции, встречи; Эйнштейн очарован страной.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "japan-1922",
+      "trip_title": "Япония и Палестина"
+    },
+    {
+      "date": "1923-02-01",
+      "title": "Палестина",
+      "summary": "Эйнштейн посещает Палестину.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Иерусалим",
+      "country": "Палестина",
+      "country_key": "PS",
+      "place": "Иерусалим",
+      "place_kind": "city",
+      "place_id": "jerusalem",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 31.7683,
+      "lon": 35.2137,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1923-02-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Палестина",
+          "text": "Он видит еврейское поселение и говорит о сионистском проекте.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "japan-1922",
+      "trip_title": "Япония и Палестина"
+    },
+    {
+      "date": "1925-10-01",
+      "title": "Лейден. Бор",
+      "summary": "Встречи с Бором и Эренфестом в Лейдене.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1925-10-01",
+          "url": "assets/einstein-photos/leiden-1923.jpg",
+          "t": "Лейден. Бор",
+          "w": 1280,
+          "h": 1569,
+          "lat": 52.1601,
+          "lon": 4.497,
+          "city": "Лейден",
+          "favorite": false,
+          "video": false,
+          "credit": "H. van Batenburg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Einstein,_Ehrenfest,_De_Sitter;_Eddington_and_Lorentz,_26_September_1923,_Leiden.jpg"
+        }
+      ],
+      "city": "Лейден",
+      "country": "Нидерланды",
+      "country_key": "NL",
+      "place": "Лейден",
+      "place_kind": "city",
+      "place_id": "leiden",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.1601,
+      "lon": 4.497,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1925-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Бор",
+          "text": "Споры о квантовой механике становятся главной темой его жизни.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1927-10-24",
+      "title": "Пятый Сольвеевский конгресс",
+      "summary": "Пятый Сольвеевский конгресс: Бор и Эйнштейн спорят о квантовой механике.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1927-10-24",
+          "url": "assets/einstein-photos/solvay-1927.jpg",
+          "t": "Пятый Сольвеевский конгресс",
+          "w": 1280,
+          "h": 926,
+          "lat": 50.8503,
+          "lon": 4.3517,
+          "city": "Брюссель",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Брюссель",
+      "country": "Бельгия",
+      "country_key": "BE",
+      "place": "Брюссель",
+      "place_kind": "city",
+      "place_id": "brussels",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1927-10-24",
+          "time": "12:00",
+          "created": "",
+          "title": "Квантовый спор",
+          "text": "«Бог не играет в кости» — позиция Эйнштейна.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1930-12-01",
+      "title": "Калифорния",
+      "summary": "Зимняя поездка в США и лекции в Калтехе.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Нью-Йорк",
+      "country": "США",
+      "country_key": "US",
+      "place": "Нью-Йорк",
+      "place_kind": "city",
+      "place_id": "newyork",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.7128,
+      "lon": -74.006,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1930-12-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Калтех",
+          "text": "В Пасадене он работает над единой теорией поля.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "us-1930",
+      "trip_title": "Калифорния"
+    },
+    {
+      "date": "1932-12-10",
+      "title": "Отъезд из Германии",
+      "summary": "Эйнштейн покидает Германию.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1932-12-10",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Отъезд из Германии",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Берлин",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1932-12-10",
+          "time": "12:00",
+          "created": "",
+          "title": "Отъезд",
+          "text": "После прихода нацистов к власти он не вернётся.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "emigration-1932",
+      "trip_title": "Берлин — Принстон"
+    },
+    {
+      "date": "1933-07-30",
+      "title": "Почему война?",
+      "summary": "Переписка с Фрейдом о войне и агрессии.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Берлин",
+      "country": "Германия",
+      "country_key": "DE",
+      "place": "Берлин",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1933-07-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Фрейд",
+          "text": "Эйнштейн спрашивает, можно ли избавить человечество от войны.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "whywar",
+          "title": "Почему война?",
+          "author": "Альберт Эйнштейн, Зигмунд Фрейд"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1933-10-17",
+      "title": "Принстон",
+      "summary": "Эйнштейн начинает работать в Институте перспективных исследований.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1933-10-17",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "Принстон",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1933-10-17",
+          "time": "12:00",
+          "created": "",
+          "title": "Принстон",
+          "text": "Здесь он проведёт последние двадцать два года.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "emigration-1932",
+      "trip_title": "Берлин — Принстон"
+    },
+    {
+      "date": "1935-05-15",
+      "title": "Парадокс ЭПР",
+      "summary": "Статья Эйнштейна, Подольского и Розена о полноте квантовой механики.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1935-05-15",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "Парадокс ЭПР",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1935-05-15",
+          "time": "12:00",
+          "created": "",
+          "title": "ЭПР",
+          "text": "Спор о «скрытых параметрах» продлится десятилетия.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1936-12-20",
+      "title": "Смерть Эльзы",
+      "summary": "Умирает Эльза.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1936-12-20",
+          "time": "12:00",
+          "created": "",
+          "title": "Эльза",
+          "text": "Эйнштейн остаётся в Принстоне с сестрой Майей и падчерицей Марго.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1939-08-02",
+      "title": "Письмо Рузвельту",
+      "summary": "Эйнштейн подписывает письмо президенту Рузвельту о возможности атомной бомбы.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1939-08-02",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "Письмо Рузвельту",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1939-08-02",
+          "time": "12:00",
+          "created": "",
+          "title": "Письмо",
+          "text": "Письмо, написанное Сцилардом, подтолкнуло США к атомному проекту.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1940-10-01",
+      "title": "Гражданство США",
+      "summary": "Эйнштейн получает американское гражданство.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1940-10-01",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Гражданство США",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1940-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Гражданство",
+          "text": "Он сохраняет швейцарское гражданство и остаётся пацифистом.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1945-08-06",
+      "title": "Хиросима",
+      "summary": "Атомная бомба сброшена на Хиросиму.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1945-08-06",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Хиросима",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1945-08-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Хиросима",
+          "text": "Эйнштейн потрясён; он до конца жизни выступает против ядерной войны.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1952-11-09",
+      "title": "Президент Израиля?",
+      "summary": "Эйнштейну предлагают стать президентом Израиля.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1952-11-09",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Президент Израиля?",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1952-11-09",
+          "time": "12:00",
+          "created": "",
+          "title": "Отказ",
+          "text": "Он отказывается: «Я не человек власти».",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1955-04-18",
+      "title": "Смерть",
+      "summary": "Эйнштейн умирает в Принстоне в возрасте 76 лет.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1955-04-18",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Смерть",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Принстон",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Принстон",
+      "country": "США",
+      "country_key": "US",
+      "place": "Принстон",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1955-04-18",
+          "time": "12:00",
+          "created": "",
+          "title": "Последний день",
+          "text": "Он просил не продлевать жизнь искусственно; прах развеян в неизвестном месте.",
+          "tags": [
+            "Эйнштейн",
+            "демо"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    }
+  ],
+  "portraits": [
+    {
+      "title": "Портрет 1921 года",
+      "year": 1921,
+      "author": "Фердинанд Шмутцер",
+      "url": "assets/einstein-photos/einstein-1921.jpg",
+      "note": "Самый известный портрет Эйнштейна."
+    },
+    {
+      "title": "Портрет 1947 года",
+      "year": 1947,
+      "author": "Оррен Джек Тернер",
+      "url": "assets/einstein-photos/einstein-1947.jpg",
+      "note": "Поздний портрет из Принстона."
+    },
+    {
+      "title": "Милева Марич",
+      "year": 1905,
+      "author": "неизвестен",
+      "url": "assets/einstein-photos/mileva.jpg",
+      "note": "Первая жена и собеседница Эйнштейна."
+    },
+    {
+      "title": "Сольвеевский конгресс 1927",
+      "year": 1927,
+      "author": "Бенжамен Купри",
+      "url": "assets/einstein-photos/solvay-1927.jpg",
+      "note": "Копенгагенская интерпретация и споры с Бором."
+    },
+    {
+      "title": "Эйнштейн и Бор",
+      "year": 1925,
+      "author": "Пауль Эренфест",
+      "url": "assets/einstein-photos/bohr-einstein.jpg",
+      "note": "Два главных собеседника квантовой эпохи."
+    },
+    {
+      "title": "Лейден, 1923",
+      "year": 1923,
+      "author": "Х. ван Батенбург",
+      "url": "assets/einstein-photos/leiden-1923.jpg",
+      "note": "Эйнштейн, Эренфест, де Ситтер, Эддингтон и Лоренц."
+    },
+    {
+      "title": "Эйнштейн в Японии",
+      "year": 1922,
+      "author": "неизвестен",
+      "url": "assets/einstein-photos/einstein-japan-1922.jpg",
+      "note": "Во время мирового турне."
+    },
+    {
+      "title": "Нобелевский диплом",
+      "year": 1922,
+      "author": "София Гисберг",
+      "url": "assets/einstein-photos/nobel-1922.jpg",
+      "note": "Премия за 1921 год."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Википедия: Альберт Эйнштейн",
+      "url": "https://ru.wikipedia.org/wiki/Эйнштейн,_Альберт"
+    },
+    {
+      "label": "Википедия: Научная деятельность Альберта Эйнштейна",
+      "url": "https://en.wikipedia.org/wiki/Albert_Einstein"
+    },
+    {
+      "label": "Нобелевская премия 1921",
+      "url": "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/"
+    },
+    {
+      "label": "The Einstein Papers Project",
+      "url": "https://einsteinpapers.press.princeton.edu/"
+    },
+    {
+      "label": "Wikimedia Commons: Albert Einstein",
+      "url": "https://commons.wikimedia.org/wiki/Category:Albert_Einstein"
+    },
+    {
+      "label": "AIP: Albert Einstein",
+      "url": "https://www.aip.org/history-programs/niels-bohr-library/ex-libris-universum/einstein"
+    }
+  ]
+}

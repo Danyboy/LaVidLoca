@@ -27,13 +27,16 @@ A full example is in `examples/demo.json`.
 
 ## Demo datasets
 
-The public Pushkin demo has two datasets:
+The public demos have two datasets each:
 
-- `web/pushkin/data/pushkin.json` — Russian.
-- `web/pushkin/data/pushkin.en.json` — English.
+- `web/pushkin/data/pushkin.json` — Pushkin, Russian.
+- `web/pushkin/data/pushkin.en.json` — Pushkin, English.
+- `web/einstein/data/einstein.json` — Einstein, Russian.
+- `web/einstein/data/einstein.en.json` — Einstein, English.
 
-The server chooses one from the `life_demo_lang` cookie and falls back to
-`Accept-Language`. The static demo uses the browser language in the same way.
+The server chooses one from the `life_demo` kind and `life_demo_lang` cookie,
+falling back to `Accept-Language`. The static Pushkin demo uses the browser
+language in the same way.
 
 ## Money
 

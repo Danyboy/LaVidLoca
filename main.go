@@ -5,6 +5,8 @@ import (
 	"embed"
 	"encoding/json"
 	"flag"
+	"fmt"
+	"html"
 	"io/fs"
 	"log/slog"
 	"mime"
@@ -25,16 +27,18 @@ func init() {
 
 func main() {
 	var (
-		addr        = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
-		dataPath    = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
-		cacheDir    = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
-		bookCovers  = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
-		postPhotos  = flag.String("post-photos", envOr("LIFE_POST_PHOTOS", "data/post_photos"), "post photo directory")
-		immichURL   = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
-		demoData    = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public demo dataset")
-		demoDataEN  = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "web/pushkin/data/pushkin.en.json"), "optional English public demo dataset")
-		dbImport    = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
-		importPosts = flag.String("import-posts", "", "import blog posts JSON into PostgreSQL and exit")
+		addr               = flag.String("addr", envOr("LIFE_ADDR", "127.0.0.1:18080"), "listen address")
+		dataPath           = flag.String("data", envOr("LIFE_DATA", "data/demo.json"), "timeline json")
+		cacheDir           = flag.String("cache", envOr("LIFE_CACHE", "data/cache/photos"), "photo cache")
+		bookCovers         = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
+		postPhotos         = flag.String("post-photos", envOr("LIFE_POST_PHOTOS", "data/post_photos"), "post photo directory")
+		immichURL          = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
+		demoData           = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public Pushkin demo dataset")
+		demoDataEN         = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "web/pushkin/data/pushkin.en.json"), "optional English Pushkin demo dataset")
+		demoEinsteinData   = flag.String("demo-einstein-data", envOr("LIFE_DEMO_EINSTEIN_DATA", "web/einstein/data/einstein.json"), "optional Einstein demo dataset")
+		demoEinsteinDataEN = flag.String("demo-einstein-data-en", envOr("LIFE_DEMO_EINSTEIN_DATA_EN", "web/einstein/data/einstein.en.json"), "optional English Einstein demo dataset")
+		dbImport           = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
+		importPosts        = flag.String("import-posts", "", "import blog posts JSON into PostgreSQL and exit")
 	)
 	flag.Parse()
 
@@ -131,7 +135,6 @@ func main() {
 		logger.Error("web fs", "err", err)
 		os.Exit(1)
 	}
-	previewHTML, _ := fs.ReadFile(webFS, "pushkin/index.html")
 
 	cfg := Config{
 		Addr:          *addr,
@@ -155,23 +158,19 @@ func main() {
 		os.Exit(1)
 	}
 
-	demoSrv := buildDemoServer(cfg, *demoData, webFS, logger)
-	var demoSrvEN *Server
-	if *demoDataEN != "" && *demoDataEN != *demoData {
-		demoSrvEN = buildDemoServer(cfg, *demoDataEN, webFS, logger)
+	pushkinSpec := buildDemoSpec("pushkin", "1799-06-06", *demoData, *demoDataEN, pushkinMetaRU, pushkinMetaEN, cfg, webFS, logger)
+	einsteinSpec := buildDemoSpec("einstein", "1879-03-14", *demoEinsteinData, *demoEinsteinDataEN, einsteinMetaRU, einsteinMetaEN, cfg, webFS, logger)
+	demos := map[string]*demoSpec{}
+	if pushkinSpec != nil {
+		demos["pushkin"] = pushkinSpec
 	}
-
-	var demoHandler, demoHandlerEN http.Handler
-	if demoSrv != nil {
-		demoHandler = demoSrv.Handler()
-	}
-	if demoSrvEN != nil {
-		demoHandlerEN = demoSrvEN.Handler()
+	if einsteinSpec != nil {
+		demos["einstein"] = einsteinSpec
 	}
 
 	httpSrv := &http.Server{
 		Addr:              *addr,
-		Handler:           withDemo(srv.Handler(), demoHandler, demoHandlerEN, secureCookie, previewHTML),
+		Handler:           withDemo(srv.Handler(), demos, secureCookie),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		WriteTimeout:      120 * time.Second,
@@ -203,29 +202,106 @@ func main() {
 const demoCookieName = "life_demo"
 const demoCookieMaxAge = 10 * 365 * 24 * 60 * 60
 
-func isDemoRequest(r *http.Request) bool {
-	c, err := r.Cookie(demoCookieName)
-	return err == nil && c.Value == "pushkin"
+type demoMeta struct {
+	Title       string
+	Description string
+	Image       string
+	ImageAlt    string
+	Canonical   string
+	Locale      string
 }
 
-func setDemoCookie(w http.ResponseWriter, on, secure bool) {
-	c := &http.Cookie{
-		Name:     demoCookieName,
-		Value:    "pushkin",
-		Path:     "/",
-		HttpOnly: false,
-		SameSite: http.SameSiteLaxMode,
-		Secure:   secure,
-		MaxAge:   demoCookieMaxAge,
-	}
-	if !on {
-		c.Value = ""
-		c.MaxAge = -1
-	}
-	http.SetCookie(w, c)
+type demoSpec struct {
+	Kind      string
+	StartDate string
+	MetaRU    demoMeta
+	MetaEN    demoMeta
+	Handlers  map[string]http.Handler
 }
 
-func buildDemoServer(cfg Config, path string, webFS fs.FS, logger *slog.Logger) *Server {
+var pushkinMetaRU = demoMeta{
+	Title:       "Пушкин. Карта жизни",
+	Description: "27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.",
+	Image:       "https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg",
+	ImageAlt:    "Портрет А. С. Пушкина работы Ореста Кипренского",
+	Canonical:   "https://life.example.com/pushkin/",
+	Locale:      "ru_RU",
+}
+
+var pushkinMetaEN = demoMeta{
+	Title:       "Pushkin. A Life in Maps",
+	Description: "27 events, portraits, poems, books and travels of Pushkin. A live demo of the life archive.",
+	Image:       "https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg",
+	ImageAlt:    "Portrait of Alexander Pushkin by Orest Kiprensky",
+	Canonical:   "https://life.example.com/pushkin/",
+	Locale:      "en_US",
+}
+
+var einsteinMetaRU = demoMeta{
+	Title:       "Эйнштейн. Карта жизни",
+	Description: "44 события, открытия, встречи, теории и путешествия Эйнштейна. Живое демо архива life.",
+	Image:       "https://life.example.com/assets/einstein-photos/share-einstein.jpg",
+	ImageAlt:    "Портрет Альберта Эйнштейна",
+	Canonical:   "https://life.example.com/einstein/",
+	Locale:      "ru_RU",
+}
+
+var einsteinMetaEN = demoMeta{
+	Title:       "Einstein. A Life in Maps",
+	Description: "44 events, discoveries, meetings, theories and travels of Einstein. A live demo of the life archive.",
+	Image:       "https://life.example.com/assets/einstein-photos/share-einstein.jpg",
+	ImageAlt:    "Portrait of Albert Einstein",
+	Canonical:   "https://life.example.com/einstein/",
+	Locale:      "en_US",
+}
+
+func (s *demoSpec) meta(lang string) demoMeta {
+	if lang == "en" {
+		return s.MetaEN
+	}
+	return s.MetaRU
+}
+
+func (s *demoSpec) handler(lang string) http.Handler {
+	if lang == "en" {
+		if h := s.Handlers["en"]; h != nil {
+			return h
+		}
+	}
+	return s.Handlers["ru"]
+}
+
+func buildDemoSpec(kind, startDate, ruData, enData string, metaRU, metaEN demoMeta, cfg Config, webFS fs.FS, logger *slog.Logger) *demoSpec {
+	spec := &demoSpec{
+		Kind:      kind,
+		StartDate: startDate,
+		MetaRU:    metaRU,
+		MetaEN:    metaEN,
+		Handlers:  map[string]http.Handler{},
+	}
+	if ruData != "" {
+		if srv := buildDemoServer(cfg, ruData, webFS, logger, metaRU); srv != nil {
+			spec.Handlers["ru"] = srv.Handler()
+		}
+	}
+	if enData != "" && enData != ruData {
+		if srv := buildDemoServer(cfg, enData, webFS, logger, metaEN); srv != nil {
+			spec.Handlers["en"] = srv.Handler()
+		}
+	}
+	if len(spec.Handlers) == 0 {
+		return nil
+	}
+	if spec.Handlers["en"] == nil {
+		spec.Handlers["en"] = spec.Handlers["ru"]
+	}
+	if spec.Handlers["ru"] == nil {
+		spec.Handlers["ru"] = spec.Handlers["en"]
+	}
+	return spec
+}
+
+func buildDemoServer(cfg Config, path string, webFS fs.FS, logger *slog.Logger, meta demoMeta) *Server {
 	if path == "" {
 		return nil
 	}
@@ -251,72 +327,104 @@ func buildDemoServer(cfg Config, path string, webFS fs.FS, logger *slog.Logger) 
 	srv.public = true
 	// The headless preview crawler follows the redirect into the real app,
 	// so the app page itself must carry the demo's Open Graph metadata.
-	srv.indexHTML = withDemoPreviewMeta(srv.indexHTML)
-	logger.Info("demo dataset loaded", "path", path, "days", len(ds.Days))
+	srv.indexHTML = withDemoPreviewMeta(srv.indexHTML, meta)
+	logger.Info("demo dataset loaded", "title", meta.Title, "path", path, "days", len(ds.Days))
 	return srv
 }
 
-func withDemo(mainHandler, demoRU, demoEN http.Handler, secure bool, previewHTML []byte) http.Handler {
-	hasDemo := demoRU != nil || demoEN != nil
-	demoFor := func(r *http.Request) http.Handler {
-		if demoEN == nil {
-			return demoRU
-		}
-		if demoRU == nil {
-			return demoEN
-		}
-		if demoLang(r) == "en" {
-			return demoEN
-		}
-		return demoRU
+func demoKind(r *http.Request) string {
+	c, err := r.Cookie(demoCookieName)
+	if err != nil {
+		return ""
 	}
+	return c.Value
+}
+
+func setDemoCookie(w http.ResponseWriter, kind string, on, secure bool) {
+	c := &http.Cookie{
+		Name:     demoCookieName,
+		Value:    kind,
+		Path:     "/",
+		HttpOnly: false,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   secure,
+		MaxAge:   demoCookieMaxAge,
+	}
+	if !on {
+		c.Value = ""
+		c.MaxAge = -1
+	}
+	http.SetCookie(w, c)
+}
+
+func splitDemoPath(demos map[string]*demoSpec, p string) (string, string, bool) {
+	for kind := range demos {
+		if p == "/"+kind {
+			return kind, "", true
+		}
+		if p == "/"+kind+"/" {
+			return kind, "/", true
+		}
+		if strings.HasPrefix(p, "/"+kind+"/") {
+			return kind, strings.TrimPrefix(p, "/"+kind), true
+		}
+	}
+	return "", "", false
+}
+
+func withDemo(mainHandler http.Handler, demos map[string]*demoSpec, secure bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A dedicated hostname gives Telegram a clean preview cache.
-		if hasDemo && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
-			if isDemoRequest(r) && r.URL.Query().Get("date") != "" {
-				demoFor(r).ServeHTTP(w, r)
+		if spec := demos["pushkin"]; spec != nil && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
+			if demoKind(r) == "pushkin" && r.URL.Query().Get("date") != "" {
+				spec.handler(demoLang(r)).ServeHTTP(w, r)
 				return
 			}
-			setDemoCookie(w, true, secure)
-			setDemoLangCookie(w, demoLang(r), secure)
+			lang := demoLang(r)
+			setDemoCookie(w, "pushkin", true, secure)
+			setDemoLangCookie(w, lang, secure)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "public, max-age=300")
 			base := requestBase(r)
-			_, _ = w.Write(demoShareHTML(base, base+"/"))
+			_, _ = w.Write(demoShareHTML(base, base+"/", spec.meta(lang), spec.StartDate, lang))
 			return
 		}
-		// A fresh URL for social previews. Telegram caches by path, so query
-		// parameters do not force a refetch.
-		if hasDemo && (r.URL.Path == "/pushkin/share" || r.URL.Path == "/pushkin/share/") {
-			setDemoCookie(w, true, secure)
-			setDemoLangCookie(w, demoLang(r), secure)
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Header().Set("Cache-Control", "public, max-age=300")
-			base := requestBase(r)
-			_, _ = w.Write(demoShareHTML(base, base+r.URL.Path))
-			return
-		}
-		if hasDemo && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
-			if len(previewHTML) > 0 && isSocialBot(r.UserAgent()) {
+		if kind, rest, ok := splitDemoPath(demos, r.URL.Path); ok {
+			spec := demos[kind]
+			lang := demoLang(r)
+			switch rest {
+			case "", "/":
+				if isSocialBot(r.UserAgent()) {
+					w.Header().Set("Content-Type", "text/html; charset=utf-8")
+					w.Header().Set("Cache-Control", "public, max-age=300")
+					base := requestBase(r)
+					_, _ = w.Write(demoShareHTML(base, base+"/"+kind+"/", spec.meta(lang), spec.StartDate, lang))
+					return
+				}
+				setDemoCookie(w, kind, true, secure)
+				setDemoLangCookie(w, lang, secure)
+				http.Redirect(w, r, "/?date="+spec.StartDate+"&zoom=life&play=1", http.StatusSeeOther)
+				return
+			case "/share", "/share/":
+				setDemoCookie(w, kind, true, secure)
+				setDemoLangCookie(w, lang, secure)
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
 				w.Header().Set("Cache-Control", "public, max-age=300")
-				_, _ = w.Write(previewHTML)
+				base := requestBase(r)
+				_, _ = w.Write(demoShareHTML(base, base+"/"+kind+"/share/", spec.meta(lang), spec.StartDate, lang))
+				return
+			case "/exit":
+				setDemoCookie(w, "", false, secure)
+				clearDemoLangCookie(w, secure)
+				http.Redirect(w, r, "/", http.StatusSeeOther)
 				return
 			}
-			setDemoCookie(w, true, secure)
-			setDemoLangCookie(w, demoLang(r), secure)
-			http.Redirect(w, r, "/?date=1799-06-06&zoom=life&play=1", http.StatusSeeOther)
-			return
 		}
-		if hasDemo && r.URL.Path == "/pushkin/exit" {
-			setDemoCookie(w, false, secure)
-			clearDemoLangCookie(w, secure)
-			http.Redirect(w, r, "/", http.StatusSeeOther)
-			return
-		}
-		if hasDemo && isDemoRequest(r) {
-			demoFor(r).ServeHTTP(w, r)
-			return
+		if kind := demoKind(r); kind != "" {
+			if spec := demos[kind]; spec != nil {
+				spec.handler(demoLang(r)).ServeHTTP(w, r)
+				return
+			}
 		}
 		mainHandler.ServeHTTP(w, r)
 	})
@@ -369,43 +477,51 @@ func clearDemoLangCookie(w http.ResponseWriter, secure bool) {
 	})
 }
 
-const demoPreviewMeta = `  <meta property="og:type" content="website">
+func demoMetaHTML(m demoMeta, canonical string) string {
+	e := html.EscapeString
+	return fmt.Sprintf(`  <meta property="og:type" content="website">
   <meta property="og:site_name" content="life">
-  <meta property="og:title" content="Пушкин. Карта жизни">
-  <meta property="og:description" content="27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.">
-  <meta property="og:url" content="https://life.example.com/pushkin/">
-  <meta property="og:image" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
-  <meta property="og:image:secure_url" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
+  <meta property="og:title" content="%s">
+  <meta property="og:description" content="%s">
+  <meta property="og:url" content="%s">
+  <meta property="og:image" content="%s">
+  <meta property="og:image:secure_url" content="%s">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Портрет А. С. Пушкина работы Ореста Кипренского">
-  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image:alt" content="%s">
+  <meta property="og:locale" content="%s">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Пушкин. Карта жизни">
-  <meta name="twitter:description" content="27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.">
-  <meta name="twitter:image" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
-  <meta name="twitter:image:src" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
-  <meta name="twitter:image:alt" content="Портрет А. С. Пушкина работы Ореста Кипренского">
-`
-
-func withDemoPreviewMeta(index []byte) []byte {
-	return []byte(strings.Replace(string(index), "</head>", demoPreviewMeta+"</head>", 1))
+  <meta name="twitter:title" content="%s">
+  <meta name="twitter:description" content="%s">
+  <meta name="twitter:image" content="%s">
+  <meta name="twitter:image:src" content="%s">
+  <meta name="twitter:image:alt" content="%s">
+`, e(m.Title), e(m.Description), e(canonical), e(m.Image), e(m.Image), e(m.ImageAlt), e(m.Locale), e(m.Title), e(m.Description), e(m.Image), e(m.Image), e(m.ImageAlt))
 }
 
-func demoShareHTML(base, canonical string) []byte {
-	meta := strings.ReplaceAll(demoPreviewMeta, "https://life.example.com", base)
-	meta = strings.Replace(meta, `<meta property="og:url" content="`+base+`/pushkin/">`, `<meta property="og:url" content="`+canonical+`">`, 1)
+func withDemoPreviewMeta(index []byte, m demoMeta) []byte {
+	return []byte(strings.Replace(string(index), "</head>", demoMetaHTML(m, m.Canonical)+"</head>", 1))
+}
+
+func demoShareHTML(base, canonical string, m demoMeta, startDate, lang string) []byte {
+	meta := strings.ReplaceAll(demoMetaHTML(m, canonical), "https://life.example.com", base)
+	title := m.Title
+	open := "Открыть демо"
+	if lang == "en" {
+		open = "Open demo"
+	}
+	href := "/?date=" + startDate + "&zoom=life&play=1"
 	return []byte(`<!doctype html>
-<html lang="ru">
+<html lang="` + lang + `">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Пушкин. Карта жизни</title>
+<title>` + html.EscapeString(title) + `</title>
 ` + meta + `</head>
 <body>
-<p><a href="/?date=1799-06-06&zoom=life&play=1">Открыть демо</a></p>
-<script>location.replace("/?date=1799-06-06&zoom=life&play=1")</script>
+<p><a href="` + href + `">` + open + `</a></p>
+<script>location.replace("` + href + `")</script>
 </body>
 </html>`)
 }

@@ -1,0 +1,4612 @@
+{
+  "meta": {
+    "title": "Einstein. A Life in Maps",
+    "generated_at": "2026-12-02T00:00:00Z",
+    "min_date": "1879-03-14",
+    "max_date": "1955-04-18",
+    "photo_total": 35,
+    "days": 44,
+    "geocoded_days": 44,
+    "notes_total": 44,
+    "messages_total": 0,
+    "telegram_total": 0,
+    "posts_total": 0,
+    "videos_total": 0,
+    "books_total": 19,
+    "distance_km": 0,
+    "workout_km": 0,
+    "workouts_total": 0,
+    "source": "A demo based on open biographical data",
+    "fixed_max_date": true
+  },
+  "periods": [
+    {
+      "id": "childhood",
+      "title": "Childhood",
+      "from": "1879-03-14",
+      "to": "1895-09-30",
+      "color": "#b45a55"
+    },
+    {
+      "id": "school",
+      "title": "School and Zurich",
+      "from": "1895-10-01",
+      "to": "1901-12-31",
+      "color": "#c9a45c"
+    },
+    {
+      "id": "bern",
+      "title": "Bern. Patent Office",
+      "from": "1902-01-01",
+      "to": "1904-12-31",
+      "color": "#8bb8f8"
+    },
+    {
+      "id": "miracle",
+      "title": "Miracle Year",
+      "from": "1905-01-01",
+      "to": "1905-12-31",
+      "color": "#f29e6b"
+    },
+    {
+      "id": "academic",
+      "title": "Prague and Zurich",
+      "from": "1906-01-01",
+      "to": "1913-12-31",
+      "color": "#a9c8ff"
+    },
+    {
+      "id": "berlin",
+      "title": "Berlin. General Relativity",
+      "from": "1914-01-01",
+      "to": "1919-12-31",
+      "color": "#c4a7f5"
+    },
+    {
+      "id": "fame",
+      "title": "Fame and Travels",
+      "from": "1920-01-01",
+      "to": "1932-12-31",
+      "color": "#fde68a"
+    },
+    {
+      "id": "princeton",
+      "title": "Princeton. War and Peace",
+      "from": "1933-01-01",
+      "to": "1945-12-31",
+      "color": "#9ad1a0"
+    },
+    {
+      "id": "last",
+      "title": "Last Years",
+      "from": "1946-01-01",
+      "to": "1955-04-18",
+      "color": "#b9c6dc"
+    }
+  ],
+  "devices": [],
+  "places": [
+    {
+      "id": "ulm",
+      "name": "Ulm",
+      "kind": "city",
+      "lat": 48.4011,
+      "lon": 9.9876,
+      "radius_m": 0,
+      "city": "Ulm",
+      "country": "German Empire"
+    },
+    {
+      "id": "munich",
+      "name": "Munich",
+      "kind": "city",
+      "lat": 48.1351,
+      "lon": 11.582,
+      "radius_m": 0,
+      "city": "Munich",
+      "country": "German Empire"
+    },
+    {
+      "id": "aarau",
+      "name": "Aarau",
+      "kind": "city",
+      "lat": 47.3904,
+      "lon": 8.045,
+      "radius_m": 0,
+      "city": "Aarau",
+      "country": "Switzerland"
+    },
+    {
+      "id": "zurich",
+      "name": "Zurich",
+      "kind": "city",
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "radius_m": 0,
+      "city": "Zurich",
+      "country": "Switzerland"
+    },
+    {
+      "id": "bern",
+      "name": "Bern",
+      "kind": "city",
+      "lat": 46.948,
+      "lon": 7.4474,
+      "radius_m": 0,
+      "city": "Bern",
+      "country": "Switzerland"
+    },
+    {
+      "id": "prague",
+      "name": "Prague",
+      "kind": "city",
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "radius_m": 0,
+      "city": "Prague",
+      "country": "Austria-Hungary"
+    },
+    {
+      "id": "brussels",
+      "name": "Brussels",
+      "kind": "city",
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "radius_m": 0,
+      "city": "Brussels",
+      "country": "Belgium"
+    },
+    {
+      "id": "berlin",
+      "name": "Berlin",
+      "kind": "city",
+      "lat": 52.52,
+      "lon": 13.405,
+      "radius_m": 0,
+      "city": "Berlin",
+      "country": "Germany"
+    },
+    {
+      "id": "sobral",
+      "name": "Sobral",
+      "kind": "city",
+      "lat": -3.6883,
+      "lon": -40.3497,
+      "radius_m": 0,
+      "city": "Sobral",
+      "country": "Brazil"
+    },
+    {
+      "id": "london",
+      "name": "London",
+      "kind": "city",
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "radius_m": 0,
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    {
+      "id": "newyork",
+      "name": "New York",
+      "kind": "city",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "radius_m": 0,
+      "city": "New York",
+      "country": "USA"
+    },
+    {
+      "id": "princeton",
+      "name": "Princeton",
+      "kind": "city",
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "radius_m": 0,
+      "city": "Princeton",
+      "country": "USA"
+    },
+    {
+      "id": "pasadena",
+      "name": "Pasadena",
+      "kind": "city",
+      "lat": 34.1478,
+      "lon": -118.1445,
+      "radius_m": 0,
+      "city": "Pasadena",
+      "country": "USA"
+    },
+    {
+      "id": "chicago",
+      "name": "Chicago",
+      "kind": "city",
+      "lat": 41.8781,
+      "lon": -87.6298,
+      "radius_m": 0,
+      "city": "Chicago",
+      "country": "USA"
+    },
+    {
+      "id": "stockholm",
+      "name": "Stockholm",
+      "kind": "city",
+      "lat": 59.3293,
+      "lon": 18.0686,
+      "radius_m": 0,
+      "city": "Stockholm",
+      "country": "Sweden"
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "kind": "city",
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "radius_m": 0,
+      "city": "Tokyo",
+      "country": "Japan"
+    },
+    {
+      "id": "kyoto",
+      "name": "Kyoto",
+      "kind": "city",
+      "lat": 35.0116,
+      "lon": 135.7681,
+      "radius_m": 0,
+      "city": "Kyoto",
+      "country": "Japan"
+    },
+    {
+      "id": "jerusalem",
+      "name": "Jerusalem",
+      "kind": "city",
+      "lat": 31.7683,
+      "lon": 35.2137,
+      "radius_m": 0,
+      "city": "Jerusalem",
+      "country": "Palestine"
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona",
+      "kind": "city",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "radius_m": 0,
+      "city": "Barcelona",
+      "country": "Spain"
+    },
+    {
+      "id": "leiden",
+      "name": "Leiden",
+      "kind": "city",
+      "lat": 52.1601,
+      "lon": 4.497,
+      "radius_m": 0,
+      "city": "Leiden",
+      "country": "Netherlands"
+    },
+    {
+      "id": "oxford",
+      "name": "Oxford",
+      "kind": "city",
+      "lat": 51.752,
+      "lon": -1.2577,
+      "radius_m": 0,
+      "city": "Oxford",
+      "country": "United Kingdom"
+    },
+    {
+      "id": "caputh",
+      "name": "Caputh",
+      "kind": "city",
+      "lat": 52.35,
+      "lon": 12.99,
+      "radius_m": 0,
+      "city": "Caputh",
+      "country": "Germany"
+    }
+  ],
+  "trips": [
+    {
+      "id": "us-1921",
+      "title": "First US Trip",
+      "from": "1921-04-02",
+      "to": "1921-05-30",
+      "countries": [
+        "USA"
+      ],
+      "cities": [
+        "New York",
+        "Princeton",
+        "Chicago"
+      ],
+      "photo_count": 0,
+      "days": 59,
+      "note": "Lectures and meetings in Princeton, New York and Chicago."
+    },
+    {
+      "id": "japan-1922",
+      "title": "Japan and Palestine",
+      "from": "1922-10-08",
+      "to": "1923-03-01",
+      "countries": [
+        "Japan",
+        "Palestine",
+        "Spain"
+      ],
+      "cities": [
+        "Tokyo",
+        "Kyoto",
+        "Jerusalem",
+        "Barcelona"
+      ],
+      "photo_count": 0,
+      "days": 145,
+      "note": "A long journey through Japan, Palestine and Spain."
+    },
+    {
+      "id": "us-1930",
+      "title": "California",
+      "from": "1930-12-01",
+      "to": "1931-03-15",
+      "countries": [
+        "USA"
+      ],
+      "cities": [
+        "New York",
+        "Pasadena"
+      ],
+      "photo_count": 0,
+      "days": 105,
+      "note": "Winter lectures at Caltech."
+    },
+    {
+      "id": "oxford-1931",
+      "title": "Oxford",
+      "from": "1931-05-01",
+      "to": "1931-06-30",
+      "countries": [
+        "United Kingdom"
+      ],
+      "cities": [
+        "Oxford"
+      ],
+      "photo_count": 0,
+      "days": 61,
+      "note": "Lectures at Oxford."
+    },
+    {
+      "id": "emigration-1932",
+      "title": "Berlin to Princeton",
+      "from": "1932-12-01",
+      "to": "1933-10-17",
+      "countries": [
+        "Germany",
+        "USA"
+      ],
+      "cities": [
+        "Berlin",
+        "New York",
+        "Princeton"
+      ],
+      "photo_count": 0,
+      "days": 321,
+      "note": "Leaving Germany and starting a new life in Princeton."
+    },
+    {
+      "id": "caputh-1929",
+      "title": "Caputh",
+      "from": "1929-05-01",
+      "to": "1929-09-30",
+      "countries": [
+        "Germany"
+      ],
+      "cities": [
+        "Caputh"
+      ],
+      "photo_count": 0,
+      "days": 153,
+      "note": "A summer house by the lake."
+    }
+  ],
+  "people": [
+    {
+      "id": "einstein",
+      "name": "Albert Einstein",
+      "aliases": [
+        "Einstein"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1879-03-14",
+      "to": "1955-04-18"
+    },
+    {
+      "id": "mileva",
+      "name": "Mileva Marić",
+      "aliases": [
+        "Mileva"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1875-12-19",
+      "to": "1948-08-04"
+    },
+    {
+      "id": "elsa",
+      "name": "Elsa Einstein",
+      "aliases": [
+        "Elsa"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1876-01-18",
+      "to": "1936-12-20"
+    },
+    {
+      "id": "hans",
+      "name": "Hans Albert Einstein",
+      "aliases": [
+        "Hans Albert"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1904-05-14",
+      "to": "1973-07-26"
+    },
+    {
+      "id": "eduard",
+      "name": "Eduard Einstein",
+      "aliases": [
+        "Eduard"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1910-07-28",
+      "to": "1965-10-25"
+    },
+    {
+      "id": "grossmann",
+      "name": "Marcel Grossmann",
+      "aliases": [
+        "Grossmann"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1878-04-09",
+      "to": "1936-09-07"
+    },
+    {
+      "id": "besso",
+      "name": "Michele Besso",
+      "aliases": [
+        "Besso"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1873-03-25",
+      "to": "1955-03-15"
+    },
+    {
+      "id": "planck",
+      "name": "Max Planck",
+      "aliases": [
+        "Planck"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1858-04-23",
+      "to": "1947-10-04"
+    },
+    {
+      "id": "bohr",
+      "name": "Niels Bohr",
+      "aliases": [
+        "Bohr"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1885-10-07",
+      "to": "1962-11-18"
+    },
+    {
+      "id": "lorentz",
+      "name": "Hendrik Lorentz",
+      "aliases": [
+        "Lorentz"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1853-07-18",
+      "to": "1928-02-04"
+    },
+    {
+      "id": "ehrenfest",
+      "name": "Paul Ehrenfest",
+      "aliases": [
+        "Ehrenfest"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1880-01-18",
+      "to": "1933-09-25"
+    },
+    {
+      "id": "schrodinger",
+      "name": "Erwin Schrödinger",
+      "aliases": [
+        "Schrödinger"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1887-08-12",
+      "to": "1961-01-04"
+    },
+    {
+      "id": "heisenberg",
+      "name": "Werner Heisenberg",
+      "aliases": [
+        "Heisenberg"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1901-12-05",
+      "to": "1976-02-01"
+    },
+    {
+      "id": "curie",
+      "name": "Marie Curie",
+      "aliases": [
+        "Curie"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1867-11-07",
+      "to": "1934-07-04"
+    },
+    {
+      "id": "freud",
+      "name": "Sigmund Freud",
+      "aliases": [
+        "Freud"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1856-05-06",
+      "to": "1939-09-23"
+    },
+    {
+      "id": "roosevelt",
+      "name": "Franklin D. Roosevelt",
+      "aliases": [
+        "Roosevelt"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1882-01-30",
+      "to": "1945-04-12"
+    },
+    {
+      "id": "szilard",
+      "name": "Leo Szilard",
+      "aliases": [
+        "Szilard"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1898-02-11",
+      "to": "1964-05-30"
+    },
+    {
+      "id": "godel",
+      "name": "Kurt Gödel",
+      "aliases": [
+        "Gödel"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1906-04-28",
+      "to": "1978-01-14"
+    },
+    {
+      "id": "eddington",
+      "name": "Arthur Eddington",
+      "aliases": [
+        "Eddington"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1882-12-28",
+      "to": "1944-11-22"
+    },
+    {
+      "id": "minkowski",
+      "name": "Hermann Minkowski",
+      "aliases": [
+        "Minkowski"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1864-06-22",
+      "to": "1909-01-12"
+    },
+    {
+      "id": "lenard",
+      "name": "Philipp Lenard",
+      "aliases": [
+        "Lenard"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1862-06-07",
+      "to": "1947-05-20"
+    },
+    {
+      "id": "infeld",
+      "name": "Leopold Infeld",
+      "aliases": [
+        "Infeld"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1898-08-20",
+      "to": "1968-01-15"
+    }
+  ],
+  "books": [
+    {
+      "id": "electrodynamics",
+      "title": "On the Electrodynamics of Moving Bodies",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "paper",
+      "note": "Special relativity.",
+      "source": "demo"
+    },
+    {
+      "id": "brownian",
+      "title": "On the Motion of Small Particles Suspended in a Stationary Liquid",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "paper",
+      "note": "Brownian motion and atoms.",
+      "source": "demo"
+    },
+    {
+      "id": "photoelectric",
+      "title": "On a Heuristic Point of View Concerning the Production and Transformation of Light",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "paper",
+      "note": "Light quanta and the photoelectric effect.",
+      "source": "demo"
+    },
+    {
+      "id": "emc2",
+      "title": "Does the Inertia of a Body Depend Upon Its Energy Content?",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1905,
+      "genre": "paper",
+      "note": "The famous E = mc².",
+      "source": "demo"
+    },
+    {
+      "id": "gr",
+      "title": "The Foundation of the General Theory of Relativity",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1916,
+      "genre": "paper",
+      "note": "Geometry as physics.",
+      "source": "demo"
+    },
+    {
+      "id": "relativity",
+      "title": "Relativity: The Special and General Theory",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1917,
+      "genre": "book",
+      "note": "A popular exposition of the theory.",
+      "source": "demo"
+    },
+    {
+      "id": "meaning",
+      "title": "The Meaning of Relativity",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1921,
+      "genre": "book",
+      "note": "Lectures at Princeton.",
+      "source": "demo"
+    },
+    {
+      "id": "world",
+      "title": "The World As I See It",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1934,
+      "genre": "book",
+      "note": "Essays on science, the world and politics.",
+      "source": "demo"
+    },
+    {
+      "id": "evolution",
+      "title": "The Evolution of Physics",
+      "author": "Albert Einstein, Leopold Infeld",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1938,
+      "genre": "book",
+      "note": "A history of physical ideas.",
+      "source": "demo"
+    },
+    {
+      "id": "whywar",
+      "title": "Why War?",
+      "author": "Albert Einstein, Sigmund Freud",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1933,
+      "genre": "letters",
+      "note": "Letters on war and human aggression.",
+      "source": "demo"
+    },
+    {
+      "id": "autobio",
+      "title": "Autobiographical Notes",
+      "author": "Albert Einstein",
+      "kind": "authored",
+      "status": "authored",
+      "year": 1949,
+      "genre": "autobiography",
+      "note": "A look back at his own life.",
+      "source": "demo"
+    },
+    {
+      "id": "kant",
+      "title": "Critique of Pure Reason",
+      "author": "Immanuel Kant",
+      "kind": "read",
+      "status": "read",
+      "year": 1781,
+      "genre": "philosophy",
+      "note": "Early reading.",
+      "source": "demo"
+    },
+    {
+      "id": "spinoza",
+      "title": "Ethics",
+      "author": "Baruch Spinoza",
+      "kind": "read",
+      "status": "read",
+      "year": 1677,
+      "genre": "philosophy",
+      "note": "Spinozist pantheism.",
+      "source": "demo"
+    },
+    {
+      "id": "mach",
+      "title": "The Science of Mechanics",
+      "author": "Ernst Mach",
+      "kind": "read",
+      "status": "read",
+      "year": 1883,
+      "genre": "physics",
+      "note": "A critique of absolute space.",
+      "source": "demo"
+    },
+    {
+      "id": "maxwell",
+      "title": "A Treatise on Electricity and Magnetism",
+      "author": "James Clerk Maxwell",
+      "kind": "read",
+      "status": "read",
+      "year": 1873,
+      "genre": "physics",
+      "note": "Electromagnetic theory.",
+      "source": "demo"
+    },
+    {
+      "id": "newton",
+      "title": "Mathematical Principles of Natural Philosophy",
+      "author": "Isaac Newton",
+      "kind": "read",
+      "status": "read",
+      "year": 1687,
+      "genre": "physics",
+      "note": "Classical mechanics.",
+      "source": "demo"
+    },
+    {
+      "id": "darwin",
+      "title": "On the Origin of Species",
+      "author": "Charles Darwin",
+      "kind": "read",
+      "status": "read",
+      "year": 1859,
+      "genre": "biology",
+      "note": "Evolution and natural selection.",
+      "source": "demo"
+    },
+    {
+      "id": "poincare",
+      "title": "Science and Hypothesis",
+      "author": "Henri Poincaré",
+      "kind": "read",
+      "status": "read",
+      "year": 1902,
+      "genre": "physics",
+      "note": "Conventionalism and relativity.",
+      "source": "demo"
+    },
+    {
+      "id": "riemann",
+      "title": "On the Hypotheses Which Lie at the Bases of Geometry",
+      "author": "Bernhard Riemann",
+      "kind": "read",
+      "status": "read",
+      "year": 1854,
+      "genre": "mathematics",
+      "note": "The geometry of curved space.",
+      "source": "demo"
+    }
+  ],
+  "workouts": [],
+  "music": [],
+  "music_library": [],
+  "days": [
+    {
+      "date": "1879-03-14",
+      "title": "Birth",
+      "summary": "Born in Ulm to Hermann and Pauline Einstein, a Jewish family.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1879-03-14",
+          "url": "assets/einstein-photos/ulm.jpg",
+          "t": "Birth",
+          "w": 584,
+          "h": 1181,
+          "lat": 48.4011,
+          "lon": 9.9876,
+          "city": "Ulm",
+          "favorite": false,
+          "video": false,
+          "credit": "Patrick Six",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Ulm_Minster.jpg"
+        }
+      ],
+      "city": "Ulm",
+      "country": "German Empire",
+      "country_key": "DE",
+      "place": "Ulm",
+      "place_kind": "home",
+      "place_id": "ulm",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.4011,
+      "lon": 9.9876,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1879-03-14",
+          "time": "12:00",
+          "created": "",
+          "title": "Ulm, 1879",
+          "text": "His father worked in electrical engineering; the family soon moved to Munich.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1880-06-21",
+      "title": "Move to Munich",
+      "summary": "The family moves to Munich, where his father and uncle start an electrical engineering company.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1880-06-21",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Move to Munich",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Munich",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Munich",
+      "country": "German Empire",
+      "country_key": "DE",
+      "place": "Munich",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1880-06-21",
+          "time": "12:00",
+          "created": "",
+          "title": "Munich",
+          "text": "He spent his childhood here: a quiet, curious boy.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1885-10-01",
+      "title": "Gymnasium",
+      "summary": "Enters the Luitpold Gymnasium in Munich.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1885-10-01",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Gymnasium",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Munich",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Munich",
+      "country": "German Empire",
+      "country_key": "DE",
+      "place": "Munich",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1885-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "School",
+          "text": "He disliked rote learning and studied physics and mathematics on his own.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1894-11-01",
+      "title": "Family Moves to Italy",
+      "summary": "The family moves to Italy; Albert stays in Munich to finish school.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1894-11-01",
+          "url": "assets/einstein-photos/munich.jpg",
+          "t": "Family Moves to Italy",
+          "w": 1280,
+          "h": 1014,
+          "lat": 48.1351,
+          "lon": 11.582,
+          "city": "Munich",
+          "favorite": false,
+          "video": false,
+          "credit": "O DM",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Luitpold-Gymnasium_Muenchen.JPG"
+        }
+      ],
+      "city": "Munich",
+      "country": "German Empire",
+      "country_key": "DE",
+      "place": "Munich",
+      "place_kind": "city",
+      "place_id": "munich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 48.1351,
+      "lon": 11.582,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1894-11-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Separation",
+          "text": "A year later he would leave the Gymnasium and join them.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1895-10-01",
+      "title": "School in Aarau",
+      "summary": "Enters the cantonal school in Aarau, Switzerland.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Aarau",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Aarau",
+      "place_kind": "city",
+      "place_id": "aarau",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3904,
+      "lon": 8.045,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1895-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Aarau",
+          "text": "For the first time he enjoyed school; teachers encouraged independence.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1896-10-01",
+      "title": "ETH Zurich",
+      "summary": "Enters the Swiss Polytechnic in Zurich.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1896-10-01",
+          "url": "assets/einstein-photos/eth-zurich.jpg",
+          "t": "ETH Zurich",
+          "w": 1280,
+          "h": 335,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Zurich",
+          "favorite": false,
+          "video": false,
+          "credit": "Nemanja Skoric",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:ETH_Zurich,_Main_building.jpg"
+        }
+      ],
+      "city": "Zurich",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Zurich",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1896-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Zurich",
+          "text": "Meets Mileva Marić and Marcel Grossmann; reads Mach.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "mach",
+          "title": "The Science of Mechanics",
+          "author": "Ernst Mach"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1900-07-27",
+      "title": "Graduation",
+      "summary": "Graduates from the Polytechnic with a teaching diploma in physics and mathematics.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1900-07-27",
+          "url": "assets/einstein-photos/mileva.jpg",
+          "t": "Graduation",
+          "w": 900,
+          "h": 1024,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Zurich",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Zurich",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Zurich",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1900-07-27",
+          "time": "12:00",
+          "created": "",
+          "title": "Graduation",
+          "text": "Mileva does not receive a diploma; their relationship grows closer.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1902-06-16",
+      "title": "Patent Office",
+      "summary": "Starts as a technical expert third class at the Swiss Patent Office in Bern.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1902-06-16",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Patent Office",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1902-06-16",
+          "time": "12:00",
+          "created": "",
+          "title": "Bern",
+          "text": "The job left time for physics; the great ideas of 1905 were born here.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1903-01-06",
+      "title": "Marriage to Mileva",
+      "summary": "Marries Mileva Marić.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1903-01-06",
+          "url": "assets/einstein-photos/mileva.jpg",
+          "t": "Marriage to Mileva",
+          "w": 900,
+          "h": 1024,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1903-01-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Family",
+          "text": "They will have two sons, Hans Albert and Eduard.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1904-05-14",
+      "title": "Hans Albert",
+      "summary": "His son Hans Albert is born.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1904-05-14",
+          "time": "12:00",
+          "created": "",
+          "title": "Son",
+          "text": "The family lived modestly; Einstein kept working on physics in the evenings.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-03-17",
+      "title": "Photoelectric Effect",
+      "summary": "A paper on light quanta explains the photoelectric effect.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-03-17",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Photoelectric Effect",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-03-17",
+          "time": "12:00",
+          "created": "",
+          "title": "Light quanta",
+          "text": "This is the work for which he will receive the Nobel Prize in 1921.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "photoelectric",
+          "title": "On a Heuristic Point of View Concerning the Production and Transformation of Light",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-05-11",
+      "title": "Brownian Motion",
+      "summary": "A paper on the motion of small particles offers a way to see atoms.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-05-11",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Brownian Motion",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-05-11",
+          "time": "12:00",
+          "created": "",
+          "title": "Atoms",
+          "text": "The theory will soon be confirmed by Jean Perrin’s experiments.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "brownian",
+          "title": "On the Motion of Small Particles Suspended in a Stationary Liquid",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-06-30",
+      "title": "Special Relativity",
+      "summary": "“On the Electrodynamics of Moving Bodies” transforms ideas of space and time.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-06-30",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "Special Relativity",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-06-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Space and time",
+          "text": "The speed of light is constant; time and length depend on the observer’s motion.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "electrodynamics",
+          "title": "On the Electrodynamics of Moving Bodies",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-09-27",
+      "title": "E = mc²",
+      "summary": "A short paper links mass and energy: E = mc².",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-09-27",
+          "url": "assets/einstein-photos/bern.jpg",
+          "t": "E = mc²",
+          "w": 1280,
+          "h": 846,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false,
+          "credit": "Ch-info.ch",
+          "license": "CC BY 3.0",
+          "license_url": "https://creativecommons.org/licenses/by/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bundesplatz_Bern.jpg"
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-09-27",
+          "time": "12:00",
+          "created": "",
+          "title": "Energy",
+          "text": "“The mass of a body is a measure of its energy content.”",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "emc2",
+          "title": "Does the Inertia of a Body Depend Upon Its Energy Content?",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1905-12-31",
+      "title": "Miracle Year",
+      "summary": "Four papers in one year change physics.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1905-12-31",
+          "url": "assets/einstein-photos/einstein-1921.jpg",
+          "t": "Miracle Year",
+          "w": 1280,
+          "h": 1681,
+          "lat": 46.948,
+          "lon": 7.4474,
+          "city": "Bern",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1905-12-31",
+          "time": "12:00",
+          "created": "",
+          "title": "Annus mirabilis",
+          "text": "The photoelectric effect, Brownian motion, special relativity and E = mc².",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1908-02-28",
+      "title": "Privatdozent",
+      "summary": "Receives the right to lecture at the University of Bern.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Bern",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Bern",
+      "place_kind": "city",
+      "place_id": "bern",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 46.948,
+      "lon": 7.4474,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1908-02-28",
+          "time": "12:00",
+          "created": "",
+          "title": "Teaching",
+          "text": "His physics lectures were popular with students.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1909-07-08",
+      "title": "Professor in Zurich",
+      "summary": "Becomes professor at the University of Zurich.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1909-07-08",
+          "url": "assets/einstein-photos/eth-zurich.jpg",
+          "t": "Professor in Zurich",
+          "w": 1280,
+          "h": 335,
+          "lat": 47.3769,
+          "lon": 8.5417,
+          "city": "Zurich",
+          "favorite": false,
+          "video": false,
+          "credit": "Nemanja Skoric",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:ETH_Zurich,_Main_building.jpg"
+        }
+      ],
+      "city": "Zurich",
+      "country": "Switzerland",
+      "country_key": "CH",
+      "place": "Zurich",
+      "place_kind": "city",
+      "place_id": "zurich",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1909-07-08",
+          "time": "12:00",
+          "created": "",
+          "title": "Zurich",
+          "text": "With Grossmann he begins to think about geometry and gravitation.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1911-03-01",
+      "title": "Professor in Prague",
+      "summary": "Moves to Prague to the German University.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1911-03-01",
+          "url": "assets/einstein-photos/prague.jpg",
+          "t": "Professor in Prague",
+          "w": 1280,
+          "h": 775,
+          "lat": 50.0755,
+          "lon": 14.4378,
+          "city": "Prague",
+          "favorite": false,
+          "video": false,
+          "credit": "Petar Milošević",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Prague_skyline_at_dawn.jpg"
+        }
+      ],
+      "city": "Prague",
+      "country": "Austria-Hungary",
+      "country_key": "CZ",
+      "place": "Prague",
+      "place_kind": "city",
+      "place_id": "prague",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1911-03-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Prague",
+          "text": "Here he formulates the equivalence principle.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1911-10-30",
+      "title": "Solvay Conference",
+      "summary": "The first Solvay Conference in Brussels.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1911-10-30",
+          "url": "assets/einstein-photos/solvay-1911.jpg",
+          "t": "Solvay Conference",
+          "w": 1280,
+          "h": 908,
+          "lat": 50.8503,
+          "lon": 4.3517,
+          "city": "Brussels",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Brussels",
+      "country": "Belgium",
+      "country_key": "BE",
+      "place": "Brussels",
+      "place_kind": "city",
+      "place_id": "brussels",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1911-10-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Meetings",
+          "text": "Meetings with Planck, Curie, Lorentz and Poincaré.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1913-11-12",
+      "title": "Berlin",
+      "summary": "Elected to the Prussian Academy of Sciences and director of the Kaiser Wilhelm Institute.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1913-11-12",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Berlin",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1913-11-12",
+          "time": "12:00",
+          "created": "",
+          "title": "Berlin",
+          "text": "He moves to Berlin; Mileva and the children stay in Zurich.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1914-04-01",
+      "title": "War and Separation",
+      "summary": "The First World War begins; the family breaks apart.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1914-04-01",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "War and Separation",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1914-04-01",
+          "time": "12:00",
+          "created": "",
+          "title": "War",
+          "text": "Einstein signs a pacifist manifesto despite the pressure.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1915-11-25",
+      "title": "General Relativity",
+      "summary": "Einstein completes the equations of general relativity.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1915-11-25",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "General Relativity",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1915-11-25",
+          "time": "12:00",
+          "created": "",
+          "title": "Gravity",
+          "text": "Gravity is the curvature of spacetime.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "gr",
+          "title": "The Foundation of the General Theory of Relativity",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1916-03-20",
+      "title": "Foundation of General Relativity",
+      "summary": "Publishes “The Foundation of the General Theory of Relativity”.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1916-03-20",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Foundation of General Relativity",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1916-03-20",
+          "time": "12:00",
+          "created": "",
+          "title": "Publication",
+          "text": "The theory explains Mercury’s motion and predicts the bending of light.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "gr",
+          "title": "The Foundation of the General Theory of Relativity",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1917-02-01",
+      "title": "Relativity Book",
+      "summary": "His popular book “Relativity” is published.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1917-02-01",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Relativity Book",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1917-02-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Book",
+          "text": "He is seriously ill; Elsa cares for him.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "relativity",
+          "title": "Relativity: The Special and General Theory",
+          "author": "Albert Einstein"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-05-29",
+      "title": "Eclipse",
+      "summary": "Eddington’s expeditions observe the bending of light near the Sun.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1919-05-29",
+          "url": "assets/einstein-photos/eclipse-1919.jpg",
+          "t": "Eclipse",
+          "w": 490,
+          "h": 533,
+          "lat": -3.6883,
+          "lon": -40.3497,
+          "city": "Sobral",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Sobral",
+      "country": "Brazil",
+      "country_key": "BR",
+      "place": "Sobral",
+      "place_kind": "city",
+      "place_id": "sobral",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": -3.6883,
+      "lon": -40.3497,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-05-29",
+          "time": "12:00",
+          "created": "",
+          "title": "Eddington",
+          "text": "Observations in Sobral and on Príncipe confirm general relativity.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-06-02",
+      "title": "Marriage to Elsa",
+      "summary": "Marries Elsa Löwenthal.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-06-02",
+          "time": "12:00",
+          "created": "",
+          "title": "Elsa",
+          "text": "Elsa becomes his companion in the years of worldwide fame.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1919-11-06",
+      "title": "World Fame",
+      "summary": "The announcement of the theory’s confirmation makes Einstein world-famous.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1919-11-06",
+          "url": "assets/einstein-photos/eclipse-1919.jpg",
+          "t": "World Fame",
+          "w": 490,
+          "h": 533,
+          "lat": 51.5074,
+          "lon": -0.1278,
+          "city": "London",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "London",
+      "country": "United Kingdom",
+      "country_key": "GB",
+      "place": "London",
+      "place_kind": "city",
+      "place_id": "london",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 51.5074,
+      "lon": -0.1278,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1919-11-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Fame",
+          "text": "“Lights all askew” — the theory becomes a symbol of a new era.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1921-04-02",
+      "title": "First US Trip",
+      "summary": "Einstein visits the United States for the first time.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "New York",
+      "country": "USA",
+      "country_key": "US",
+      "place": "New York",
+      "place_kind": "city",
+      "place_id": "newyork",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.7128,
+      "lon": -74.006,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1921-04-02",
+          "time": "12:00",
+          "created": "",
+          "title": "America",
+          "text": "Lectures in Princeton, New York and Chicago; he is received like a star.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "us-1921",
+      "trip_title": "First US Trip"
+    },
+    {
+      "date": "1921-11-13",
+      "title": "Nobel Prize",
+      "summary": "Receives the 1921 Nobel Prize in Physics.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1921-11-13",
+          "url": "assets/einstein-photos/nobel-1922.jpg",
+          "t": "Nobel Prize",
+          "w": 1280,
+          "h": 905,
+          "lat": 59.3293,
+          "lon": 18.0686,
+          "city": "Stockholm",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Stockholm",
+      "country": "Sweden",
+      "country_key": "SE",
+      "place": "Stockholm",
+      "place_kind": "city",
+      "place_id": "stockholm",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 59.3293,
+      "lon": 18.0686,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1921-11-13",
+          "time": "12:00",
+          "created": "",
+          "title": "Nobel",
+          "text": "The prize is for the photoelectric effect, not relativity.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1922-10-08",
+      "title": "Japan",
+      "summary": "A long journey to Japan begins.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1922-10-08",
+          "url": "assets/einstein-photos/einstein-japan-1922.jpg",
+          "t": "Japan",
+          "w": 1280,
+          "h": 926,
+          "lat": 35.6762,
+          "lon": 139.6503,
+          "city": "Tokyo",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Tokyo",
+      "country": "Japan",
+      "country_key": "JP",
+      "place": "Tokyo",
+      "place_kind": "city",
+      "place_id": "tokyo",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1922-10-08",
+          "time": "12:00",
+          "created": "",
+          "title": "Japan",
+          "text": "Crowds, lectures, meetings; Einstein is enchanted by the country.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "japan-1922",
+      "trip_title": "Japan and Palestine"
+    },
+    {
+      "date": "1923-02-01",
+      "title": "Palestine",
+      "summary": "Einstein visits Palestine.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Jerusalem",
+      "country": "Palestine",
+      "country_key": "PS",
+      "place": "Jerusalem",
+      "place_kind": "city",
+      "place_id": "jerusalem",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 31.7683,
+      "lon": 35.2137,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1923-02-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Palestine",
+          "text": "He sees the Jewish settlements and speaks about the Zionist project.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "japan-1922",
+      "trip_title": "Japan and Palestine"
+    },
+    {
+      "date": "1925-10-01",
+      "title": "Leiden. Bohr",
+      "summary": "Meetings with Bohr and Ehrenfest in Leiden.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1925-10-01",
+          "url": "assets/einstein-photos/leiden-1923.jpg",
+          "t": "Leiden. Bohr",
+          "w": 1280,
+          "h": 1569,
+          "lat": 52.1601,
+          "lon": 4.497,
+          "city": "Leiden",
+          "favorite": false,
+          "video": false,
+          "credit": "H. van Batenburg",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Einstein,_Ehrenfest,_De_Sitter;_Eddington_and_Lorentz,_26_September_1923,_Leiden.jpg"
+        }
+      ],
+      "city": "Leiden",
+      "country": "Netherlands",
+      "country_key": "NL",
+      "place": "Leiden",
+      "place_kind": "city",
+      "place_id": "leiden",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.1601,
+      "lon": 4.497,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1925-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Bohr",
+          "text": "The debate about quantum mechanics becomes a central theme of his life.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1927-10-24",
+      "title": "Fifth Solvay Conference",
+      "summary": "The fifth Solvay Conference: Bohr and Einstein debate quantum mechanics.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1927-10-24",
+          "url": "assets/einstein-photos/solvay-1927.jpg",
+          "t": "Fifth Solvay Conference",
+          "w": 1280,
+          "h": 926,
+          "lat": 50.8503,
+          "lon": 4.3517,
+          "city": "Brussels",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Brussels",
+      "country": "Belgium",
+      "country_key": "BE",
+      "place": "Brussels",
+      "place_kind": "city",
+      "place_id": "brussels",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 50.8503,
+      "lon": 4.3517,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1927-10-24",
+          "time": "12:00",
+          "created": "",
+          "title": "Quantum debate",
+          "text": "“God does not play dice” — Einstein’s position.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1930-12-01",
+      "title": "California",
+      "summary": "A winter trip to the US and lectures at Caltech.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "New York",
+      "country": "USA",
+      "country_key": "US",
+      "place": "New York",
+      "place_kind": "city",
+      "place_id": "newyork",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.7128,
+      "lon": -74.006,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1930-12-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Caltech",
+          "text": "In Pasadena he works on a unified field theory.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "us-1930",
+      "trip_title": "California"
+    },
+    {
+      "date": "1932-12-10",
+      "title": "Leaving Germany",
+      "summary": "Einstein leaves Germany.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1932-12-10",
+          "url": "assets/einstein-photos/berlin.jpg",
+          "t": "Leaving Germany",
+          "w": 1098,
+          "h": 754,
+          "lat": 52.52,
+          "lon": 13.405,
+          "city": "Berlin",
+          "favorite": false,
+          "video": false,
+          "credit": "Stefan Jan Scholz",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Oberschule_Berlin_Neuk%C3%B6lln.jpg"
+        }
+      ],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1932-12-10",
+          "time": "12:00",
+          "created": "",
+          "title": "Departure",
+          "text": "After the Nazis come to power, he will not return.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "emigration-1932",
+      "trip_title": "Berlin to Princeton"
+    },
+    {
+      "date": "1933-07-30",
+      "title": "Why War?",
+      "summary": "Correspondence with Freud on war and aggression.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Berlin",
+      "country": "Germany",
+      "country_key": "DE",
+      "place": "Berlin",
+      "place_kind": "city",
+      "place_id": "berlin",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 52.52,
+      "lon": 13.405,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1933-07-30",
+          "time": "12:00",
+          "created": "",
+          "title": "Freud",
+          "text": "Einstein asks whether humanity can be freed from war.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "whywar",
+          "title": "Why War?",
+          "author": "Albert Einstein, Sigmund Freud"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1933-10-17",
+      "title": "Princeton",
+      "summary": "Einstein begins work at the Institute for Advanced Study.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1933-10-17",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "Princeton",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1933-10-17",
+          "time": "12:00",
+          "created": "",
+          "title": "Princeton",
+          "text": "He will spend the last twenty-two years here.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "emigration-1932",
+      "trip_title": "Berlin to Princeton"
+    },
+    {
+      "date": "1935-05-15",
+      "title": "EPR Paradox",
+      "summary": "Einstein, Podolsky and Rosen publish on the completeness of quantum mechanics.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1935-05-15",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "EPR Paradox",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1935-05-15",
+          "time": "12:00",
+          "created": "",
+          "title": "EPR",
+          "text": "The debate over hidden variables will last for decades.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1936-12-20",
+      "title": "Elsa’s Death",
+      "summary": "Elsa dies.",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1936-12-20",
+          "time": "12:00",
+          "created": "",
+          "title": "Elsa",
+          "text": "Einstein remains in Princeton with his sister Maja and stepdaughter Margot.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1939-08-02",
+      "title": "Letter to Roosevelt",
+      "summary": "Einstein signs a letter to President Roosevelt about the possibility of an atomic bomb.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1939-08-02",
+          "url": "assets/einstein-photos/princeton.jpg",
+          "t": "Letter to Roosevelt",
+          "w": 1280,
+          "h": 960,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false,
+          "credit": "Dmadeo",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Albert-einstein-house.JPG"
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1939-08-02",
+          "time": "12:00",
+          "created": "",
+          "title": "Letter",
+          "text": "The letter, drafted by Szilard, pushes the US toward the atomic project.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1940-10-01",
+      "title": "US Citizenship",
+      "summary": "Einstein becomes a US citizen.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1940-10-01",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "US Citizenship",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1940-10-01",
+          "time": "12:00",
+          "created": "",
+          "title": "Citizenship",
+          "text": "He keeps his Swiss citizenship and remains a pacifist.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1945-08-06",
+      "title": "Hiroshima",
+      "summary": "The atomic bomb is dropped on Hiroshima.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1945-08-06",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Hiroshima",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1945-08-06",
+          "time": "12:00",
+          "created": "",
+          "title": "Hiroshima",
+          "text": "Einstein is shaken; he campaigns against nuclear war for the rest of his life.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1952-11-09",
+      "title": "President of Israel?",
+      "summary": "Einstein is offered the presidency of Israel.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1952-11-09",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "President of Israel?",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1952-11-09",
+          "time": "12:00",
+          "created": "",
+          "title": "Refusal",
+          "text": "He declines: “I am not a man of power.”",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    },
+    {
+      "date": "1955-04-18",
+      "title": "Death",
+      "summary": "Einstein dies in Princeton at the age of 76.",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "photo_1955-04-18",
+          "url": "assets/einstein-photos/einstein-1947.jpg",
+          "t": "Death",
+          "w": 1280,
+          "h": 1707,
+          "lat": 40.3573,
+          "lon": -74.6672,
+          "city": "Princeton",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Princeton",
+      "country": "USA",
+      "country_key": "US",
+      "place": "Princeton",
+      "place_kind": "city",
+      "place_id": "princeton",
+      "place_method": "research",
+      "place_confidence": 0.9,
+      "lat": 40.3573,
+      "lon": -74.6672,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "note_1955-04-18",
+          "time": "12:00",
+          "created": "",
+          "title": "The Last Day",
+          "text": "He asked not to prolong his life artificially; his ashes were scattered in an unknown place.",
+          "tags": [
+            "Einstein",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": ""
+    }
+  ],
+  "portraits": [
+    {
+      "title": "Portrait, 1921",
+      "year": 1921,
+      "author": "Ferdinand Schmutzer",
+      "url": "assets/einstein-photos/einstein-1921.jpg",
+      "note": "The most famous portrait of Einstein."
+    },
+    {
+      "title": "Portrait, 1947",
+      "year": 1947,
+      "author": "Orren Jack Turner",
+      "url": "assets/einstein-photos/einstein-1947.jpg",
+      "note": "A late portrait from Princeton."
+    },
+    {
+      "title": "Mileva Marić",
+      "year": 1905,
+      "author": "unknown",
+      "url": "assets/einstein-photos/mileva.jpg",
+      "note": "His first wife and intellectual companion."
+    },
+    {
+      "title": "Solvay Conference 1927",
+      "year": 1927,
+      "author": "Benjamin Couprie",
+      "url": "assets/einstein-photos/solvay-1927.jpg",
+      "note": "The Copenhagen interpretation and the debates with Bohr."
+    },
+    {
+      "title": "Einstein and Bohr",
+      "year": 1925,
+      "author": "Paul Ehrenfest",
+      "url": "assets/einstein-photos/bohr-einstein.jpg",
+      "note": "The two great interlocutors of the quantum age."
+    },
+    {
+      "title": "Leiden, 1923",
+      "year": 1923,
+      "author": "H. van Batenburg",
+      "url": "assets/einstein-photos/leiden-1923.jpg",
+      "note": "Einstein, Ehrenfest, de Sitter, Eddington and Lorentz."
+    },
+    {
+      "title": "Einstein in Japan",
+      "year": 1922,
+      "author": "unknown",
+      "url": "assets/einstein-photos/einstein-japan-1922.jpg",
+      "note": "During his world tour."
+    },
+    {
+      "title": "Nobel diploma",
+      "year": 1922,
+      "author": "Sofia Gisberg",
+      "url": "assets/einstein-photos/nobel-1922.jpg",
+      "note": "The 1921 prize."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Wikipedia: Albert Einstein",
+      "url": "https://ru.wikipedia.org/wiki/Эйнштейн,_Альберт"
+    },
+    {
+      "label": "Wikipedia: Scientific work of Albert Einstein",
+      "url": "https://en.wikipedia.org/wiki/Albert_Einstein"
+    },
+    {
+      "label": "Nobel Prize 1921",
+      "url": "https://www.nobelprize.org/prizes/physics/1921/einstein/facts/"
+    },
+    {
+      "label": "The Einstein Papers Project",
+      "url": "https://einsteinpapers.press.princeton.edu/"
+    },
+    {
+      "label": "Wikimedia Commons: Albert Einstein",
+      "url": "https://commons.wikimedia.org/wiki/Category:Albert_Einstein"
+    },
+    {
+      "label": "AIP: Albert Einstein",
+      "url": "https://www.aip.org/history-programs/niels-bohr-library/ex-libris-universum/einstein"
+    }
+  ]
+}

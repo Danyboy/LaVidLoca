@@ -89,9 +89,12 @@ See [docs/MCP.md](docs/MCP.md) for client configuration.
 
 ## Live demo
 
-The Pushkin demo is published on GitHub Pages:
+The demos:
 
-- Demo: `https://danyboy.github.io/myLife/`
+- Pushkin: `https://life.example.com/pushkin/`
+- Einstein: `https://life.example.com/einstein/`
+- Exit either demo: `https://life.example.com/einstein/exit`
+- Static Pushkin demo on GitHub Pages: `https://danyboy.github.io/myLife/`
 
 <p align="center">
   <img src="docs/images/pushkin-demo.jpg" alt="Pushkin demo in life: 1 June 1827, portrait by Orest Kiprensky" width="360">
@@ -99,7 +102,7 @@ The Pushkin demo is published on GitHub Pages:
   <sub>1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
 </p>
 
-The demo follows the browser language: Russian for `ru-*`, English otherwise.
+The demos follow the browser language: Russian for `ru-*`, English otherwise.
 The interface and the story always use the same language.
 
 The static page is built from `web/pushkin`; the workflow also copies the demo

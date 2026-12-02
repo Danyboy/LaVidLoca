@@ -4,7 +4,7 @@
   const DAY = 86400000;
   const HOUR = 3600000;
   const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
-  const DEMO = /(?:^|;\s*)life_demo=pushkin(?:;|$)/.test(document.cookie);
+  const DEMO = /(?:^|;\s*)life_demo=(?:pushkin|einstein)(?:;|$)/.test(document.cookie);
   const t = (key, vars) => (window.LifeI18n ? window.LifeI18n.t(key, vars) : key);
   const T = t;
   const ico = (name, cls) => (window.LifeIcons ? window.LifeIcons.svg(name, cls) : '');
