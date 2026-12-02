@@ -93,6 +93,12 @@ The Pushkin demo is published on GitHub Pages:
 
 - Demo: `https://danyboy.github.io/myLife/`
 
+<p align="center">
+  <img src="docs/images/pushkin-demo.jpg" alt="Pushkin demo in life: 1 June 1827, portrait by Orest Kiprensky" width="360">
+  <br>
+  <sub>1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
+</p>
+
 The static page is built from `web/pushkin`; the workflow also copies the demo
 photos from `web/assets/demo-photos`, so the page has no external image
 dependencies.
@@ -111,6 +117,7 @@ create the Pages site on its first run.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Deploy](docs/DEPLOY.md)
 - [Privacy](docs/PRIVACY.md)
+- [Attribution](docs/ATTRIBUTION.md)
 - [Testing](docs/TESTING.md)
 
 ## License

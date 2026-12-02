@@ -1385,7 +1385,11 @@
           "lon": 28.949,
           "city": "Михайловское",
           "favorite": false,
-          "video": false
+          "video": false,
+          "credit": "Александров",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Mikhailovskoye_(Pskov_oblast)._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG"
         }
       ],
       "city": "Михайловское",
@@ -2072,7 +2076,11 @@
           "lon": 45.65,
           "city": "Болдино",
           "favorite": false,
-          "video": false
+          "video": false,
+          "credit": "ShinePhantom",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Boldino_Estate_03466.jpg"
         }
       ],
       "city": "Болдино",
@@ -2409,7 +2417,11 @@
           "lon": 45.65,
           "city": "Болдино",
           "favorite": false,
-          "video": false
+          "video": false,
+          "credit": "ShinePhantom",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Boldino_Estate_03459.jpg"
         }
       ],
       "city": "Болдино",

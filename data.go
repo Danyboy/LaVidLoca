@@ -8,16 +8,20 @@ import (
 )
 
 type Photo struct {
-	ID       string   `json:"id"`
-	URL      string   `json:"url,omitempty"`
-	T        string   `json:"t"`
-	W        int      `json:"w"`
-	H        int      `json:"h"`
-	Lat      *float64 `json:"lat"`
-	Lon      *float64 `json:"lon"`
-	City     string   `json:"city"`
-	Favorite bool     `json:"favorite"`
-	Video    bool     `json:"video"`
+	ID         string   `json:"id"`
+	URL        string   `json:"url,omitempty"`
+	T          string   `json:"t"`
+	W          int      `json:"w"`
+	H          int      `json:"h"`
+	Lat        *float64 `json:"lat"`
+	Lon        *float64 `json:"lon"`
+	City       string   `json:"city"`
+	Favorite   bool     `json:"favorite"`
+	Video      bool     `json:"video"`
+	Credit     string   `json:"credit,omitempty"`
+	License    string   `json:"license,omitempty"`
+	LicenseURL string   `json:"license_url,omitempty"`
+	Source     string   `json:"source,omitempty"`
 }
 
 type NoteRevision struct {

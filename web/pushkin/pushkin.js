@@ -212,7 +212,12 @@
 
   function renderSources() {
     const d = state.data;
-    $('#sources').innerHTML = '<b>Источники</b><br>' + (d.sources || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('<br>');
+    const credits = 'Изображения: Wikimedia Commons. ' +
+      '<a href="https://commons.wikimedia.org/wiki/File:Mikhailovskoye_(Pskov_oblast)._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG" target="_blank" rel="noopener">Михайловское — Александров, CC BY-SA 3.0</a>; ' +
+      '<a href="https://commons.wikimedia.org/wiki/File:Boldino_Estate_03466.jpg" target="_blank" rel="noopener">Болдино — ShinePhantom, CC BY-SA 4.0</a>. ' +
+      'Остальные — общественное достояние или CC0.';
+    $('#sources').innerHTML = '<b>Источники</b><br>' + (d.sources || []).map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join('<br>') +
+      `<br><small>${credits}</small>`;
   }
 
   function renderDuelStatic() {

@@ -29,6 +29,11 @@
   const $ = (sel) => document.querySelector(sel);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const photoSrc = (p, size = 'thumb') => (p && p.url ? p.url : `/api/photo/${encodeURIComponent(p && p.id || '')}?size=${size}`);
+  const photoCredit = (p) => {
+    if (!p || !p.source || !p.license) return '';
+    const author = p.credit ? esc(p.credit) + ', ' : '';
+    return ` · <a href="${esc(p.source)}" target="_blank" rel="noopener">${author}${esc(p.license)}</a>`;
+  };
 
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
@@ -198,6 +203,7 @@
     storyEyebrow: $('#storyEyebrow'),
     storyPlace: $('#storyPlace'),
     storyPeople: $('#storyPeople'),
+    storyCredit: $('#storyCredit'),
     storyCollage: $('#storyCollage'),
     storyMessages: $('#storyMessages'),
     storyWorkout: $('#storyWorkout'),
@@ -1473,7 +1479,7 @@
         img.src = photoSrc(p, 'thumb');
         img.addEventListener('error', () => { fig.style.display = 'none'; });
         const cap = document.createElement('figcaption');
-        cap.textContent = `${p.t || ''}${p.city ? ' · ' + p.city : ''}`;
+        cap.innerHTML = esc(`${p.t || ''}${p.city ? ' · ' + p.city : ''}`) + photoCredit(p);
         fig.appendChild(img);
         fig.appendChild(cap);
         fig.addEventListener('click', () => openLightbox(p, day));
@@ -2242,6 +2248,10 @@
     if (day.city && day.city !== day.place) place.push(day.city);
     if (day.country) place.push(day.country);
     el.storyPlace.textContent = place.join(' · ');
+    const creditPhotos = photos.filter((p) => p.source && p.license);
+    el.storyCredit.innerHTML = creditPhotos.length
+      ? creditPhotos.map((p) => `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc((p.credit ? p.credit + ', ' : '') + p.license)}</a>`).join(' · ')
+      : '';
 
     const msgs = (day.message_items || []).slice(0, 4);
     el.storyMessages.innerHTML = msgs.map(storyMessageHTML).join('');
@@ -2423,9 +2433,10 @@
   function openLightbox(photo, day) {
     const dt = day && day.date ? parseD(day.date) : state.selected;
     const base = [fmtRu(dt), photo.t, day && day.city ? day.city : ''].filter(Boolean).join(' · ');
+    const credit = photoCredit(photo);
     el.lightboxImg.src = photoSrc(photo, 'preview');
     el.lightboxImg.alt = `${fmtD(dt)} ${photo.t || ''}`;
-    el.lightboxCap.textContent = base;
+    el.lightboxCap.innerHTML = esc(base) + credit;
     el.lightbox.hidden = false;
     (async () => {
       try {
@@ -2439,7 +2450,7 @@
           storyPeopleCache.set(photo.id, names);
         }
         if (!el.lightbox.hidden && el.lightboxImg.src.includes(photo.id) && names && names.length) {
-          el.lightboxCap.textContent = base + ' · на фото: ' + names.join(', ');
+          el.lightboxCap.innerHTML = esc(base) + ' · на фото: ' + esc(names.join(', ')) + credit;
         }
       } catch (_) { /* noop */ }
     })();
@@ -2916,7 +2927,7 @@
       const shown = data.photos.slice(0, lim.photos);
       const body = `<div class="year-photos">${shown.map((item, i) =>
         `<figure class="photo" data-yphoto="${i}"><img loading="lazy" decoding="async" src="${photoSrc(item.p, 'thumb')}" alt="">` +
-        `<figcaption>${esc(item.p.t || item.day.date)}${item.p.city ? ' · ' + esc(item.p.city) : ''}</figcaption></figure>`).join('')}</div>`;
+        `<figcaption>${esc(item.p.t || item.day.date)}${item.p.city ? ' · ' + esc(item.p.city) : ''}${photoCredit(item.p)}</figcaption></figure>`).join('')}</div>`;
       parts.push(periodSection(t('common.photos'), data.photos.length, body, periodMoreButton('photos', data.photos.length, lim.photos)));
     }
 
