@@ -217,7 +217,10 @@ func (s *Server) securityHeaders(next http.Handler) http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		// Public demo images must be readable by social preview crawlers.
+		if !strings.HasPrefix(r.URL.Path, "/assets/demo-photos/") {
+			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		}
 		w.Header().Set("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
 		w.Header().Set("Content-Security-Policy", csp)
 		next.ServeHTTP(w, r)
