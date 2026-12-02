@@ -99,6 +99,9 @@ The Pushkin demo is published on GitHub Pages:
   <sub>1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
 </p>
 
+The demo follows the browser language: Russian for `ru-*`, English otherwise.
+The interface and the story always use the same language.
+
 The static page is built from `web/pushkin`; the workflow also copies the demo
 photos from `web/assets/demo-photos`, so the page has no external image
 dependencies.

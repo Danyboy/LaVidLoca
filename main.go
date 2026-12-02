@@ -32,6 +32,7 @@ func main() {
 		postPhotos  = flag.String("post-photos", envOr("LIFE_POST_PHOTOS", "data/post_photos"), "post photo directory")
 		immichURL   = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
 		demoData    = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public demo dataset")
+		demoDataEN  = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "web/pushkin/data/pushkin.en.json"), "optional English public demo dataset")
 		dbImport    = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
 		importPosts = flag.String("import-posts", "", "import blog posts JSON into PostgreSQL and exit")
 	)
@@ -154,43 +155,23 @@ func main() {
 		os.Exit(1)
 	}
 
-	var demoSrv *Server
-	if *demoData != "" {
-		if demoDS, derr := LoadDataset(*demoData); derr == nil {
-			demoCfg := cfg
-			demoCfg.DataPath = *demoData
-			demoCfg.User = "demo"
-			demoCfg.Password = randHex(16)
-			demoCfg.ImmichKey = ""
-			demoCfg.NavidromeURL = ""
-			demoCfg.NavidromeUser = ""
-			demoCfg.NavidromePass = ""
-			demoCfg.PostPhotoDir = "data/post_photos_demo"
-			demoSrv, derr = NewServer(demoCfg, demoDS, nil, webFS, logger)
-			if derr != nil {
-				logger.Warn("demo server disabled", "err", derr)
-				demoSrv = nil
-			} else {
-				demoSrv.public = true
-				// The headless preview crawler follows the redirect into the
-				// real app, so the app page itself must carry the demo's
-				// Open Graph metadata.
-				demoSrv.indexHTML = withDemoPreviewMeta(demoSrv.indexHTML)
-				logger.Info("demo dataset loaded", "path", *demoData, "days", len(demoDS.Days))
-			}
-		} else {
-			logger.Info("demo dataset not available", "path", *demoData, "err", derr)
-		}
+	demoSrv := buildDemoServer(cfg, *demoData, webFS, logger)
+	var demoSrvEN *Server
+	if *demoDataEN != "" && *demoDataEN != *demoData {
+		demoSrvEN = buildDemoServer(cfg, *demoDataEN, webFS, logger)
 	}
 
-	var demoHandler http.Handler
+	var demoHandler, demoHandlerEN http.Handler
 	if demoSrv != nil {
 		demoHandler = demoSrv.Handler()
+	}
+	if demoSrvEN != nil {
+		demoHandlerEN = demoSrvEN.Handler()
 	}
 
 	httpSrv := &http.Server{
 		Addr:              *addr,
-		Handler:           withDemo(srv.Handler(), demoHandler, secureCookie, previewHTML),
+		Handler:           withDemo(srv.Handler(), demoHandler, demoHandlerEN, secureCookie, previewHTML),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		WriteTimeout:      120 * time.Second,
@@ -244,15 +225,60 @@ func setDemoCookie(w http.ResponseWriter, on, secure bool) {
 	http.SetCookie(w, c)
 }
 
-func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []byte) http.Handler {
+func buildDemoServer(cfg Config, path string, webFS fs.FS, logger *slog.Logger) *Server {
+	if path == "" {
+		return nil
+	}
+	ds, err := LoadDataset(path)
+	if err != nil {
+		logger.Info("demo dataset not available", "path", path, "err", err)
+		return nil
+	}
+	demoCfg := cfg
+	demoCfg.DataPath = path
+	demoCfg.User = "demo"
+	demoCfg.Password = randHex(16)
+	demoCfg.ImmichKey = ""
+	demoCfg.NavidromeURL = ""
+	demoCfg.NavidromeUser = ""
+	demoCfg.NavidromePass = ""
+	demoCfg.PostPhotoDir = "data/post_photos_demo"
+	srv, err := NewServer(demoCfg, ds, nil, webFS, logger)
+	if err != nil {
+		logger.Warn("demo server disabled", "err", err)
+		return nil
+	}
+	srv.public = true
+	// The headless preview crawler follows the redirect into the real app,
+	// so the app page itself must carry the demo's Open Graph metadata.
+	srv.indexHTML = withDemoPreviewMeta(srv.indexHTML)
+	logger.Info("demo dataset loaded", "path", path, "days", len(ds.Days))
+	return srv
+}
+
+func withDemo(mainHandler, demoRU, demoEN http.Handler, secure bool, previewHTML []byte) http.Handler {
+	hasDemo := demoRU != nil || demoEN != nil
+	demoFor := func(r *http.Request) http.Handler {
+		if demoEN == nil {
+			return demoRU
+		}
+		if demoRU == nil {
+			return demoEN
+		}
+		if demoLang(r) == "en" {
+			return demoEN
+		}
+		return demoRU
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A dedicated hostname gives Telegram a clean preview cache.
-		if demoHandler != nil && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
+		if hasDemo && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
 			if isDemoRequest(r) && r.URL.Query().Get("date") != "" {
-				demoHandler.ServeHTTP(w, r)
+				demoFor(r).ServeHTTP(w, r)
 				return
 			}
 			setDemoCookie(w, true, secure)
+			setDemoLangCookie(w, demoLang(r), secure)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "public, max-age=300")
 			base := requestBase(r)
@@ -261,15 +287,16 @@ func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []
 		}
 		// A fresh URL for social previews. Telegram caches by path, so query
 		// parameters do not force a refetch.
-		if demoHandler != nil && (r.URL.Path == "/pushkin/share" || r.URL.Path == "/pushkin/share/") {
+		if hasDemo && (r.URL.Path == "/pushkin/share" || r.URL.Path == "/pushkin/share/") {
 			setDemoCookie(w, true, secure)
+			setDemoLangCookie(w, demoLang(r), secure)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "public, max-age=300")
 			base := requestBase(r)
 			_, _ = w.Write(demoShareHTML(base, base+r.URL.Path))
 			return
 		}
-		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
+		if hasDemo && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
 			if len(previewHTML) > 0 && isSocialBot(r.UserAgent()) {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
 				w.Header().Set("Cache-Control", "public, max-age=300")
@@ -277,16 +304,18 @@ func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []
 				return
 			}
 			setDemoCookie(w, true, secure)
+			setDemoLangCookie(w, demoLang(r), secure)
 			http.Redirect(w, r, "/?date=1799-06-06&zoom=life&play=1", http.StatusSeeOther)
 			return
 		}
-		if demoHandler != nil && r.URL.Path == "/pushkin/exit" {
+		if hasDemo && r.URL.Path == "/pushkin/exit" {
 			setDemoCookie(w, false, secure)
+			clearDemoLangCookie(w, secure)
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		}
-		if demoHandler != nil && isDemoRequest(r) {
-			demoHandler.ServeHTTP(w, r)
+		if hasDemo && isDemoRequest(r) {
+			demoFor(r).ServeHTTP(w, r)
 			return
 		}
 		mainHandler.ServeHTTP(w, r)
@@ -306,6 +335,38 @@ func isSocialBot(ua string) bool {
 		}
 	}
 	return false
+}
+
+const demoLangCookieName = "life_demo_lang"
+
+func demoLang(r *http.Request) string {
+	if c, err := r.Cookie(demoLangCookieName); err == nil {
+		if c.Value == "en" || c.Value == "ru" {
+			return c.Value
+		}
+	}
+	al := strings.ToLower(strings.TrimSpace(r.Header.Get("Accept-Language")))
+	if strings.HasPrefix(al, "ru") {
+		return "ru"
+	}
+	return "en"
+}
+
+func setDemoLangCookie(w http.ResponseWriter, lang string, secure bool) {
+	if lang != "ru" && lang != "en" {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name: demoLangCookieName, Value: lang, Path: "/", MaxAge: demoCookieMaxAge,
+		SameSite: http.SameSiteLaxMode, Secure: secure,
+	})
+}
+
+func clearDemoLangCookie(w http.ResponseWriter, secure bool) {
+	http.SetCookie(w, &http.Cookie{
+		Name: demoLangCookieName, Value: "", Path: "/", MaxAge: -1,
+		SameSite: http.SameSiteLaxMode, Secure: secure,
+	})
 }
 
 const demoPreviewMeta = `  <meta property="og:type" content="website">

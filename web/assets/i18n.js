@@ -859,8 +859,17 @@
 
   let lang = 'en';
   try {
-    lang = localStorage.getItem('life.lang') === 'ru' ? 'ru' : 'en';
-  } catch (_) { /* noop */ }
+    const stored = localStorage.getItem('life.lang');
+    if (stored === 'ru' || stored === 'en') {
+      lang = stored;
+    } else {
+      const nav = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+      lang = nav.startsWith('ru') ? 'ru' : 'en';
+    }
+  } catch (_) {
+    const nav = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    lang = nav.startsWith('ru') ? 'ru' : 'en';
+  }
   document.documentElement.lang = lang;
 
   function t(key, vars) {

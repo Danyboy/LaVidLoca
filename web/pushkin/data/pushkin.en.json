@@ -1,0 +1,3154 @@
+{
+  "meta": {
+    "title": "Pushkin. A Life in Maps",
+    "generated_at": "2026-12-01T00:00:00Z",
+    "min_date": "1799-06-06",
+    "max_date": "1837-02-10",
+    "photo_total": 13,
+    "days": 27,
+    "geocoded_days": 27,
+    "notes_total": 26,
+    "messages_total": 0,
+    "telegram_total": 0,
+    "posts_total": 0,
+    "videos_total": 0,
+    "books_total": 21,
+    "distance_km": 0,
+    "workout_km": 0,
+    "workouts_total": 0,
+    "source": "A demo based on open biographical data",
+    "fixed_max_date": true
+  },
+  "periods": [
+    {
+      "id": "childhood",
+      "title": "Childhood",
+      "from": "1799-06-06",
+      "to": "1811-10-19",
+      "color": "#b88a44"
+    },
+    {
+      "id": "lyceum",
+      "title": "Lyceum",
+      "from": "1811-10-19",
+      "to": "1817-06-09",
+      "color": "#6f8fbf"
+    },
+    {
+      "id": "petersburg",
+      "title": "St Petersburg",
+      "from": "1817-06-09",
+      "to": "1820-05-06",
+      "color": "#9c6b4f"
+    },
+    {
+      "id": "south",
+      "title": "Southern Exile",
+      "from": "1820-05-06",
+      "to": "1824-07-31",
+      "color": "#4f8f83"
+    },
+    {
+      "id": "yournameskoe",
+      "title": "Mikhailovskoye",
+      "from": "1824-07-31",
+      "to": "1826-09-08",
+      "color": "#7d6b9f"
+    },
+    {
+      "id": "after",
+      "title": "After Exile",
+      "from": "1826-09-08",
+      "to": "1830-09-03",
+      "color": "#b06b6b"
+    },
+    {
+      "id": "boldino",
+      "title": "Boldino Autumn",
+      "from": "1830-09-03",
+      "to": "1830-11-30",
+      "color": "#c08a3e"
+    },
+    {
+      "id": "family",
+      "title": "Family and St Petersburg",
+      "from": "1830-11-30",
+      "to": "1837-02-08",
+      "color": "#8a8a8a"
+    },
+    {
+      "id": "last",
+      "title": "Last Days",
+      "from": "1837-02-08",
+      "to": "1837-02-10",
+      "color": "#6b2a2a"
+    }
+  ],
+  "devices": [],
+  "places": [
+    {
+      "id": "moscow",
+      "name": "Moscow",
+      "kind": "city",
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "radius_m": 40000,
+      "city": "Moscow",
+      "country": "Russia"
+    },
+    {
+      "id": "tsarskoe",
+      "name": "Tsarskoye Selo",
+      "kind": "city",
+      "lat": 59.723,
+      "lon": 30.414,
+      "radius_m": 5000,
+      "city": "Tsarskoye Selo",
+      "country": "Russia"
+    },
+    {
+      "id": "spb",
+      "name": "St Petersburg",
+      "kind": "city",
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "radius_m": 40000,
+      "city": "St Petersburg",
+      "country": "Russia"
+    },
+    {
+      "id": "feodosia",
+      "name": "Feodosia",
+      "kind": "city",
+      "lat": 45.031,
+      "lon": 35.383,
+      "radius_m": 10000,
+      "city": "Feodosia",
+      "country": "Crimea"
+    },
+    {
+      "id": "gurzuf",
+      "name": "Gurzuf",
+      "kind": "city",
+      "lat": 44.55,
+      "lon": 34.28,
+      "radius_m": 5000,
+      "city": "Gurzuf",
+      "country": "Crimea"
+    },
+    {
+      "id": "kishinev",
+      "name": "Kishinev",
+      "kind": "city",
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "radius_m": 20000,
+      "city": "Kishinev",
+      "country": "Bessarabia"
+    },
+    {
+      "id": "odessa",
+      "name": "Odessa",
+      "kind": "city",
+      "lat": 46.4825,
+      "lon": 30.7233,
+      "radius_m": 20000,
+      "city": "Odessa",
+      "country": "Russian Empire"
+    },
+    {
+      "id": "yournameskoe",
+      "name": "Mikhailovskoye",
+      "kind": "estate",
+      "lat": 57.061,
+      "lon": 28.949,
+      "radius_m": 5000,
+      "city": "Mikhailovskoye",
+      "country": "Russian Empire"
+    },
+    {
+      "id": "boldino",
+      "name": "Boldino",
+      "kind": "estate",
+      "lat": 55.25,
+      "lon": 45.65,
+      "radius_m": 5000,
+      "city": "Bolshoye Boldino",
+      "country": "Russian Empire"
+    },
+    {
+      "id": "orenburg",
+      "name": "Orenburg",
+      "kind": "city",
+      "lat": 51.768,
+      "lon": 55.097,
+      "radius_m": 20000,
+      "city": "Orenburg",
+      "country": "Russian Empire"
+    },
+    {
+      "id": "tbilisi",
+      "name": "Tiflis",
+      "kind": "city",
+      "lat": 41.715,
+      "lon": 44.827,
+      "radius_m": 20000,
+      "city": "Tiflis",
+      "country": "Russian Empire"
+    },
+    {
+      "id": "erzurum",
+      "name": "Arzrum",
+      "kind": "city",
+      "lat": 39.93,
+      "lon": 41.27,
+      "radius_m": 10000,
+      "city": "Arzrum",
+      "country": "Ottoman Empire"
+    },
+    {
+      "id": "black",
+      "name": "Black River",
+      "kind": "duel",
+      "lat": 59.985,
+      "lon": 30.303,
+      "radius_m": 1000,
+      "city": "St Petersburg",
+      "country": "Russian Empire"
+    }
+  ],
+  "trips": [
+    {
+      "id": "south1820",
+      "title": "Southern Exile",
+      "from": "1820-05-06",
+      "to": "1820-09-21",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Moscow",
+        "Caucasus",
+        "Crimea",
+        "Kishinev"
+      ],
+      "photo_count": 0,
+      "days": 138,
+      "note": "The Caucasus and Crimea on the way to his place of service."
+    },
+    {
+      "id": "odessa1823",
+      "title": "Odessa",
+      "from": "1823-07-01",
+      "to": "1824-07-31",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Odessa"
+      ],
+      "photo_count": 0,
+      "days": 396,
+      "note": "Service under Vorontsov. Work on Eugene Onegin."
+    },
+    {
+      "id": "yournameskoe1824",
+      "title": "Mikhailovskoye",
+      "from": "1824-07-31",
+      "to": "1826-09-08",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Mikhailovskoye"
+      ],
+      "photo_count": 0,
+      "days": 770,
+      "note": "Northern exile. Boris Godunov and The Gypsies."
+    },
+    {
+      "id": "caucasus1829",
+      "title": "The Caucasus and Arzrum",
+      "from": "1829-05-01",
+      "to": "1829-07-19",
+      "countries": [
+        "Russian Empire",
+        "Ottoman Empire"
+      ],
+      "cities": [
+        "Tiflis",
+        "Arzrum"
+      ],
+      "photo_count": 0,
+      "days": 79,
+      "note": "Paskevich's active army. A Journey to Arzrum."
+    },
+    {
+      "id": "boldino1830",
+      "title": "Boldino Autumn",
+      "from": "1830-09-03",
+      "to": "1830-11-30",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Boldino"
+      ],
+      "photo_count": 0,
+      "days": 89,
+      "note": "About 50 works in three months."
+    },
+    {
+      "id": "boldino1833",
+      "title": "The Second Boldino",
+      "from": "1833-09-01",
+      "to": "1833-11-30",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Boldino",
+        "Orenburg"
+      ],
+      "photo_count": 0,
+      "days": 91,
+      "note": "The Bronze Horseman, The Queen of Spades, and materials about Pugachev."
+    },
+    {
+      "id": "black1837",
+      "title": "The Last Journey",
+      "from": "1837-02-08",
+      "to": "1837-02-08",
+      "countries": [
+        "Russian Empire"
+      ],
+      "cities": [
+        "Black River"
+      ],
+      "photo_count": 0,
+      "days": 1,
+      "note": "The duel on the Black River."
+    }
+  ],
+  "people": [
+    {
+      "id": "pushkin",
+      "name": "Alexander Pushkin",
+      "aliases": [
+        "Pushkin"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 7
+      },
+      "from": "1799-06-06",
+      "to": "1837-02-10"
+    },
+    {
+      "id": "goncharova",
+      "name": "Natalia Goncharova",
+      "aliases": [
+        "Natalie"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1812-09-08",
+      "to": "1863-11-26"
+    },
+    {
+      "id": "dantes",
+      "name": "Georges d'Anthès",
+      "aliases": [
+        "d'Anthès"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1812-02-05",
+      "to": "1895-11-02"
+    },
+    {
+      "id": "danzas",
+      "name": "Konstantin Danzas",
+      "aliases": [
+        "Danzas"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1801-01-01",
+      "to": "1870-02-03"
+    },
+    {
+      "id": "pushchin",
+      "name": "Ivan Pushchin",
+      "aliases": [
+        "Pushchin"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1798-05-15",
+      "to": "1859-04-15"
+    },
+    {
+      "id": "delvig",
+      "name": "Anton Delvig",
+      "aliases": [
+        "Delvig"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1798-08-17",
+      "to": "1831-01-26"
+    },
+    {
+      "id": "kuhel",
+      "name": "Wilhelm Küchelbecker",
+      "aliases": [
+        "Küchelbecker"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1797-06-21",
+      "to": "1846-08-23"
+    },
+    {
+      "id": "karamzin",
+      "name": "Nikolay Karamzin",
+      "aliases": [
+        "Karamzin"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1766-12-12",
+      "to": "1826-06-03"
+    },
+    {
+      "id": "zhukovsky",
+      "name": "Vasily Zhukovsky",
+      "aliases": [
+        "Zhukovsky"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1783-02-09",
+      "to": "1852-04-24"
+    },
+    {
+      "id": "nikolay",
+      "name": "Nicholas I",
+      "aliases": [
+        "emperor"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1796-07-06",
+      "to": "1855-03-02"
+    },
+    {
+      "id": "arina",
+      "name": "Arina Rodionovna",
+      "aliases": [
+        "nanny"
+      ],
+      "counts": {
+        "vk": 0,
+        "telegram": 0,
+        "photos": 0
+      },
+      "from": "1758-04-21",
+      "to": "1828-07-31"
+    }
+  ],
+  "books": [
+    {
+      "id": "ruslan",
+      "title": "Ruslan and Ludmila",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1820,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "kavkaz",
+      "title": "The Prisoner of the Caucasus",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1822,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "bahchisaray",
+      "title": "The Fountain of Bakhchisaray",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1824,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "cygany",
+      "title": "The Gypsies",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1827,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "godunov",
+      "title": "Boris Godunov",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1831,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "onegin",
+      "title": "Eugene Onegin",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1833,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "belkin",
+      "title": "The Tales of Belkin",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1831,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "malenkie",
+      "title": "Little Tragedies",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1830,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "medny",
+      "title": "The Bronze Horseman",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1837,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "kapitanskaya",
+      "title": "The Captain's Daughter",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1836,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "pikovaya",
+      "title": "The Queen of Spades",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1834,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "pugachev",
+      "title": "The History of Pugachev",
+      "author": "A. S. Pushkin",
+      "kind": "authored",
+      "status": "read",
+      "year": 1834,
+      "genre": "Pushkin",
+      "note": "An authored book. A demo library card."
+    },
+    {
+      "id": "slovo",
+      "title": "The Tale of Igor's Campaign",
+      "author": "Author of The Tale of Igor's Campaign",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "dante",
+      "title": "The Divine Comedy",
+      "author": "Dante Alighieri",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "shakespeare",
+      "title": "Hamlet",
+      "author": "William Shakespeare",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "figaro",
+      "title": "The Marriage of Figaro",
+      "author": "Pierre Beaumarchais",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "karamzin",
+      "title": "History of the Russian State",
+      "author": "N. M. Karamzin",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "radishchev",
+      "title": "Journey from St Petersburg to Moscow",
+      "author": "Alexander Radishchev",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "montaigne",
+      "title": "Essays",
+      "author": "Michel de Montaigne",
+      "kind": "read",
+      "status": "read",
+      "note": "Pushkin is known to have read or known this text well."
+    },
+    {
+      "id": "homer",
+      "title": "The Iliad",
+      "author": "Homer",
+      "kind": "read",
+      "status": "read",
+      "note": "Part of Pushkin's reading; a possible influence."
+    },
+    {
+      "id": "milton",
+      "title": "Paradise Lost",
+      "author": "John Milton",
+      "kind": "read",
+      "status": "read",
+      "note": "Part of Pushkin's reading; a possible influence."
+    }
+  ],
+  "workouts": [],
+  "music": [
+    {
+      "id": "song_black_river",
+      "date": "1837-02-08",
+      "kind": "mention",
+      "artist": "Serebryanaya Svadba",
+      "title": "Sasha, Don't Go to the Black River",
+      "year": 2012,
+      "source": "song",
+      "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+    }
+  ],
+  "music_library": [],
+  "days": [
+    {
+      "date": "1799-06-06",
+      "title": "Birth",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "moscow_kitai",
+          "url": "assets/demo-photos/moscow-kitai.jpg",
+          "t": "Moscow. Kitai-Gorod",
+          "w": 960,
+          "h": 640,
+          "lat": 55.7558,
+          "lon": 37.6173,
+          "city": "Moscow",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Moscow",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Moscow",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 3,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": 3.0,
+          "amount_rub": 3.0,
+          "currency": "RUB",
+          "category": "Books",
+          "payee": "Bookbinder",
+          "comment": "Conventional expense: paper and binding"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_москва,_1799",
+          "time": "12:00",
+          "created": "",
+          "title": "Moscow, 1799",
+          "text": "On 26 May (6 June) 1799, Alexander Sergeyevich Pushkin was born in Moscow.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Born in Moscow, in the German Settlement."
+    },
+    {
+      "date": "1811-10-19",
+      "title": "Tsarskoye Selo Lyceum",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "lyceum_1820s",
+          "url": "assets/demo-photos/lyceum-1820s.jpg",
+          "t": "Tsarskoye Selo Lyceum",
+          "w": 960,
+          "h": 640,
+          "lat": 59.723,
+          "lon": 30.414,
+          "city": "Tsarskoye Selo",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Tsarskoye Selo",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Tsarskoye Selo",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 8,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": 8.0,
+          "amount_rub": 8.0,
+          "currency": "RUB",
+          "category": "Studies",
+          "payee": "Lyceum",
+          "comment": "Conventional expense: notebooks and pens"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_лицей",
+          "time": "12:00",
+          "created": "",
+          "title": "Lyceum",
+          "text": "At the Lyceum, Pushkin found friends: Delvig, Küchelbecker and Pushchin.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "The Lyceum opens. The beginning of the Lyceum brotherhood."
+    },
+    {
+      "date": "1815-01-08",
+      "title": "Examination before Derzhavin",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Tsarskoye Selo",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Tsarskoye Selo",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_державин",
+          "time": "12:00",
+          "created": "",
+          "title": "Derzhavin",
+          "text": "“I am not dead. Someone remembered me…” — a Lyceum legend about the meeting with Derzhavin.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "The young Pushkin reads “Recollections in Tsarskoye Selo”."
+    },
+    {
+      "date": "1817-06-09",
+      "title": "Lyceum Graduation",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 12,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "18:00",
+          "amount": 12.0,
+          "amount_rub": 12.0,
+          "currency": "RUB",
+          "category": "Leisure",
+          "payee": "Tavern",
+          "comment": "Conventional expense: dinner with Lyceum friends"
+        }
+      ],
+      "messages": 0,
+      "notes": 0,
+      "note_items": [],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin graduates from the Lyceum and joins the Collegium of Foreign Affairs."
+    },
+    {
+      "date": "1820-05-06",
+      "title": "Southern Exile",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 25,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "08:00",
+          "amount": 25.0,
+          "amount_rub": 25.0,
+          "currency": "RUB",
+          "category": "Road",
+          "payee": "Coachman",
+          "comment": "Conventional expense: carriage to the south"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_дорога",
+          "time": "12:00",
+          "created": "",
+          "title": "Road",
+          "text": "In spring 1820 Pushkin is sent south. Ahead lie the Caucasus, Crimea, Kishinev and Odessa.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Departure from St Petersburg to the south."
+    },
+    {
+      "date": "1820-08-16",
+      "title": "Crimea",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "yalta_old",
+          "url": "assets/demo-photos/yalta-old.jpg",
+          "t": "Crimea. Yalta",
+          "w": 960,
+          "h": 640,
+          "lat": 44.495,
+          "lon": 34.166,
+          "city": "Yalta",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Feodosia",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Feodosia",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 45.031,
+      "lon": 35.383,
+      "device": "",
+      "spend": 10,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "13:00",
+          "amount": 10.0,
+          "amount_rub": 10.0,
+          "currency": "RUB",
+          "category": "Food",
+          "payee": "Tavern",
+          "comment": "Conventional expense: lunch in Feodosia"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_крым",
+          "time": "12:00",
+          "created": "",
+          "title": "Crimea",
+          "text": "“The daylight has faded…” — an elegy inspired by a sea voyage.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "south1820",
+      "trip_title": "Southern Exile",
+      "summary": "Arrival in Feodosia. Crimean impressions."
+    },
+    {
+      "date": "1820-09-21",
+      "title": "Kishinev",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Kishinev",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Kishinev",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "device": "",
+      "spend": 18,
+      "income": 1500,
+      "tx_count": 2,
+      "transactions": [
+        {
+          "t": "11:00",
+          "amount": 18.0,
+          "amount_rub": 18.0,
+          "currency": "RUB",
+          "category": "Home",
+          "payee": "Landlord",
+          "comment": "Conventional expense: apartment"
+        },
+        {
+          "t": "12:00",
+          "amount": -1500.0,
+          "amount_rub": -1500.0,
+          "currency": "RUB",
+          "category": "Fee",
+          "payee": "Publisher",
+          "comment": "Fee for Ruslan and Ludmila"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_кишинёв",
+          "time": "12:00",
+          "created": "",
+          "title": "Kishinev",
+          "text": "In Kishinev Pushkin writes The Prisoner of the Caucasus and The Fountain of Bakhchisaray, and begins Eugene Onegin.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "kavkaz",
+          "title": "The Prisoner of the Caucasus",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "south1820",
+      "trip_title": "Southern Exile",
+      "summary": "Exile in Bessarabia. Work on the southern poems."
+    },
+    {
+      "date": "1823-07-01",
+      "title": "Odessa",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "odessa_harbor",
+          "url": "assets/demo-photos/odessa-harbor.jpg",
+          "t": "Odessa Harbor",
+          "w": 960,
+          "h": 640,
+          "lat": 46.4825,
+          "lon": 30.7233,
+          "city": "Odessa",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Odessa",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Odessa",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 46.4825,
+      "lon": 30.7233,
+      "device": "",
+      "spend": 40,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": 40.0,
+          "amount_rub": 40.0,
+          "currency": "RUB",
+          "category": "Home",
+          "payee": "Apartment",
+          "comment": "Conventional expense: apartment in Odessa"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_одесса",
+          "time": "12:00",
+          "created": "",
+          "title": "Odessa",
+          "text": "“I lived then in dusty Odessa…” — a stanza from Eugene Onegin.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Eugene Onegin",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "odessa1823",
+      "trip_title": "Odessa",
+      "summary": "Service in Odessa. A sea city and a new circle of acquaintances."
+    },
+    {
+      "date": "1824-07-31",
+      "title": "Mikhailovskoye",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "mikhailovskoye",
+          "url": "assets/demo-photos/mikhailovskoye.jpg",
+          "t": "Mikhailovskoye",
+          "w": 960,
+          "h": 640,
+          "lat": 57.061,
+          "lon": 28.949,
+          "city": "Mikhailovskoye",
+          "favorite": false,
+          "video": false,
+          "credit": "Aleksandrov",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Mikhailovskoye_(Pskov_oblast)._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG"
+        }
+      ],
+      "city": "Mikhailovskoye",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Mikhailovskoye",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 15,
+      "income": 3000,
+      "tx_count": 2,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": 15.0,
+          "amount_rub": 15.0,
+          "currency": "RUB",
+          "category": "Books",
+          "payee": "Bookshop",
+          "comment": "Conventional expense: books"
+        },
+        {
+          "t": "12:00",
+          "amount": -3000.0,
+          "amount_rub": -3000.0,
+          "currency": "RUB",
+          "category": "Fee",
+          "payee": "Publisher",
+          "comment": "Fee for The Fountain of Bakhchisaray"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_михайловское",
+          "time": "12:00",
+          "created": "",
+          "title": "Mikhailovskoye",
+          "text": "Here Boris Godunov and The Gypsies were written, and Eugene Onegin was completed.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "godunov",
+          "title": "Boris Godunov",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "cygany",
+          "title": "The Gypsies",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Mikhailovskoye",
+      "summary": "Northern exile on the family estate."
+    },
+    {
+      "date": "1825-07-19",
+      "title": "I Remember a Wonderful Moment",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Mikhailovskoye",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Mikhailovskoye",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 3,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "16:00",
+          "amount": 3.0,
+          "amount_rub": 3.0,
+          "currency": "RUB",
+          "category": "The Letter",
+          "payee": "Paper and ink",
+          "comment": "Conventional expense: paper"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_я_помню_чудное_мгновенье…",
+          "time": "12:00",
+          "created": "",
+          "title": "I Remember a Wonderful Moment…",
+          "text": "I remember a wonderful moment:\nBefore me you appeared,\nLike a fleeting vision,\nLike a genius of pure beauty.",
+          "tags": [
+            "poetry",
+            "love"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Mikhailovskoye",
+      "summary": "One of Pushkin's most famous poems."
+    },
+    {
+      "date": "1825-12-14",
+      "title": "The Decembrists",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Mikhailovskoye",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Mikhailovskoye",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 57.061,
+      "lon": 28.949,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_декабрь",
+          "time": "12:00",
+          "created": "",
+          "title": "December",
+          "text": "Pushkin was not on Senate Square, but he knew many of the Decembrists personally.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "yournameskoe1824",
+      "trip_title": "Mikhailovskoye",
+      "summary": "An uprising in St Petersburg. Pushkin learns of it at Mikhailovskoye."
+    },
+    {
+      "date": "1826-09-08",
+      "title": "Meeting with Nicholas I",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Moscow",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Moscow",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 20,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": 20.0,
+          "amount_rub": 20.0,
+          "currency": "RUB",
+          "category": "Clothing",
+          "payee": "Tailor",
+          "comment": "Conventional expense: a new frock coat"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_аудиенция",
+          "time": "12:00",
+          "created": "",
+          "title": "Audience",
+          "text": "Nicholas I takes Pushkin's works under his personal censorship. The poet is allowed to live in Moscow and St Petersburg.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "The Emperor recalls Pushkin from exile."
+    },
+    {
+      "date": "1827-06-01",
+      "title": "Kiprensky's Portrait",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "kiprensky",
+          "url": "assets/demo-photos/kiprensky.jpg",
+          "t": "Kiprensky's Portrait",
+          "w": 960,
+          "h": 640,
+          "lat": 59.9343,
+          "lon": 30.3351,
+          "city": "St Petersburg",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_портрет",
+          "time": "12:00",
+          "created": "",
+          "title": "Portrait",
+          "text": "“I see myself as in a mirror, / But this mirror flatters me…” — Pushkin on Kiprensky's portrait.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "One of the most famous portraits made during his lifetime."
+    },
+    {
+      "date": "1828-03-28",
+      "title": "Poltava",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 0,
+      "income": 2500,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": -2500.0,
+          "amount_rub": -2500.0,
+          "currency": "RUB",
+          "category": "Fee",
+          "payee": "Publisher",
+          "comment": "Fee for Poltava"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_полтава",
+          "time": "12:00",
+          "created": "",
+          "title": "Poltava",
+          "text": "“Poltava” is a poem about Peter I, Mazepa and Maria. History and private fate collide.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "cygany",
+          "title": "The Gypsies",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin works on the poem Poltava."
+    },
+    {
+      "date": "1829-05-01",
+      "title": "To the Caucasus",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Moscow",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Moscow",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 60,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "07:00",
+          "amount": 60.0,
+          "amount_rub": 60.0,
+          "currency": "RUB",
+          "category": "Road",
+          "payee": "Coachman",
+          "comment": "Conventional expense: the road to the Caucasus"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_дорога_на_юг",
+          "time": "12:00",
+          "created": "",
+          "title": "The Road South",
+          "text": "On the way Pushkin meets the body of Griboyedov, being taken to Tiflis.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "caucasus1829",
+      "trip_title": "The Caucasus and Arzrum",
+      "summary": "A journey to the active army in the Caucasus."
+    },
+    {
+      "date": "1829-06-27",
+      "title": "Arzrum",
+      "photo_count": 2,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "tiflis_gymnasium",
+          "url": "assets/demo-photos/tiflis-gymnasium.jpg",
+          "t": "Tiflis. Gymnasium",
+          "w": 960,
+          "h": 640,
+          "lat": 41.715,
+          "lon": 44.827,
+          "city": "Tiflis",
+          "favorite": false,
+          "video": false
+        },
+        {
+          "id": "erzurum_1843",
+          "url": "assets/demo-photos/erzurum-1843.jpg",
+          "t": "Arzrum in 1843",
+          "w": 960,
+          "h": 640,
+          "lat": 39.93,
+          "lon": 41.27,
+          "city": "Arzrum",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "Arzrum",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Arzrum",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 39.93,
+      "lon": 41.27,
+      "device": "",
+      "spend": 14,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "18:00",
+          "amount": 14.0,
+          "amount_rub": 14.0,
+          "currency": "RUB",
+          "category": "Food",
+          "payee": "Field kitchen",
+          "comment": "Conventional expense: dinner"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_путешествие_в_арзрум",
+          "time": "12:00",
+          "created": "",
+          "title": "A Journey to Arzrum",
+          "text": "“A Journey to Arzrum” is an essay about war, the road and a foreign city.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "kavkaz",
+          "title": "The Prisoner of the Caucasus",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "caucasus1829",
+      "trip_title": "The Caucasus and Arzrum",
+      "summary": "Pushkin enters Arzrum with the Russian army."
+    },
+    {
+      "date": "1830-09-03",
+      "title": "Boldino Autumn",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "boldino",
+          "url": "assets/demo-photos/boldino.jpg",
+          "t": "Boldino",
+          "w": 960,
+          "h": 640,
+          "lat": 55.25,
+          "lon": 45.65,
+          "city": "Boldino",
+          "favorite": false,
+          "video": false,
+          "credit": "ShinePhantom",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Boldino_Estate_03466.jpg"
+        }
+      ],
+      "city": "Boldino",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Boldino",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 30,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": 30.0,
+          "amount_rub": 30.0,
+          "currency": "RUB",
+          "category": "Home",
+          "payee": "Candles and paper",
+          "comment": "Conventional expense: candles"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_болдино",
+          "time": "12:00",
+          "created": "",
+          "title": "Boldino",
+          "text": "In three months Pushkin creates about 50 works. Here Eugene Onegin is completed.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 3,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Eugene Onegin",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "belkin",
+          "title": "The Tales of Belkin",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "malenkie",
+          "title": "Little Tragedies",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1830",
+      "trip_title": "Boldino Autumn",
+      "summary": "Arrival at Boldino. The beginning of the famous autumn."
+    },
+    {
+      "date": "1830-09-25",
+      "title": "Eugene Onegin Completed",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Boldino",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Boldino",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 0,
+      "income": 0,
+      "tx_count": 0,
+      "transactions": [],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_евгений_онегин",
+          "time": "12:00",
+          "created": "",
+          "title": "Eugene Onegin",
+          "text": "“My uncle had the most honest rules, / When he fell seriously ill…”",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 1,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Eugene Onegin",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1830",
+      "trip_title": "Boldino Autumn",
+      "summary": "The novel in verse is completed."
+    },
+    {
+      "date": "1831-02-18",
+      "title": "Wedding",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Moscow",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Moscow",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.7558,
+      "lon": 37.6173,
+      "device": "",
+      "spend": 100,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "12:00",
+          "amount": 100.0,
+          "amount_rub": 100.0,
+          "currency": "RUB",
+          "category": "Wedding",
+          "payee": "Church and dinner",
+          "comment": "Conventional expense: wedding dinner"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_мадонна",
+          "time": "12:00",
+          "created": "",
+          "title": "Madonna",
+          "text": "“My wishes have been fulfilled. The Creator / Sent you to me, you, my Madonna…”",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin and Natalia Goncharova marry in Moscow."
+    },
+    {
+      "date": "1831-05-15",
+      "title": "Tsarskoye Selo",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Tsarskoye Selo",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Tsarskoye Selo",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.723,
+      "lon": 30.414,
+      "device": "",
+      "spend": 22,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "15:00",
+          "amount": 22.0,
+          "amount_rub": 22.0,
+          "currency": "RUB",
+          "category": "Home",
+          "payee": "Country house",
+          "comment": "Conventional expense: country house"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_царское_село",
+          "time": "12:00",
+          "created": "",
+          "title": "Tsarskoye Selo",
+          "text": "Summer 1831. Pushkin and Gogol read their new chapters to each other.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "The young family lives in Tsarskoye Selo."
+    },
+    {
+      "date": "1833-10-01",
+      "title": "The Second Boldino",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "boldino2",
+          "url": "assets/demo-photos/boldino-2.jpg",
+          "t": "Boldino. Autumn",
+          "w": 960,
+          "h": 640,
+          "lat": 55.25,
+          "lon": 45.65,
+          "city": "Boldino",
+          "favorite": false,
+          "video": false,
+          "credit": "ShinePhantom",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Boldino_Estate_03459.jpg"
+        }
+      ],
+      "city": "Boldino",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Boldino",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 55.25,
+      "lon": 45.65,
+      "device": "",
+      "spend": 25,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "09:00",
+          "amount": 25.0,
+          "amount_rub": 25.0,
+          "currency": "RUB",
+          "category": "Archive",
+          "payee": "Excerpts",
+          "comment": "Conventional expense: archival extracts"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_осень",
+          "time": "12:00",
+          "created": "",
+          "title": "Autumn",
+          "text": "“A sad season! A delight for the eyes! / Your farewell beauty is dear to me…”",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "medny",
+          "title": "The Bronze Horseman",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "pikovaya",
+          "title": "The Queen of Spades",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1833",
+      "trip_title": "The Second Boldino",
+      "summary": "The second Boldino autumn."
+    },
+    {
+      "date": "1833-11-20",
+      "title": "Orenburg",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "Orenburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Orenburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 51.768,
+      "lon": 55.097,
+      "device": "",
+      "spend": 18,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "11:00",
+          "amount": 18.0,
+          "amount_rub": 18.0,
+          "currency": "RUB",
+          "category": "Road",
+          "payee": "Coachman",
+          "comment": "Conventional expense: the road"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_пугачёв",
+          "time": "12:00",
+          "created": "",
+          "title": "Pugachev",
+          "text": "Pushkin collects materials for The History of Pugachev and The Captain's Daughter.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "pugachev",
+          "title": "The History of Pugachev",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "kapitanskaya",
+          "title": "The Captain's Daughter",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "boldino1833",
+      "trip_title": "The Second Boldino",
+      "summary": "A journey through the places of Pugachev's rebellion."
+    },
+    {
+      "date": "1836-04-11",
+      "title": "Sovremennik",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "summer_garden",
+          "url": "assets/demo-photos/summer-garden.jpg",
+          "t": "Summer Garden. St Petersburg",
+          "w": 960,
+          "h": 640,
+          "lat": 59.944,
+          "lon": 30.335,
+          "city": "St Petersburg",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 50,
+      "income": 400,
+      "tx_count": 2,
+      "transactions": [
+        {
+          "t": "10:00",
+          "amount": 50.0,
+          "amount_rub": 50.0,
+          "currency": "RUB",
+          "category": "Journal",
+          "payee": "Printing house",
+          "comment": "Conventional expense: printing the issue"
+        },
+        {
+          "t": "12:00",
+          "amount": -400.0,
+          "amount_rub": -400.0,
+          "currency": "RUB",
+          "category": "Income",
+          "payee": "Subscribers",
+          "comment": "Income from the Sovremennik journal"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_современник",
+          "time": "12:00",
+          "created": "",
+          "title": "Sovremennik",
+          "text": "Pushkin becomes a publisher. Gogol, Zhukovsky and Vyazemsky are published in the journal.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "The first issue of the Sovremennik journal is published."
+    },
+    {
+      "date": "1836-11-04",
+      "title": "Anonymous Letters",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 5,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "19:00",
+          "amount": 5.0,
+          "amount_rub": 5.0,
+          "currency": "RUB",
+          "category": "Post",
+          "payee": "The Letter",
+          "comment": "Conventional expense: post"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_тень",
+          "time": "12:00",
+          "created": "",
+          "title": "The Shadow",
+          "text": "Society intrigue around Natalia Nikolayevna's name leads to a conflict with d'Anthès.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin receives insulting anonymous letters."
+    },
+    {
+      "date": "1837-01-26",
+      "title": "Letter to Heeckeren",
+      "photo_count": 0,
+      "video_count": 0,
+      "photos": [],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "St Petersburg",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.9343,
+      "lon": 30.3351,
+      "device": "",
+      "spend": 2,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "17:00",
+          "amount": 2.0,
+          "amount_rub": 2.0,
+          "currency": "RUB",
+          "category": "Post",
+          "payee": "Courier",
+          "comment": "Conventional expense: a letter"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_письмо",
+          "time": "12:00",
+          "created": "",
+          "title": "The Letter",
+          "text": "On 26 January (7 February) 1837 Pushkin writes to Baron Heeckeren. The only possible answer is a challenge.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin sends a sharp letter. The challenge to a duel is accepted."
+    },
+    {
+      "date": "1837-02-08",
+      "title": "Black River",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "duel",
+          "url": "assets/demo-photos/duel.jpg",
+          "t": "Duel on the Black River",
+          "w": 960,
+          "h": 640,
+          "lat": 59.985,
+          "lon": 30.303,
+          "city": "St Petersburg",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Black River",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.985,
+      "lon": 30.303,
+      "device": "",
+      "spend": 15,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "16:00",
+          "amount": 15.0,
+          "amount_rub": 15.0,
+          "currency": "RUB",
+          "category": "Road",
+          "payee": "Cab driver",
+          "comment": "Conventional expense: a cab to the Black River"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_27_января_1837",
+          "time": "12:00",
+          "created": "",
+          "title": "27 January 1837",
+          "text": "“No, I shall not wholly die — in the sacred lyre / My soul will outlive my dust and escape decay…”\n\nOn 27 January (8 February) 1837, at about five in the evening, a duel took place on the Black River near St Petersburg. d'Anthès fired first. Pushkin was wounded in the stomach, but managed to return fire and lightly wounded d'Anthès.",
+          "tags": [
+            "duel",
+            "1837",
+            "Black River"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 2,
+      "book_items": [
+        {
+          "id": "onegin",
+          "title": "Eugene Onegin",
+          "author": "A. S. Pushkin"
+        },
+        {
+          "id": "medny",
+          "title": "The Bronze Horseman",
+          "author": "A. S. Pushkin"
+        }
+      ],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "black1837",
+      "trip_title": "The Last Journey",
+      "summary": "A duel with Georges d'Anthès. Pushkin is mortally wounded.",
+      "duel_image": "assets/demo-photos/duel.jpg",
+      "monument_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Monument_at_Pushkin%27s_duel_place_01.jpg/960px-Monument_at_Pushkin%27s_duel_place_01.jpg",
+      "song": {
+        "title": "Sasha, Don't Go to the Black River",
+        "artist": "Serebryanaya Svadba (Svetlana Ben)",
+        "year": 2012,
+        "url": "https://www.youtube.com/results?search_query=%D0%A1%D0%B5%D1%80%D0%B5%D0%B1%D1%80%D1%8F%D0%BD%D0%B0%D1%8F+%D1%81%D0%B2%D0%B0%D0%B4%D1%8C%D0%B1%D0%B0+%D0%A1%D0%B0%D1%88%D0%B0+%D0%BD%D0%B5+%D1%85%D0%BE%D0%B4%D0%B8+%D0%BD%D0%B0+%D0%A7%D1%91%D1%80%D0%BD%D1%83%D1%8E+%D1%80%D0%B5%D1%87%D0%BA%D1%83",
+        "note": "A song by the Belarusian cabaret band Serebryanaya Svadba. The words are addressed to Pushkin on the eve of the duel."
+      },
+      "portraits": [
+        {
+          "title": "Portrait by Orest Kiprensky",
+          "year": 1827,
+          "author": "Orest Kiprensky",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+          "note": "The most famous portrait made during his lifetime. Pushkin said he looked “as in a mirror” here."
+        },
+        {
+          "title": "Pushkin on His Deathbed",
+          "year": 1837,
+          "author": "Alexander Kozlov",
+          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+          "note": "A drawing made after his death."
+        }
+      ]
+    },
+    {
+      "date": "1837-02-10",
+      "title": "Death",
+      "photo_count": 1,
+      "video_count": 0,
+      "photos": [
+        {
+          "id": "deathbed",
+          "url": "assets/demo-photos/deathbed.jpg",
+          "t": "Pushkin on His Deathbed",
+          "w": 960,
+          "h": 640,
+          "lat": 59.941,
+          "lon": 30.321,
+          "city": "St Petersburg",
+          "favorite": false,
+          "video": false
+        }
+      ],
+      "city": "St Petersburg",
+      "country": "Russian Empire",
+      "country_key": "RU",
+      "place": "Moika Embankment, 12",
+      "place_kind": "city",
+      "place_id": "city",
+      "place_method": "research",
+      "place_confidence": 0.6,
+      "lat": 59.941,
+      "lon": 30.321,
+      "device": "",
+      "spend": 7,
+      "income": 0,
+      "tx_count": 1,
+      "transactions": [
+        {
+          "t": "08:00",
+          "amount": 7.0,
+          "amount_rub": 7.0,
+          "currency": "RUB",
+          "category": "Home",
+          "payee": "Candles",
+          "comment": "Conventional expense: candles"
+        }
+      ],
+      "messages": 0,
+      "notes": 1,
+      "note_items": [
+        {
+          "id": "n_последний_день",
+          "time": "12:00",
+          "created": "",
+          "title": "The Last Day",
+          "text": "On 29 January (10 February) 1837 Pushkin died. Two days later the coffin was carried out of the apartment. He was buried at the Svyatogorsk Monastery.",
+          "tags": [
+            "Pushkin",
+            "demo"
+          ],
+          "source": "demo"
+        }
+      ],
+      "message_items": [],
+      "thread_counts": {},
+      "telegram": 0,
+      "posts": 0,
+      "post_items": [],
+      "videos": 0,
+      "video_items": [],
+      "books": 0,
+      "book_items": [],
+      "distance_km": 0,
+      "workout_km": 0,
+      "walk_km": 0,
+      "hike_km": 0,
+      "run_km": 0,
+      "bike_km": 0,
+      "swim_km": 0,
+      "other_km": 0,
+      "workout_minutes": 0,
+      "workout_count": 0,
+      "workout_items": [],
+      "balance": null,
+      "balance_kind": "",
+      "balance_asof": "",
+      "prov": [
+        "research",
+        "demo"
+      ],
+      "trip_id": "",
+      "trip_title": "",
+      "summary": "Pushkin died in his apartment at 12 Moika Embankment."
+    }
+  ],
+  "portraits": [
+    {
+      "title": "Portrait by Orest Kiprensky",
+      "year": 1827,
+      "author": "Orest Kiprensky",
+      "url": "assets/demo-photos/kiprensky.jpg",
+      "note": "The most famous portrait made during his lifetime. Pushkin said he looked “as in a mirror” here."
+    },
+    {
+      "title": "Portrait by Vasily Tropinin",
+      "year": 1827,
+      "author": "Vasily Tropinin",
+      "url": "assets/demo-photos/tropinin.jpg",
+      "note": "A warm, domestic portrait. Pushkin in a dressing gown."
+    },
+    {
+      "title": "Watercolour by Pyotr Sokolov",
+      "year": 1836,
+      "author": "Pyotr Sokolov",
+      "url": "assets/demo-photos/sokolov.jpg",
+      "note": "A late portrait made during his lifetime."
+    },
+    {
+      "title": "Self-portrait",
+      "year": 1829,
+      "author": "A. S. Pushkin",
+      "url": "assets/demo-photos/self-portrait.jpg",
+      "note": "Pushkin drew himself in the margins of his manuscripts."
+    },
+    {
+      "title": "Portrait by Jean Vivien",
+      "year": 1826,
+      "author": "Jean Vivien",
+      "url": "assets/demo-photos/vivien.jpg",
+      "note": "A miniature from 1826."
+    },
+    {
+      "title": "Portrait by G. Gippius",
+      "year": 1828,
+      "author": "G. Gippius",
+      "url": "assets/demo-photos/gippius.jpg",
+      "note": "A lithograph from a drawing."
+    },
+    {
+      "title": "Pushkin on His Deathbed",
+      "year": 1837,
+      "author": "Alexander Kozlov",
+      "url": "assets/demo-photos/deathbed.jpg",
+      "note": "A drawing made after his death."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Wikipedia: Alexander Pushkin",
+      "url": "https://ru.wikipedia.org/wiki/Пушкин,_Александр_Сергеевич"
+    },
+    {
+      "label": "Wikipedia: Pushkin's last duel and death",
+      "url": "https://ru.wikipedia.org/wiki/Последняя_дуэль_и_смерть_Александра_Пушкина"
+    },
+    {
+      "label": "Presidential Library: chronicle of his life",
+      "url": "https://www.prlib.ru/history/619292"
+    },
+    {
+      "label": "Wikimedia Commons: portraits",
+      "url": "https://commons.wikimedia.org/wiki/Category:Portraits_of_Aleksandr_Pushkin"
+    },
+    {
+      "label": "Serebryanaya Svadba: “Sasha, Don't Go to the Black River”",
+      "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+    }
+  ],
+  "song": {
+    "title": "Sasha, Don't Go to the Black River",
+    "artist": "Serebryanaya Svadba (Svetlana Ben)",
+    "year": 2012,
+    "url": "https://www.youtube.com/results?search_query=Серебряная+свадьба+Саша+не+ходи+на+Чёрную+речку"
+  }
+}

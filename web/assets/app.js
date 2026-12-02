@@ -333,6 +333,10 @@
 
   async function boot() {
     document.documentElement.lang = LANG;
+    if (DEMO) {
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = 'life_demo_lang=' + LANG + '; Path=/; Max-Age=315360000; SameSite=Lax' + secure;
+    }
     setAppHeight();
     state.bootParams = new URLSearchParams(location.search);
     let cacheEnabled = !DEMO;
@@ -1375,7 +1379,7 @@
     if (dayFetching.has(date)) return dayFetching.get(date);
     const work = (async () => {
       try {
-        const res = await fetch('/api/day/' + encodeURIComponent(date), { headers: { accept: 'application/json' } });
+        const res = await fetch('/api/day/' + encodeURIComponent(date), { headers: { accept: 'application/json' }, cache: 'no-store' });
         if (!res.ok) return;
         const full = await res.json();
         Object.assign(day, full, { __full: true });
@@ -1397,7 +1401,7 @@
     if (periodFull.has(key) || periodLoading.has(key)) return;
     periodLoading.add(key);
     try {
-      const res = await fetch('/api/period?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to), { headers: { accept: 'application/json' } });
+      const res = await fetch('/api/period?from=' + encodeURIComponent(from) + '&to=' + encodeURIComponent(to), { headers: { accept: 'application/json' }, cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json();
       for (const full of data.days || []) {
@@ -3176,7 +3180,12 @@
       layoutLegend();
     });
     el.langSelect.addEventListener('change', () => {
-      try { localStorage.setItem('life.lang', el.langSelect.value); } catch (_) { /* noop */ }
+      const next = el.langSelect.value;
+      try { localStorage.setItem('life.lang', next); } catch (_) { /* noop */ }
+      if (DEMO) {
+        const secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = 'life_demo_lang=' + next + '; Path=/; Max-Age=315360000; SameSite=Lax' + secure;
+      }
       location.reload();
     });
     if (el.themeSelect) {

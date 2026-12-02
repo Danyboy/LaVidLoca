@@ -25,6 +25,16 @@ books, workouts and music events.
 
 A full example is in `examples/demo.json`.
 
+## Demo datasets
+
+The public Pushkin demo has two datasets:
+
+- `web/pushkin/data/pushkin.json` — Russian.
+- `web/pushkin/data/pushkin.en.json` — English.
+
+The server chooses one from the `life_demo_lang` cookie and falls back to
+`Accept-Language`. The static demo uses the browser language in the same way.
+
 ## Money
 
 Transactions use a signed amount: positive values are expenses, negative
