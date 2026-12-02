@@ -21,6 +21,7 @@ node_modules/
 dist/
 build/
 .svelte-kit/
+_site/
 
 # ОС/редакторы
 .DS_Store

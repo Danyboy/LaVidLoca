@@ -2,10 +2,13 @@
 
 ## Static Pushkin demo
 
-Run Lighthouse on the static site:
+Build the same static bundle that GitHub Pages deploys, then run Lighthouse:
 
 ```bash
-cd web/pushkin
+mkdir -p _site/assets
+cp -R web/pushkin/. _site/
+cp -R web/assets/demo-photos _site/assets/demo-photos
+cd _site
 python3 -m http.server 8080
 npx lighthouse http://127.0.0.1:8080/ --only-categories=performance,accessibility --view
 ```

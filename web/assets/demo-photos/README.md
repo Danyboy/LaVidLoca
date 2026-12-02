@@ -11,6 +11,11 @@ Sources:
 - `odessa-harbor.jpg` — Ivan Aivazovsky, The Harbor at Odessa.
 - `mikhailovskoye.jpg` — Mikhailovskoye museum-estate.
 - `kiprensky.jpg` — Orest Kiprensky, portrait of Pushkin, 1827.
+- `tropinin.jpg` — Vasily Tropinin, portrait of Pushkin, 1827.
+- `sokolov.jpg` — Pyotr Sokolov, watercolour portrait of Pushkin, 1836.
+- `self-portrait.jpg` — Pushkin, self-portrait, 1829.
+- `vivien.jpg` — Jean Vivien, portrait of Pushkin, 1826.
+- `gippius.jpg` — Gustav Gippius, portrait of Pushkin, 1828.
 - `tiflis-gymnasium.jpg` — Tiflis Gymnasium, 19th century.
 - `erzurum-1843.jpg` — Erzurum in 1843, Robert Curzon.
 - `boldino.jpg`, `boldino-2.jpg` — Boldino estate.

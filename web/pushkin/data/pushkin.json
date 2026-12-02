@@ -703,7 +703,7 @@
       "photos": [
         {
           "id": "moscow_kitai",
-          "url": "/assets/demo-photos/moscow-kitai.jpg",
+          "url": "assets/demo-photos/moscow-kitai.jpg",
           "t": "Москва. Китай-город",
           "w": 960,
           "h": 640,
@@ -794,7 +794,7 @@
       "photos": [
         {
           "id": "lyceum_1820s",
-          "url": "/assets/demo-photos/lyceum-1820s.jpg",
+          "url": "assets/demo-photos/lyceum-1820s.jpg",
           "t": "Царскосельский лицей",
           "w": 960,
           "h": 640,
@@ -1096,7 +1096,7 @@
       "photos": [
         {
           "id": "yalta_old",
-          "url": "/assets/demo-photos/yalta-old.jpg",
+          "url": "assets/demo-photos/yalta-old.jpg",
           "t": "Крым. Ялта",
           "w": 960,
           "h": 640,
@@ -1280,7 +1280,7 @@
       "photos": [
         {
           "id": "odessa_harbor",
-          "url": "/assets/demo-photos/odessa-harbor.jpg",
+          "url": "assets/demo-photos/odessa-harbor.jpg",
           "t": "Одесский порт",
           "w": 960,
           "h": 640,
@@ -1377,7 +1377,7 @@
       "photos": [
         {
           "id": "mikhailovskoye",
-          "url": "/assets/demo-photos/mikhailovskoye.jpg",
+          "url": "assets/demo-photos/mikhailovskoye.jpg",
           "t": "Михайловское",
           "w": 960,
           "h": 640,
@@ -1712,7 +1712,7 @@
       "photos": [
         {
           "id": "kiprensky",
-          "url": "/assets/demo-photos/kiprensky.jpg",
+          "url": "assets/demo-photos/kiprensky.jpg",
           "t": "Портрет Кипренского",
           "w": 960,
           "h": 640,
@@ -1955,7 +1955,7 @@
       "photos": [
         {
           "id": "tiflis_gymnasium",
-          "url": "/assets/demo-photos/tiflis-gymnasium.jpg",
+          "url": "assets/demo-photos/tiflis-gymnasium.jpg",
           "t": "Тифлис. Гимназия",
           "w": 960,
           "h": 640,
@@ -1967,7 +1967,7 @@
         },
         {
           "id": "erzurum_1843",
-          "url": "/assets/demo-photos/erzurum-1843.jpg",
+          "url": "assets/demo-photos/erzurum-1843.jpg",
           "t": "Арзрум в 1843 году",
           "w": 960,
           "h": 640,
@@ -2064,7 +2064,7 @@
       "photos": [
         {
           "id": "boldino",
-          "url": "/assets/demo-photos/boldino.jpg",
+          "url": "assets/demo-photos/boldino.jpg",
           "t": "Болдино",
           "w": 960,
           "h": 640,
@@ -2401,7 +2401,7 @@
       "photos": [
         {
           "id": "boldino2",
-          "url": "/assets/demo-photos/boldino-2.jpg",
+          "url": "assets/demo-photos/boldino-2.jpg",
           "t": "Болдино. Осень",
           "w": 960,
           "h": 640,
@@ -2592,7 +2592,7 @@
       "photos": [
         {
           "id": "summer_garden",
-          "url": "/assets/demo-photos/summer-garden.jpg",
+          "url": "assets/demo-photos/summer-garden.jpg",
           "t": "Летний сад. Петербург",
           "w": 960,
           "h": 640,
@@ -2848,7 +2848,7 @@
       "photos": [
         {
           "id": "duel",
-          "url": "/assets/demo-photos/duel.jpg",
+          "url": "assets/demo-photos/duel.jpg",
           "t": "Дуэль на Чёрной речке",
           "w": 960,
           "h": 640,
@@ -2942,7 +2942,7 @@
       "trip_id": "black1837",
       "trip_title": "Последняя поездка",
       "summary": "Дуэль с Жоржем Дантесом. Пушкин смертельно ранен.",
-      "duel_image": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Duel_of_Pushkin_and_d%27Anthes_%2819th_century%29.jpg",
+      "duel_image": "assets/demo-photos/duel.jpg",
       "monument_image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Monument_at_Pushkin%27s_duel_place_01.jpg/960px-Monument_at_Pushkin%27s_duel_place_01.jpg",
       "song": {
         "title": "Саша, не ходи на Чёрную речку",
@@ -2976,7 +2976,7 @@
       "photos": [
         {
           "id": "deathbed",
-          "url": "/assets/demo-photos/deathbed.jpg",
+          "url": "assets/demo-photos/deathbed.jpg",
           "t": "Пушкин на смертном одре",
           "w": 960,
           "h": 640,
@@ -3065,49 +3065,49 @@
       "title": "Портрет работы Ореста Кипренского",
       "year": 1827,
       "author": "Орест Кипренский",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+      "url": "assets/demo-photos/kiprensky.jpg",
       "note": "Самый известный прижизненный портрет. Пушкин говорил, что здесь он «как в зеркале»."
     },
     {
       "title": "Портрет работы Василия Тропинина",
       "year": 1827,
       "author": "Василий Тропинин",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/a/ae/%28Brighter%29Vasili-andreevich-tropinin-portrait-of-alexander-pushkin-1799-1837.jpg",
+      "url": "assets/demo-photos/tropinin.jpg",
       "note": "Домашний, тёплый портрет. Пушкин в халате."
     },
     {
       "title": "Акварель Петра Соколова",
       "year": 1836,
       "author": "Пётр Соколов",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Pushkin_Alexander%2C_1836_by_Sokolov_P.jpg",
+      "url": "assets/demo-photos/sokolov.jpg",
       "note": "Поздний прижизненный портрет."
     },
     {
       "title": "Автопортрет",
       "year": 1829,
       "author": "А. С. Пушкин",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/Pushkin_Alexander_self_portret%2C_1829.jpg",
+      "url": "assets/demo-photos/self-portrait.jpg",
       "note": "Пушкин рисовал себя на полях рукописей."
     },
     {
       "title": "Портрет работы Жана Вивьена",
       "year": 1826,
       "author": "Жан Вивьен",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Pushkin_Alexander%2C_1826_by_Vivien.jpg",
+      "url": "assets/demo-photos/vivien.jpg",
       "note": "Миниатюра 1826 года."
     },
     {
       "title": "Портрет работы Г. Гиппиуса",
       "year": 1828,
       "author": "Г. Гиппиус",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Pushkin_Alexander%2C_1828_by_Gippius.jpg",
+      "url": "assets/demo-photos/gippius.jpg",
       "note": "Литография с рисунка."
     },
     {
       "title": "Пушкин на смертном одре",
       "year": 1837,
       "author": "Александр Козлов",
-      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+      "url": "assets/demo-photos/deathbed.jpg",
       "note": "Рисунок, сделанный после смерти."
     }
   ],

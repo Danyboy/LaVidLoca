@@ -11,6 +11,13 @@
   function parse(date) { return new Date(date + 'T12:00:00Z'); }
   function fmt(date) { return dateFmt.format(parse(date)).replace(' г.', ''); }
   function money(v) { return numFmt.format(Math.round(Math.abs(v || 0))) + ' ₽'; }
+  function signedMoney(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + money(v); }
+  function netOf(day) {
+    return (day.transactions || []).reduce((sum, t) => {
+      if (typeof t.amount_rub === 'number') return sum + t.amount_rub;
+      return sum + (t.currency === 'RUB' ? (t.amount || 0) : 0);
+    }, 0);
+  }
 
   async function load() {
     const res = await fetch('data/pushkin.json', { cache: 'no-cache' });
@@ -127,14 +134,14 @@
     if (day.trip_title) badges.push(`<span class="badge">${esc(day.trip_title)}</span>`);
     if (day.note_items.length) badges.push(`<span class="badge">стихи · ${day.note_items.length}</span>`);
     if (day.book_items.length) badges.push(`<span class="badge">книги · ${day.book_items.length}</span>`);
-    if (day.tx_count) badges.push(`<span class="badge">траты · ${money(day.spend)}</span>`);
+    if (day.tx_count) badges.push(`<span class="badge">траты · ${signedMoney(netOf(day))}</span>`);
 
     const notes = day.note_items.map((n) => `<div class="note-card"><h4>${esc(n.title)}</h4><p>${esc(n.text)}</p><small>${esc((n.tags || []).join(' · '))}</small></div>`).join('');
     const books = day.book_items.length
       ? day.book_items.map((b) => `<button type="button" class="book-mini" data-book="${esc(b.id)}"><b>${esc(b.title)}</b><span>${esc(b.author || '')}</span></button>`).join('')
       : '<div class="empty">В этот день книги не отмечены.</div>';
     const txs = day.transactions.length
-      ? `<table class="tx-table">${day.transactions.map((t) => `<tr><td>${esc(t.category || 'трата')}<small>${esc(t.payee || '')}${t.t ? ' · ' + esc(t.t) : ''}</small></td><td>${esc(money(t.amount))}</td></tr>`).join('')}<tr><td><b>Итого</b></td><td><b>${esc(money(day.spend))}</b></td></tr></table>`
+      ? `<table class="tx-table">${day.transactions.map((t) => `<tr><td>${esc(t.category || 'трата')}<small>${esc(t.payee || '')}${t.t ? ' · ' + esc(t.t) : ''}</small></td><td>${esc(signedMoney(t.amount))}</td></tr>`).join('')}<tr><td><b>Итого</b></td><td><b>${esc(signedMoney(netOf(day)))}</b></td></tr></table>`
       : '<div class="empty">Условных трат на этот день нет.</div>';
     const dayPortraits = (day.portraits || []).map((p) => `<button type="button" class="book-mini" data-portrait="${esc(p.url)}" data-cap="${esc(p.title + ' · ' + p.year)}"><b>${esc(p.title)}</b><span>${esc(p.author)} · ${esc(p.year)}</span></button>`).join('');
 

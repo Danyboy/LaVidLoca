@@ -4,7 +4,8 @@ on:
   push:
     branches: [master, main]
     paths:
-      - docs/**
+      - web/pushkin/**
+      - web/assets/demo-photos/**
       - .lighthouserc.json
       - .github/workflows/lighthouse.yml
   workflow_dispatch:
@@ -13,12 +14,20 @@ jobs:
   lighthouse:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+
+      - name: Build static demo
+        run: |
+          mkdir -p _site/assets
+          cp -R web/pushkin/. _site/
+          cp -R web/assets/demo-photos _site/assets/demo-photos
+
       - name: Run Lighthouse CI
         run: |
-          npx http-server web/pushkin -p 8080 -c-1 >/dev/null 2>&1 &
+          npx http-server _site -p 8080 -c-1 >/dev/null 2>&1 &
           sleep 3
           npx @lhci/cli@0.14.x autorun
