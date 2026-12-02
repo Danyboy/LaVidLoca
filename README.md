@@ -122,7 +122,13 @@ It needs no database.
 
 The demo stays on until you open `/pushkin/exit`. The main archive is not changed.
 
-Enable **Settings → Pages → Source: GitHub Actions** in the repository.
+Enable **Settings → Pages → Source: GitHub Actions** once in the repository.
+For a private repository, GitHub Pages requires a paid plan; alternatively add a
+`PAGES_TOKEN` secret (a PAT with `repo` or `pages:write`) and the workflow will
+create the Pages site on its first run.
+
+The workflow builds `_site` from `web/pushkin` and copies the demo photos from
+`web/assets/demo-photos`, so the static page has no external image dependencies.
 
 ## Docs
 
