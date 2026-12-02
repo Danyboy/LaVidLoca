@@ -3181,6 +3181,23 @@
         setSettings(false);
       }
     });
+    if (DEMO) {
+      const share = document.createElement('button');
+      share.type = 'button';
+      share.className = 'ghost settings-item';
+      share.innerHTML = `${ico('external')}<span>${esc(t('app.shareDemo'))}</span>`;
+      share.addEventListener('click', async () => {
+        const url = location.origin + '/pushkin/';
+        try {
+          if (navigator.share) await navigator.share({ title: 'Пушкин. Карта жизни', url });
+          else {
+            await navigator.clipboard.writeText(url);
+            showToast(t('app.linkCopied'));
+          }
+        } catch (_) { /* user cancelled */ }
+      });
+      document.querySelector('.settings-nav')?.appendChild(share);
+    }
     el.libraryBtn.addEventListener('click', () => openBooks());
     $('#statsBtn').addEventListener('click', openStats);
     $('#statsClose').addEventListener('click', closeStats);
