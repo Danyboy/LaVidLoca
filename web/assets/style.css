@@ -780,6 +780,7 @@ button { cursor: pointer; }
   backdrop-filter: blur(16px);
 }
 .login-brand { display: flex; align-items: center; gap: 9px; font-size: calc(24px * var(--ui-scale)); font-weight: 800; letter-spacing: 0.01em; }
+.login-brand img { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
 .login-lead { color: var(--muted); font-size: calc(13px * var(--ui-scale)); margin: 8px 0 24px; }
 .login-card label { display: block; margin-bottom: 14px; }
 .login-card label span { display: block; font-size: calc(11px * var(--ui-scale)); color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }

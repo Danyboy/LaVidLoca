@@ -1,3 +1,5 @@
+<p align="left"><img src="web/assets/icon-192.png" alt="life" width="64"></p>
+
 # life
 
 A personal life archive. It shows a map and a timeline of your days: photos,
