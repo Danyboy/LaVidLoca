@@ -246,13 +246,27 @@ func setDemoCookie(w http.ResponseWriter, on, secure bool) {
 
 func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A dedicated hostname gives Telegram a clean preview cache.
+		if demoHandler != nil && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
+			if isDemoRequest(r) && r.URL.Query().Get("date") != "" {
+				demoHandler.ServeHTTP(w, r)
+				return
+			}
+			setDemoCookie(w, true, secure)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			base := requestBase(r)
+			_, _ = w.Write(demoShareHTML(base, base+"/"))
+			return
+		}
 		// A fresh URL for social previews. Telegram caches by path, so query
 		// parameters do not force a refetch.
 		if demoHandler != nil && (r.URL.Path == "/pushkin/share" || r.URL.Path == "/pushkin/share/") {
 			setDemoCookie(w, true, secure)
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.Header().Set("Cache-Control", "public, max-age=300")
-			_, _ = w.Write(demoShareHTML())
+			base := requestBase(r)
+			_, _ = w.Write(demoShareHTML(base, base+r.URL.Path))
 			return
 		}
 		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
@@ -318,19 +332,29 @@ func withDemoPreviewMeta(index []byte) []byte {
 	return []byte(strings.Replace(string(index), "</head>", demoPreviewMeta+"</head>", 1))
 }
 
-func demoShareHTML() []byte {
+func demoShareHTML(base, canonical string) []byte {
+	meta := strings.ReplaceAll(demoPreviewMeta, "https://life.example.com", base)
+	meta = strings.Replace(meta, `<meta property="og:url" content="`+base+`/pushkin/">`, `<meta property="og:url" content="`+canonical+`">`, 1)
 	return []byte(`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пушкин. Карта жизни</title>
-` + demoPreviewMeta + `</head>
+` + meta + `</head>
 <body>
 <p><a href="/?date=1799-06-06&zoom=life&play=1">Открыть демо</a></p>
 <script>location.replace("/?date=1799-06-06&zoom=life&play=1")</script>
 </body>
 </html>`)
+}
+
+func requestBase(r *http.Request) string {
+	scheme := "https"
+	if r.TLS == nil && (strings.HasPrefix(r.Host, "127.0.0.1") || strings.HasPrefix(r.Host, "localhost")) {
+		scheme = "http"
+	}
+	return scheme + "://" + r.Host
 }
 
 func envOr(k, def string) string {
