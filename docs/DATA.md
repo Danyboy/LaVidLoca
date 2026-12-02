@@ -25,6 +25,13 @@ books, workouts and music events.
 
 A full example is in `examples/demo.json`.
 
+## Money
+
+Transactions use a signed amount: positive values are expenses, negative
+values are income. `amount_rub` follows the same sign. The day's `spend` and
+`income` fields are positive aggregates. The client renders expenses with `−`
+and income with `+`.
+
 ## Add your own data
 
 1. Copy `scripts/demo_config.example.json` to `scripts/demo_config.json`.
