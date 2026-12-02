@@ -2323,7 +2323,22 @@
     story.elapsed = now - story.started;
     const p = Math.min(1, story.elapsed / story.duration);
     el.storyProgress.style.transform = `scaleX(${p})`;
-    if (p >= 1) { storyNext(); return; }
+    if (p >= 1) {
+      try {
+        storyNext();
+      } catch (e) {
+        console.error('[life] story step failed', e);
+        if (story.i + 1 < story.queue.length) {
+          story.i++;
+          story.elapsed = 0;
+          story.started = now;
+          story.raf = requestAnimationFrame(storyTick);
+        } else {
+          stopStory();
+        }
+      }
+      return;
+    }
     story.raf = requestAnimationFrame(storyTick);
   }
 
@@ -2350,7 +2365,11 @@
     setIcon(el.storyToggle, 'pause');
     el.storyToggle.title = t('app.pause');
     document.body.classList.add('story-mode');
-    renderStory(0);
+    try {
+      renderStory(0);
+    } catch (e) {
+      console.error('[life] story render failed', e);
+    }
     startStoryTicker();
     setTimeout(() => { if (state.map) state.map.resize(); }, 80);
   }
@@ -2394,7 +2413,11 @@
     }
     story.i++;
     story.elapsed = 0;
-    renderStory(story.i);
+    try {
+      renderStory(story.i);
+    } catch (e) {
+      console.error('[life] story render failed', e);
+    }
     if (story.paused) {
       el.storyProgress.style.transform = 'scaleX(0)';
     } else {
