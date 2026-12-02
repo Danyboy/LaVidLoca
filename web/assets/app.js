@@ -942,14 +942,14 @@
     const s = state.stats[i];
     const wrapRect = el.canvasWrap.getBoundingClientRect();
     const tipBits = [];
-    if (s.photos) tipBits.push(`фото ${s.photos}`);
-    if (s.spend) tipBits.push(`траты ${money(s.spend)}`);
-    if (s.messages) tipBits.push(`сообщений ${s.messages}`);
-    if (s.notes) tipBits.push(`заметок ${s.notes}`);
-    if (s.blogs) tipBits.push(`блогов ${s.blogs}`);
-    if (s.books) tipBits.push(`книг ${s.books}`);
+    if (s.photos) tipBits.push(`${t('app.photosWord')} ${s.photos}`);
+    if (s.spend) tipBits.push(`${t('common.spending').toLowerCase()} ${money(s.spend)}`);
+    if (s.messages) tipBits.push(`${t('common.messages').toLowerCase()} ${s.messages}`);
+    if (s.notes) tipBits.push(`${t('common.notes').toLowerCase()} ${s.notes}`);
+    if (s.blogs) tipBits.push(`${t('common.blogs').toLowerCase()} ${s.blogs}`);
+    if (s.books) tipBits.push(`${t('common.books').toLowerCase()} ${s.books}`);
     if (s.music) tipBits.push(`♪ ${s.music}`);
-    if (s.km) tipBits.push(`${Number(s.km).toFixed(1)} км`);
+    if (s.km) tipBits.push(`${Number(s.km).toFixed(1)} ${t('app.kmShort')}`);
     if (!tipBits.length && !s.trip) tipBits.push(t('app.noData'));
     el.tooltip.innerHTML =
       `<b>${esc(bucketTitle(state.buckets[i]))}</b><br>` +
@@ -1047,8 +1047,8 @@
       const shares = shareSegments(vals.map((x) => x[1]));
       const segs = vals.map((x, i) =>
         `<i class="mt-${x[0]}" style="width:${(shares[i] * 100).toFixed(2)}%"></i>`).join('');
-      const tip = `фото ${s.photos} · сообщения ${s.messages}` +
-        ` · заметки ${s.notes} · блоги ${s.blogs} · книги ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} км`;
+      const tip = `${t('app.photosWord')} ${s.photos} · ${t('common.messages').toLowerCase()} ${s.messages}` +
+        ` · ${t('common.notes').toLowerCase()} ${s.notes} · ${t('common.blogs').toLowerCase()} ${s.blogs} · ${t('common.books').toLowerCase()} ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} ${t('app.kmShort')}`;
       const bp = dateParts(b.from);
       let boundary = '';
       if (i > 0) {
@@ -1444,11 +1444,11 @@
 
     const badges = [];
     for (const p of periods) badges.push(`<span class="badge period">${esc(p.title)}</span>`);
-    if (day && day.trip_id) badges.push(`<span class="badge trip">поездка</span>`);
-    if (day && (day.prov || []).includes('birth')) badges.push(`<span class="badge">Рождение</span>`);
-    if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">место — предположение</span>`);
-    if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} фото</span>`);
-    if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} видео</span>`);
+    if (day && day.trip_id) badges.push(`<span class="badge trip">${t('app.traveling')}</span>`);
+    if (day && (day.prov || []).includes('birth')) badges.push(`<span class="badge">${t('app.birthBadge')}</span>`);
+    if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">${t('app.placeGuess')}</span>`);
+    if (day && day.photo_count) badges.push(`<span class="badge">${day.photo_count} ${day.photo_count === 1 ? t('app.photoWord') : t('app.photosWord')}</span>`);
+    if (day && day.video_count) badges.push(`<span class="badge">${day.video_count} ${day.video_count === 1 ? t('app.videoWord') : t('app.videosWord')}</span>`);
     if (day && day.messages) badges.push(`<span class="badge">VK ${day.messages}</span>`);
     if (day && day.telegram) badges.push(`<span class="badge">Telegram ${day.telegram}</span>`);
     if (day && day.videos) badges.push(`<span class="badge">${day.videos} YouTube</span>`);
@@ -1456,7 +1456,7 @@
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
     if (musicEvents.length) badges.push(`<span class="badge music">♪ ${musicEvents.length}</span>`);
-    if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} км</span>`);
+    if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} ${t('app.kmShort')}</span>`);
     if (day && day.workout_count) badges.push(`<span class="badge">${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
@@ -1598,7 +1598,7 @@
     }
 
     const prov = [];
-    const map = { birth: 'Рождение', gps: 'GPS из фото', exif: 'город из EXIF', geocode: 'город по координатам', neighbour: 'место по соседнему дню (предположение)', bank: 'банковская выписка', notes: 'Evernote', vk: 'VK (старые выгрузки)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com' };
+    const map = { birth: LANG === 'en' ? 'birth' : 'Рождение', gps: LANG === 'en' ? 'GPS from photo' : 'GPS из фото', exif: LANG === 'en' ? 'city from EXIF' : 'город из EXIF', geocode: LANG === 'en' ? 'city by coordinates' : 'город по координатам', neighbour: LANG === 'en' ? 'place from a nearby day (guess)' : 'место по соседнему дню (предположение)', bank: LANG === 'en' ? 'bank statement' : 'банковская выписка', notes: 'Evernote', vk: 'VK (old exports)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com', research: LANG === 'en' ? 'research' : 'исследование', demo: LANG === 'en' ? 'demo' : 'демо' };
     for (const p of (day && day.prov) || []) prov.push(map[p] || p);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);
@@ -1854,7 +1854,7 @@
     const stats = [];
     if (counts.vk) stats.push(`<span class="person-stat"><b>VK</b> ${counts.vk}</span>`);
     if (counts.telegram) stats.push(`<span class="person-stat"><b>Telegram</b> ${counts.telegram}</span>`);
-    if (counts.photos) stats.push(`<span class="person-stat"><b>Фото</b> ${counts.photos}</span>`);
+    if (counts.photos) stats.push(`<span class="person-stat"><b>${t('common.photos')}</b> ${counts.photos}</span>`);
     if (!stats.length) stats.push(`<span class="person-stat">${t('app.noData')}</span>`);
     el.personStats.innerHTML = stats.join('');
 
@@ -2487,7 +2487,7 @@
           storyPeopleCache.set(photo.id, names);
         }
         if (!el.lightbox.hidden && el.lightboxImg.src.includes(photo.id) && names && names.length) {
-          el.lightboxCap.innerHTML = esc(base) + ' · на фото: ' + esc(names.join(', ')) + credit;
+          el.lightboxCap.innerHTML = esc(base) + ' · ' + t('app.photoPeople') + ' ' + esc(names.join(', ')) + credit;
         }
       } catch (_) { /* noop */ }
     })();
@@ -2551,7 +2551,7 @@
         else if (zoom === 'year3') bits.push('<b>3 года</b>');
         else if (zoom === 'year10') bits.push('<b>10 лет</b>');
         else bits.push('<b>весь архив</b>');
-        bits.push(`<span><b>${nf.format(sum.photos)}</b> фото</span>`);
+        bits.push(`<span><b>${nf.format(sum.photos)}</b> ${t('app.photosWord')}</span>`);
         if (sum.spend) bits.push(`<span><b>${moneyShort(sum.spend)}</b> ₽</span>`);
         if (sum.messages) bits.push(`<span><b>${nf.format(sum.messages)}</b> ${plural(sum.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
         if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);

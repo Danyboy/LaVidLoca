@@ -214,6 +214,8 @@ type Transaction struct {
 
 type Day struct {
 	Date         string         `json:"date"`
+	Title        string         `json:"title,omitempty"`
+	Summary      string         `json:"summary,omitempty"`
 	PhotoCount   int            `json:"photo_count"`
 	VideoCount   int            `json:"video_count"`
 	Photos       []Photo        `json:"photos"`
