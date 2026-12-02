@@ -6,14 +6,6 @@
   const COLORS = { dark: '#0b0e14', light: '#eef1f5', coffee: '#f4e9da', skeuo: '#26282b' };
   const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
-  // One-time migration to the system theme as the new default.
-  try {
-    if (!localStorage.getItem('life.theme.v2')) {
-      localStorage.setItem('life.theme', 'system');
-      localStorage.setItem('life.theme.v2', '1');
-    }
-  } catch (_) { /* noop */ }
-
   function read(key, allowed, fallback) {
     try {
       const value = localStorage.getItem(key);

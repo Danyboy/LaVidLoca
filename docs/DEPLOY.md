@@ -24,7 +24,7 @@ set -a; . ./.env; set +a
 ./bin/life -db-import -data data/full.json
 ```
 
-The app applies `migrations/schema.sql` at startup.
+The app applies `schema.sql` at startup.
 
 ## systemd
 

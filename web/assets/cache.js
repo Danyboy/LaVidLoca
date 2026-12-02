@@ -2,7 +2,6 @@
   'use strict';
   const DB = 'life-cache';
   const STORE = 'bootstrap';
-  const VERSION = 2;
   const TTL = 24 * 60 * 60 * 1000;
 
   function open() {
@@ -24,7 +23,7 @@
       const req = tx.objectStore(STORE).get('data');
       req.onsuccess = () => {
         const value = req.result;
-        if (!value || value.version !== VERSION || !value.ds) { resolve(null); return; }
+        if (!value || !value.ds) { resolve(null); return; }
         resolve(value);
       };
       req.onerror = () => reject(req.error);
@@ -35,7 +34,7 @@
     const db = await open();
     return new Promise((resolve) => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put({ version: VERSION, savedAt: Date.now(), ds }, 'data');
+      tx.objectStore(STORE).put({ savedAt: Date.now(), ds }, 'data');
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     });
@@ -53,5 +52,5 @@
     } catch (_) { /* noop */ }
   }
 
-  window.LifeCache = { get, set, clear, ttl: TTL, version: VERSION };
+  window.LifeCache = { get, set, clear, ttl: TTL };
 })();

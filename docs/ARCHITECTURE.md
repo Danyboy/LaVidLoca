@@ -8,7 +8,7 @@
 - `data.go` — dataset types and JSON loader.
 - `music.go` — Navidrome and music endpoints.
 - `calendar.go` — calendar API.
-- `migrations/schema.sql` — database schema.
+- `schema.sql` — database schema.
 
 ## Web client
 

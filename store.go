@@ -14,7 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-//go:embed migrations/schema.sql
+//go:embed schema.sql
 var schemaSQL string
 
 type Store struct {
@@ -37,7 +37,7 @@ func OpenStore(ctx context.Context, url string) (*Store, error) {
 	}
 	if _, err := pool.Exec(ctx, schemaSQL); err != nil {
 		pool.Close()
-		return nil, fmt.Errorf("migrate: %w", err)
+		return nil, fmt.Errorf("apply schema: %w", err)
 	}
 	return &Store{pool: pool}, nil
 }

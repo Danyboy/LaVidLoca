@@ -11,9 +11,6 @@ CREATE TABLE IF NOT EXISTS life_config (
     music_library jsonb NOT NULL DEFAULT '[]'::jsonb
 );
 
-ALTER TABLE life_config ADD COLUMN IF NOT EXISTS music jsonb NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE life_config ADD COLUMN IF NOT EXISTS music_library jsonb NOT NULL DEFAULT '[]'::jsonb;
-
 CREATE TABLE IF NOT EXISTS life_days (
     date             date PRIMARY KEY,
     photo_count      integer NOT NULL DEFAULT 0,
@@ -119,20 +116,6 @@ CREATE TABLE IF NOT EXISTS life_books (
     annotations   jsonb NOT NULL DEFAULT '[]'
 );
 
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS progress numeric(6,4) NOT NULL DEFAULT 0;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS finished boolean NOT NULL DEFAULT false;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS date_finished text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS last_opened text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS purchased text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS genre text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS description text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS cover_url text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS cover_file text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS year integer;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS approx boolean NOT NULL DEFAULT false;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS date_source text;
-ALTER TABLE life_books ADD COLUMN IF NOT EXISTS annotations jsonb NOT NULL DEFAULT '[]';
-
 CREATE INDEX IF NOT EXISTS life_books_dates_idx ON life_books USING GIN(dates);
 
 CREATE TABLE IF NOT EXISTS life_workouts (
@@ -191,9 +174,6 @@ CREATE TABLE IF NOT EXISTS life_notes (
     updated timestamptz
 );
 
-ALTER TABLE life_notes ADD COLUMN IF NOT EXISTS folder text;
-ALTER TABLE life_notes ADD COLUMN IF NOT EXISTS updated timestamptz;
-
 CREATE TABLE IF NOT EXISTS life_note_history (
     seq       bigserial PRIMARY KEY,
     note_id   text NOT NULL,
@@ -206,26 +186,6 @@ CREATE TABLE IF NOT EXISTS life_note_history (
 
 CREATE INDEX IF NOT EXISTS life_note_history_note_idx
     ON life_note_history(note_id, edited_at);
-
-ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS seq integer NOT NULL DEFAULT 0;
-ALTER TABLE life_messages ADD COLUMN IF NOT EXISTS platform text;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS telegram integer NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS videos integer NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS thread_counts jsonb NOT NULL DEFAULT '{}'::jsonb;
-ALTER TABLE life_config ADD COLUMN IF NOT EXISTS people jsonb NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS distance_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS walk_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS hike_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS run_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS bike_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS swim_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS other_km numeric(10,3) NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_minutes integer NOT NULL DEFAULT 0;
-ALTER TABLE life_days ADD COLUMN IF NOT EXISTS workout_count integer NOT NULL DEFAULT 0;
-
-ALTER TABLE life_transactions ADD COLUMN IF NOT EXISTS amount_rub numeric(16,2) NOT NULL DEFAULT 0;
-ALTER TABLE life_posts ADD COLUMN IF NOT EXISTS photos text[] NOT NULL DEFAULT '{}';
 
 CREATE INDEX IF NOT EXISTS life_photos_day_idx ON life_photos(day);
 CREATE INDEX IF NOT EXISTS life_transactions_day_idx ON life_transactions(day);

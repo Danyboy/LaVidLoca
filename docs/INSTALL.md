@@ -57,7 +57,7 @@ set -a; . ./.env; set +a
 ./bin/life -addr 127.0.0.1:18080
 ```
 
-The schema is in `migrations/schema.sql`.
+The schema is in `schema.sql`.
 
 ## 6. Production
 
