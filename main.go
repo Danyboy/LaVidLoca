@@ -172,6 +172,10 @@ func main() {
 				demoSrv = nil
 			} else {
 				demoSrv.public = true
+				// The headless preview crawler follows the redirect into the
+				// real app, so the app page itself must carry the demo's
+				// Open Graph metadata.
+				demoSrv.indexHTML = withDemoPreviewMeta(demoSrv.indexHTML)
 				logger.Info("demo dataset loaded", "path", *demoData, "days", len(demoDS.Days))
 			}
 		} else {
@@ -279,6 +283,29 @@ func isSocialBot(ua string) bool {
 		}
 	}
 	return false
+}
+
+func withDemoPreviewMeta(index []byte) []byte {
+	const meta = `  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="life">
+  <meta property="og:title" content="Пушкин. Карта жизни">
+  <meta property="og:description" content="27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.">
+  <meta property="og:url" content="https://life.example.com/pushkin/">
+  <meta property="og:image" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
+  <meta property="og:image:secure_url" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Портрет А. С. Пушкина работы Ореста Кипренского">
+  <meta property="og:locale" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Пушкин. Карта жизни">
+  <meta name="twitter:description" content="27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.">
+  <meta name="twitter:image" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
+  <meta name="twitter:image:src" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
+  <meta name="twitter:image:alt" content="Портрет А. С. Пушкина работы Ореста Кипренского">
+`
+	return []byte(strings.Replace(string(index), "</head>", meta+"</head>", 1))
 }
 
 func envOr(k, def string) string {
