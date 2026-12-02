@@ -2272,14 +2272,16 @@
         esc(b.title || t('common.books')) + (cleanAuthor(b.author) ? ' · ' + esc(cleanAuthor(b.author)) : '')).join('<br>');
     }
 
-    const txs = (day.transactions || []).slice(0, 4);
+    const allTxs = day.transactions || [];
+    const txs = allTxs.slice(0, 4);
     el.storyReceipt.style.display = txs.length ? '' : 'none';
     if (txs.length) {
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
-      const net = txs.reduce((a, t) => a - rub(t), 0);
+      const net = allTxs.reduce((a, t) => a + rub(t), 0);
+      const netAbs = Math.abs(net);
       el.storyReceipt.innerHTML = txs.map((t) =>
         `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
-        `<div class="rline"><span>итого за день</span><span>${net > 0 ? '+' : ''}${esc(money(net))}</span></div>`;
+        `<div class="rline"><span>${t('app.dayTotal')}</span><span>${net > 0 ? '+' : net < 0 ? '−' : ''}${esc(money(netAbs))}</span></div>`;
     }
 
     el.storyProgress.style.transform = 'scaleX(0)';

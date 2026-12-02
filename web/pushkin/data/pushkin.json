@@ -703,7 +703,7 @@
       "photos": [
         {
           "id": "moscow_kitai",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Gateway_of_the_Kitai_Gorod%2C_Moscow_MET_DP804539.jpg/960px-Gateway_of_the_Kitai_Gorod%2C_Moscow_MET_DP804539.jpg",
+          "url": "/assets/demo-photos/moscow-kitai.jpg",
           "t": "Москва. Китай-город",
           "w": 960,
           "h": 640,
@@ -794,7 +794,7 @@
       "photos": [
         {
           "id": "lyceum_1820s",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Lyceum_in_Tsarskoye_Selo%2C_Peterburg%2C_1820s.jpg/960px-Lyceum_in_Tsarskoye_Selo%2C_Peterburg%2C_1820s.jpg",
+          "url": "/assets/demo-photos/lyceum-1820s.jpg",
           "t": "Царскосельский лицей",
           "w": 960,
           "h": 640,
@@ -1096,7 +1096,7 @@
       "photos": [
         {
           "id": "yalta_old",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Yalta_old_1_lg.jpg/960px-Yalta_old_1_lg.jpg",
+          "url": "/assets/demo-photos/yalta-old.jpg",
           "t": "Крым. Ялта",
           "w": 960,
           "h": 640,
@@ -1280,7 +1280,7 @@
       "photos": [
         {
           "id": "odessa_harbor",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Aivasovsky_Ivan_Constantinovich_The_Harbor_At_Odessa_On_The_Black_Sea.jpg/960px-Aivasovsky_Ivan_Constantinovich_The_Harbor_At_Odessa_On_The_Black_Sea.jpg",
+          "url": "/assets/demo-photos/odessa-harbor.jpg",
           "t": "Одесский порт",
           "w": 960,
           "h": 640,
@@ -1377,7 +1377,7 @@
       "photos": [
         {
           "id": "mikhailovskoye",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Mikhailovskoye_%28Pskov_oblast%29._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG/960px-Mikhailovskoye_%28Pskov_oblast%29._The_State_museum-reserve_of_Alexander_Pushkin_%C2%ABMikhailovskoye%C2%BB.JPG",
+          "url": "/assets/demo-photos/mikhailovskoye.jpg",
           "t": "Михайловское",
           "w": 960,
           "h": 640,
@@ -1712,7 +1712,7 @@
       "photos": [
         {
           "id": "kiprensky",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg/960px-Orest_Kiprensky_-_%D0%9F%D0%BE%D1%80%D1%82%D1%80%D0%B5%D1%82_%D0%BF%D0%BE%D1%8D%D1%82%D0%B0_%D0%90.%D0%A1.%D0%9F%D1%83%D1%88%D0%BA%D0%B8%D0%BD%D0%B0_-_Google_Art_Project.jpg",
+          "url": "/assets/demo-photos/kiprensky.jpg",
           "t": "Портрет Кипренского",
           "w": 960,
           "h": 640,
@@ -1955,7 +1955,7 @@
       "photos": [
         {
           "id": "tiflis_gymnasium",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Tiflis_Gymnasium_%2819th_c%29.jpg",
+          "url": "/assets/demo-photos/tiflis-gymnasium.jpg",
           "t": "Тифлис. Гимназия",
           "w": 960,
           "h": 640,
@@ -1967,7 +1967,7 @@
         },
         {
           "id": "erzurum_1843",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Erzurum_in_1843._Robert_Curzon.jpg/960px-Erzurum_in_1843._Robert_Curzon.jpg",
+          "url": "/assets/demo-photos/erzurum-1843.jpg",
           "t": "Арзрум в 1843 году",
           "w": 960,
           "h": 640,
@@ -2064,7 +2064,7 @@
       "photos": [
         {
           "id": "boldino",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Boldino_Estate_03466.jpg/960px-Boldino_Estate_03466.jpg",
+          "url": "/assets/demo-photos/boldino.jpg",
           "t": "Болдино",
           "w": 960,
           "h": 640,
@@ -2401,7 +2401,7 @@
       "photos": [
         {
           "id": "boldino2",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Boldino_Estate_03459.jpg/960px-Boldino_Estate_03459.jpg",
+          "url": "/assets/demo-photos/boldino-2.jpg",
           "t": "Болдино. Осень",
           "w": 960,
           "h": 640,
@@ -2592,7 +2592,7 @@
       "photos": [
         {
           "id": "summer_garden",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Courtship_in_the_Summer_Garden%2C_St._Petersburg_%28Geoffroy%2C_1845%29.JPG",
+          "url": "/assets/demo-photos/summer-garden.jpg",
           "t": "Летний сад. Петербург",
           "w": 960,
           "h": 640,
@@ -2848,7 +2848,7 @@
       "photos": [
         {
           "id": "duel",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Duel_of_Pushkin_and_d%27Anthes_%2819th_century%29.jpg",
+          "url": "/assets/demo-photos/duel.jpg",
           "t": "Дуэль на Чёрной речке",
           "w": 960,
           "h": 640,
@@ -2976,7 +2976,7 @@
       "photos": [
         {
           "id": "deathbed",
-          "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg/960px-Pushkin_at_deathbed_by_A.A.Kozlov_%281837%2C_VMP%29.jpg",
+          "url": "/assets/demo-photos/deathbed.jpg",
           "t": "Пушкин на смертном одре",
           "w": 960,
           "h": 640,
