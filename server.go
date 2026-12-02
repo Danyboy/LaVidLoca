@@ -146,7 +146,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/openapi.json", func(w http.ResponseWriter, r *http.Request) { s.handleOpenAPI(w, "openapi.json", "application/json") })
 	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = io.WriteString(w, "User-agent: *\nDisallow: /\n")
+		_, _ = io.WriteString(w, "User-agent: *\nDisallow: /\nAllow: /pushkin/\nAllow: /assets/demo-photos/\n")
 	})
 	mux.HandleFunc("GET /login", s.handleLoginPage)
 	mux.HandleFunc("POST /login", s.handleLogin)
