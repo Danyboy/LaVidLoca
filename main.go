@@ -246,6 +246,15 @@ func setDemoCookie(w http.ResponseWriter, on, secure bool) {
 
 func withDemo(mainHandler, demoHandler http.Handler, secure bool, previewHTML []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A fresh URL for social previews. Telegram caches by path, so query
+		// parameters do not force a refetch.
+		if demoHandler != nil && (r.URL.Path == "/pushkin/share" || r.URL.Path == "/pushkin/share/") {
+			setDemoCookie(w, true, secure)
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			_, _ = w.Write(demoShareHTML())
+			return
+		}
 		if demoHandler != nil && (r.URL.Path == "/pushkin" || r.URL.Path == "/pushkin/") {
 			if len(previewHTML) > 0 && isSocialBot(r.UserAgent()) {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -285,8 +294,7 @@ func isSocialBot(ua string) bool {
 	return false
 }
 
-func withDemoPreviewMeta(index []byte) []byte {
-	const meta = `  <meta property="og:type" content="website">
+const demoPreviewMeta = `  <meta property="og:type" content="website">
   <meta property="og:site_name" content="life">
   <meta property="og:title" content="Пушкин. Карта жизни">
   <meta property="og:description" content="27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.">
@@ -305,7 +313,24 @@ func withDemoPreviewMeta(index []byte) []byte {
   <meta name="twitter:image:src" content="https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg">
   <meta name="twitter:image:alt" content="Портрет А. С. Пушкина работы Ореста Кипренского">
 `
-	return []byte(strings.Replace(string(index), "</head>", meta+"</head>", 1))
+
+func withDemoPreviewMeta(index []byte) []byte {
+	return []byte(strings.Replace(string(index), "</head>", demoPreviewMeta+"</head>", 1))
+}
+
+func demoShareHTML() []byte {
+	return []byte(`<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пушкин. Карта жизни</title>
+` + demoPreviewMeta + `</head>
+<body>
+<p><a href="/?date=1799-06-06&zoom=life&play=1">Открыть демо</a></p>
+<script>location.replace("/?date=1799-06-06&zoom=life&play=1")</script>
+</body>
+</html>`)
 }
 
 func envOr(k, def string) string {
