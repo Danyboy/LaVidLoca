@@ -284,7 +284,7 @@
     else if (cur === 'EUR') s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' €';
     else if (cur === 'USD') s = '$' + new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
     else s = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 2 }).format(v) + ' ' + cur;
-    return (t.amount < 0 ? '−' : '+') + s;
+    return (t.amount > 0 ? '−' : '+') + s;
   }
   const PLURAL_EN = {
     'трек': 'track', 'трека': 'tracks', 'треков': 'tracks',
@@ -1574,7 +1574,7 @@
     el.txBlock.style.display = txs.length ? '' : 'none';
     if (txs.length) {
       el.txList.innerHTML = txs.map((t) => {
-        const income = t.amount > 0;
+        const income = t.amount < 0;
         const amt = txAmount(t);
         return `<div class="tx">
           <div class="time">${esc(t.t || '')}</div>
@@ -2292,10 +2292,10 @@
     el.storyReceipt.style.display = txs.length ? '' : 'none';
     if (txs.length) {
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
-      const net = allTxs.reduce((a, t) => a + rub(t), 0);
+      const net = -allTxs.reduce((a, t) => a + rub(t), 0);
       const netAbs = Math.abs(net);
       el.storyReceipt.innerHTML = txs.map((t) =>
-        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount < 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount > 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
         `<div class="rline"><span>${t('app.dayTotal')}</span><span>${net > 0 ? '+' : net < 0 ? '−' : ''}${esc(money(netAbs))}</span></div>`;
     }
 
@@ -2998,7 +2998,7 @@
     if (data.txs.length) {
       const shown = data.txs.slice(0, lim.txs);
       const body = `<div class="tx-list">${shown.map((t) => {
-        const income = t.amount > 0;
+        const income = t.amount < 0;
         const dd = t.date ? `${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : '';
         return `<div class="tx"><div class="time">${esc(dd)}</div>` +
           `<div class="what">${esc(t.payee || t.category || '—')}<small>${t.t ? esc(t.t) + ' · ' : ''}${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>` +

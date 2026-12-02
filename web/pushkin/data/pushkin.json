@@ -731,8 +731,8 @@
       "transactions": [
         {
           "t": "10:00",
-          "amount": -3,
-          "amount_rub": -3,
+          "amount": 3.0,
+          "amount_rub": 3.0,
           "currency": "RUB",
           "category": "Книги",
           "payee": "Переплётчик",
@@ -822,8 +822,8 @@
       "transactions": [
         {
           "t": "09:00",
-          "amount": -8,
-          "amount_rub": -8,
+          "amount": 8.0,
+          "amount_rub": 8.0,
           "currency": "RUB",
           "category": "Учёба",
           "payee": "Лицей",
@@ -968,8 +968,8 @@
       "transactions": [
         {
           "t": "18:00",
-          "amount": -12,
-          "amount_rub": -12,
+          "amount": 12.0,
+          "amount_rub": 12.0,
           "currency": "RUB",
           "category": "Досуг",
           "payee": "Трактир",
@@ -1033,8 +1033,8 @@
       "transactions": [
         {
           "t": "08:00",
-          "amount": -25,
-          "amount_rub": -25,
+          "amount": 25.0,
+          "amount_rub": 25.0,
           "currency": "RUB",
           "category": "Дорога",
           "payee": "Ямщик",
@@ -1124,8 +1124,8 @@
       "transactions": [
         {
           "t": "13:00",
-          "amount": -10,
-          "amount_rub": -10,
+          "amount": 10.0,
+          "amount_rub": 10.0,
           "currency": "RUB",
           "category": "Еда",
           "payee": "Трактир",
@@ -1202,8 +1202,8 @@
       "transactions": [
         {
           "t": "11:00",
-          "amount": -18,
-          "amount_rub": -18,
+          "amount": 18.0,
+          "amount_rub": 18.0,
           "currency": "RUB",
           "category": "Дом",
           "payee": "Хозяин квартиры",
@@ -1211,8 +1211,8 @@
         },
         {
           "t": "12:00",
-          "amount": 1500,
-          "amount_rub": 1500,
+          "amount": -1500.0,
+          "amount_rub": -1500.0,
           "currency": "RUB",
           "category": "Гонорар",
           "payee": "Издатель",
@@ -1308,8 +1308,8 @@
       "transactions": [
         {
           "t": "10:00",
-          "amount": -40,
-          "amount_rub": -40,
+          "amount": 40.0,
+          "amount_rub": 40.0,
           "currency": "RUB",
           "category": "Дом",
           "payee": "Квартира",
@@ -1409,8 +1409,8 @@
       "transactions": [
         {
           "t": "09:00",
-          "amount": -15,
-          "amount_rub": -15,
+          "amount": 15.0,
+          "amount_rub": 15.0,
           "currency": "RUB",
           "category": "Книги",
           "payee": "Книжная лавка",
@@ -1418,8 +1418,8 @@
         },
         {
           "t": "12:00",
-          "amount": 3000,
-          "amount_rub": 3000,
+          "amount": -3000.0,
+          "amount_rub": -3000.0,
           "currency": "RUB",
           "category": "Гонорар",
           "payee": "Издатель",
@@ -1507,8 +1507,8 @@
       "transactions": [
         {
           "t": "16:00",
-          "amount": -3,
-          "amount_rub": -3,
+          "amount": 3.0,
+          "amount_rub": 3.0,
           "currency": "RUB",
           "category": "Письмо",
           "payee": "Бумага и чернила",
@@ -1653,8 +1653,8 @@
       "transactions": [
         {
           "t": "12:00",
-          "amount": -20,
-          "amount_rub": -20,
+          "amount": 20.0,
+          "amount_rub": 20.0,
           "currency": "RUB",
           "category": "Одежда",
           "payee": "Портной",
@@ -1812,8 +1812,8 @@
       "transactions": [
         {
           "t": "12:00",
-          "amount": 2500,
-          "amount_rub": 2500,
+          "amount": -2500.0,
+          "amount_rub": -2500.0,
           "currency": "RUB",
           "category": "Гонорар",
           "payee": "Издатель",
@@ -1896,8 +1896,8 @@
       "transactions": [
         {
           "t": "07:00",
-          "amount": -60,
-          "amount_rub": -60,
+          "amount": 60.0,
+          "amount_rub": 60.0,
           "currency": "RUB",
           "category": "Дорога",
           "payee": "Ямщик",
@@ -1999,8 +1999,8 @@
       "transactions": [
         {
           "t": "18:00",
-          "amount": -14,
-          "amount_rub": -14,
+          "amount": 14.0,
+          "amount_rub": 14.0,
           "currency": "RUB",
           "category": "Еда",
           "payee": "Походная кухня",
@@ -2100,8 +2100,8 @@
       "transactions": [
         {
           "t": "10:00",
-          "amount": -30,
-          "amount_rub": -30,
+          "amount": 30.0,
+          "amount_rub": 30.0,
           "currency": "RUB",
           "category": "Дом",
           "payee": "Свечи и бумага",
@@ -2268,8 +2268,8 @@
       "transactions": [
         {
           "t": "12:00",
-          "amount": -100,
-          "amount_rub": -100,
+          "amount": 100.0,
+          "amount_rub": 100.0,
           "currency": "RUB",
           "category": "Свадьба",
           "payee": "Церковь и обед",
@@ -2346,8 +2346,8 @@
       "transactions": [
         {
           "t": "15:00",
-          "amount": -22,
-          "amount_rub": -22,
+          "amount": 22.0,
+          "amount_rub": 22.0,
           "currency": "RUB",
           "category": "Дом",
           "payee": "Дача",
@@ -2441,8 +2441,8 @@
       "transactions": [
         {
           "t": "09:00",
-          "amount": -25,
-          "amount_rub": -25,
+          "amount": 25.0,
+          "amount_rub": 25.0,
           "currency": "RUB",
           "category": "Архив",
           "payee": "Выписки",
@@ -2530,8 +2530,8 @@
       "transactions": [
         {
           "t": "11:00",
-          "amount": -18,
-          "amount_rub": -18,
+          "amount": 18.0,
+          "amount_rub": 18.0,
           "currency": "RUB",
           "category": "Дорога",
           "payee": "Ямщик",
@@ -2632,8 +2632,8 @@
       "transactions": [
         {
           "t": "10:00",
-          "amount": -50,
-          "amount_rub": -50,
+          "amount": 50.0,
+          "amount_rub": 50.0,
           "currency": "RUB",
           "category": "Журнал",
           "payee": "Типография",
@@ -2641,8 +2641,8 @@
         },
         {
           "t": "12:00",
-          "amount": 400,
-          "amount_rub": 400,
+          "amount": -400.0,
+          "amount_rub": -400.0,
           "currency": "RUB",
           "category": "Доход",
           "payee": "Подписчики",
@@ -2719,8 +2719,8 @@
       "transactions": [
         {
           "t": "19:00",
-          "amount": -5,
-          "amount_rub": -5,
+          "amount": 5.0,
+          "amount_rub": 5.0,
           "currency": "RUB",
           "category": "Почта",
           "payee": "Письмо",
@@ -2797,8 +2797,8 @@
       "transactions": [
         {
           "t": "17:00",
-          "amount": -2,
-          "amount_rub": -2,
+          "amount": 2.0,
+          "amount_rub": 2.0,
           "currency": "RUB",
           "category": "Почта",
           "payee": "Курьер",
@@ -2888,8 +2888,8 @@
       "transactions": [
         {
           "t": "16:00",
-          "amount": -15,
-          "amount_rub": -15,
+          "amount": 15.0,
+          "amount_rub": 15.0,
           "currency": "RUB",
           "category": "Дорога",
           "payee": "Извозчик",
@@ -3016,8 +3016,8 @@
       "transactions": [
         {
           "t": "08:00",
-          "amount": -7,
-          "amount_rub": -7,
+          "amount": 7.0,
+          "amount_rub": 7.0,
           "currency": "RUB",
           "category": "Дом",
           "payee": "Свечи",

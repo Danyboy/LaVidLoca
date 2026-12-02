@@ -144,8 +144,8 @@
       "transactions": [
         {
           "t": "12:00",
-          "amount": -12.5,
-          "amount_rub": -12.5,
+          "amount": 12.5,
+          "amount_rub": 12.5,
           "currency": "EUR",
           "category": "Food",
           "payee": "Cafe",
@@ -253,8 +253,8 @@
       "transactions": [
         {
           "t": "09:00",
-          "amount": -8,
-          "amount_rub": -8,
+          "amount": 8.0,
+          "amount_rub": 8.0,
           "currency": "EUR",
           "category": "Transport",
           "payee": "Metro",
@@ -342,8 +342,8 @@
       "transactions": [
         {
           "t": "20:00",
-          "amount": -20,
-          "amount_rub": -20,
+          "amount": 20.0,
+          "amount_rub": 20.0,
           "currency": "EUR",
           "category": "Food",
           "payee": "Restaurant",
