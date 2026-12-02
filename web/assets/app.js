@@ -1383,6 +1383,9 @@
           renderDay();
           renderHUD();
         }
+        if (story.active && story.queue[story.i] && story.queue[story.i].date === date) {
+          renderStory(story.i);
+        }
       } catch (_) { /* keep the light day */ }
       finally { dayFetching.delete(date); }
     })();
@@ -1399,8 +1402,12 @@
       const data = await res.json();
       for (const full of data.days || []) {
         const day = state.byDate.get(full.date);
-        if (day) Object.assign(day, full, { __full: true });
-        else {
+        if (day) {
+          Object.assign(day, full, { __full: true });
+          if (story.active && story.queue[story.i] && story.queue[story.i].date === full.date) {
+            renderStory(story.i);
+          }
+        } else {
           full.__full = true;
           state.byDate.set(full.date, full);
           state.days.push(full);
@@ -1573,12 +1580,12 @@
     const txs = (day && day.transactions) || [];
     el.txBlock.style.display = txs.length ? '' : 'none';
     if (txs.length) {
-      el.txList.innerHTML = txs.map((t) => {
-        const income = t.amount < 0;
-        const amt = txAmount(t);
+      el.txList.innerHTML = txs.map((tx) => {
+        const income = tx.amount < 0;
+        const amt = txAmount(tx);
         return `<div class="tx">
-          <div class="time">${esc(t.t || '')}</div>
-          <div class="what">${esc(t.payee || t.category || '—')}<small>${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>
+          <div class="time">${esc(tx.t || '')}</div>
+          <div class="what">${esc(tx.payee || tx.category || (tx.amount > 0 ? t('app.expense') : t('app.income')))}<small>${esc(tx.category || '')}${tx.comment ? ' · ' + esc(tx.comment) : ''}</small></div>
           <div class="amt${income ? ' income' : ''}">${amt}</div>
         </div>`;
       }).join('');
@@ -2222,12 +2229,9 @@
   function renderStory(i) {
     const day = story.queue[i];
     if (!day) { stopStory(); return; }
-    if (!day.__full && !day.__hydrating) {
+    if (!day.__full) {
       day.__hydrating = true;
-      hydrateDay(day.date).then(() => {
-        day.__hydrating = false;
-        if (story.active && story.queue[story.i] === day) renderStory(story.i);
-      });
+      hydrateDay(day.date).then(() => { day.__hydrating = false; });
     }
     const ts = parseD(day.date);
     setSelected(ts, { focus: false, open: false });
@@ -2290,12 +2294,13 @@
     const allTxs = day.transactions || [];
     const txs = allTxs.slice(0, 4);
     el.storyReceipt.style.display = txs.length ? '' : 'none';
+    if (!txs.length) el.storyReceipt.innerHTML = '';
     if (txs.length) {
       const rub = (t) => typeof t.amount_rub === 'number' ? t.amount_rub : (t.currency === 'RUB' ? (t.amount || 0) : 0);
       const net = -allTxs.reduce((a, t) => a + rub(t), 0);
       const netAbs = Math.abs(net);
-      el.storyReceipt.innerHTML = txs.map((t) =>
-        `<div class="rline"><span>${esc(t.payee || t.category || (t.amount > 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(t))}</span></div>`).join('') +
+      el.storyReceipt.innerHTML = txs.map((tx) =>
+        `<div class="rline"><span>${esc(tx.payee || tx.category || (tx.amount > 0 ? t('app.expense') : t('app.income')))}</span><span>${esc(txAmount(tx))}</span></div>`).join('') +
         `<div class="rline"><span>${t('app.dayTotal')}</span><span>${net > 0 ? '+' : net < 0 ? '−' : ''}${esc(money(netAbs))}</span></div>`;
     }
 
@@ -2997,12 +3002,12 @@
 
     if (data.txs.length) {
       const shown = data.txs.slice(0, lim.txs);
-      const body = `<div class="tx-list">${shown.map((t) => {
-        const income = t.amount < 0;
-        const dd = t.date ? `${t.date.slice(8, 10)}.${t.date.slice(5, 7)}` : '';
+      const body = `<div class="tx-list">${shown.map((tx) => {
+        const income = tx.amount < 0;
+        const dd = tx.date ? `${tx.date.slice(8, 10)}.${tx.date.slice(5, 7)}` : '';
         return `<div class="tx"><div class="time">${esc(dd)}</div>` +
-          `<div class="what">${esc(t.payee || t.category || '—')}<small>${t.t ? esc(t.t) + ' · ' : ''}${esc(t.category || '')}${t.comment ? ' · ' + esc(t.comment) : ''}</small></div>` +
-          `<div class="amt${income ? ' income' : ''}">${txAmount(t)}</div></div>`;
+          `<div class="what">${esc(tx.payee || tx.category || (tx.amount > 0 ? t('app.expense') : t('app.income')))}<small>${tx.t ? esc(tx.t) + ' · ' : ''}${esc(tx.category || '')}${tx.comment ? ' · ' + esc(tx.comment) : ''}</small></div>` +
+          `<div class="amt${income ? ' income' : ''}">${txAmount(tx)}</div></div>`;
       }).join('')}</div>`;
       parts.push(periodSection(t('common.spending'), data.txs.length, body, periodMoreButton('txs', data.txs.length, lim.txs)));
     }
