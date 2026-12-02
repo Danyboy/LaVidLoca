@@ -518,6 +518,9 @@ func demoShareHTML(base, canonical string, m demoMeta, startDate, lang string) [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>` + html.EscapeString(title) + `</title>
+<link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
 ` + meta + `</head>
 <body>
 <p><a href="` + href + `">` + open + `</a></p>
