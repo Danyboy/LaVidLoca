@@ -31,8 +31,9 @@
   const photoSrc = (p, size = 'thumb') => (p && p.url ? p.url : `/api/photo/${encodeURIComponent(p && p.id || '')}?size=${size}`);
   const photoCredit = (p) => {
     if (!p || !p.source || !p.license) return '';
-    const author = p.credit ? esc(p.credit) + ', ' : '';
-    return ` · <a href="${esc(p.source)}" target="_blank" rel="noopener">${author}${esc(p.license)}</a>`;
+    const author = p.credit ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.credit)}</a>, ` : '';
+    const license = p.license_url ? `<a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license);
+    return ` · ${author}${license}`;
   };
 
   function cleanAuthor(value) {
@@ -2250,7 +2251,11 @@
     el.storyPlace.textContent = place.join(' · ');
     const creditPhotos = photos.filter((p) => p.source && p.license);
     el.storyCredit.innerHTML = creditPhotos.length
-      ? creditPhotos.map((p) => `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc((p.credit ? p.credit + ', ' : '') + p.license)}</a>`).join(' · ')
+      ? creditPhotos.map((p) => {
+          const author = p.credit ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.credit)}</a>, ` : '';
+          const license = p.license_url ? `<a href="${esc(p.license_url)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license);
+          return author + license;
+        }).join(' · ')
       : '';
 
     const msgs = (day.message_items || []).slice(0, 4);
