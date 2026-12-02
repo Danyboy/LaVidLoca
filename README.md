@@ -87,48 +87,20 @@ LIFE_PASSWORD=change-me
 
 See [docs/MCP.md](docs/MCP.md) for client configuration.
 
-## How AI can work with this project
-
-AI can use the project in three ways:
-
-1. **MCP tools.** Search the archive, read a day, read a period, list books and
-   open music albums.
-2. **HTTP API.** Use the OpenAPI file to call the same endpoints from a script.
-3. **Code work.** The repository is small. The server is Go. The client is plain
-   JavaScript and CSS. There is no build step for the web client.
-
-Do not give AI tools your real password in a public place. Use a local `.env`
-file or a private MCP client configuration.
-
-## Security
-
-- Data files and `.env` are ignored by git.
-- The server uses a signed cookie session.
-- Login attempts are rate-limited.
-- Change `LIFE_PASSWORD` and `LIFE_SECRET` before you start.
-- Put the app behind HTTPS in production.
-
-See [docs/PRIVACY.md](docs/PRIVACY.md).
-
 ## Live demo
 
-The Pushkin demo runs on the real life app with a separate JSON dataset.
-It needs no database.
+The Pushkin demo is published on GitHub Pages:
 
-- Real app: `https://life.example.com/pushkin/`
-- Exit demo: `https://life.example.com/pushkin/exit`
-- Static GitHub Pages version: `web/pushkin/index.html`
-- GitHub Pages: `https://OWNER.github.io/myLife/`
+- Demo: `https://danyboy.github.io/myLife/`
 
-The demo stays on until you open `/pushkin/exit`. The main archive is not changed.
+The static page is built from `web/pushkin`; the workflow also copies the demo
+photos from `web/assets/demo-photos`, so the page has no external image
+dependencies.
 
 Enable **Settings → Pages → Source: GitHub Actions** once in the repository.
 For a private repository, GitHub Pages requires a paid plan; alternatively add a
 `PAGES_TOKEN` secret (a PAT with `repo` or `pages:write`) and the workflow will
 create the Pages site on its first run.
-
-The workflow builds `_site` from `web/pushkin` and copies the demo photos from
-`web/assets/demo-photos`, so the static page has no external image dependencies.
 
 ## Docs
 
