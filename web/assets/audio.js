@@ -321,7 +321,8 @@
       events.map((ev) => {
         const i = idx++;
         const n = (ev.tracks || []).length;
-        const meta = [ev.artist, ev.date, n ? `${n} ${t('tracksN')}` : ''].filter(Boolean).join(' · ');
+        const trackWord = n === 1 ? t('track') : t('tracksN');
+        const meta = [ev.artist, ev.date, n ? `${n} ${trackWord}` : ''].filter(Boolean).join(' · ');
         return `<button type="button" class="au-event${n ? '' : ' unavailable'}" data-event="${i}">` +
           `<span class="au-event-play">${n ? ico('play') : '—'}</span>` +
           `<span class="au-event-main"><b>${esc(ev.title || ev.album || (LANG === 'en' ? 'Music' : 'Музыка'))}</b>` +

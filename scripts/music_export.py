@@ -283,12 +283,13 @@ def spread_events(tracks: list[dict], lib_index: dict, start_s: str, end_s: str)
                 item["duration"] = found.get("duration") or 0
                 item["cover"] = found.get("cover") or ""
             out_tracks.append(item)
+        first = out_tracks[0] if len(out_tracks) == 1 else {}
         ev = {
             "id": f"music_spread_{d.isoformat()}",
             "date": d.isoformat(),
             "kind": "spread",
-            "artist": "",
-            "title": "Из музыки VK",
+            "artist": first.get("artist", ""),
+            "title": first.get("title") or "Из музыки VK",
             "text": "Условная дата: треки из VK распределены по 2010–2020.",
             "source": "VK",
             "approx": True,

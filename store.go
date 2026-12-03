@@ -772,6 +772,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 			}
 		}
 	}
+	ds.normalizeMusic()
 	ds.ByDate = byDate
 	ds.Meta.Days = len(ds.Days)
 	ds.Meta.BooksTotal = len(ds.Books)

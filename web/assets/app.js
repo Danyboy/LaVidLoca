@@ -2980,7 +2980,11 @@
     if (data.music.length) {
       const shown = data.music.slice(0, lim.music);
       const body = shown.map((ev, i) => {
-        const meta = [ev.artist, ev.date, ev.tracks && ev.tracks.length ? `${ev.tracks.length} ${t('common.tracks')}` : ''].filter(Boolean).join(' · ');
+        const n = (ev.tracks || []).length;
+        const trackWord = LANG === 'en'
+          ? (n === 1 ? t('audio.track') : t('audio.tracksN'))
+          : plural(n, 'трек', 'трека', 'треков');
+        const meta = [ev.artist, ev.date, n ? `${n} ${trackWord}` : ''].filter(Boolean).join(' · ');
         return `<button type="button" class="year-music-item" data-ymusic="${i}"><b>${esc(ev.title || ev.album || t('common.music'))}</b><small>${esc(meta)}</small></button>`;
       }).join('');
       parts.push(periodSection(t('common.music'), data.music.length, body, periodMoreButton('music', data.music.length, lim.music)));

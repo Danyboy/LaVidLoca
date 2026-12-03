@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -349,6 +350,32 @@ type Dataset struct {
 	ByDate       map[string]*Day `json:"-"`
 }
 
+// normalizeMusic replaces the generic title of undated VK library entries
+// with the track they contain. Older exports spread those tracks over
+// artificial dates and gave every event the same title, so the timeline
+// showed "Из музыки VK" dozens of times instead of the songs.
+func (ds *Dataset) normalizeMusic() {
+	for i := range ds.Music {
+		ev := &ds.Music[i]
+		if ev.Kind != "spread" || len(ev.Tracks) != 1 {
+			continue
+		}
+		switch strings.TrimSpace(ev.Title) {
+		case "", "Из музыки VK", "From VK music":
+		default:
+			continue
+		}
+		tr := ev.Tracks[0]
+		if strings.TrimSpace(tr.Title) == "" {
+			continue
+		}
+		ev.Title = tr.Title
+		if strings.TrimSpace(ev.Artist) == "" {
+			ev.Artist = tr.Artist
+		}
+	}
+}
+
 func LoadDataset(path string) (*Dataset, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -358,6 +385,7 @@ func LoadDataset(path string) (*Dataset, error) {
 	if err := json.Unmarshal(b, &ds); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
 	}
+	ds.normalizeMusic()
 	ds.ByDate = make(map[string]*Day, len(ds.Days))
 	for i := range ds.Days {
 		d := &ds.Days[i]

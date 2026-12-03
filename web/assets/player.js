@@ -59,6 +59,7 @@
     const pre = ev.pre_birth && /^\d{4}-\d{2}-\d{2}$/.test(ev.date || '')
       ? `<div class="music-event-pre">${t('common.released')} ${esc(fmtLong(parseD(ev.date)))}</div>`
       : '';
+    const text = ev.kind === 'spread' ? t('app.spreadNote') : ev.text;
     return `<article class="music-event${ev.approx ? ' approx' : ''}">` +
       `<div class="music-event-head">${cover}<div class="music-event-meta">` +
       `<div class="music-event-title">${esc(ev.title || ev.album || t('common.music'))}</div>` +
@@ -66,7 +67,7 @@
       (source ? `<div class="music-event-kind">${esc(source)}</div>` : '') +
       pre +
       `</div></div>` +
-      (ev.text ? `<div class="music-event-text">${esc(ev.text)}</div>` : '') +
+      (text ? `<div class="music-event-text">${esc(text)}</div>` : '') +
       `<div class="music-tracks">${shown.map((t, i) => musicTrackHTML(t, index, i)).join('')}</div>` +
       (rest > 0 ? `<details class="music-more"><summary>${t('common.more')} ${rest}</summary><div class="music-tracks">` +
         tracks.slice(shown.length).map((t, i) => musicTrackHTML(t, index, shown.length + i)).join('') +
