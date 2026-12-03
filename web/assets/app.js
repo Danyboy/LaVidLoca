@@ -779,7 +779,7 @@
         ctx.fillStyle = p.color || '#6ea8fe';
         ctx.font = `600 ${10 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
         ctx.textAlign = 'left';
-        ctx.fillText(p.id === 'university' ? t('app.university') : p.title, x0 + 4, 12);
+        ctx.fillText(periodTitle(p), x0 + 4, 12);
       }
     }
 
@@ -1022,7 +1022,7 @@
       const p = periodForRange(b.from, b.to);
       if (p && p.id !== lastPeriod) {
         lastPeriod = p.id;
-        rows.push(`<div class="mt-period-head"><i style="background:${esc(p.color)}"></i>${esc(p.title)}</div>`);
+        rows.push(`<div class="mt-period-head"><i style="background:${esc(p.color)}"></i>${esc(periodTitle(p))}</div>`);
       }
       if (byMonth) {
         const year = dateParts(b.from).y;
@@ -1219,6 +1219,29 @@
 
   function periodForRange(from, to) {
     return (state.ds.periods || []).find((p) => parseD(p.from) < to && parseD(p.to) > from) || null;
+  }
+
+  // Period names come from the archive, so only the generic life-stage
+  // labels are translated. Custom names (e.g. "School and Zurich") stay.
+  const PERIOD_TITLE_KEYS = {
+    'детство': 'app.childhood',
+    'childhood': 'app.childhood',
+    'школа': 'app.school',
+    'school': 'app.school',
+    'университет': 'app.university',
+    'university': 'app.university',
+    'работа': 'app.work',
+    'work': 'app.work',
+  };
+
+  function periodTitle(p) {
+    if (!p) return '';
+    const title = String(p.title || '').trim();
+    const fallback = title || p.id || '';
+    const key = PERIOD_TITLE_KEYS[title.toLowerCase()];
+    if (!key) return fallback;
+    const translated = t(key);
+    return translated === key ? fallback : translated;
   }
 
   function dayFor(ts) {
@@ -1443,7 +1466,7 @@
     renderQuickPlaces();
 
     const badges = [];
-    for (const p of periods) badges.push(`<span class="badge period">${esc(p.title)}</span>`);
+    for (const p of periods) badges.push(`<span class="badge period">${esc(periodTitle(p))}</span>`);
     if (day && day.trip_id) badges.push(`<span class="badge trip">${t('app.traveling')}</span>`);
     if (day && (day.prov || []).includes('birth')) badges.push(`<span class="badge">${t('app.birthBadge')}</span>`);
     if (day && day.place_method === 'neighbour') badges.push(`<span class="badge">${t('app.placeGuess')}</span>`);
@@ -2509,13 +2532,16 @@
     if (zoom === 'life') {
       label = `${dateParts(from).y} — ${state.fixedMax ? dateParts(to - 1).y : t('common.now')}`;
     } else if (zoom === 'year10') {
-      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 10 лет`;
+      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · ${t('app.sumYears10')}`;
     } else if (zoom === 'year3') {
-      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · 3 года`;
+      label = `${dateParts(from).y} — ${dateParts(to - 1).y} · ${t('app.sumYears3')}`;
     } else if (zoom === 'year') {
       label = String(dateParts(from).y);
     } else if (zoom === 'quarter') {
-      label = `${'I II III IV'.split(' ')[Math.floor(dateParts(from).m / 3)]} кв. ${dateParts(from).y}`;
+      const q = Math.floor(dateParts(from).m / 3) + 1;
+      label = LANG === 'en'
+        ? `Q${q} ${dateParts(from).y}`
+        : `${'I II III IV'.split(' ')[q - 1]} кв. ${dateParts(from).y}`;
     } else if (zoom === 'month') {
       label = `${MONTHS[dateParts(from).m]} ${dateParts(from).y}`;
     } else if (zoom === 'week') {
@@ -2541,23 +2567,23 @@
         }, { photos: 0, spend: 0, messages: 0, notes: 0, blogs: 0, books: 0, km: 0 });
         const nf = new Intl.NumberFormat('ru-RU');
         const bits = [];
-        if (zoom === 'year') bits.push('<b>12 месяцев</b>');
-        else if (zoom === 'quarter') bits.push('<b>квартал</b>');
+        if (zoom === 'year') bits.push(`<b>${t('app.sumMonths')}</b>`);
+        else if (zoom === 'quarter') bits.push(`<b>${t('app.sumQuarter')}</b>`);
         else if (zoom === 'month') {
           const days = Math.round((to - from) / DAY);
           bits.push('<b>' + days + ' ' + plural(days, 'день', 'дня', 'дней') + '</b>');
         }
-        else if (zoom === 'week') bits.push('<b>7 дней</b>');
-        else if (zoom === 'year3') bits.push('<b>3 года</b>');
-        else if (zoom === 'year10') bits.push('<b>10 лет</b>');
-        else bits.push('<b>весь архив</b>');
+        else if (zoom === 'week') bits.push(`<b>${t('app.sumWeek')}</b>`);
+        else if (zoom === 'year3') bits.push(`<b>${t('app.sumYears3')}</b>`);
+        else if (zoom === 'year10') bits.push(`<b>${t('app.sumYears10')}</b>`);
+        else bits.push(`<b>${t('app.wholeArchive')}</b>`);
         bits.push(`<span><b>${nf.format(sum.photos)}</b> ${t('app.photosWord')}</span>`);
         if (sum.spend) bits.push(`<span><b>${moneyShort(sum.spend)}</b> ₽</span>`);
         if (sum.messages) bits.push(`<span><b>${nf.format(sum.messages)}</b> ${plural(sum.messages, 'сообщение', 'сообщения', 'сообщений')}</span>`);
         if (sum.notes) bits.push(`<span><b>${nf.format(sum.notes)}</b> ${plural(sum.notes, 'заметка', 'заметки', 'заметок')}</span>`);
         if (sum.blogs) bits.push(`<span><b>${nf.format(sum.blogs)}</b> ${plural(sum.blogs, 'блог', 'блога', 'блогов')}</span>`);
         if (sum.books) bits.push(`<span><b>${nf.format(sum.books)}</b> ${plural(sum.books, 'книга', 'книги', 'книг')}</span>`);
-        if (sum.km) bits.push(`<span><b>${sum.km.toFixed(1)}</b> км</span>`);
+        if (sum.km) bits.push(`<span><b>${sum.km.toFixed(1)}</b> ${t('app.kmShort')}</span>`);
         el.periodSummary.innerHTML = bits.join('');
       }
     }
