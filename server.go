@@ -284,7 +284,10 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	user := r.FormValue("user")
 	pass := r.FormValue("password")
-	okUser := subtle.ConstantTimeCompare([]byte(user), []byte(s.cfg.User)) == 1
+	// iPhone keyboards often capitalise the first letter of a text field.
+	// Usernames are not secrets, so accept them case-insensitively; the
+	// password comparison stays exact.
+	okUser := subtle.ConstantTimeCompare([]byte(strings.ToLower(user)), []byte(strings.ToLower(s.cfg.User))) == 1
 	okPass := subtle.ConstantTimeCompare([]byte(pass), []byte(s.cfg.Password)) == 1
 	if !okUser || !okPass {
 		s.log.Warn("login failed", "ip", ip, "user", user)

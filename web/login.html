@@ -25,11 +25,11 @@
     <form method="post" action="/login" autocomplete="on">
       <label>
         <span data-i18n="login.login">Login</span>
-        <input name="user" autocomplete="username" required autofocus>
+        <input name="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
       </label>
       <label>
         <span data-i18n="login.password">Password</span>
-        <input name="password" type="password" autocomplete="current-password" required>
+        <input name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
       </label>
       <button class="primary" type="submit" data-i18n="login.submit">Sign in</button>
       <div id="loginError" class="login-error" hidden></div>
