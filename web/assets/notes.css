@@ -128,10 +128,12 @@ button { cursor: pointer; }
   .folder-item { width: auto; padding: 6px 9px; white-space: nowrap; }
   .folder-item b { display: none; }
   .folder-folders { display: none; }
-  .notes-list-wrap { flex: 1 1 38%; min-height: 0; border-bottom: 1px solid var(--line); }
+  .notes-list-wrap { flex: 1 1 auto; min-height: 0; border-bottom: 0; }
   .list-head { padding: 9px 12px 6px; }
   .note-list { padding-bottom: 6px; }
-  .note-editor { flex: 1 1 62%; min-height: 0; padding: 0 12px 20px; }
+  .note-editor { display: none; flex: 1 1 62%; min-height: 0; padding: 0 12px 20px; }
+  body.note-open .notes-list-wrap { flex: 1 1 38%; border-bottom: 1px solid var(--line); }
+  body.note-open .note-editor { display: block; }
   .note-text { min-height: 32vh; }
   .note-title-input { font-size: calc(18px * var(--ui-scale)); }
 }

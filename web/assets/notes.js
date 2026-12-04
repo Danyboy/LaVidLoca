@@ -140,8 +140,13 @@
     }
   }
 
+  function setNoteOpen(open) {
+    document.body.classList.toggle('note-open', !!open);
+  }
+
   function showEditor(note) {
     state.current = note;
+    setNoteOpen(true);
     els.empty.hidden = true;
     els.pane.hidden = false;
     els.title.value = note.title || '';
@@ -164,6 +169,7 @@
 
   function clearEditor() {
     state.current = null;
+    setNoteOpen(true);
     els.empty.hidden = true;
     els.pane.hidden = false;
     els.title.value = '';
@@ -225,6 +231,7 @@
     if (window.LifeCache) window.LifeCache.clear();
     state.current = null;
     state.dirty = false;
+    setNoteOpen(false);
     els.pane.hidden = true;
     els.empty.hidden = false;
     await loadFolders();
