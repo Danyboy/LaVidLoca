@@ -1148,7 +1148,7 @@ body.story-mode #dayPanel {
   width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
   background: transparent;
   color: var(--muted);
-  font-size: calc(13px * var(--ui-scale));
+  font-size: calc(22px * var(--ui-scale));
   line-height: 1;
   transition: 120ms ease;
 }
