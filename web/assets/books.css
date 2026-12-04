@@ -660,13 +660,17 @@ body.search-open .ib-search { display: flex; }
 /* ---------- phone: one clean top bar and a six-item bottom tab bar ---------- */
 @media (max-width: 700px) {
   .ib-bar {
-    position: static;
-    height: auto;
-    bottom: auto;
-    padding: calc(6px + env(safe-area-inset-top)) 10px 6px;
-    border-top: 0;
-    border-bottom: 1px solid var(--ib-bar-border);
-    box-shadow: var(--ib-bar-shadow);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
+    padding: 0 10px env(safe-area-inset-bottom);
+    border-top: 1px solid var(--ib-bar-border);
+    border-bottom: 0;
+    box-shadow: none;
+    background: var(--ib-bar-bg);
+    z-index: 53;
   }
   .ib-subbar {
     position: static;
@@ -680,10 +684,10 @@ body.search-open .ib-search { display: flex; }
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: calc(44px * var(--ui-scale) + env(safe-area-inset-bottom));
     top: auto;
-    height: calc(58px * var(--ui-scale) + env(safe-area-inset-bottom));
-    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+    height: calc(58px * var(--ui-scale));
+    padding: 4px 6px;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 2px;
     border-top: 1px solid var(--ib-bar-border);
@@ -715,7 +719,7 @@ body.search-open .ib-search { display: flex; }
   body.search-open .ib-search {
     display: flex;
     position: fixed;
-    top: calc(env(safe-area-inset-top) + 50px);
+    top: calc(env(safe-area-inset-top) + 10px);
     left: 10px;
     right: 10px;
     width: auto;
@@ -735,6 +739,6 @@ body.search-open .ib-search { display: flex; }
     min-width: 0;
     font-size: 16px;
   }
-  body.search-open .ib-case-inner { padding-top: 58px; }
-  .ib-case-inner { padding-bottom: calc(86px * var(--ui-scale) + env(safe-area-inset-bottom)); }
+  body.search-open .ib-case-inner { padding-top: calc(env(safe-area-inset-top) + 58px); }
+  .ib-case-inner { padding-top: calc(10px + env(safe-area-inset-top)); padding-bottom: calc(110px * var(--ui-scale) + env(safe-area-inset-bottom)); }
 }
