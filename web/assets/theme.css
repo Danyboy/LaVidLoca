@@ -389,3 +389,25 @@ html[data-theme="dark"] body.app-page { background: #101017; }
 html:is([data-theme="light"], [data-theme="coffee"]) body.app-page { background: var(--bg-2); }
 html[data-theme="coffee"] body.app-page { background: #f0e2ce; }
 html[data-theme="skeuo"] body.app-page { background: #2c2f32; }
+
+/* iOS 26/27 blurs the top edge of an installed web app. A fixed, nearly
+   full-width box with a background at the very top stops the blur; clipping
+   the background to text keeps the strip itself invisible. */
+.ios-edge-strip { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    .ios-edge-strip {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 200;
+      height: max(env(safe-area-inset-top, 0px), 11px);
+      background: var(--edge-bg, var(--panel-solid, var(--panel, var(--bg, #0b0e14))));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      pointer-events: none;
+    }
+  }
+}

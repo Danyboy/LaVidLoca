@@ -55,6 +55,7 @@
   --ib-status-reading: #8a5a1c;
   --ib-status-read: #3f5a34;
   --ib-paper: #f1e2c4;
+  --edge-bg: var(--ib-paper);
   --ib-paper-2: #fbf5e7;
   --ib-paper-3: #efe0c3;
   --ib-dialog-border: #8a5a24;
