@@ -420,6 +420,15 @@ func withDemo(mainHandler http.Handler, demos map[string]*demoSpec, secure bool)
 				return
 			}
 		}
+		// Login and logout must always reach the real app: otherwise a demo
+		// cookie traps the visitor in the public demo and the normal login
+		// page is never reached.
+		if r.URL.Path == "/login" || r.URL.Path == "/logout" {
+			setDemoCookie(w, "", false, secure)
+			clearDemoLangCookie(w, secure)
+			mainHandler.ServeHTTP(w, r)
+			return
+		}
 		if kind := demoKind(r); kind != "" {
 			if spec := demos[kind]; spec != nil {
 				spec.handler(demoLang(r)).ServeHTTP(w, r)

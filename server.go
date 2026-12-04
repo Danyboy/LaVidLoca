@@ -296,6 +296,9 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.setSession(w)
+	// A successful login always means the personal archive, never a demo.
+	setDemoCookie(w, "", false, s.cfg.CookieSecure)
+	clearDemoLangCookie(w, s.cfg.CookieSecure)
 	s.log.Info("login ok", "ip", ip)
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
@@ -310,6 +313,8 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   -1,
 	})
+	setDemoCookie(w, "", false, s.cfg.CookieSecure)
+	clearDemoLangCookie(w, s.cfg.CookieSecure)
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
 }
 
