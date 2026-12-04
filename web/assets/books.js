@@ -353,8 +353,21 @@
     const searchToggle = document.getElementById('bookSearchToggle');
     const setSearchOpen = (open) => {
       document.body.classList.toggle('search-open', open);
-      if (searchToggle) searchToggle.setAttribute('aria-expanded', String(open));
-      if (open) setTimeout(() => els.search.focus(), 30);
+      if (searchToggle) {
+        searchToggle.setAttribute('aria-expanded', String(open));
+        searchToggle.classList.toggle('active', open);
+      }
+      if (open) {
+        setTimeout(() => { els.search.focus(); els.search.select(); }, 30);
+      } else {
+        els.search.blur();
+        if (state.q) {
+          els.search.value = '';
+          state.q = '';
+          state.listLimit = 80;
+          render();
+        }
+      }
     };
     if (searchToggle) searchToggle.addEventListener('click', () => setSearchOpen(!document.body.classList.contains('search-open')));
     els.search.addEventListener('keydown', (e) => {
@@ -371,6 +384,7 @@
       state.listLimit = 80;
       localStorage.setItem('life.books.view', state.view);
       els.tabs.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('active', x === b));
+      if (document.body.classList.contains('search-open')) setSearchOpen(false);
       render();
       els.case.scrollTop = 0;
     });
