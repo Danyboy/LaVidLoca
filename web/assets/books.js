@@ -39,7 +39,7 @@
     sheetAuthor: $('#sheetAuthor'), sheetMeta: $('#sheetMeta'), sheetClose: $('#sheetClose'),
     sheetProgress: $('#sheetProgress'), progressBar: $('#progressBar'),
     progressLabel: $('#progressLabel'), sheetNote: $('#sheetNote'),
-    sheetAnnotations: $('#sheetAnnotations'),
+    sheetAnnotations: $('#sheetAnnotations'), sheetDone: $('#sheetDone'),
   };
 
   const state = {
@@ -339,6 +339,7 @@
     els.search.placeholder = t('search');
     els.empty.textContent = t('empty');
     els.sheetClose.setAttribute('aria-label', t('close'));
+    if (els.sheetDone) els.sheetDone.textContent = t('close');
     els.tabs.querySelector('[data-view="shelves"] .ib-view-label').textContent = t('shelves');
     els.tabs.querySelector('[data-view="authors"] .ib-view-label').textContent = t('authors');
     els.tabs.querySelector('[data-view="read"] .ib-view-label').textContent = t('read');
@@ -388,6 +389,7 @@
       try { history.replaceState(null, '', '/books'); } catch (_) { /* noop */ }
     };
     els.sheetClose.addEventListener('click', closeBook);
+    if (els.sheetDone) els.sheetDone.addEventListener('click', closeBook);
     els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) closeBook(); });
     els.dialog.addEventListener('close', () => {
       try { history.replaceState(null, '', '/books'); } catch (_) { /* noop */ }

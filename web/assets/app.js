@@ -3538,6 +3538,20 @@
     el.lightbox.addEventListener('click', (e) => {
       if (e.target === el.lightbox) closeLightbox();
     });
+    let lightboxTouch = null;
+    el.lightbox.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { lightboxTouch = null; return; }
+      lightboxTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    el.lightbox.addEventListener('touchend', (e) => {
+      if (!lightboxTouch) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - lightboxTouch.x;
+      const dy = t.clientY - lightboxTouch.y;
+      lightboxTouch = null;
+      if (dy > 80 && Math.abs(dx) < 60) closeLightbox();
+    }, { passive: true });
+    el.lightbox.addEventListener('touchcancel', () => { lightboxTouch = null; }, { passive: true });
 
     el.bars.addEventListener('mousemove', onCanvasMove);
     el.bars.addEventListener('mouseleave', onCanvasLeave);
