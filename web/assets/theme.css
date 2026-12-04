@@ -340,7 +340,7 @@ html[data-theme="skeuo"] .login-body {
   padding: calc(10px * var(--ui-scale));
   gap: calc(7px * var(--ui-scale));
 }
-.settings-btn { width: calc(25px * var(--ui-scale)); height: calc(25px * var(--ui-scale)); }
+.settings-btn { width: calc(40px * var(--ui-scale)); height: calc(40px * var(--ui-scale)); }
 .top-primary .ghost, .top-primary .scrub-toggle {
   width: calc(32px * var(--ui-scale));
   height: calc(32px * var(--ui-scale));
