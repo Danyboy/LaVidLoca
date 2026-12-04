@@ -578,7 +578,8 @@ body.search-open .ib-search { display: flex; }
     border-bottom: 0;
     background: var(--ib-bar-bg);
   }
-  .ib-search { flex: 1 1 100%; max-width: none; }
+  .ib-search { flex: 1 1 100%; max-width: none; display: flex; }
+  .ib-search-toggle { display: none; }
   .ib-stats { display: none; }
   .ib-views {
     position: fixed;
