@@ -224,6 +224,8 @@ def looks_junk(title: str) -> bool:
         return True
     if "pyrenees" in t or "обливает" in t or t.startswith("15 03 2016"):
         return True
+    if "_" in t and re.search(r"\d", t):
+        return True
     return False
 
 
