@@ -1,7 +1,7 @@
 # Data
 
 The app reads one JSON dataset. The dataset has days, periods, places, people,
-books, workouts and music events.
+books, workouts, music events, films and important events.
 
 ## Minimal dataset
 
@@ -17,6 +17,8 @@ books, workouts and music events.
   "workouts": [],
   "music": [],
   "music_library": [],
+  "media": [],
+  "events": [],
   "days": [
     { "date": "2024-01-01", "photos": [], "note_items": [], "message_items": [], "transactions": [] }
   ]
