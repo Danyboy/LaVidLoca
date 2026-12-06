@@ -126,6 +126,10 @@ def main() -> int:
     db = sqlite3.connect(f"file:{args.plex_db}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
 
+    if args.force:
+        for item in items:
+            item.pop("cover_file", None)
+
     copied = 0
     missing = 0
     no_hash = 0
