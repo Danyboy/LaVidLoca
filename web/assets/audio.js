@@ -602,7 +602,15 @@
       els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'tracks'));
       els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`;
       loadLibrary().then(() => {
-        const track = state.library.find((x) => x.id === deepTrack);
+        const fallback = {
+          id: deepTrack,
+          title: params.get('title') || '',
+          artist: params.get('artist') || '',
+          album: params.get('album') || '',
+          duration: Number(params.get('duration')) || 0,
+        };
+        const track = state.library.find((x) => x.id === deepTrack) ||
+          ((fallback.title || fallback.artist) ? fallback : null);
         if (track) playQueue([track], 0);
         else setView('tracks');
       });

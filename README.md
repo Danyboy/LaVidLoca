@@ -25,7 +25,7 @@ library, notes, music and a photo viewer.
 - Full-text search across the archive.
 - Films and series with Plex watch history, ratings, notes, posters and a year-by-year view.
 - Favorites for films, events and books.
-- A lyrics room with full-text search across Russian lyrics from Navidrome playlists, embedded tags and LRCLIB.
+- A lyrics room with full-text search across Navidrome playlists, embedded tags and LRCLIB, backed by a standalone `lyrics.example.com` service.
 - A photo shelf of important events with links back to the timeline.
 - One blog room for site, Telegram and the owner's VK wall.
 - Four themes, including a system theme.

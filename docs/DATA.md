@@ -79,9 +79,7 @@ that you provide.
 | Books | `scripts/merge_books.py` | `data/books.json` |
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
-| Russian lyrics | `scripts/lyrics_export.py` | `data/lyrics.json` |
-| Embedded file lyrics | `scripts/lyrics_file_scan.py` | `data/lyrics_files.json` |
-| Lyrics merge / LRCLIB | `scripts/lyrics_merge.py`, `scripts/lyrics_web.py` | `data/lyrics.json` |
+| Lyrics collection | `../lyrics/scripts/` | `../lyrics/data/lyrics.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
 | Film and series covers | `scripts/media_covers.py` | `data/media_covers/` |
 | Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
@@ -118,32 +116,16 @@ python3 scripts/media_covers.py \
 
 ### Lyrics
 
-`scripts/lyrics_export.py` reads the playlists from Navidrome through the
-Subsonic/OpenSubsonic API, deduplicates tracks by song id and asks Navidrome for
-lyrics with `getLyricsBySongId` (with `getLyrics` as a fallback). It keeps only
-texts that are predominantly Russian, so English and instrumental tracks are
-skipped. The output is `data/lyrics.json` and stays under the ignored `data/`
-directory.
+Lyrics are collected by the separate service in `../lyrics` and served
+at `lyrics.example.com`. The collector reads Navidrome playlists through the
+Subsonic/OpenSubsonic API, then merges embedded audio tags and LRCLIB. It keeps
+every language by default; `--all` is required for the web fallback.
 
-```bash
-set -a; . ./.env; set +a
-python3 scripts/lyrics_export.py --workers 8 --out data/lyrics.json
-```
-
-The app exposes the collection through `/api/lyrics` and full-text search
-through `/api/lyrics/search?q=...`.
-
-If Navidrome has no text for a track, `scripts/lyrics_file_scan.py` reads
-embedded lyrics tags from the audio files with Mutagen. `scripts/lyrics_merge.py`
-maps those file tags back to Navidrome song ids. Finally,
-`scripts/lyrics_web.py` asks LRCLIB for still-missing Russian texts; it sends
-one request at a time, identifies itself to the API and honours `Retry-After`.
-
-```bash
-python3 scripts/lyrics_file_scan.py --root /path/to/music --out data/lyrics_files.json
-python3 scripts/lyrics_merge.py --lyrics data/lyrics.json --files data/lyrics_files.json
-python3 scripts/lyrics_web.py --lyrics data/lyrics.json --delay 0.65
-```
+`life` exposes the collection through `/api/lyrics` and full-text search
+through `/api/lyrics/search?q=...`. When `LYRICS_SERVICE_URL` is set, those
+handlers proxy the standalone service; otherwise they fall back to the copy in
+`life_config.lyrics`. See `../lyrics/README.md` for collection and deploy
+commands.
 
 ### Important events and the blog room
 
