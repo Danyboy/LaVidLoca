@@ -1,13 +1,14 @@
 (() => {
   'use strict';
 
-  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
-  const t = (k) => (window.LifeI18n ? window.LifeI18n.t('audio.' + k) : k);
-  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
+  const LC = window.LifeCollection;
+  const LANG = LC.LANG;
+  const t = (k) => LC.t('audio.' + k);
+  const ico = LC.ico;
   const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
   const $ = (s) => document.querySelector(s);
-  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const norm = (v) => String(v || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim();
+  const esc = LC.esc;
+  const norm = LC.norm;
 
   const els = {
     main: $('#auMain'), title: $('#auTitle'), search: $('#auSearch'), stats: $('#auStats'),

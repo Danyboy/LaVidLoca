@@ -1,11 +1,12 @@
 (() => {
   'use strict';
 
-  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
-  const t = (k) => (window.LifeI18n ? window.LifeI18n.t('books.' + k) : k);
-  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
+  const LC = window.LifeCollection;
+  const LANG = LC.LANG;
+  const t = (k) => LC.t('books.' + k);
+  const ico = LC.ico;
   const $ = (s) => document.querySelector(s);
-  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = LC.esc;
 
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
