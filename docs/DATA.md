@@ -118,8 +118,9 @@ python3 scripts/media_covers.py \
 
 Lyrics are collected by the separate service in `../lyrics` and served
 at `lyrics.example.com`. The collector reads Navidrome playlists through the
-Subsonic/OpenSubsonic API, then merges embedded audio tags and LRCLIB. It keeps
-every language by default; `--all` is required for the web fallback.
+Subsonic/OpenSubsonic API, then merges embedded audio tags and LRCLIB. Pass
+`--all` to keep every language; without it only predominantly Russian texts
+are stored.
 
 `life` exposes the collection through `/api/lyrics` and full-text search
 through `/api/lyrics/search?q=...`. When `LYRICS_SERVICE_URL` is set, those
