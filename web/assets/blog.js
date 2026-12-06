@@ -142,7 +142,7 @@
       `<h2>${esc(titleOf(post))}</h2>` +
       `<div class="bl-meta-grid">` +
       (post.chat ? `<span class="lc-chip">${esc(post.chat)}</span>` : '') +
-      (post.author ? `<span class="lc-chip">${esc(post.author)}</span>` : '') +
+      (post.author && post.author !== post.chat ? `<span class="lc-chip">${esc(post.author)}</span>` : '') +
       (post.kind ? `<span class="lc-chip">${esc(post.kind)}</span>` : '') +
       `</div>` +
       (post.text ? `<p class="bl-body">${esc(post.text)}</p>` : '') +
