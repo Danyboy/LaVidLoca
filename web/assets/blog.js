@@ -89,7 +89,7 @@
       : `${active}/${state.allChats.length}`;
     els.chatList.innerHTML = state.allChats.map((title) => {
       const on = state.chats.has(title);
-      return `<button type="button" class="bl-chat${on ? ' active' : ''}" data-chat="${esc(title)}" aria-pressed="${on}">` +
+      return `<button type="button" class="bl-chat${on ? ' active' : ''}" data-chat="${esc(title)}" title="${esc(title)}" aria-pressed="${on}">` +
         `<span>${esc(title)}</span><b>${state.chatCounts.get(title) || 0}</b></button>`;
     }).join('');
   }
