@@ -1559,3 +1559,17 @@ img.music-cover { filter: grayscale(1) contrast(1.05); }
     max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
   }
 }
+
+/* films in the day panel */
+.media-mini { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.media-mini-item {
+  border: 1px solid rgba(240, 166, 200, 0.28);
+  background: rgba(240, 166, 200, 0.07);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: calc(10px * var(--ui-scale));
+  text-decoration: none;
+}
+.media-mini-item:hover { background: rgba(240, 166, 200, 0.13); }
+.badge.media { color: #f5c6d9; background: rgba(240, 166, 200, 0.1); border-color: rgba(240, 166, 200, 0.28); }

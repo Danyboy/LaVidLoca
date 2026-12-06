@@ -69,6 +69,7 @@ type Server struct {
 	calendarHTML []byte
 	notesHTML    []byte
 	booksHTML    []byte
+	filmsHTML    []byte
 	audioHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
@@ -102,6 +103,10 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	films, err := fs.ReadFile(webFS, "films.html")
+	if err != nil {
+		return nil, err
+	}
 	audio, err := fs.ReadFile(webFS, "audio.html")
 	if err != nil {
 		return nil, err
@@ -128,6 +133,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		calendarHTML: calendar,
 		notesHTML:    notes,
 		booksHTML:    books,
+		filmsHTML:    films,
 		audioHTML:    audio,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
@@ -179,6 +185,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarPage)))
 	mux.Handle("GET /notes", s.requireAuth(http.HandlerFunc(s.handleNotesPage)))
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
+	mux.Handle("GET /films", s.requireAuth(http.HandlerFunc(s.handleFilmsPage)))
+	mux.Handle("GET /api/media", s.requireAuth(http.HandlerFunc(s.handleMediaList)))
 	mux.Handle("GET /audio", s.requireAuth(http.HandlerFunc(s.handleAudioPage)))
 	mux.Handle("GET /api/music/library", s.requireAuth(http.HandlerFunc(s.handleMusicLibrary)))
 	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
@@ -359,6 +367,7 @@ func (s *Server) lightBootstrap() *Dataset {
 	// The audio page has its own endpoints, and the map only needs light book
 	// metadata for the statistics tile.
 	light.MusicLibrary = nil
+	light.Media = nil
 	light.Books = make([]Book, 0, len(s.ds.Books))
 	for _, b := range s.ds.Books {
 		if isJunkBookTitle(b.Title) {
@@ -601,6 +610,23 @@ func (s *Server) handleBooksPage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(s.booksHTML)
+}
+
+func (s *Server) handleFilmsPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(s.filmsHTML)
+}
+
+func (s *Server) handleMediaList(w http.ResponseWriter, r *http.Request) {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	items := make([]MediaItem, len(s.ds.Media))
+	copy(items, s.ds.Media)
+	writeJSON(w, http.StatusOK, map[string]any{
+		"items": items,
+		"meta":  s.ds.Meta,
+	})
 }
 
 type bookListResponse struct {

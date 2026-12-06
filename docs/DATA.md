@@ -76,6 +76,7 @@ that you provide.
 | Books | `scripts/merge_books.py` | `data/books.json` |
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
+| Films and series | `scripts/media_export.py` | `data/media.json` |
 | Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
 | YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
 | WordPress site | `scripts/site_export.py` | `data/site_posts.json` |

@@ -21,8 +21,9 @@ library, notes, music and a photo viewer.
 - Map and timeline with life, 10-year, 3-year, year, quarter, month, week and day views.
 - Day panel with photos, people, messages, notes, books, money and workouts.
 - Year and month overview pages.
-- Separate library, music and notes pages.
+- Separate library, films, music and notes pages.
 - Full-text search across the archive.
+- Films and series with Plex watch history, ratings and notes.
 - Four themes, including a system theme.
 - Mobile layout with bottom navigation.
 - JSON API and OpenAPI file.

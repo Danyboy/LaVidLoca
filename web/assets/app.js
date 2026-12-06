@@ -184,6 +184,8 @@
     audioBtn: $('#audioBtn'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
+    dayMediaBlock: $('#dayMediaBlock'),
+    dayMediaList: $('#dayMediaList'),
     dayWorkoutBlock: $('#dayWorkoutBlock'),
     dayWorkoutSummary: $('#dayWorkoutSummary'),
     dayWorkoutsList: $('#dayWorkoutsList'),
@@ -640,6 +642,7 @@
     let videos = 0;
     let books = 0;
     let music = 0;
+    let media = 0;
     let km = 0;
     let workoutCount = 0;
     let tx = 0;
@@ -662,6 +665,7 @@
       videos += d.videos || 0;
       books += d.books || 0;
       music += (state.musicByDay.get(d.date) || []).length;
+      media += d.media || 0;
       km += d.distance_km || 0;
       workoutCount += d.workout_count || 0;
       tx += d.tx_count || 0;
@@ -676,7 +680,7 @@
     }
     return {
       photos, spend, messages: messages + telegram, telegram, notes,
-      blogs: posts + videos, posts, videos, books, music, km, workoutCount, tx, picks, dayCount, trip,
+      blogs: posts + videos, posts, videos, books, music, media, km, workoutCount, tx, picks, dayCount, trip,
       cities: [...cities], rep,
     };
   }
@@ -1048,7 +1052,7 @@
       const segs = vals.map((x, i) =>
         `<i class="mt-${x[0]}" style="width:${(shares[i] * 100).toFixed(2)}%"></i>`).join('');
       const tip = `${t('app.photosWord')} ${s.photos} · ${t('common.messages').toLowerCase()} ${s.messages}` +
-        ` · ${t('common.notes').toLowerCase()} ${s.notes} · ${t('common.blogs').toLowerCase()} ${s.blogs} · ${t('common.books').toLowerCase()} ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} ${t('app.kmShort')}`;
+        ` · ${t('common.notes').toLowerCase()} ${s.notes} · ${t('common.blogs').toLowerCase()} ${s.blogs} · ${t('common.books').toLowerCase()} ${s.books} · ♪ ${s.music} · ${Number(s.km).toFixed(1)} ${t('app.kmShort')}${s.media ? ' · 🎬 ' + s.media : ''}`;
       const bp = dateParts(b.from);
       let boundary = '';
       if (i > 0) {
@@ -1058,7 +1062,7 @@
       }
       lastMonth = bp.m;
       rows.push(`<div class="mt-row${active ? ' selected' : ''}${s.trip ? ' trip' : ''}${boundary}" data-i="${i}">
-        <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}</div>
+        <div class="mt-label">${esc(label)}${s.music ? ' <span class="mt-note">♪</span>' : ''}${s.media ? ' <span class="mt-note">🎬</span>' : ''}</div>
         <div class="mt-burger" title="${esc(tip)}">${segs}</div>
         <div class="mt-count">${s.photos ? `<b>${s.photos}</b> ${t('app.photoShort')}` : ''}${s.photos && s.spend ? '<br>' : ''}${s.spend ? moneyShort(s.spend) : ''}</div>
       </div>`);
@@ -1479,6 +1483,7 @@
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
     if (musicEvents.length) badges.push(`<span class="badge music">♪ ${musicEvents.length}</span>`);
+    if (day && day.media) badges.push(`<span class="badge media">🎬 ${day.media}</span>`);
     if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} ${t('app.kmShort')}</span>`);
     if (day && day.workout_count) badges.push(`<span class="badge">${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}</span>`);
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
@@ -1553,6 +1558,11 @@
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
       `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || t('common.books'))}${cleanAuthor(b.author) ? ' · ' + esc(cleanAuthor(b.author)) : ''}</button>`).join('');
+
+    const mediaItems = (day && day.media_items) || [];
+    el.dayMediaBlock.style.display = mediaItems.length ? '' : 'none';
+    el.dayMediaList.innerHTML = mediaItems.map((m) =>
+      `<a class="media-mini-item" href="/films?item=${encodeURIComponent(m.id)}">${esc(m.title || t('common.films'))}${m.year ? ' · ' + esc(m.year) : ''}${m.favorite ? ' ★' : ''}</a>`).join('');
 
     el.dayMusicBlock.style.display = musicEvents.length ? '' : 'none';
     el.dayMusicList.innerHTML = musicEvents.map(musicEventHTML).join('');

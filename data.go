@@ -170,6 +170,47 @@ type MusicEvent struct {
 	Tracks   []MusicTrack `json:"tracks,omitempty"`
 }
 
+type MediaMention struct {
+	Date   string `json:"date"`
+	Author string `json:"author,omitempty"`
+	Text   string `json:"text,omitempty"`
+	URL    string `json:"url,omitempty"`
+}
+
+type MediaItem struct {
+	ID             string         `json:"id"`
+	Type           string         `json:"type"`
+	Title          string         `json:"title"`
+	OriginalTitle  string         `json:"original_title,omitempty"`
+	Year           int            `json:"year,omitempty"`
+	Rating         float64        `json:"rating,omitempty"`
+	AudienceRating float64        `json:"audience_rating,omitempty"`
+	UserRating     float64        `json:"user_rating,omitempty"`
+	Favorite       bool           `json:"favorite,omitempty"`
+	Watched        []string       `json:"watched,omitempty"`
+	FirstWatched   string         `json:"first_watched,omitempty"`
+	LastWatched    string         `json:"last_watched,omitempty"`
+	Episodes       int            `json:"episodes,omitempty"`
+	ReleaseDate    string         `json:"release_date,omitempty"`
+	Summary        string         `json:"summary,omitempty"`
+	Source         string         `json:"source,omitempty"`
+	Approx         bool           `json:"approx,omitempty"`
+	Date           string         `json:"date"`
+	DateSource     string         `json:"date_source,omitempty"`
+	Notes          []MediaMention `json:"notes,omitempty"`
+	VK             []MediaMention `json:"vk,omitempty"`
+	NoteLiked      bool           `json:"note_liked,omitempty"`
+	NoteDisliked   bool           `json:"note_disliked,omitempty"`
+}
+
+type MediaRef struct {
+	ID       string `json:"id"`
+	Title    string `json:"title"`
+	Type     string `json:"type"`
+	Year     int    `json:"year,omitempty"`
+	Favorite bool   `json:"favorite,omitempty"`
+}
+
 type BookAnnotation struct {
 	Date string `json:"date,omitempty"`
 	Time string `json:"time,omitempty"`
@@ -247,6 +288,8 @@ type Day struct {
 	VideoItems   []Video        `json:"video_items,omitempty"`
 	Books        int            `json:"books"`
 	BookItems    []BookRef      `json:"book_items,omitempty"`
+	Media        int            `json:"media"`
+	MediaItems   []MediaRef     `json:"media_items,omitempty"`
 	DistanceKm   float64        `json:"distance_km"`
 	WorkoutKm    float64        `json:"workout_km"`
 	WalkKm       float64        `json:"walk_km"`
@@ -330,6 +373,7 @@ type Meta struct {
 	DistanceKm    float64   `json:"distance_km"`
 	WorkoutKm     float64   `json:"workout_km"`
 	WorkoutsTotal int       `json:"workouts_total"`
+	MediaTotal    int       `json:"media_total,omitempty"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
 	FixedMaxDate  bool      `json:"fixed_max_date,omitempty"`
@@ -346,6 +390,7 @@ type Dataset struct {
 	Workouts     []Workout       `json:"workouts"`
 	Music        []MusicEvent    `json:"music"`
 	MusicLibrary []MusicTrack    `json:"music_library"`
+	Media        []MediaItem     `json:"media"`
 	Days         []Day           `json:"days"`
 	ByDate       map[string]*Day `json:"-"`
 }
@@ -376,6 +421,38 @@ func (ds *Dataset) normalizeMusic() {
 	}
 }
 
+func (ds *Dataset) attachMedia() {
+	ds.Meta.MediaTotal = len(ds.Media)
+	for i := range ds.Media {
+		item := &ds.Media[i]
+		if item.Date == "" {
+			continue
+		}
+		if _, err := time.Parse("2006-01-02", item.Date); err != nil {
+			continue
+		}
+		d := ds.ByDate[item.Date]
+		if d == nil {
+			ds.Days = append(ds.Days, Day{Date: item.Date})
+			d = &ds.Days[len(ds.Days)-1]
+			ds.ByDate[item.Date] = d
+		}
+		d.Media++
+		d.MediaItems = append(d.MediaItems, MediaRef{
+			ID: item.ID, Title: item.Title, Type: item.Type, Year: item.Year, Favorite: item.Favorite,
+		})
+		if !contains(d.Prov, "media") {
+			d.Prov = append(d.Prov, "media")
+		}
+		if ds.Meta.MaxDate == "" || item.Date > ds.Meta.MaxDate {
+			ds.Meta.MaxDate = item.Date
+		}
+		if ds.Meta.MinDate == "" || item.Date < ds.Meta.MinDate {
+			ds.Meta.MinDate = item.Date
+		}
+	}
+}
+
 func LoadDataset(path string) (*Dataset, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -400,5 +477,6 @@ func LoadDataset(path string) (*Dataset, error) {
 	if ds.Meta.MaxDate == "" {
 		ds.Meta.MaxDate = time.Now().Format("2006-01-02")
 	}
+	ds.attachMedia()
 	return &ds, nil
 }

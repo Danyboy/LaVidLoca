@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--health", default="data/health.json")
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--music", default="data/music.json")
+    ap.add_argument("--media", default="data/media.json")
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -70,6 +71,7 @@ def main():
     health = load(args.health) if args.health and os.path.exists(args.health) else {"days": [], "workouts": [], "meta": {}}
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
     music = load(args.music) if args.music and os.path.exists(args.music) else {"events": [], "library": []}
+    media = load(args.media) if args.media and os.path.exists(args.media) else {"items": [], "meta": {}}
 
     # config is authoritative for places/periods/devices
     base["places"] = cfg.get("places", base.get("places", []))
@@ -470,6 +472,10 @@ def main():
     base["music_library"] = merged_library
     base["music_meta"] = music.get("meta") or {}
 
+    # Films and series: Plex watch history plus notes and VK mentions.
+    # Their dates are attached to days by the Go loader.
+    base["media"] = media.get("items", [])
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -524,6 +530,8 @@ def main():
     meta["music_total"] = len(music_events)
     meta["music_library_total"] = len(base.get("music_library", []))
     meta["music_source"] = (music.get("meta") or {}).get("source")
+    meta["media_total"] = len(base.get("media") or [])
+    meta["media_source"] = (media.get("meta") or {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Films and series from the personal archive.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <title data-i18n="films.title">life — films</title>
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="icon" href="/assets/icon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
+  <script src="/assets/app-height.js?v=1"></script>
+  <script src="/assets/theme.js?v=2"></script>
+  <script src="/assets/i18n.js?v=19"></script>
+  <script src="/assets/icons.js?v=5"></script>
+  <link rel="stylesheet" href="/assets/films.css?v=1">
+  <link rel="stylesheet" href="/assets/theme.css?v=14">
+</head>
+<body class="films-page">
+  <div class="ios-edge-strip" aria-hidden="true"></div>
+  <header class="fm-bar">
+    <a class="fm-back" href="/"><life-icon name="left"></life-icon> <span>life</span></a>
+    <h1 class="fm-title" data-i18n="films.title">Films</h1>
+    <span id="fmCount" class="fm-count"></span>
+  </header>
+
+  <main class="fm-main">
+    <div class="fm-tools">
+      <label class="fm-search">
+        <span aria-hidden="true"><life-icon name="search"></life-icon></span>
+        <input id="fmSearch" type="search" data-i18n-placeholder="films.search" placeholder="Search films" autocomplete="off">
+      </label>
+      <div class="fm-tabs" id="fmTabs">
+        <button type="button" class="fm-tab active" data-tab="all" data-i18n="films.all">All</button>
+        <button type="button" class="fm-tab" data-tab="movie" data-i18n="films.movies">Movies</button>
+        <button type="button" class="fm-tab" data-tab="series" data-i18n="films.series">Series</button>
+        <button type="button" class="fm-tab" data-tab="favorite" data-i18n="films.favorites">Favorites</button>
+      </div>
+    </div>
+    <div id="fmEmpty" class="fm-empty" data-i18n="films.empty" hidden>No films yet</div>
+    <div id="fmList" class="fm-list"></div>
+    <button id="fmMore" class="fm-more" type="button" data-i18n="films.more" hidden>Show more</button>
+  </main>
+
+  <dialog id="fmDialog" class="fm-dialog">
+    <button id="fmClose" class="fm-close" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="close"></life-icon></button>
+    <article class="fm-detail" id="fmDetail"></article>
+  </dialog>
+
+  <script src="/assets/films.js?v=1"></script>
+</body>
+</html>
