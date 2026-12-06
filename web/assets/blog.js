@@ -135,6 +135,7 @@
     if (!post) return;
     const photos = (post.photos || []).map((file) =>
       `<img src="${esc(photoURL(file))}" alt="" loading="lazy">`).join('');
+    const timeline = '/?date=' + encodeURIComponent(post.date) + '&view=day';
     els.detail.innerHTML =
       `<div class="bl-head"><span class="bl-platform ${platformClass(post.platform)}">${esc(platformLabel(post.platform))}</span>` +
       `<span class="bl-date">${esc(LC.date(post.date))}${post.time ? ' · ' + esc(post.time) : ''}</span></div>` +
@@ -147,7 +148,8 @@
       (post.text ? `<p class="bl-body">${esc(post.text)}</p>` : '') +
       (photos ? `<div class="bl-gallery">${photos}</div>` : '') +
       `<div class="lc-actions">` +
-      (post.url ? `<a class="lc-link primary" href="${esc(post.url)}" target="_blank" rel="noopener">${ico('external')} ${esc(t('openSource'))}</a>` : '') +
+      `<a class="lc-link primary" href="${esc(timeline)}">${ico('calendar')} ${esc(t('timeline'))}</a>` +
+      (post.url ? `<a class="lc-link" href="${esc(post.url)}" target="_blank" rel="noopener">${ico('external')} ${esc(t('openSource'))}</a>` : '') +
       `</div>`;
     dlg.open();
     LC.setQuery('post', id);
