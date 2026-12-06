@@ -1,0 +1,147 @@
+(() => {
+  'use strict';
+
+  const LC = window.LifeCollection;
+  const t = (key) => LC.t('blog.' + key);
+  const esc = LC.esc;
+  const ico = LC.ico;
+  const $ = (s) => document.querySelector(s);
+
+  const els = {
+    count: $('#blCount'), search: $('#blSearch'), tabs: $('#blTabs'),
+    list: $('#blList'), empty: $('#blEmpty'), more: $('#blMore'),
+    dialog: $('#blDialog'), detail: $('#blDetail'), close: $('#blClose'),
+  };
+  const state = { items: [], tab: 'all', q: '', limit: 90 };
+  const dlg = LC.dialogController(els.dialog);
+
+  function platformLabel(value) {
+    if (value === 'efnez') return 'example.com';
+    if (value === 'telegram') return 'Telegram';
+    if (value === 'vk') return 'VK';
+    return value || 'blog';
+  }
+
+  function platformClass(value) {
+    return ['efnez', 'telegram', 'vk'].includes(value) ? value : '';
+  }
+
+  function titleOf(post) {
+    const title = String(post.title || '').trim();
+    if (title) return title;
+    const text = String(post.text || '').replace(/\s+/g, ' ').trim();
+    const first = (text.match(/^.*?[.!?](?:\s|$)/) || [text])[0];
+    return first.slice(0, 80) || platformLabel(post.platform);
+  }
+
+  function textOf(post) {
+    return String(post.text || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function matches(post) {
+    if (state.tab === 'efnez' && post.platform !== 'efnez') return false;
+    if (state.tab === 'telegram' && post.platform !== 'telegram') return false;
+    if (state.tab === 'vk' && post.platform !== 'vk') return false;
+    return LC.matches(state.q, [post.title, post.text, post.author, post.platform, post.date]);
+  }
+
+  function photoURL(file) {
+    return '/api/post-photo/' + encodeURIComponent(file);
+  }
+
+  function card(post) {
+    const first = (post.photos || [])[0];
+    const words = String(post.text || '').trim().split(/\s+/).filter(Boolean).length;
+    return `<button type="button" class="bl-card" data-id="${esc(post.id)}">` +
+      `<span class="bl-thumb">` +
+      (first ? `<img src="${esc(photoURL(first))}" alt="" loading="lazy">` : `<span class="bl-initial">${LC.avatar(platformLabel(post.platform))}</span>`) +
+      `</span>` +
+      `<span class="bl-main">` +
+      `<span class="bl-head"><span class="bl-platform ${platformClass(post.platform)}">${esc(platformLabel(post.platform))}</span>` +
+      `<span class="bl-date">${esc(LC.date(post.date))}${post.time ? ' · ' + esc(post.time) : ''}</span></span>` +
+      `<b class="bl-title">${esc(titleOf(post))}</b>` +
+      `<small class="bl-text">${esc(textOf(post).slice(0, 160))}</small></span>` +
+      `<span class="bl-side">${post.photos && post.photos.length ? `<b>${post.photos.length} 📷</b>` : ''}<span>${words} ${esc(t('words'))}</span></span>` +
+      `</button>`;
+  }
+
+  function render() {
+    const items = state.items.filter(matches);
+    els.list.innerHTML = items.slice(0, state.limit).map(card).join('');
+    els.empty.hidden = items.length > 0;
+    els.empty.textContent = t('empty');
+    els.more.hidden = items.length <= state.limit;
+    els.more.textContent = t('more');
+    els.count.textContent = items.length;
+  }
+
+  function openDetail(id) {
+    const post = state.items.find((x) => x.id === id);
+    if (!post) return;
+    const photos = (post.photos || []).map((file) =>
+      `<img src="${esc(photoURL(file))}" alt="" loading="lazy">`).join('');
+    els.detail.innerHTML =
+      `<div class="bl-head"><span class="bl-platform ${platformClass(post.platform)}">${esc(platformLabel(post.platform))}</span>` +
+      `<span class="bl-date">${esc(LC.date(post.date))}${post.time ? ' · ' + esc(post.time) : ''}</span></div>` +
+      `<h2>${esc(titleOf(post))}</h2>` +
+      `<div class="bl-meta-grid">` +
+      (post.author ? `<span class="lc-chip">${esc(post.author)}</span>` : '') +
+      (post.kind ? `<span class="lc-chip">${esc(post.kind)}</span>` : '') +
+      `</div>` +
+      (post.text ? `<p class="bl-body">${esc(post.text)}</p>` : '') +
+      (photos ? `<div class="bl-gallery">${photos}</div>` : '') +
+      `<div class="lc-actions">` +
+      (post.url ? `<a class="lc-link primary" href="${esc(post.url)}" target="_blank" rel="noopener">${ico('external')} ${esc(t('openSource'))}</a>` : '') +
+      `</div>`;
+    dlg.open();
+    LC.setQuery('post', id);
+  }
+
+  function closeDetail() {
+    dlg.close();
+    LC.clearQuery('post');
+  }
+
+  function wire() {
+    els.list.addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.bl-card');
+      if (cardEl) openDetail(cardEl.dataset.id);
+    });
+    els.tabs.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tab]');
+      if (!b) return;
+      state.tab = b.dataset.tab;
+      state.limit = 90;
+      els.tabs.querySelectorAll('[data-tab]').forEach((x) => x.classList.toggle('active', x === b));
+      render();
+    });
+    els.search.addEventListener('input', LC.debounce(() => {
+      state.q = els.search.value.trim();
+      state.limit = 90;
+      render();
+    }, 160));
+    els.more.addEventListener('click', () => {
+      state.limit += 90;
+      render();
+    });
+    els.close.addEventListener('click', closeDetail);
+    els.dialog.addEventListener('close', () => LC.clearQuery('post'));
+  }
+
+  async function load() {
+    try {
+      const data = await LC.api('/api/blog');
+      state.items = data.posts || [];
+      render();
+      const id = LC.query('post');
+      if (id) openDetail(id);
+    } catch (_) {
+      els.list.innerHTML = '';
+      els.empty.hidden = false;
+      els.empty.textContent = t('loadError');
+    }
+  }
+
+  wire();
+  load();
+})();

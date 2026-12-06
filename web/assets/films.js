@@ -1,11 +1,12 @@
 (() => {
   'use strict';
 
-  const LANG = window.LifeI18n ? window.LifeI18n.lang : 'en';
-  const t = (k) => (window.LifeI18n ? window.LifeI18n.t(k) : k);
-  const ico = (name) => (window.LifeIcons ? window.LifeIcons.svg(name) : '');
+  const LC = window.LifeCollection;
+  const LANG = LC.LANG;
+  const t = (k) => LC.t(k);
+  const ico = LC.ico;
   const $ = (s) => document.querySelector(s);
-  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = LC.esc;
 
   const els = {
     list: $('#fmList'), empty: $('#fmEmpty'), more: $('#fmMore'), count: $('#fmCount'),
@@ -15,14 +16,8 @@
 
   const state = { items: [], tab: 'all', q: '', limit: 160 };
 
-  const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
-  });
-
   function fmtDate(value) {
-    if (!value) return '';
-    const d = new Date(value + 'T12:00:00');
-    return isNaN(d) ? value : dateFmt.format(d);
+    return LC.date(value);
   }
 
   function typeLabel(type) {
@@ -112,16 +107,12 @@
       (item.notes && item.notes.length ? `<div class="fm-section"><h3>${esc(t('films.notes'))}</h3>${item.notes.map((m) => mentionHTML(m, 'notes')).join('')}</div>` : '') +
       (item.vk && item.vk.length ? `<div class="fm-section"><h3>${esc(t('films.vk'))}</h3>${item.vk.map((m) => mentionHTML(m, 'vk')).join('')}</div>` : '');
     els.dialog.showModal();
-    const url = new URL(location.href);
-    url.searchParams.set('item', id);
-    history.replaceState(null, '', url);
+    LC.setQuery('item', id);
   }
 
   function closeDetail() {
     els.dialog.close();
-    const url = new URL(location.href);
-    url.searchParams.delete('item');
-    history.replaceState(null, '', url);
+    LC.clearQuery('item');
   }
 
   function setTab(tab) {
@@ -148,20 +139,15 @@
     els.more.addEventListener('click', () => { state.limit += 160; render(); });
     els.close.addEventListener('click', closeDetail);
     els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) closeDetail(); });
-    els.dialog.addEventListener('close', () => {
-      const url = new URL(location.href);
-      if (url.searchParams.has('item')) { url.searchParams.delete('item'); history.replaceState(null, '', url); }
-    });
+    els.dialog.addEventListener('close', () => LC.clearQuery('item'));
   }
 
   async function load() {
     try {
-      const res = await fetch('/api/media', { headers: { accept: 'application/json' } });
-      if (!res.ok) throw new Error('media');
-      const data = await res.json();
+      const data = await LC.api('/api/media');
       state.items = data.items || [];
       render();
-      const id = new URLSearchParams(location.search).get('item');
+      const id = LC.query('item');
       if (id) openDetail(id);
     } catch (e) {
       els.list.innerHTML = '';

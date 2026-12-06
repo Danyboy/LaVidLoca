@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=19"></script>
-  <script src="/assets/icons.js?v=5"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=112">
+  <script src="/assets/i18n.js?v=20"></script>
+  <script src="/assets/icons.js?v=6"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=113">
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/components.css?v=3">
 </head>
@@ -66,6 +66,8 @@
       <div class="settings-nav">
         <button id="openMusic" class="ghost settings-item" type="button"><life-icon name="music"></life-icon><span data-i18n="common.audio">Audio</span></button>
         <a class="ghost settings-item" href="/films"><life-icon name="film"></life-icon><span data-i18n="common.films">Films</span></a>
+        <a class="ghost settings-item" href="/events"><life-icon name="star"></life-icon><span data-i18n="common.events">Events</span></a>
+        <a class="ghost settings-item" href="/blog"><life-icon name="notes"></life-icon><span data-i18n="common.blog">Blog</span></a>
         <button id="notesBtn" class="ghost settings-item" type="button"><life-icon name="notes"></life-icon><span data-i18n="common.notes">Notes</span></button>
         <button id="calendarBtn" class="ghost settings-item" type="button"><life-icon name="calendar"></life-icon><span data-i18n="common.calendar">Calendar</span></button>
         <button id="statsBtn" class="ghost settings-item" type="button"><life-icon name="stats"></life-icon><span data-i18n="common.statistics">Statistics</span></button>
@@ -152,6 +154,13 @@
       <h3 data-i18n="app.books">Books</h3>
       <div id="dayBooksList" class="books-mini"></div>
     </div>
+    <div id="dayEventsBlock" style="display:none">
+      <div class="block-head">
+        <h3 data-i18n="common.events">Events</h3>
+        <a class="ghost small" href="/events" data-i18n-title="common.events" title="Events"><life-icon name="star"></life-icon></a>
+      </div>
+      <div id="dayEventsList" class="events-mini"></div>
+    </div>
     <div id="dayMediaBlock" style="display:none">
       <div class="block-head">
         <h3 data-i18n="common.films">Films</h3>
@@ -178,7 +187,10 @@
       <div id="messagesList" class="messages-list"></div>
     </div>
     <div id="postsBlock" style="display:none">
-      <h3 data-i18n="app.blogs">Blogs</h3>
+      <div class="block-head">
+        <h3 data-i18n="app.blogs">Blogs</h3>
+        <a class="ghost small" href="/blog" data-i18n-title="common.blog" title="Blog"><life-icon name="notes"></life-icon></a>
+      </div>
       <div id="postsList" class="posts-list"></div>
     </div>
     <div id="videosBlock" style="display:none">

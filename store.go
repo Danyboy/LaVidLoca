@@ -222,9 +222,13 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 	if len(media) == 0 {
 		media = []byte("[]")
 	}
+	events, _ := json.Marshal(ds.Events)
+	if len(events) == 0 {
+		events = []byte("[]")
+	}
 	if _, err := tx.Exec(ctx,
-		`INSERT INTO life_config (id, meta, periods, devices, places, trips, people, music, music_library, media) VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-		meta, periods, devices, places, trips, people, music, musicLibrary, media); err != nil {
+		`INSERT INTO life_config (id, meta, periods, devices, places, trips, people, music, music_library, media, events) VALUES (1,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+		meta, periods, devices, places, trips, people, music, musicLibrary, media, events); err != nil {
 		return nil, err
 	}
 
@@ -462,15 +466,16 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		"notes": len(noteRows), "messages": len(msgRows), "posts": len(postRows), "videos": len(videoRows),
 		"people": len(ds.People), "books": len(bookRows) + len(savedBooks),
 		"music": len(ds.Music), "music_library": len(ds.MusicLibrary),
+		"events":   len(ds.Events),
 		"workouts": len(workoutRows),
 	}, nil
 }
 
 func (s *Store) Load(ctx context.Context) (*Dataset, error) {
-	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON, peopleJSON, musicJSON, musicLibraryJSON, mediaJSON []byte
+	var metaJSON, periodsJSON, devicesJSON, placesJSON, tripsJSON, peopleJSON, musicJSON, musicLibraryJSON, mediaJSON, eventsJSON []byte
 	err := s.pool.QueryRow(ctx,
-		`SELECT meta, periods, devices, places, trips, people, music, music_library, media FROM life_config WHERE id=1`).
-		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON, &peopleJSON, &musicJSON, &musicLibraryJSON, &mediaJSON)
+		`SELECT meta, periods, devices, places, trips, people, music, music_library, media, events FROM life_config WHERE id=1`).
+		Scan(&metaJSON, &periodsJSON, &devicesJSON, &placesJSON, &tripsJSON, &peopleJSON, &musicJSON, &musicLibraryJSON, &mediaJSON, &eventsJSON)
 	if err != nil {
 		return nil, err
 	}
@@ -505,6 +510,11 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	}
 	if len(mediaJSON) > 0 {
 		if err := json.Unmarshal(mediaJSON, &ds.Media); err != nil {
+			return nil, err
+		}
+	}
+	if len(eventsJSON) > 0 {
+		if err := json.Unmarshal(eventsJSON, &ds.Events); err != nil {
 			return nil, err
 		}
 	}
@@ -784,6 +794,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	ds.normalizeMusic()
 	ds.ByDate = byDate
 	ds.attachMedia()
+	ds.attachEvents()
 	ds.Meta.Days = len(ds.Days)
 	ds.Meta.BooksTotal = len(ds.Books)
 	ds.Meta.WorkoutsTotal = len(ds.Workouts)

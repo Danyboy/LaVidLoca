@@ -15,6 +15,8 @@ tags:
   - name: timeline
   - name: notes
   - name: books
+  - name: events
+  - name: blog
   - name: music
   - name: people
 paths:
@@ -327,6 +329,53 @@ paths:
           content:
             image/*:
               schema: { type: string, format: binary }
+  /api/events:
+    get:
+      tags: [events]
+      summary: Important events
+      responses:
+        '200':
+          description: Events and metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/LifeEvent' }
+                  meta: { type: object }
+  /api/event-photo/{file}:
+    get:
+      tags: [events]
+      summary: Event photo
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+  /api/blog:
+    get:
+      tags: [blog]
+      summary: All visible blog posts
+      responses:
+        '200':
+          description: Posts and counts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items: { $ref: '#/components/schemas/Post' }
+                  meta: { type: object }
   /api/music/events:
     get:
       tags: [music]
@@ -522,6 +571,8 @@ components:
         trips: { type: array, items: { type: object } }
         people: { type: array, items: { type: object } }
         books: { type: array, items: { $ref: '#/components/schemas/Book' } }
+        media: { type: array, items: { type: object } }
+        events: { type: array, items: { $ref: '#/components/schemas/LifeEvent' } }
         workouts: { type: array, items: { type: object } }
         music: { type: array, items: { $ref: '#/components/schemas/MusicEvent' } }
         music_library: { type: array, items: { $ref: '#/components/schemas/MusicTrack' } }
@@ -550,6 +601,10 @@ components:
         post_items: { type: array, items: { type: object } }
         books: { type: integer }
         book_items: { type: array, items: { type: object } }
+        events: { type: integer }
+        event_items: { type: array, items: { type: object } }
+        media: { type: integer }
+        media_items: { type: array, items: { type: object } }
         distance_km: { type: number }
         workout_count: { type: integer }
         workout_items: { type: array, items: { type: object } }
@@ -589,6 +644,34 @@ components:
         direction: { type: string }
         text: { type: string }
         source: { type: string }
+    LifeEvent:
+      type: object
+      properties:
+        id: { type: string }
+        date: { type: string, format: date }
+        title: { type: string }
+        summary: { type: string }
+        description: { type: string }
+        category: { type: string }
+        featured: { type: boolean }
+        approx: { type: boolean }
+        source: { type: string }
+        url: { type: string }
+        photos: { type: array, items: { type: string } }
+    Post:
+      type: object
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        platform: { type: string }
+        date: { type: string, format: date }
+        time: { type: string }
+        author: { type: string }
+        title: { type: string }
+        text: { type: string }
+        url: { type: string }
+        source: { type: string }
+        photos: { type: array, items: { type: string } }
     Book:
       type: object
       properties:

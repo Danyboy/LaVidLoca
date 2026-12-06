@@ -111,6 +111,8 @@
     threadNext: $('#threadNext'),
     postsBlock: $('#postsBlock'),
     postsList: $('#postsList'),
+    dayEventsBlock: $('#dayEventsBlock'),
+    dayEventsList: $('#dayEventsList'),
     videosBlock: $('#videosBlock'),
     videosList: $('#videosList'),
     personModal: $('#personModal'),
@@ -1483,6 +1485,7 @@
     if (day && day.posts) badges.push(`<span class="badge">${day.posts} ${plural(day.posts, 'пост', 'поста', 'постов')}</span>`);
     if (day && day.books) badges.push(`<span class="badge">${day.books} ${plural(day.books, 'книга', 'книги', 'книг')}</span>`);
     if (musicEvents.length) badges.push(`<span class="badge music">♪ ${musicEvents.length}</span>`);
+    if (day && day.events) badges.push(`<span class="badge event">★ ${day.events}</span>`);
     if (day && day.media) badges.push(`<span class="badge media">🎬 ${day.media}</span>`);
     if (day && day.distance_km) badges.push(`<span class="badge">${Number(day.distance_km).toFixed(1)} ${t('app.kmShort')}</span>`);
     if (day && day.workout_count) badges.push(`<span class="badge">${day.workout_count} ${plural(day.workout_count, 'тренировка', 'тренировки', 'тренировок')}</span>`);
@@ -1558,6 +1561,13 @@
     el.dayBooksBlock.style.display = dayBooks.length ? '' : 'none';
     el.dayBooksList.innerHTML = dayBooks.map((b) =>
       `<button type="button" class="book-mini" data-book="${esc(b.id)}">${esc(b.title || t('common.books'))}${cleanAuthor(b.author) ? ' · ' + esc(cleanAuthor(b.author)) : ''}</button>`).join('');
+
+    const eventItems = (day && day.event_items) || [];
+    el.dayEventsBlock.style.display = eventItems.length ? '' : 'none';
+    el.dayEventsList.innerHTML = eventItems.map((ev) =>
+      `<a class="event-mini" href="/events?event=${encodeURIComponent(ev.id)}">` +
+      (ev.photo ? `<img src="/api/event-photo/${encodeURIComponent(ev.photo)}" alt="" loading="lazy">` : '<span class="event-mini-dot">★</span>') +
+      `<span>${esc(ev.title || t('common.events'))}${ev.approx ? ' ≈' : ''}</span></a>`).join('');
 
     const mediaItems = (day && day.media_items) || [];
     el.dayMediaBlock.style.display = mediaItems.length ? '' : 'none';

@@ -54,6 +54,8 @@ def main():
     ap.add_argument("--money", default="data/money.json")
     ap.add_argument("--music", default="data/music.json")
     ap.add_argument("--media", default="data/media.json")
+    ap.add_argument("--events", default="data/events.json")
+    ap.add_argument("--owner-name", default=os.environ.get("LIFE_OWNER_NAME", ""))
     ap.add_argument("--config", default="scripts/demo_config.json")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -72,6 +74,7 @@ def main():
     money = load(args.money) if args.money and os.path.exists(args.money) else {"meta": None, "by_day": {}}
     music = load(args.music) if args.music and os.path.exists(args.music) else {"events": [], "library": []}
     media = load(args.media) if args.media and os.path.exists(args.media) else {"items": [], "meta": {}}
+    events = load(args.events) if args.events and os.path.exists(args.events) else {"items": [], "meta": {}}
 
     # config is authoritative for places/periods/devices
     base["places"] = cfg.get("places", base.get("places", []))
@@ -262,9 +265,28 @@ def main():
         if "youtube" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("youtube")
 
-    # VK + site posts/comments
+    # VK + site posts/comments. The owner's wall is an editorial source:
+    # foreign wall posts and comments are not blog entries, and very short
+    # owner posts are hidden. Site posts are always the owner's own writing.
+    def is_owner_post(p):
+        if p.get("platform") == "efnez":
+            return True
+        owner = (args.owner_name or "").strip().lower()
+        return bool(owner) and (p.get("author") or "").strip().lower() == owner
+
+    def blog_visible(p):
+        if p.get("platform") == "vk":
+            if p.get("kind") not in (None, "", "post"):
+                return False
+            if not is_owner_post(p):
+                return False
+        if p.get("platform") == "vk" and is_owner_post(p) and len(re.findall(r"\w+", p.get("text") or "", re.UNICODE)) < 5:
+            return False
+        return True
+
+    all_posts = [p for p in (posts.get("posts", []) + site.get("posts", [])) if blog_visible(p)]
     posts_by_day = defaultdict(list)
-    for p in (posts.get("posts", []) + site.get("posts", [])):
+    for p in all_posts:
         if p.get("date"):
             posts_by_day[p["date"]].append(p)
     for ds, ps in posts_by_day.items():
@@ -476,6 +498,10 @@ def main():
     # Their dates are attached to days by the Go loader.
     base["media"] = media.get("items", [])
 
+    # Important events: a small hand-picked collection. Dates are attached to
+    # days by the Go loader.
+    base["events"] = events.get("items", [])
+
     # approximate running balance from the bank exports
     ordered = sorted(days.values(), key=lambda d: d["date"])
     start_balance = cfg.get("balance_start")
@@ -517,7 +543,7 @@ def main():
     meta["site_source"] = site.get("meta", {}).get("source")
     meta["messages_total"] = sum(d.get("messages") or 0 for d in out_days) + sum(d.get("telegram") or 0 for d in out_days)
     meta["vk_source"] = vk.get("meta", {}).get("source")
-    meta["posts_total"] = sum(d.get("posts") or 0 for d in out_days)
+    meta["posts_total"] = len(all_posts)
     meta["posts_source"] = posts.get("meta", {}).get("source")
     meta["people_total"] = len(base["people"])
     meta["people_source"] = people.get("meta", {}).get("source")
@@ -532,6 +558,8 @@ def main():
     meta["music_source"] = (music.get("meta") or {}).get("source")
     meta["media_total"] = len(base.get("media") or [])
     meta["media_source"] = (media.get("meta") or {}).get("source")
+    meta["events_total"] = len(base.get("events") or [])
+    meta["events_source"] = (events.get("meta") or {}).get("source")
     meta["generated_at"] = __import__("datetime").datetime.now().isoformat(timespec="seconds")
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

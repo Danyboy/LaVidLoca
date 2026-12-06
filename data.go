@@ -211,6 +211,33 @@ type MediaRef struct {
 	Favorite bool   `json:"favorite,omitempty"`
 }
 
+// LifeEvent is a hand-picked moment from the archive. Events are stored as a
+// small JSON collection in life_config, just like media: they are editorial
+// data, not a normalized table.
+type LifeEvent struct {
+	ID          string   `json:"id"`
+	Date        string   `json:"date"`
+	Title       string   `json:"title"`
+	Summary     string   `json:"summary,omitempty"`
+	Description string   `json:"description,omitempty"`
+	Category    string   `json:"category,omitempty"`
+	Featured    bool     `json:"featured,omitempty"`
+	Approx      bool     `json:"approx,omitempty"`
+	Source      string   `json:"source,omitempty"`
+	URL         string   `json:"url,omitempty"`
+	Photos      []string `json:"photos,omitempty"`
+}
+
+type EventRef struct {
+	ID       string `json:"id"`
+	Date     string `json:"date"`
+	Title    string `json:"title"`
+	Category string `json:"category,omitempty"`
+	Photo    string `json:"photo,omitempty"`
+	Featured bool   `json:"featured,omitempty"`
+	Approx   bool   `json:"approx,omitempty"`
+}
+
 type BookAnnotation struct {
 	Date string `json:"date,omitempty"`
 	Time string `json:"time,omitempty"`
@@ -290,6 +317,8 @@ type Day struct {
 	BookItems    []BookRef      `json:"book_items,omitempty"`
 	Media        int            `json:"media"`
 	MediaItems   []MediaRef     `json:"media_items,omitempty"`
+	Events       int            `json:"events"`
+	EventItems   []EventRef     `json:"event_items,omitempty"`
 	DistanceKm   float64        `json:"distance_km"`
 	WorkoutKm    float64        `json:"workout_km"`
 	WalkKm       float64        `json:"walk_km"`
@@ -374,6 +403,7 @@ type Meta struct {
 	WorkoutKm     float64   `json:"workout_km"`
 	WorkoutsTotal int       `json:"workouts_total"`
 	MediaTotal    int       `json:"media_total,omitempty"`
+	EventsTotal   int       `json:"events_total,omitempty"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
 	FixedMaxDate  bool      `json:"fixed_max_date,omitempty"`
@@ -391,6 +421,7 @@ type Dataset struct {
 	Music        []MusicEvent    `json:"music"`
 	MusicLibrary []MusicTrack    `json:"music_library"`
 	Media        []MediaItem     `json:"media"`
+	Events       []LifeEvent     `json:"events"`
 	Days         []Day           `json:"days"`
 	ByDate       map[string]*Day `json:"-"`
 }
@@ -453,6 +484,43 @@ func (ds *Dataset) attachMedia() {
 	}
 }
 
+func (ds *Dataset) attachEvents() {
+	ds.Meta.EventsTotal = len(ds.Events)
+	for i := range ds.Events {
+		ev := &ds.Events[i]
+		if ev.Date == "" {
+			continue
+		}
+		if _, err := time.Parse("2006-01-02", ev.Date); err != nil {
+			continue
+		}
+		d := ds.ByDate[ev.Date]
+		if d == nil {
+			ds.Days = append(ds.Days, Day{Date: ev.Date})
+			d = &ds.Days[len(ds.Days)-1]
+			ds.ByDate[ev.Date] = d
+		}
+		photo := ""
+		if len(ev.Photos) > 0 {
+			photo = ev.Photos[0]
+		}
+		d.Events++
+		d.EventItems = append(d.EventItems, EventRef{
+			ID: ev.ID, Date: ev.Date, Title: ev.Title, Category: ev.Category,
+			Photo: photo, Featured: ev.Featured, Approx: ev.Approx,
+		})
+		if !contains(d.Prov, "events") {
+			d.Prov = append(d.Prov, "events")
+		}
+		if ds.Meta.MaxDate == "" || ev.Date > ds.Meta.MaxDate {
+			ds.Meta.MaxDate = ev.Date
+		}
+		if ds.Meta.MinDate == "" || ev.Date < ds.Meta.MinDate {
+			ds.Meta.MinDate = ev.Date
+		}
+	}
+}
+
 func LoadDataset(path string) (*Dataset, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -478,5 +546,6 @@ func LoadDataset(path string) (*Dataset, error) {
 		ds.Meta.MaxDate = time.Now().Format("2006-01-02")
 	}
 	ds.attachMedia()
+	ds.attachEvents()
 	return &ds, nil
 }

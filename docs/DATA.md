@@ -77,6 +77,12 @@ that you provide.
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
+| Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
+| Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
+| YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
+| WordPress site | `scripts/site_export.py` | `data/site_posts.json` |
+| Health | `scripts/health_export.py` | `data/health.json` |
+| People | `scripts/people_map.py` | `data/people.json` |
 
 ### Films and series
 
@@ -89,11 +95,29 @@ python3 scripts/media_export.py   --plex-db "/path/to/com.plexapp.plugins.librar
 ```
 
 The output is personal and stays under the ignored `data/` directory.
-| Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
-| YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
-| WordPress site | `scripts/site_export.py` | `data/site_posts.json` |
-| Health | `scripts/health_export.py` | `data/health.json` |
-| People | `scripts/people_map.py` | `data/people.json` |
+
+### Important events and the blog room
+
+`scripts/events_export.py` reads a private plan in `data/events_plan.json`.
+The plan is the editorial layer: which site posts matter, their categories and
+optional hand-written events with a local photo. The script fetches the post
+text, date and lead image from WordPress, downloads the images to
+`data/event_photos/`, and writes `data/events.json`. Nothing under `data/` is
+committed.
+
+```bash
+python3 scripts/events_export.py \
+  --plan data/events_plan.json \
+  --out data/events.json \
+  --photo-dir data/event_photos
+```
+
+The blog room uses the posts already attached to days. Set
+`LIFE_OWNER_NAME` (or pass `--owner-name` to the builder) to the name used on
+your VK wall. Foreign VK wall posts, VK comments and the owner's posts shorter
+than five words are filtered out. Site and Telegram posts stay in the
+collection.
+
 
 Copy `scripts/music_curated.example.json` to `scripts/music_curated.json` if
 you want to add your own music releases.

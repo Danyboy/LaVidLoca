@@ -45,6 +45,8 @@ type Config struct {
 	CacheDir      string
 	BookCoverDir  string
 	PostPhotoDir  string
+	EventPhotoDir string
+	OwnerName     string
 	ImmichURL     string
 	ImmichKey     string
 	NavidromeURL  string
@@ -70,6 +72,8 @@ type Server struct {
 	notesHTML    []byte
 	booksHTML    []byte
 	filmsHTML    []byte
+	eventsHTML   []byte
+	blogHTML     []byte
 	audioHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
@@ -107,6 +111,14 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	events, err := fs.ReadFile(webFS, "events.html")
+	if err != nil {
+		return nil, err
+	}
+	blog, err := fs.ReadFile(webFS, "blog.html")
+	if err != nil {
+		return nil, err
+	}
 	audio, err := fs.ReadFile(webFS, "audio.html")
 	if err != nil {
 		return nil, err
@@ -122,6 +134,9 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err := os.MkdirAll(cfg.CacheDir, 0o755); err != nil {
 		return nil, err
 	}
+	if ds != nil {
+		filterBlogPosts(ds, cfg.OwnerName)
+	}
 	return &Server{
 		cfg:          cfg,
 		ds:           ds,
@@ -134,6 +149,8 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		notesHTML:    notes,
 		booksHTML:    books,
 		filmsHTML:    films,
+		eventsHTML:   events,
+		blogHTML:     blog,
 		audioHTML:    audio,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
@@ -187,6 +204,11 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
 	mux.Handle("GET /films", s.requireAuth(http.HandlerFunc(s.handleFilmsPage)))
 	mux.Handle("GET /api/media", s.requireAuth(http.HandlerFunc(s.handleMediaList)))
+	mux.Handle("GET /events", s.requireAuth(http.HandlerFunc(s.handleEventsPage)))
+	mux.Handle("GET /api/events", s.requireAuth(http.HandlerFunc(s.handleEventsList)))
+	mux.Handle("GET /api/event-photo/{file}", s.requireAuth(http.HandlerFunc(s.handleEventPhoto)))
+	mux.Handle("GET /blog", s.requireAuth(http.HandlerFunc(s.handleBlogPage)))
+	mux.Handle("GET /api/blog", s.requireAuth(http.HandlerFunc(s.handleBlogList)))
 	mux.Handle("GET /audio", s.requireAuth(http.HandlerFunc(s.handleAudioPage)))
 	mux.Handle("GET /api/music/library", s.requireAuth(http.HandlerFunc(s.handleMusicLibrary)))
 	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
@@ -368,6 +390,7 @@ func (s *Server) lightBootstrap() *Dataset {
 	// metadata for the statistics tile.
 	light.MusicLibrary = nil
 	light.Media = nil
+	light.Events = nil
 	light.Books = make([]Book, 0, len(s.ds.Books))
 	for _, b := range s.ds.Books {
 		if isJunkBookTitle(b.Title) {
