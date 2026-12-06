@@ -156,6 +156,7 @@ CREATE TABLE IF NOT EXISTS life_posts (
     day       date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,
     kind      text,
     platform  text,
+    chat      text,
     published date,
     at_time   text,
     author    text,
@@ -165,6 +166,8 @@ CREATE TABLE IF NOT EXISTS life_posts (
     source    text,
     photos    text[] NOT NULL DEFAULT '{}'
 );
+
+ALTER TABLE life_posts ADD COLUMN IF NOT EXISTS chat text;
 
 CREATE TABLE IF NOT EXISTS life_notes (
     id      text PRIMARY KEY,

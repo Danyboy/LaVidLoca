@@ -51,6 +51,7 @@ type Post struct {
 	ID       string   `json:"id"`
 	Kind     string   `json:"kind"`
 	Platform string   `json:"platform"`
+	Chat     string   `json:"chat,omitempty"`
 	Date     string   `json:"date"`
 	Time     string   `json:"time"`
 	Author   string   `json:"author"`

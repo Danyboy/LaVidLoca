@@ -233,6 +233,7 @@ def main():
                 "id": post_id,
                 "kind": "post",
                 "platform": "telegram",
+                "chat": title,
                 "date": item["date"].strftime("%Y-%m-%d"),
                 "time": item["date"].strftime("%H:%M"),
                 "author": item["name"] or title,

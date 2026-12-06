@@ -297,6 +297,9 @@
     'blog.openSource': 'Open original',
     'blog.loadError': 'Could not load posts',
     'blog.photoPost': 'Photo',
+    'blog.telegramChats': 'Telegram chats',
+    'blog.chatsHint': 'Choose which Telegram chats appear in the blog.',
+    'blog.allChats': 'all',
 
     // books
     'films.title': 'Films',
@@ -792,6 +795,9 @@
     'blog.openSource': 'Открыть оригинал',
     'blog.loadError': 'Не удалось загрузить записи',
     'blog.photoPost': 'Фото',
+    'blog.telegramChats': 'Чаты Telegram',
+    'blog.chatsHint': 'Выбери, какие чаты Telegram показывать в блоге.',
+    'blog.allChats': 'все',
 
     // books
     'films.title': 'Фильмы',

@@ -57,14 +57,14 @@ func (s *Store) UpsertPosts(ctx context.Context, posts []Post) (int, error) {
 			return n, err
 		}
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO life_posts (id, day, kind, platform, published, at_time, author, title, body, url, source, photos)
-			VALUES ($1,$2,$3,$4,$2,$5,$6,$7,$8,$9,$10,$11)
+			INSERT INTO life_posts (id, day, kind, platform, chat, published, at_time, author, title, body, url, source, photos)
+			VALUES ($1,$2,$3,$4,$5,$2,$6,$7,$8,$9,$10,$11,$12)
 			ON CONFLICT (id) DO UPDATE SET
 				day = EXCLUDED.day, kind = EXCLUDED.kind, platform = EXCLUDED.platform,
-				published = EXCLUDED.published, at_time = EXCLUDED.at_time,
+				chat = EXCLUDED.chat, published = EXCLUDED.published, at_time = EXCLUDED.at_time,
 				author = EXCLUDED.author, title = EXCLUDED.title, body = EXCLUDED.body,
 				url = EXCLUDED.url, source = EXCLUDED.source, photos = EXCLUDED.photos`,
-			p.ID, p.Date, p.Kind, p.Platform, p.Time, p.Author, p.Title, p.Text, p.URL, p.Source, p.Photos); err != nil {
+			p.ID, p.Date, p.Kind, p.Platform, p.Chat, p.Time, p.Author, p.Title, p.Text, p.URL, p.Source, p.Photos); err != nil {
 			return n, err
 		}
 		n++
@@ -345,12 +345,12 @@ func (s *Store) Import(ctx context.Context, ds *Dataset) (map[string]int, error)
 		day, _ := parseDate(d.Date)
 		for _, p := range d.PostItems {
 			postRows = append(postRows, []any{
-				p.ID, day, p.Kind, p.Platform, day, p.Time, p.Author, p.Title, p.Text, p.URL, p.Source, p.Photos,
+				p.ID, day, p.Kind, p.Platform, p.Chat, day, p.Time, p.Author, p.Title, p.Text, p.URL, p.Source, p.Photos,
 			})
 		}
 	}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"life_posts"}, []string{
-		"id", "day", "kind", "platform", "published", "at_time", "author", "title", "body", "url", "source", "photos",
+		"id", "day", "kind", "platform", "chat", "published", "at_time", "author", "title", "body", "url", "source", "photos",
 	}, pgx.CopyFromRows(postRows)); err != nil {
 		return nil, err
 	}
@@ -706,7 +706,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	mrows.Close()
 
 	postRowsQ, err := s.pool.Query(ctx, `
-		SELECT id, to_char(published,'YYYY-MM-DD'), coalesce(kind,''), coalesce(platform,''),
+		SELECT id, to_char(published,'YYYY-MM-DD'), coalesce(kind,''), coalesce(platform,''), coalesce(chat,''),
 		       coalesce(at_time,''), coalesce(author,''), coalesce(title,''), coalesce(body,''),
 		       coalesce(url,''), coalesce(source,''), coalesce(photos,'{}')
 		FROM life_posts ORDER BY published`)
@@ -716,7 +716,7 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 	for postRowsQ.Next() {
 		var p Post
 		var day string
-		if err := postRowsQ.Scan(&p.ID, &day, &p.Kind, &p.Platform, &p.Time, &p.Author, &p.Title, &p.Text, &p.URL, &p.Source, &p.Photos); err != nil {
+		if err := postRowsQ.Scan(&p.ID, &day, &p.Kind, &p.Platform, &p.Chat, &p.Time, &p.Author, &p.Title, &p.Text, &p.URL, &p.Source, &p.Photos); err != nil {
 			postRowsQ.Close()
 			return nil, err
 		}

@@ -149,6 +149,7 @@ func (s *Server) handleBlogList(w http.ResponseWriter, r *http.Request) {
 	})
 	byPlatform := map[string]int{}
 	authors := map[string]int{}
+	telegramChats := map[string]int{}
 	for _, p := range posts {
 		platform := p.Platform
 		if platform == "" {
@@ -158,13 +159,38 @@ func (s *Server) handleBlogList(w http.ResponseWriter, r *http.Request) {
 		if p.Author != "" {
 			authors[p.Author]++
 		}
+		if platform == "telegram" {
+			chat := p.Chat
+			if chat == "" {
+				chat = p.Author
+			}
+			if chat != "" {
+				telegramChats[chat]++
+			}
+		}
+	}
+	chats := make([]map[string]any, 0, len(telegramChats))
+	for name, count := range telegramChats {
+		chats = append(chats, map[string]any{"title": name, "count": count})
+	}
+	sort.Slice(chats, func(i, j int) bool {
+		return chats[i]["title"].(string) < chats[j]["title"].(string)
+	})
+	defaultChats := make([]string, 0, 4)
+	for _, name := range strings.Split(s.cfg.BlogChats, "|") {
+		name = strings.TrimSpace(name)
+		if name != "" {
+			defaultChats = append(defaultChats, name)
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"posts": posts,
 		"meta": map[string]any{
-			"total":       len(posts),
-			"by_platform": byPlatform,
-			"authors":     authors,
+			"total":          len(posts),
+			"by_platform":    byPlatform,
+			"authors":        authors,
+			"telegram_chats": chats,
+			"default_chats":  defaultChats,
 		},
 	})
 }

@@ -307,6 +307,7 @@ def main():
             {
                 "id": p["id"], "kind": p.get("kind") or "post",
                 "platform": p.get("platform") or "VK",
+                "chat": p.get("chat") or "",
                 "date": p.get("date"), "time": p.get("time") or "",
                 "author": p.get("author") or "",
                 "title": p.get("title") or "",

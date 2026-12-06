@@ -48,6 +48,7 @@ type Config struct {
 	EventPhotoDir string
 	MediaCoverDir string
 	OwnerName     string
+	BlogChats     string
 	ImmichURL     string
 	ImmichKey     string
 	NavidromeURL  string

@@ -20,6 +20,37 @@
   font-size: 10.5px;
   line-height: 1.4;
 }
+.bl-chat-settings {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--lc-line);
+  border-radius: 12px;
+  background: var(--lc-soft);
+}
+.bl-chat-settings summary {
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer; list-style: none;
+  color: var(--lc-muted); font-size: 11px; font-weight: 650;
+}
+.bl-chat-settings summary::-webkit-details-marker { display: none; }
+.bl-chat-settings summary .life-icon { width: 14px; height: 14px; }
+.bl-chat-settings summary span:last-child { margin-left: auto; color: var(--lc-faint); font-size: 10px; }
+.bl-chat-hint { margin: 8px 0 7px; color: var(--lc-faint); font-size: 10px; line-height: 1.4; }
+.bl-chat-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.bl-chat {
+  display: inline-flex; align-items: center; gap: 6px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--lc-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--lc-muted);
+  font-size: 10.5px; line-height: 1.25; text-align: left;
+}
+.bl-chat span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.bl-chat b { color: var(--lc-faint); font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.bl-chat.active { background: rgba(155, 194, 255, .14); border-color: rgba(155, 194, 255, .4); color: var(--lc-text); }
+.bl-chat.active b { color: var(--lc-accent); }
 .bl-list { display: flex; flex-direction: column; gap: 8px; }
 .bl-card {
   display: grid;

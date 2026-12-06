@@ -134,6 +134,11 @@ your VK wall. Foreign VK wall posts, VK comments and the owner's posts shorter
 than five words are filtered out. Site and Telegram posts stay in the
 collection.
 
+Telegram HTML exports now keep the chat title on every post. Set
+`LIFE_BLOG_TELEGRAM_CHATS` to the chat titles that should be visible by default,
+separated by `|` (chat titles may contain commas). The blog page also has a
+chat picker, so the selection can be changed without rebuilding the server.
+
 
 Copy `scripts/music_curated.example.json` to `scripts/music_curated.json` if
 you want to add your own music releases.

@@ -10,9 +10,11 @@
   const els = {
     count: $('#blCount'), search: $('#blSearch'), tabs: $('#blTabs'),
     list: $('#blList'), empty: $('#blEmpty'), more: $('#blMore'),
+    chatSettings: $('#blChatSettings'), chatSummary: $('#blChatSummary'), chatList: $('#blChatList'),
     dialog: $('#blDialog'), detail: $('#blDetail'), close: $('#blClose'),
   };
-  const state = { items: [], tab: 'all', q: '', limit: 90 };
+  const CHAT_KEY = 'life.blog.telegramChats';
+  const state = { items: [], tab: 'all', q: '', limit: 90, chats: new Set(), allChats: [], chatCounts: new Map() };
   const dlg = LC.dialogController(els.dialog);
 
   function platformLabel(value) {
@@ -42,7 +44,11 @@
     if (state.tab === 'efnez' && post.platform !== 'efnez') return false;
     if (state.tab === 'telegram' && post.platform !== 'telegram') return false;
     if (state.tab === 'vk' && post.platform !== 'vk') return false;
-    return LC.matches(state.q, [post.title, post.text, post.author, post.platform, post.date]);
+    if (post.platform === 'telegram') {
+      const chat = post.chat || post.author || 'Telegram';
+      if (!state.chats.has(chat)) return false;
+    }
+    return LC.matches(state.q, [post.title, post.text, post.author, post.chat, post.platform, post.date]);
   }
 
   function photoURL(file) {
@@ -65,6 +71,55 @@
       `</button>`;
   }
 
+  function saveChats() {
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify([...state.chats]));
+    } catch (_) { /* noop */ }
+  }
+
+  function renderChats() {
+    if (state.allChats.length <= 1) {
+      els.chatSettings.hidden = true;
+      return;
+    }
+    els.chatSettings.hidden = false;
+    const active = state.chats.size;
+    els.chatSummary.textContent = active === state.allChats.length
+      ? t('allChats')
+      : `${active}/${state.allChats.length}`;
+    els.chatList.innerHTML = state.allChats.map((title) => {
+      const on = state.chats.has(title);
+      return `<button type="button" class="bl-chat${on ? ' active' : ''}" data-chat="${esc(title)}" aria-pressed="${on}">` +
+        `<span>${esc(title)}</span><b>${state.chatCounts.get(title) || 0}</b></button>`;
+    }).join('');
+  }
+
+  function setChat(title, on) {
+    if (on) state.chats.add(title);
+    else state.chats.delete(title);
+    saveChats();
+    renderChats();
+    state.limit = 90;
+    render();
+  }
+
+  function initChats(meta) {
+    const list = (meta && meta.telegram_chats) || [];
+    state.allChats = list.map((x) => String(x.title || '')).filter(Boolean);
+    state.chatCounts = new Map(list.map((x) => [String(x.title || ''), Number(x.count) || 0]));
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(CHAT_KEY);
+      saved = raw ? JSON.parse(raw) : null;
+    } catch (_) { saved = null; }
+    const defaults = ((meta && meta.default_chats) || []).map(String).filter((x) => state.allChats.includes(x));
+    const initial = Array.isArray(saved)
+      ? saved.filter((x) => state.allChats.includes(x))
+      : (defaults.length ? defaults : state.allChats);
+    state.chats = new Set(initial);
+    renderChats();
+  }
+
   function render() {
     const items = state.items.filter(matches);
     els.list.innerHTML = items.slice(0, state.limit).map(card).join('');
@@ -85,6 +140,7 @@
       `<span class="bl-date">${esc(LC.date(post.date))}${post.time ? ' · ' + esc(post.time) : ''}</span></div>` +
       `<h2>${esc(titleOf(post))}</h2>` +
       `<div class="bl-meta-grid">` +
+      (post.chat ? `<span class="lc-chip">${esc(post.chat)}</span>` : '') +
       (post.author ? `<span class="lc-chip">${esc(post.author)}</span>` : '') +
       (post.kind ? `<span class="lc-chip">${esc(post.kind)}</span>` : '') +
       `</div>` +
@@ -106,6 +162,10 @@
     els.list.addEventListener('click', (e) => {
       const cardEl = e.target.closest('.bl-card');
       if (cardEl) openDetail(cardEl.dataset.id);
+    });
+    els.chatList.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-chat]');
+      if (b) setChat(b.dataset.chat, !state.chats.has(b.dataset.chat));
     });
     els.tabs.addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
@@ -132,6 +192,7 @@
     try {
       const data = await LC.api('/api/blog');
       state.items = data.posts || [];
+      initChats(data.meta || {});
       render();
       const id = LC.query('post');
       if (id) openDetail(id);

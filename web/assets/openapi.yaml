@@ -693,6 +693,7 @@ components:
         id: { type: string }
         kind: { type: string }
         platform: { type: string }
+        chat: { type: string }
         date: { type: string, format: date }
         time: { type: string }
         author: { type: string }

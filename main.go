@@ -35,6 +35,7 @@ func main() {
 		eventPhotos        = flag.String("event-photos", envOr("LIFE_EVENT_PHOTOS", "data/event_photos"), "event photo directory")
 		mediaCovers        = flag.String("media-covers", envOr("LIFE_MEDIA_COVERS", "data/media_covers"), "film and series cover directory")
 		ownerName          = flag.String("owner-name", envOr("LIFE_OWNER_NAME", ""), "owner name used to filter the VK wall")
+		blogChats          = flag.String("blog-telegram-chats", envOr("LIFE_BLOG_TELEGRAM_CHATS", ""), "default Telegram chats shown in the blog, separated by |")
 		immichURL          = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
 		demoData           = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public Pushkin demo dataset")
 		demoDataEN         = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "web/pushkin/data/pushkin.en.json"), "optional English Pushkin demo dataset")
@@ -148,6 +149,7 @@ func main() {
 		EventPhotoDir: *eventPhotos,
 		MediaCoverDir: *mediaCovers,
 		OwnerName:     *ownerName,
+		BlogChats:     *blogChats,
 		ImmichURL:     *immichURL,
 		ImmichKey:     os.Getenv("IMMICH_API_KEY"),
 		NavidromeURL:  strings.TrimRight(os.Getenv("NAVIDROME_URL"), "/"),
