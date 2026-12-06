@@ -31,7 +31,7 @@
     if (title) return title;
     const text = String(post.text || '').replace(/\s+/g, ' ').trim();
     const first = (text.match(/^.*?[.!?](?:\s|$)/) || [text])[0];
-    return first.slice(0, 80) || platformLabel(post.platform);
+    return first.slice(0, 80) || (post.photos && post.photos.length ? t('photoPost') : platformLabel(post.platform));
   }
 
   function textOf(post) {
@@ -61,7 +61,7 @@
       `<span class="bl-date">${esc(LC.date(post.date))}${post.time ? ' · ' + esc(post.time) : ''}</span></span>` +
       `<b class="bl-title">${esc(titleOf(post))}</b>` +
       `<small class="bl-text">${esc(textOf(post).slice(0, 160))}</small></span>` +
-      `<span class="bl-side">${post.photos && post.photos.length ? `<b>${post.photos.length} 📷</b>` : ''}<span>${words} ${esc(t('words'))}</span></span>` +
+      `<span class="bl-side">${post.photos && post.photos.length ? `<b>${post.photos.length} 📷</b>` : ''}${words ? `<span>${words} ${esc(t('words'))}</span>` : ''}</span>` +
       `</button>`;
   }
 

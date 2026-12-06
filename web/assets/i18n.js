@@ -296,6 +296,7 @@
     'blog.words': 'words',
     'blog.openSource': 'Open original',
     'blog.loadError': 'Could not load posts',
+    'blog.photoPost': 'Photo',
 
     // books
     'films.title': 'Films',
@@ -789,6 +790,7 @@
     'blog.words': 'слов',
     'blog.openSource': 'Открыть оригинал',
     'blog.loadError': 'Не удалось загрузить записи',
+    'blog.photoPost': 'Фото',
 
     // books
     'films.title': 'Фильмы',
