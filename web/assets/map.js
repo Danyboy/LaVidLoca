@@ -79,8 +79,11 @@
     };
     minimizeAttribution();
     map.on('load', minimizeAttribution);
+    map.on('idle', minimizeAttribution);
     map.on('drag', minimizeAttribution);
     map.on('resize', () => requestAnimationFrame(minimizeAttribution));
+    map.on('styledata', () => requestAnimationFrame(minimizeAttribution));
+    map.on('sourcedata', () => requestAnimationFrame(minimizeAttribution));
     map.on('error', (e) => {
       if (e && e.error) console.warn('map error', e.error.message || e.error);
     });
