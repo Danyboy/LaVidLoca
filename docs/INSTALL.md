@@ -3,8 +3,8 @@
 ## 1. Get the code
 
 ```bash
-git clone https://github.com/OWNER/myLife.git
-cd life
+git clone https://github.com/Danyboy/LaVidLoca.git
+cd myLife
 ```
 
 ## 2. Set secrets

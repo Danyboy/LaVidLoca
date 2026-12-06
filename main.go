@@ -170,7 +170,7 @@ func main() {
 
 	httpSrv := &http.Server{
 		Addr:              *addr,
-		Handler:           withDemo(srv.Handler(), demos, secureCookie),
+		Handler:           withDemo(srv.Handler(), demos, secureCookie, envOr("LIFE_PUSHKIN_HOST", "")),
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		WriteTimeout:      120 * time.Second,
@@ -222,36 +222,36 @@ type demoSpec struct {
 var pushkinMetaRU = demoMeta{
 	Title:       "Пушкин. Карта жизни",
 	Description: "27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.",
-	Image:       "https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg",
+	Image:       "/assets/demo-photos/share-pushkin-v2.jpg",
 	ImageAlt:    "Портрет А. С. Пушкина работы Ореста Кипренского",
-	Canonical:   "https://life.example.com/pushkin/",
+	Canonical:   "/pushkin/",
 	Locale:      "ru_RU",
 }
 
 var pushkinMetaEN = demoMeta{
 	Title:       "Pushkin. A Life in Maps",
 	Description: "27 events, portraits, poems, books and travels of Pushkin. A live demo of the life archive.",
-	Image:       "https://life.example.com/assets/demo-photos/share-pushkin-v2.jpg",
+	Image:       "/assets/demo-photos/share-pushkin-v2.jpg",
 	ImageAlt:    "Portrait of Alexander Pushkin by Orest Kiprensky",
-	Canonical:   "https://life.example.com/pushkin/",
+	Canonical:   "/pushkin/",
 	Locale:      "en_US",
 }
 
 var einsteinMetaRU = demoMeta{
 	Title:       "Эйнштейн. Карта жизни",
 	Description: "44 события, открытия, встречи, теории и путешествия Эйнштейна. Живое демо архива life.",
-	Image:       "https://life.example.com/assets/einstein-photos/share-einstein.jpg",
+	Image:       "/assets/einstein-photos/share-einstein.jpg",
 	ImageAlt:    "Портрет Альберта Эйнштейна",
-	Canonical:   "https://life.example.com/einstein/",
+	Canonical:   "/einstein/",
 	Locale:      "ru_RU",
 }
 
 var einsteinMetaEN = demoMeta{
 	Title:       "Einstein. A Life in Maps",
 	Description: "44 events, discoveries, meetings, theories and travels of Einstein. A live demo of the life archive.",
-	Image:       "https://life.example.com/assets/einstein-photos/share-einstein.jpg",
+	Image:       "/assets/einstein-photos/share-einstein.jpg",
 	ImageAlt:    "Portrait of Albert Einstein",
-	Canonical:   "https://life.example.com/einstein/",
+	Canonical:   "/einstein/",
 	Locale:      "en_US",
 }
 
@@ -372,10 +372,10 @@ func splitDemoPath(demos map[string]*demoSpec, p string) (string, string, bool) 
 	return "", "", false
 }
 
-func withDemo(mainHandler http.Handler, demos map[string]*demoSpec, secure bool) http.Handler {
+func withDemo(mainHandler http.Handler, demos map[string]*demoSpec, secure bool, pushkinHost string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// A dedicated hostname gives Telegram a clean preview cache.
-		if spec := demos["pushkin"]; spec != nil && r.Host == "pushkin.example.com" && (r.URL.Path == "/" || r.URL.Path == "") {
+		if spec := demos["pushkin"]; spec != nil && pushkinHost != "" && r.Host == pushkinHost && (r.URL.Path == "/" || r.URL.Path == "") {
 			if demoKind(r) == "pushkin" && r.URL.Query().Get("date") != "" {
 				spec.handler(demoLang(r)).ServeHTTP(w, r)
 				return
@@ -513,8 +513,16 @@ func withDemoPreviewMeta(index []byte, m demoMeta) []byte {
 	return []byte(strings.Replace(string(index), "</head>", demoMetaHTML(m, m.Canonical)+"</head>", 1))
 }
 
+func absolutizeDemoMeta(m demoMeta, base string) demoMeta {
+	base = strings.TrimRight(base, "/")
+	if strings.HasPrefix(m.Image, "/") {
+		m.Image = base + m.Image
+	}
+	return m
+}
+
 func demoShareHTML(base, canonical string, m demoMeta, startDate, lang string) []byte {
-	meta := strings.ReplaceAll(demoMetaHTML(m, canonical), "https://life.example.com", base)
+	meta := demoMetaHTML(absolutizeDemoMeta(m, base), canonical)
 	title := m.Title
 	open := "Открыть демо"
 	if lang == "en" {

@@ -8,6 +8,14 @@ places, messages, notes, spending, posts, books, workouts and music.
 The app is a Go server with a small web client. It runs on a laptop, a phone,
 or a home server. PostgreSQL is optional.
 
+## Web app
+
+The web client is embedded in the Go binary and served from `/`; there is no
+separate frontend build. It is responsive, works in a normal browser and can be
+added to the home screen as a standalone app. On a phone it uses bottom
+navigation, and includes the map, timeline, day and period views, search, the
+library, notes, music and a photo viewer.
+
 ## What you get
 
 - Map and timeline with life, 10-year, 3-year, year, quarter, month, week and day views.
@@ -30,8 +38,8 @@ or a home server. PostgreSQL is optional.
 ## Quick start
 
 ```bash
-git clone https://github.com/OWNER/myLife.git
-cd life
+git clone https://github.com/Danyboy/LaVidLoca.git
+cd myLife
 mkdir -p data bin
 cp examples/demo.json data/demo.json
 cp deploy/life.env.example .env
@@ -89,14 +97,18 @@ LIFE_PASSWORD=change-me
 
 See [docs/MCP.md](docs/MCP.md) for client configuration.
 
-## Live demo
+## Demos
 
-The demos:
+The archive includes two public demos: Pushkin and Einstein. With the server
+running, open `/pushkin/` or `/einstein/`; `/pushkin/exit` and `/einstein/exit`
+return to the personal archive.
 
-- Pushkin: `https://life.example.com/pushkin/`
-- Einstein: `https://life.example.com/einstein/`
-- Exit either demo: `https://life.example.com/einstein/exit`
-- Static Pushkin demo on GitHub Pages: `https://danyboy.github.io/myLife/`
+The demos follow the browser language: Russian for `ru-*`, English otherwise.
+The interface and the story always use the same language.
+
+The Pushkin demo also has a standalone static build in [`web/pushkin`](web/pushkin).
+The workflow in `.github/workflows/pages.yml` can publish it to GitHub Pages;
+enable Pages in the repository settings if you want the static version too.
 
 <p align="center">
   <img src="docs/images/pushkin-demo.jpg" alt="Pushkin demo in life: 1 June 1827, portrait by Orest Kiprensky" width="360">
@@ -104,16 +116,10 @@ The demos:
   <sub>1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
 </p>
 
-The demos follow the browser language: Russian for `ru-*`, English otherwise.
-The interface and the story always use the same language.
-
-The static page is built from `web/pushkin`; the workflow also copies the demo
-photos from `web/assets/demo-photos`, so the page has no external image
-dependencies.
-
-Enable **Settings → Pages → Source: GitHub Actions** once in the repository.
-For a private repository, GitHub Pages requires a paid plan; alternatively add a
-`PAGES_TOKEN` secret (a PAT with `repo` or `pages:write`) and the workflow will
+The static page contains no personal data: it uses the demo photos from
+`web/assets/demo-photos`, so it has no external image dependencies. For a
+private repository, GitHub Pages requires a paid plan; alternatively add a
+`PAGES_TOKEN` secret (a PAT with `repo` or `pages:write`) and the workflow can
 create the Pages site on its first run.
 
 ## Docs
