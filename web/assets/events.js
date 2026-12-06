@@ -46,7 +46,7 @@
 
   function filtered() {
     return state.items.filter((item) => {
-      if (state.tab === 'featured' && !item.featured) return false;
+      if (state.tab === 'featured' && !item.favorite) return false;
       if (/^[0-9]{4}$/.test(state.tab) && decade(item) !== Number(state.tab)) return false;
       return LC.matches(state.q, [item.title, item.summary, item.description, catLabel(item.category), item.date]);
     });
@@ -59,7 +59,7 @@
       `<span class="ev-frame">` +
       (photo ? `<img src="${esc(LC.photoURL(photo))}" alt="" loading="lazy">` : `<span class="ev-initial">${LC.avatar(item.title)}</span>`) +
       `<span class="ev-year">${esc(LC.year(item.date))}</span>` +
-      (item.featured ? '<span class="ev-star">★</span>' : '') +
+      (item.favorite ? '<span class="ev-star">★</span>' : '') +
       `</span>` +
       `<span class="ev-caption"><b>${esc(item.title)}</b><small>${esc(dateLabel(item))}</small></span>` +
       `</button>`;
@@ -83,6 +83,27 @@
     els.count.textContent = items.length;
   }
 
+  function favoriteButton(item) {
+    const on = !!item.favorite;
+    return `<button type="button" class="lc-fav${on ? ' active' : ''}" data-fav-kind="event" data-fav-id="${esc(item.id)}" aria-pressed="${on}">★ ${esc(LC.t('common.favorite'))}</button>`;
+  }
+
+  async function toggleFavorite(btn) {
+    const id = btn.dataset.favId;
+    const item = state.items.find((x) => x.id === id);
+    if (!item) return;
+    const next = !item.favorite;
+    btn.disabled = true;
+    try {
+      const data = await LC.setFavorite('event', id, next);
+      item.favorite = !!data.favorite;
+      btn.classList.toggle('active', item.favorite);
+      btn.setAttribute('aria-pressed', String(item.favorite));
+      render();
+    } catch (_) { /* keep the old state */ }
+    finally { btn.disabled = false; }
+  }
+
   function openDetail(id) {
     const item = state.items.find((x) => x.id === id);
     if (!item) return;
@@ -90,7 +111,7 @@
     const chips = [
       `<span class="lc-chip">${esc(dateLabel(item))}</span>`,
       item.category ? `<span class="lc-chip">${esc(catLabel(item.category))}</span>` : '',
-      item.featured ? '<span class="lc-chip">★ ' + esc(t('featuredLabel')) + '</span>' : '',
+      favoriteButton(item),
     ].filter(Boolean).join('');
     const description = esc(item.description || '');
     const timeline = '/?date=' + encodeURIComponent(item.date) + '&view=day';
@@ -134,6 +155,10 @@
       state.q = els.search.value.trim();
       render();
     }, 160));
+    els.detail.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav-kind]');
+      if (fav) toggleFavorite(fav);
+    });
     els.close.addEventListener('click', closeDetail);
     els.dialog.addEventListener('close', () => LC.clearQuery('event'));
   }

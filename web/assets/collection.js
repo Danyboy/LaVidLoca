@@ -39,6 +39,20 @@
     };
   }
 
+  async function setFavorite(kind, id, favorite) {
+    const res = await fetch('/api/favorite/' + encodeURIComponent(kind) + '/' + encodeURIComponent(id), {
+      method: 'POST',
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify({ favorite: !!favorite }),
+    });
+    if (res.status === 401) {
+      location.href = '/login';
+      throw new Error('unauthorized');
+    }
+    if (!res.ok) throw new Error('favorite failed: ' + res.status);
+    return res.json();
+  }
+
   async function api(url) {
     const res = await fetch(url, { headers: { accept: 'application/json' } });
     if (res.status === 401) {
@@ -96,6 +110,6 @@
 
   window.LifeCollection = {
     LANG, t, ico, esc, date, year, norm, matches, debounce, api,
-    query, setQuery, clearQuery, dialogController, avatar, photoURL, emptyMessage,
+    query, setQuery, clearQuery, dialogController, avatar, photoURL, emptyMessage, setFavorite,
   };
 })();

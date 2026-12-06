@@ -116,6 +116,27 @@
     return `<div class="fm-mention"><time>${esc(m.date || '')}</time><p>${esc(text)}</p></div>`;
   }
 
+  function favoriteButton(item) {
+    const on = !!item.favorite;
+    return `<button type="button" class="lc-fav${on ? ' active' : ''}" data-fav-kind="media" data-fav-id="${esc(item.id)}" aria-pressed="${on}">★ ${esc(LC.t('common.favorite'))}</button>`;
+  }
+
+  async function toggleFavorite(btn) {
+    const id = btn.dataset.favId;
+    const item = state.items.find((x) => x.id === id);
+    if (!item) return;
+    const next = !item.favorite;
+    btn.disabled = true;
+    try {
+      const data = await LC.setFavorite('media', id, next);
+      item.favorite = !!data.favorite;
+      btn.classList.toggle('active', item.favorite);
+      btn.setAttribute('aria-pressed', String(item.favorite));
+      render();
+    } catch (_) { /* keep the old state */ }
+    finally { btn.disabled = false; }
+  }
+
   function openDetail(id) {
     const item = state.items.find((x) => x.id === id);
     if (!item) return;
@@ -134,7 +155,7 @@
       `<div class="fm-detail-head"><div class="fm-detail-cover ${item.type === 'series' ? 'series' : ''}">${esc((item.title || '?').charAt(0).toUpperCase())}${detailCover}</div>` +
       `<div><h2>${esc(item.title)}</h2>` +
       (item.original_title ? `<p class="fm-detail-original">${esc(item.original_title)}</p>` : '') +
-      `<div class="fm-detail-meta">${bits.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>` +
+      `<div class="fm-detail-meta">${bits.map((x) => `<span>${esc(x)}</span>`).join('')}${favoriteButton(item)}</div></div></div>` +
       (item.summary ? `<div class="fm-section"><h3>${esc(t('films.about'))}</h3><p class="fm-detail-summary">${esc(item.summary)}</p></div>` : '') +
       (watched.length ? `<div class="fm-section"><h3>${esc(t('films.watched'))}</h3><div class="fm-watched">${watched.map((d) => `<span>${esc(fmtDate(d))}</span>`).join('')}</div></div>` : '') +
       (item.notes && item.notes.length ? `<div class="fm-section"><h3>${esc(t('films.notes'))}</h3>${item.notes.map((m) => mentionHTML(m, 'notes')).join('')}</div>` : '') +
@@ -177,7 +198,11 @@
     });
     els.more.addEventListener('click', () => { state.limit += 160; render(); });
     els.close.addEventListener('click', closeDetail);
-    els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) closeDetail(); });
+    els.dialog.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav-kind]');
+      if (fav) { toggleFavorite(fav); return; }
+      if (e.target === els.dialog) closeDetail();
+    });
     els.dialog.addEventListener('close', () => LC.clearQuery('item'));
   }
 

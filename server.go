@@ -190,6 +190,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("PATCH /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteUpdate)))
 	mux.Handle("DELETE /api/notes/{id}", s.requireAuth(http.HandlerFunc(s.handleNoteDelete)))
 	mux.Handle("POST /api/books", s.requireAuth(http.HandlerFunc(s.handleBookCreate)))
+	mux.Handle("POST /api/favorite/{kind}/{id}", s.requireAuth(http.HandlerFunc(s.handleFavorite)))
 	mux.Handle("POST /api/places/apply", s.requireAuth(http.HandlerFunc(s.handleApplyPlace)))
 	mux.Handle("GET /api/search", s.requireAuth(http.HandlerFunc(s.handleSearch)))
 	mux.Handle("GET /api/calendar", s.requireAuth(http.HandlerFunc(s.handleCalendarAPI)))

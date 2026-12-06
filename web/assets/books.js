@@ -41,13 +41,15 @@
     sheetProgress: $('#sheetProgress'), progressBar: $('#progressBar'),
     progressLabel: $('#progressLabel'), sheetNote: $('#sheetNote'),
     sheetAnnotations: $('#sheetAnnotations'), sheetDone: $('#sheetDone'),
+    favFilter: $('#bookFavFilter'), sheetFav: $('#sheetFav'),
   };
 
   const state = {
     view: localStorage.getItem('life.books.view') || 'shelves',
-    q: '', books: [], meta: {}, listLimit: 80, listBooks: [],
+    q: '', books: [], meta: {}, listLimit: 80, listBooks: [], favOnly: false,
   };
   let listObs = null;
+  let openedId = '';
 
   const dateFmt = new Intl.DateTimeFormat(LANG === 'ru' ? 'ru-RU' : 'en-US', {
     day: 'numeric', month: 'short', year: 'numeric',
@@ -72,9 +74,10 @@
       : '';
     const pct = Math.round((b.progress || 0) * 100);
     const progress = pct ? `<span class="ib-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '';
+    const fav = b.favorite ? '<span class="ib-fav-mark">★</span>' : '';
     return `<span class="ib-cover-fallback">` +
       `<span class="ib-rule"></span><b class="${cls}">${esc(title)}</b><span class="ib-rule"></span>` +
-      (author ? `<em>${esc(author)}</em>` : '') + `</span>${img}${progress}`;
+      (author ? `<em>${esc(author)}</em>` : '') + `</span>${fav}${img}${progress}`;
   }
 
   function bookHTML(b) {
@@ -194,6 +197,7 @@
   }
 
   function matches(b) {
+    if (state.favOnly && !b.favorite) return false;
     if (!state.q) return true;
     const q = state.q.toLowerCase();
     const hay = [b.title, b.author, b.genre, b.note].join(' ').toLowerCase();
@@ -207,7 +211,8 @@
     const reading = all.filter((b) => b.status === 'reading').length;
     const unread = all.filter((b) => b.status === 'unread').length;
     const ann = all.reduce((n, b) => n + (b.annotations || []).length, 0);
-    els.stats.textContent = `${all.length} ${t('books')} · ${read} ${t('readN')} · ${reading} ${t('readingN')} · ${unread} ${t('unreadN')} · ${ann} ${t('notesN')}`;
+    const fav = all.filter((b) => b.favorite).length;
+    els.stats.textContent = `${all.length} ${t('books')} · ${read} ${t('readN')} · ${reading} ${t('readingN')} · ${unread} ${t('unreadN')} · ${ann} ${t('notesN')} · ★ ${fav}`;
   }
 
   function initial(value) {
@@ -229,6 +234,7 @@
       `<span class="ib-row-cover" style="--cloth:${c1};--cloth2:${c2}"><span class="ib-row-cloth">${esc(initial(b.title))}</span>${img}</span>` +
       `<span class="ib-row-main"><span class="ib-row-title">${esc(b.title || '—')}</span><span class="ib-row-sub">${esc(sub)}</span></span>` +
       `<span class="ib-row-side"><span class="ib-row-status ${esc(b.status || '')}">${esc(status)}</span>` +
+      (b.favorite ? `<span class="ib-row-fav">★</span>` : '') +
       (ann ? `<span class="ib-row-notes">${ico('edit')} ${ann}</span>` : '') +
       (pct ? `<span class="ib-row-progress"><i style="width:${Math.min(100, pct)}%"></i></span>` : '') +
       `</span></button>`;
@@ -297,6 +303,7 @@
   function openBook(id) {
     const b = state.books.find((x) => x.id === id);
     if (!b) return;
+    openedId = id;
     try { history.replaceState(null, '', '/books?book=' + encodeURIComponent(id)); } catch (_) { /* noop */ }
     const [c1, c2] = cloth(b);
     els.sheetCover.innerHTML = coverInner(b);
@@ -326,6 +333,8 @@
     els.sheetNote.textContent = b.note || '';
 
     const anns = b.annotations || [];
+    els.sheetFav.classList.toggle('active', !!b.favorite);
+    els.sheetFav.setAttribute('aria-pressed', String(!!b.favorite));
     els.sheetAnnotations.innerHTML = `<h3>${t('highlights')} (${anns.length})</h3>` + (anns.length
       ? anns.map((a) => `<div class="ib-annotation"><time>${esc([fmtDate(a.date), a.time].filter(Boolean).join(' · '))}</time>` +
         `<p>${esc(a.text)}</p>${a.note ? `<p>${esc(a.note)}</p>` : ''}</div>`).join('')
@@ -346,6 +355,16 @@
     els.tabs.querySelector('[data-view="read"] .ib-view-label').textContent = t('read');
     els.tabs.querySelector('[data-view="published"] .ib-view-label').textContent = t('published');
     els.tabs.querySelector('[data-view="list"] .ib-view-label').textContent = t('list');
+  }
+
+  async function toggleFavorite(book) {
+    try {
+      const data = await LC.setFavorite('book', book.id, !book.favorite);
+      book.favorite = !!data.favorite;
+      els.sheetFav.classList.toggle('active', book.favorite);
+      els.sheetFav.setAttribute('aria-pressed', String(book.favorite));
+      render();
+    } catch (_) { /* keep the old state */ }
   }
 
   function wire() {
@@ -403,6 +422,17 @@
       els.dialog.close();
       try { history.replaceState(null, '', '/books'); } catch (_) { /* noop */ }
     };
+    els.favFilter.addEventListener('click', () => {
+      state.favOnly = !state.favOnly;
+      els.favFilter.classList.toggle('active', state.favOnly);
+      els.favFilter.setAttribute('aria-pressed', String(state.favOnly));
+      render();
+      els.case.scrollTop = 0;
+    });
+    els.sheetFav.addEventListener('click', () => {
+      const b = state.books.find((x) => x.id === openedId);
+      if (b) toggleFavorite(b);
+    });
     els.sheetClose.addEventListener('click', closeBook);
     if (els.sheetDone) els.sheetDone.addEventListener('click', closeBook);
     els.dialog.addEventListener('click', (e) => { if (e.target === els.dialog) closeBook(); });

@@ -224,6 +224,7 @@ type LifeEvent struct {
 	Description string   `json:"description,omitempty"`
 	Category    string   `json:"category,omitempty"`
 	Featured    bool     `json:"featured,omitempty"`
+	Favorite    bool     `json:"favorite,omitempty"`
 	Approx      bool     `json:"approx,omitempty"`
 	Source      string   `json:"source,omitempty"`
 	URL         string   `json:"url,omitempty"`
@@ -237,6 +238,7 @@ type EventRef struct {
 	Category string `json:"category,omitempty"`
 	Photo    string `json:"photo,omitempty"`
 	Featured bool   `json:"featured,omitempty"`
+	Favorite bool   `json:"favorite,omitempty"`
 	Approx   bool   `json:"approx,omitempty"`
 }
 
@@ -262,6 +264,7 @@ type Book struct {
 	Finished     bool             `json:"finished,omitempty"`
 	DateFinished string           `json:"date_finished,omitempty"`
 	LastOpened   string           `json:"last_opened,omitempty"`
+	Favorite     bool             `json:"favorite,omitempty"`
 	Purchased    string           `json:"purchased,omitempty"`
 	Genre        string           `json:"genre,omitempty"`
 	Description  string           `json:"description,omitempty"`
@@ -486,6 +489,36 @@ func (ds *Dataset) attachMedia() {
 	}
 }
 
+func favoriteKey(kind, id string) string {
+	return kind + "\x00" + id
+}
+
+func applyFavoriteDefaults(ds *Dataset) {
+	for i := range ds.Events {
+		if ds.Events[i].Featured {
+			ds.Events[i].Favorite = true
+		}
+	}
+}
+
+func applyFavorites(ds *Dataset, favorites map[string]bool) {
+	for i := range ds.Media {
+		if v, ok := favorites[favoriteKey("media", ds.Media[i].ID)]; ok {
+			ds.Media[i].Favorite = v
+		}
+	}
+	for i := range ds.Events {
+		if v, ok := favorites[favoriteKey("event", ds.Events[i].ID)]; ok {
+			ds.Events[i].Favorite = v
+		}
+	}
+	for i := range ds.Books {
+		if v, ok := favorites[favoriteKey("book", ds.Books[i].ID)]; ok {
+			ds.Books[i].Favorite = v
+		}
+	}
+}
+
 func (ds *Dataset) attachEvents() {
 	ds.Meta.EventsTotal = len(ds.Events)
 	for i := range ds.Events {
@@ -547,6 +580,7 @@ func LoadDataset(path string) (*Dataset, error) {
 	if ds.Meta.MaxDate == "" {
 		ds.Meta.MaxDate = time.Now().Format("2006-01-02")
 	}
+	applyFavoriteDefaults(&ds)
 	ds.attachMedia()
 	ds.attachEvents()
 	return &ds, nil

@@ -123,6 +123,14 @@ CREATE TABLE IF NOT EXISTS life_books (
 
 CREATE INDEX IF NOT EXISTS life_books_dates_idx ON life_books USING GIN(dates);
 
+CREATE TABLE IF NOT EXISTS life_favorites (
+    kind      text NOT NULL,
+    id        text NOT NULL,
+    favorite  boolean NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (kind, id)
+);
+
 CREATE TABLE IF NOT EXISTS life_workouts (
     id           text PRIMARY KEY,
     day          date NOT NULL REFERENCES life_days(date) ON DELETE CASCADE,

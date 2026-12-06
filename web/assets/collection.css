@@ -154,3 +154,19 @@ body.lc-page [hidden] { display: none !important; }
   .lc-count { display: none; }
   .lc-detail { padding: 16px 14px calc(20px + env(safe-area-inset-bottom)); }
 }
+
+
+/* Favourite toggle shared by films and events. */
+.lc-fav {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--lc-line);
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: var(--lc-soft, rgba(255,255,255,.05));
+  color: var(--lc-muted);
+  font-size: 10px; font-weight: 650;
+  line-height: 1.2;
+}
+.lc-fav .life-icon { width: 13px; height: 13px; }
+.lc-fav.active { color: #f7c948; border-color: rgba(247, 201, 72, .35); background: rgba(247, 201, 72, .1); }
+.lc-fav:disabled { opacity: .5; cursor: default; }

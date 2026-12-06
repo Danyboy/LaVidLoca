@@ -24,6 +24,7 @@ library, notes, music and a photo viewer.
 - Separate library, films, events, blog and notes pages.
 - Full-text search across the archive.
 - Films and series with Plex watch history, ratings, notes, posters and a year-by-year view.
+- Favorites for films, events and books.
 - A photo shelf of important events with links back to the timeline.
 - One blog room for site, Telegram and the owner's VK wall.
 - Four themes, including a system theme.

@@ -1169,6 +1169,73 @@
           }
         }
       }
+    },
+    "/api/favorite/{kind}/{id}": {
+      "post": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Set a favorite",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "media",
+                "event",
+                "book"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "favorite"
+                ],
+                "properties": {
+                  "favorite": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated favorite state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "favorite": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1560,6 +1627,9 @@
           },
           "cover_file": {
             "type": "string"
+          },
+          "favorite": {
+            "type": "boolean"
           }
         }
       },
@@ -1734,6 +1804,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "favorite": {
+            "type": "boolean"
           }
         }
       },

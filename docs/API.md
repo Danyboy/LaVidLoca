@@ -31,6 +31,7 @@ curl -c cookie.txt -d 'user=admin&password=change-me' http://127.0.0.1:18080/log
 | GET | `/api/event-photo/{file}` | Event photo. |
 | GET | `/api/blog` | All visible blog posts. |
 | POST | `/api/books` | Add a book. |
+| POST | `/api/favorite/{kind}/{id}` | Toggle a favorite: `media`, `event` or `book`. |
 | GET | `/api/music/events` | Music events. |
 | GET | `/api/music/library` | Playable tracks. |
 | GET | `/api/music/albums` | Albums from Navidrome. |

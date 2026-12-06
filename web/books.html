@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=2">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=22"></script>
+  <script src="/assets/i18n.js?v=25"></script>
   <script src="/assets/icons.js?v=6"></script>
   <link rel="stylesheet" href="/assets/books.css?v=20">
   <link rel="stylesheet" href="/assets/theme.css?v=14">
@@ -26,6 +26,7 @@
     <header class="ib-bar">
       <a class="ib-btn ib-back" href="/"><life-icon name="left"></life-icon> <span>life</span></a>
       <h1 class="ib-title" id="booksBrand" data-i18n="books.title">Library</h1>
+      <button id="bookFavFilter" class="ib-fav-filter" type="button" data-i18n-title="common.favorite" data-i18n-aria-label="common.favorite" aria-label="Favorite" aria-pressed="false"><life-icon name="star"></life-icon></button>
     </header>
 
     <div class="ib-subbar">
@@ -60,6 +61,7 @@
           <h2 id="sheetTitle"></h2>
           <p id="sheetAuthor"></p>
           <div class="ib-sheet-meta" id="sheetMeta"></div>
+          <button id="sheetFav" class="ib-fav-sheet" type="button" data-i18n-title="common.favorite" data-i18n-aria-label="common.favorite" aria-label="Favorite" aria-pressed="false"><life-icon name="star"></life-icon></button>
         </div>
         <button id="sheetClose" class="ib-close" type="button" data-i18n-aria-label="books.close" aria-label="Close"><life-icon name="close"></life-icon></button>
       </header>
@@ -75,7 +77,7 @@
     </article>
   </dialog>
 
-  <script src="/assets/collection.js?v=1"></script>
-  <script src="/assets/books.js?v=16"></script>
+  <script src="/assets/collection.js?v=2"></script>
+  <script src="/assets/books.js?v=17"></script>
 </body>
 </html>

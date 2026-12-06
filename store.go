@@ -791,6 +791,12 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 			}
 		}
 	}
+	applyFavoriteDefaults(&ds)
+	favorites, err := s.loadFavorites(ctx)
+	if err != nil {
+		return nil, err
+	}
+	applyFavorites(&ds, favorites)
 	ds.normalizeMusic()
 	ds.ByDate = byDate
 	ds.attachMedia()
@@ -802,6 +808,33 @@ func (s *Store) Load(ctx context.Context) (*Dataset, error) {
 }
 
 // SaveNote inserts or updates a user-created note and keeps the day counter in sync.
+func (s *Store) loadFavorites(ctx context.Context) (map[string]bool, error) {
+	rows, err := s.pool.Query(ctx, `SELECT kind, id, favorite FROM life_favorites`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[string]bool{}
+	for rows.Next() {
+		var kind, id string
+		var favorite bool
+		if err := rows.Scan(&kind, &id, &favorite); err != nil {
+			return nil, err
+		}
+		out[favoriteKey(kind, id)] = favorite
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) SaveFavorite(ctx context.Context, kind, id string, favorite bool) error {
+	_, err := s.pool.Exec(ctx, `
+		INSERT INTO life_favorites (kind, id, favorite, updated_at)
+		VALUES ($1, $2, $3, now())
+		ON CONFLICT (kind, id) DO UPDATE SET favorite = EXCLUDED.favorite, updated_at = now()`,
+		kind, id, favorite)
+	return err
+}
+
 func (s *Store) SaveBook(ctx context.Context, b Book) error {
 	dates := b.Dates
 	if dates == nil {
