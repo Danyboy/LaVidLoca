@@ -10,11 +10,13 @@ CREATE TABLE IF NOT EXISTS life_config (
     music   jsonb NOT NULL DEFAULT '[]'::jsonb,
     music_library jsonb NOT NULL DEFAULT '[]'::jsonb,
     media   jsonb NOT NULL DEFAULT '[]'::jsonb,
-    events  jsonb NOT NULL DEFAULT '[]'::jsonb
+    events  jsonb NOT NULL DEFAULT '[]'::jsonb,
+    lyrics  jsonb NOT NULL DEFAULT '[]'::jsonb
 );
 
 ALTER TABLE life_config ADD COLUMN IF NOT EXISTS media jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE life_config ADD COLUMN IF NOT EXISTS events jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE life_config ADD COLUMN IF NOT EXISTS lyrics jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 CREATE TABLE IF NOT EXISTS life_days (
     date             date PRIMARY KEY,

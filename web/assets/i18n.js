@@ -54,6 +54,7 @@
     'common.films': 'Films',
     'common.events': 'Events',
     'common.blog': 'Blog',
+    'common.lyrics': 'Lyrics',
     'common.music': 'Music',
     'common.blogs': 'Blogs',
     'common.workouts': 'Workouts',
@@ -283,6 +284,17 @@
     'events.catPeople': 'People',
     'events.catCreativity': 'Creativity',
     'events.catTech': 'Tech',
+
+    // lyrics
+    'lyrics.title': 'Lyrics',
+    'lyrics.search': 'Search all lyrics',
+    'lyrics.hint': 'Russian lyrics from Navidrome playlists.',
+    'lyrics.empty': 'No lyrics yet',
+    'lyrics.noResults': 'Nothing found',
+    'lyrics.more': 'Show more',
+    'lyrics.searching': 'Searching…',
+    'lyrics.loadError': 'Could not load lyrics',
+    'lyrics.source': 'Source: Navidrome playlists',
 
     // blog
     'blog.title': 'Blog',
@@ -554,6 +566,7 @@
     'common.films': 'Фильмы',
     'common.events': 'События',
     'common.blog': 'Блог',
+    'common.lyrics': 'Тексты песен',
     'common.music': 'Музыка',
     'common.blogs': 'Блоги',
     'common.workouts': 'Тренировки',
@@ -783,6 +796,17 @@
     'events.catPeople': 'Люди',
     'events.catCreativity': 'Творчество',
     'events.catTech': 'Техника',
+
+    // lyrics
+    'lyrics.title': 'Тексты песен',
+    'lyrics.search': 'Поиск по всем текстам',
+    'lyrics.hint': 'Русские тексты из плейлистов Navidrome.',
+    'lyrics.empty': 'Текстов пока нет',
+    'lyrics.noResults': 'Ничего не найдено',
+    'lyrics.more': 'Показать ещё',
+    'lyrics.searching': 'Ищу…',
+    'lyrics.loadError': 'Не удалось загрузить тексты',
+    'lyrics.source': 'Источник: плейлисты Navidrome',
 
     // blog
     'blog.title': 'Блог',

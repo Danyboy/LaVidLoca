@@ -22,7 +22,7 @@
 - `web/assets/focus.js` — modal focus trap.
 - `web/assets/cache.js` — IndexedDB bootstrap cache.
 
-Page modules: books, audio, notes, calendar, films, events, blog.
+Page modules: books, audio, lyrics, notes, calendar, films, events, blog.
 
 `web/assets/collection.js` and `collection.css` hold the shared search, tabs,
 dialog, date and card helpers used by the collection-style rooms.

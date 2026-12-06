@@ -78,6 +78,7 @@ that you provide.
 | Books | `scripts/merge_books.py` | `data/books.json` |
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
+| Russian lyrics | `scripts/lyrics_export.py` | `data/lyrics.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
 | Film and series covers | `scripts/media_covers.py` | `data/media_covers/` |
 | Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
@@ -111,6 +112,23 @@ python3 scripts/media_covers.py \
   --plex-db "/path/to/com.plexapp.plugins.library.db" \
   --metadata-root "/path/to/Plex Media Server/Metadata"
 ```
+
+### Lyrics
+
+`scripts/lyrics_export.py` reads the playlists from Navidrome through the
+Subsonic/OpenSubsonic API, deduplicates tracks by song id and asks Navidrome for
+lyrics with `getLyricsBySongId` (with `getLyrics` as a fallback). It keeps only
+texts that are predominantly Russian, so English and instrumental tracks are
+skipped. The output is `data/lyrics.json` and stays under the ignored `data/`
+directory.
+
+```bash
+set -a; . ./.env; set +a
+python3 scripts/lyrics_export.py --workers 8 --out data/lyrics.json
+```
+
+The app exposes the collection through `/api/lyrics` and full-text search
+through `/api/lyrics/search?q=...`.
 
 ### Important events and the blog room
 
