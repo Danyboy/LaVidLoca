@@ -77,6 +77,18 @@ that you provide.
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
+
+### Films and series
+
+`scripts/media_export.py` reads the Plex library database and your notes/VK
+exports. It uses the Plex account name and the VK owner name only as command
+arguments, so neither is stored in the repository:
+
+```bash
+python3 scripts/media_export.py   --plex-db "/path/to/com.plexapp.plugins.library.db"   --notes data/notes_merged.json   --vk data/vk_posts.json   --plex-account YOUR_PLEX_USER   --owner-name "YOUR NAME"   --out data/media.json
+```
+
+The output is personal and stays under the ignored `data/` directory.
 | Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
 | YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
 | WordPress site | `scripts/site_export.py` | `data/site_posts.json` |
