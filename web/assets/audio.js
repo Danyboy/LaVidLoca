@@ -594,8 +594,19 @@
     }, true);
     els.miniCover.addEventListener('error', () => { els.miniCover.hidden = true; els.miniEmpty.hidden = false; });
     wirePlayer();
-    const deepAlbum = new URLSearchParams(location.search).get('album');
-    if (deepAlbum) {
+    const params = new URLSearchParams(location.search);
+    const deepAlbum = params.get('album');
+    const deepTrack = params.get('track');
+    if (deepTrack) {
+      state.view = 'tracks';
+      els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'tracks'));
+      els.main.innerHTML = `<div class="au-empty">${esc(t('loading'))}</div>`;
+      loadLibrary().then(() => {
+        const track = state.library.find((x) => x.id === deepTrack);
+        if (track) playQueue([track], 0);
+        else setView('tracks');
+      });
+    } else if (deepAlbum) {
       els.tabs.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === 'albums'));
       openAlbum(deepAlbum);
     } else {

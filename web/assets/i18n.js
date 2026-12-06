@@ -295,6 +295,14 @@
     'lyrics.searching': 'Searching…',
     'lyrics.loadError': 'Could not load lyrics',
     'lyrics.source': 'Source: Navidrome playlists',
+    'lyrics.playlist': 'Playlist',
+    'lyrics.sort': 'Sort',
+    'lyrics.sortArtist': 'Artist',
+    'lyrics.sortTitle': 'Title',
+    'lyrics.sortPlaylist': 'Playlist',
+    'lyrics.sortRelevance': 'Relevance',
+    'lyrics.allPlaylists': 'All playlists',
+    'lyrics.listen': 'Listen in music',
 
     // blog
     'blog.title': 'Blog',
@@ -807,6 +815,14 @@
     'lyrics.searching': 'Ищу…',
     'lyrics.loadError': 'Не удалось загрузить тексты',
     'lyrics.source': 'Источник: плейлисты Navidrome',
+    'lyrics.playlist': 'Плейлист',
+    'lyrics.sort': 'Сортировка',
+    'lyrics.sortArtist': 'По исполнителю',
+    'lyrics.sortTitle': 'По названию',
+    'lyrics.sortPlaylist': 'По плейлисту',
+    'lyrics.sortRelevance': 'По релевантности',
+    'lyrics.allPlaylists': 'Все плейлисты',
+    'lyrics.listen': 'Слушать в музыке',
 
     // blog
     'blog.title': 'Блог',

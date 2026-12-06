@@ -80,6 +80,8 @@ that you provide.
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
 | Russian lyrics | `scripts/lyrics_export.py` | `data/lyrics.json` |
+| Embedded file lyrics | `scripts/lyrics_file_scan.py` | `data/lyrics_files.json` |
+| Lyrics merge / LRCLIB | `scripts/lyrics_merge.py`, `scripts/lyrics_web.py` | `data/lyrics.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
 | Film and series covers | `scripts/media_covers.py` | `data/media_covers/` |
 | Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
@@ -130,6 +132,18 @@ python3 scripts/lyrics_export.py --workers 8 --out data/lyrics.json
 
 The app exposes the collection through `/api/lyrics` and full-text search
 through `/api/lyrics/search?q=...`.
+
+If Navidrome has no text for a track, `scripts/lyrics_file_scan.py` reads
+embedded lyrics tags from the audio files with Mutagen. `scripts/lyrics_merge.py`
+maps those file tags back to Navidrome song ids. Finally,
+`scripts/lyrics_web.py` asks LRCLIB for still-missing Russian texts; it sends
+one request at a time, identifies itself to the API and honours `Retry-After`.
+
+```bash
+python3 scripts/lyrics_file_scan.py --root /path/to/music --out data/lyrics_files.json
+python3 scripts/lyrics_merge.py --lyrics data/lyrics.json --files data/lyrics_files.json
+python3 scripts/lyrics_web.py --lyrics data/lyrics.json --delay 0.65
+```
 
 ### Important events and the blog room
 
