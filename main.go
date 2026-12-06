@@ -33,6 +33,7 @@ func main() {
 		bookCovers         = flag.String("book-covers", envOr("LIFE_BOOK_COVERS", "data/book_covers"), "book cover directory")
 		postPhotos         = flag.String("post-photos", envOr("LIFE_POST_PHOTOS", "data/post_photos"), "post photo directory")
 		eventPhotos        = flag.String("event-photos", envOr("LIFE_EVENT_PHOTOS", "data/event_photos"), "event photo directory")
+		mediaCovers        = flag.String("media-covers", envOr("LIFE_MEDIA_COVERS", "data/media_covers"), "film and series cover directory")
 		ownerName          = flag.String("owner-name", envOr("LIFE_OWNER_NAME", ""), "owner name used to filter the VK wall")
 		immichURL          = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
 		demoData           = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public Pushkin demo dataset")
@@ -145,6 +146,7 @@ func main() {
 		BookCoverDir:  *bookCovers,
 		PostPhotoDir:  *postPhotos,
 		EventPhotoDir: *eventPhotos,
+		MediaCoverDir: *mediaCovers,
 		OwnerName:     *ownerName,
 		ImmichURL:     *immichURL,
 		ImmichKey:     os.Getenv("IMMICH_API_KEY"),

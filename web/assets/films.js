@@ -45,10 +45,18 @@
     });
   }
 
+  function watchYear(item) {
+    const dates = (item.watched || []).filter((d) => /^\d{4}-/.test(d));
+    if (dates.length) return dates[dates.length - 1].slice(0, 4);
+    if (item.last_watched) return item.last_watched.slice(0, 4);
+    return '';
+  }
+
   function matches(item) {
     if (state.tab === 'movie' && item.type !== 'movie') return false;
     if (state.tab === 'series' && item.type !== 'series') return false;
     if (state.tab === 'favorite' && !item.favorite) return false;
+    if (state.tab === 'years' && !watchYear(item)) return false;
     if (!state.q) return true;
     const q = state.q.toLowerCase();
     return [item.title, item.original_title, item.year, item.type, item.summary]
@@ -58,8 +66,11 @@
   function card(item) {
     const initial = (item.title || '?').trim().charAt(0).toUpperCase();
     const ratingText = rating(item);
+    const cover = item.cover_file
+      ? `<img src="/api/media/cover/${encodeURIComponent(item.id)}" alt="" loading="lazy">`
+      : '';
     return `<button type="button" class="fm-card" data-id="${esc(item.id)}">` +
-      `<span class="fm-poster ${item.type === 'series' ? 'series' : ''}">${esc(initial || '•')}</span>` +
+      `<span class="fm-poster ${item.type === 'series' ? 'series' : ''}">${esc(initial || '•')}${cover}</span>` +
       `<span class="fm-card-main"><b class="fm-card-title">${esc(item.title)}</b>` +
       `<small class="fm-card-meta">${esc([item.year || '', typeLabel(item.type), dateLabel(item)].filter(Boolean).join(' · '))}</small></span>` +
       `<span class="fm-card-side">${item.favorite ? '<span class="fm-star">★</span>' : ''}` +
@@ -69,14 +80,33 @@
       `</button>`;
   }
 
+  function groupHTML(year, items) {
+    return `<section class="fm-group"><div class="fm-group-head">` +
+      `<h2>${esc(year)}</h2><span>${items.length}</span></div>` +
+      `<div class="fm-list">${items.map(card).join('')}</div></section>`;
+  }
+
   function render() {
     const items = sortItems(state.items.filter(matches));
-    const shown = items.slice(0, state.limit);
     els.empty.hidden = items.length > 0;
     els.empty.textContent = t('films.empty');
-    els.list.innerHTML = shown.map(card).join('');
-    els.more.hidden = items.length <= state.limit;
-    els.more.textContent = t('films.more');
+    if (state.tab === 'years') {
+      const groups = new Map();
+      for (const item of items) {
+        const year = watchYear(item);
+        if (!groups.has(year)) groups.set(year, []);
+        groups.get(year).push(item);
+      }
+      els.list.innerHTML = [...groups.entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([year, list]) => groupHTML(year, list)).join('');
+      els.more.hidden = true;
+    } else {
+      const shown = items.slice(0, state.limit);
+      els.list.innerHTML = shown.map(card).join('');
+      els.more.hidden = items.length <= state.limit;
+      els.more.textContent = t('films.more');
+    }
     els.count.textContent = items.length;
   }
 
@@ -97,8 +127,11 @@
       item.favorite ? '★' : '',
       ratingText ? `★ ${ratingText}` : '',
     ].filter(Boolean);
+    const detailCover = item.cover_file
+      ? `<img src="/api/media/cover/${encodeURIComponent(item.id)}" alt="" loading="lazy">`
+      : '';
     els.detail.innerHTML =
-      `<div class="fm-detail-head"><div class="fm-detail-cover ${item.type === 'series' ? 'series' : ''}">${esc((item.title || '?').charAt(0).toUpperCase())}</div>` +
+      `<div class="fm-detail-head"><div class="fm-detail-cover ${item.type === 'series' ? 'series' : ''}">${esc((item.title || '?').charAt(0).toUpperCase())}${detailCover}</div>` +
       `<div><h2>${esc(item.title)}</h2>` +
       (item.original_title ? `<p class="fm-detail-original">${esc(item.original_title)}</p>` : '') +
       `<div class="fm-detail-meta">${bits.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></div>` +
@@ -127,6 +160,12 @@
       const b = e.target.closest('.fm-card');
       if (b) openDetail(b.dataset.id);
     });
+    els.list.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.target.remove();
+    }, true);
+    els.detail.addEventListener('error', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.target.remove();
+    }, true);
     els.tabs.addEventListener('click', (e) => {
       const b = e.target.closest('[data-tab]');
       if (b) setTab(b.dataset.tab);

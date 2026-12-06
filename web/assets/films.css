@@ -102,6 +102,7 @@ a { color: inherit; text-decoration: none; }
 }
 .fm-card:hover { border-color: var(--line-strong); background: var(--surface-soft-2, rgba(255,255,255,.06)); }
 .fm-poster {
+  position: relative;
   display: grid; place-items: center;
   width: 46px; height: 64px;
   border-radius: 7px;
@@ -111,6 +112,7 @@ a { color: inherit; text-decoration: none; }
   font-weight: 800;
   overflow: hidden;
 }
+.fm-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fm-poster.series { background: linear-gradient(155deg, #223d3a, #1d2430); }
 .fm-card-main { min-width: 0; }
 .fm-card-title { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -121,6 +123,10 @@ a { color: inherit; text-decoration: none; }
 .fm-tag { color: var(--film); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .fm-empty { padding: 60px 10px; text-align: center; color: var(--faint); }
 .fm-more { display: block; width: 100%; margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft, rgba(255,255,255,.04)); color: var(--muted); }
+.fm-group { margin: 0 0 20px; }
+.fm-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px 7px; }
+.fm-group-head h2 { margin: 0; font-size: 16px; font-weight: 750; }
+.fm-group-head span { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
 
 .fm-dialog {
   width: min(560px, calc(100vw - 20px));
@@ -145,7 +151,8 @@ a { color: inherit; text-decoration: none; }
 }
 .fm-detail { max-height: inherit; overflow-y: auto; overscroll-behavior: contain; padding: 18px; }
 .fm-detail-head { display: flex; gap: 13px; padding-right: 38px; }
-.fm-detail-cover { flex: 0 0 auto; width: 72px; height: 100px; border-radius: 8px; background: linear-gradient(155deg, #3a2a4a, #1d2430); display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+.fm-detail-cover { position: relative; flex: 0 0 auto; width: 72px; height: 100px; border-radius: 8px; background: linear-gradient(155deg, #3a2a4a, #1d2430); display: grid; place-items: center; font-size: 24px; font-weight: 800; overflow: hidden; }
+.fm-detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fm-detail h2 { margin: 0; font-size: 21px; line-height: 1.15; }
 .fm-detail-original { margin: 4px 0 0; color: var(--muted); font-size: 13px; font-style: italic; }
 .fm-detail-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }

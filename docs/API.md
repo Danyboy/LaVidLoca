@@ -25,6 +25,8 @@ curl -c cookie.txt -d 'user=admin&password=change-me' http://127.0.0.1:18080/log
 | PATCH | `/api/notes/{id}` | Update a note. |
 | DELETE | `/api/notes/{id}` | Delete a note. |
 | GET | `/api/books` | Book list. |
+| GET | `/api/media` | Films and series. |
+| GET | `/api/media/cover/{id}` | Film or series poster. |
 | GET | `/api/events` | Important events. |
 | GET | `/api/event-photo/{file}` | Event photo. |
 | GET | `/api/blog` | All visible blog posts. |

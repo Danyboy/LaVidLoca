@@ -15,6 +15,7 @@ tags:
   - name: timeline
   - name: notes
   - name: books
+  - name: media
   - name: events
   - name: blog
   - name: music
@@ -321,6 +322,34 @@ paths:
     get:
       tags: [books]
       summary: Book cover
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Image bytes
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+  /api/media:
+    get:
+      tags: [media]
+      summary: Films and series
+      responses:
+        '200':
+          description: Media items and metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { type: object }
+                  meta: { type: object }
+  /api/media/cover/{id}:
+    get:
+      tags: [media]
+      summary: Film or series poster
       parameters:
         - $ref: '#/components/parameters/Id'
       responses:

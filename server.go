@@ -46,6 +46,7 @@ type Config struct {
 	BookCoverDir  string
 	PostPhotoDir  string
 	EventPhotoDir string
+	MediaCoverDir string
 	OwnerName     string
 	ImmichURL     string
 	ImmichKey     string
@@ -204,6 +205,7 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /books", s.requireAuth(http.HandlerFunc(s.handleBooksPage)))
 	mux.Handle("GET /films", s.requireAuth(http.HandlerFunc(s.handleFilmsPage)))
 	mux.Handle("GET /api/media", s.requireAuth(http.HandlerFunc(s.handleMediaList)))
+	mux.Handle("GET /api/media/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleMediaCover)))
 	mux.Handle("GET /events", s.requireAuth(http.HandlerFunc(s.handleEventsPage)))
 	mux.Handle("GET /api/events", s.requireAuth(http.HandlerFunc(s.handleEventsList)))
 	mux.Handle("GET /api/event-photo/{file}", s.requireAuth(http.HandlerFunc(s.handleEventPhoto)))

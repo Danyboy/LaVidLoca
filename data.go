@@ -201,6 +201,7 @@ type MediaItem struct {
 	VK             []MediaMention `json:"vk,omitempty"`
 	NoteLiked      bool           `json:"note_liked,omitempty"`
 	NoteDisliked   bool           `json:"note_disliked,omitempty"`
+	CoverFile      string         `json:"cover_file,omitempty"`
 }
 
 type MediaRef struct {

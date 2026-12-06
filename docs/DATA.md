@@ -79,6 +79,7 @@ that you provide.
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
+| Film and series covers | `scripts/media_covers.py` | `data/media_covers/` |
 | Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
 | Apple Music | `scripts/apple_music_export.py` | `data/apple_music.json` |
 | YouTube | `scripts/youtube_export.py` | `data/youtube.json` |
@@ -97,6 +98,19 @@ python3 scripts/media_export.py   --plex-db "/path/to/com.plexapp.plugins.librar
 ```
 
 The output is personal and stays under the ignored `data/` directory.
+
+Plex already has posters on disk. `scripts/media_covers.py` maps each Plex
+item to its metadata bundle, copies the poster into `data/media_covers/`,
+shrinks it if Pillow is installed (360 px wide by default) and writes a
+`cover_file` field back to `data/media.json`. It needs no Plex token and no
+network access:
+
+```bash
+python3 scripts/media_covers.py \
+  --media data/media.json \
+  --plex-db "/path/to/com.plexapp.plugins.library.db" \
+  --metadata-root "/path/to/Plex Media Server/Metadata"
+```
 
 ### Important events and the blog room
 
