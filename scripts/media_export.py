@@ -75,7 +75,6 @@ ALIASES = {
 
 SKIP_LINES = {
     "фильмы и сериалы",
-    "интересно данил",
     "фильмы",
     "сериалы",
     "посмотреть мультики",
@@ -160,7 +159,7 @@ def clean_note_title(line: str) -> tuple[str, int, bool, bool]:
     if y:
         s = re.sub(r"\s*\(?\b" + str(y) + r"\b\)?\s*$", "", s).strip()
     s = s.strip(" .,;:»«\"'")
-    if not s or s.lower() in SKIP_LINES:
+    if not s or s.lower() in SKIP_LINES or s.lower().startswith("интересно"):
         return "", 0, liked, disliked
     if re.search(r"википеди|youtu\.?be|https?://", s, re.I):
         return "", 0, liked, disliked
