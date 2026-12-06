@@ -68,6 +68,19 @@
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
+
+    // MapLibre starts a compact attribution expanded. Keep the required
+    // copyright notice behind the small "i" button until the visitor opens it.
+    const minimizeAttribution = () => {
+      const el = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+      if (!el || !el.classList.contains('maplibregl-compact')) return;
+      el.classList.remove('maplibregl-compact-show');
+      el.removeAttribute('open');
+    };
+    minimizeAttribution();
+    map.on('load', minimizeAttribution);
+    map.on('drag', minimizeAttribution);
+    map.on('resize', () => requestAnimationFrame(minimizeAttribution));
     map.on('error', (e) => {
       if (e && e.error) console.warn('map error', e.error.message || e.error);
     });
