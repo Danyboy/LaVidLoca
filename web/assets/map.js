@@ -2,7 +2,7 @@
   'use strict';
 
   const A = window.LifeApp || {};
-  const { state, t, esc, parseD, setSelected, selectPlace, dayFor, fmtLong } = A;
+  const { state, t, esc, parseD, setSelected, selectPlace, dayFor, fmtLong, stopStory } = A;
 
   function emptyFC() {
     return { type: 'FeatureCollection', features: [] };
@@ -95,7 +95,7 @@
         type: 'circle',
         source: 'range',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 8, 5.5],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 6, 4.6, 9, 7.5, 12, 10.5, 16, 13],
           'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#f29e6b')],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
@@ -138,14 +138,14 @@
         id: 'selected-halo',
         type: 'circle',
         source: 'selected',
-        paint: { 'circle-radius': 18, 'circle-color': '#c4b5fd', 'circle-opacity': 0.18 },
+        paint: { 'circle-radius': 22, 'circle-color': '#c4b5fd', 'circle-opacity': 0.18 },
       });
       map.addLayer({
         id: 'selected-dot',
         type: 'circle',
         source: 'selected',
         paint: {
-          'circle-radius': 6,
+          'circle-radius': 7,
           'circle-color': '#ffffff',
           'circle-stroke-width': 2,
           'circle-stroke-color': '#c4b5fd',
@@ -154,8 +154,8 @@
       // Clicking a dot is deliberately forgiving: dots can be only 2–3 px
       // at low zoom, so a click within 10 px of one selects the nearest dot.
       const dotBBox = (point) => [
-        [point.x - 10, point.y - 10],
-        [point.x + 10, point.y + 10],
+        [point.x - 14, point.y - 14],
+        [point.x + 14, point.y + 14],
       ];
       const ranked = (features, point) => features
         .map((feature) => {
@@ -196,6 +196,7 @@
           button.className = 'map-day-picker-item';
           button.textContent = fmtLong(parseD(date));
           button.addEventListener('click', () => {
+            stopStory();
             setSelected(parseD(date), { focus: true, open: true });
             popup.remove();
           });
@@ -239,6 +240,7 @@
           return;
         }
         if (first.feature.properties.date) {
+          stopStory();
           setSelected(parseD(first.feature.properties.date), { focus: true, open: true });
         }
       });
