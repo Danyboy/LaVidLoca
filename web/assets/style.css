@@ -1614,3 +1614,40 @@ img.music-cover { filter: grayscale(1) contrast(1.05); }
 .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button {
   filter: none;
 }
+
+/* Overlapping day dots open a small date picker. */
+.maplibregl-popup-content {
+  background: var(--panel-solid);
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+}
+.maplibregl-popup-close-button {
+  color: var(--muted);
+  font-size: 20px;
+  padding: 0 4px;
+}
+.maplibregl-popup-close-button:hover { color: var(--text); background: transparent; }
+.map-day-picker { min-width: 170px; max-height: 260px; overflow-y: auto; }
+.map-day-picker-title {
+  margin: 0 20px 6px 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.map-day-picker-item {
+  display: block;
+  width: 100%;
+  padding: 7px 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 13px;
+}
+.map-day-picker-item:hover { color: var(--accent); }
+.map-day-picker-place { color: var(--accent); font-weight: 600; }

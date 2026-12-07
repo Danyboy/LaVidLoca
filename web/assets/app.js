@@ -2848,6 +2848,10 @@
   function reloadMapForTheme() { return window.LifeMap.reloadTheme(); }
   function updateMap(fit, focus) { return window.LifeMap.update(fit, focus); }
 
+  function placeById(id) {
+    return (state.ds.places || []).find((p) => p.id === id) || null;
+  }
+
   function selectPlace(id, opts = {}) {
     const p = placeById(id);
     if (!p) return;

@@ -2,7 +2,7 @@
   'use strict';
 
   const A = window.LifeApp || {};
-  const { state, t, esc, parseD, setSelected, selectPlace, dayFor } = A;
+  const { state, t, esc, parseD, setSelected, selectPlace, dayFor, fmtLong } = A;
 
   function emptyFC() {
     return { type: 'FeatureCollection', features: [] };
@@ -151,23 +151,104 @@
           'circle-stroke-color': '#c4b5fd',
         },
       });
-      map.on('click', 'range-dots', (e) => {
-        const f = e.features && e.features[0];
-        if (!f) return;
-        setSelected(parseD(f.properties.date), { focus: true, open: true });
+      // Clicking a dot is deliberately forgiving: dots can be only 2–3 px
+      // at low zoom, so a click within 10 px of one selects the nearest dot.
+      const dotBBox = (point) => [
+        [point.x - 10, point.y - 10],
+        [point.x + 10, point.y + 10],
+      ];
+      const ranked = (features, point) => features
+        .map((feature) => {
+          const coords = feature.geometry && feature.geometry.coordinates;
+          if (!coords) return null;
+          const screen = map.project(coords);
+          const dist = (screen.x - point.x) ** 2 + (screen.y - point.y) ** 2;
+          return { feature, dist };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.dist - b.dist);
+
+      const featuresAt = (point) => map.queryRenderedFeatures(dotBBox(point), {
+        layers: ['range-dots', 'place-dots', 'place-labels'],
       });
-      map.on('click', 'place-dots', (e) => {
-        const f = e.features && e.features[0];
-        if (f && f.properties.id) selectPlace(f.properties.id);
+
+      const showDayPicker = (dates, lngLat, places = []) => {
+        const box = document.createElement('div');
+        box.className = 'map-day-picker';
+        const title = document.createElement('div');
+        title.className = 'map-day-picker-title';
+        title.textContent = `${dates.length} ${t('common.days')}`;
+        box.appendChild(title);
+        for (const place of places) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'map-day-picker-item map-day-picker-place';
+          button.textContent = place.name;
+          button.addEventListener('click', () => {
+            selectPlace(place.id);
+            popup.remove();
+          });
+          box.appendChild(button);
+        }
+        for (const date of dates.slice().sort((a, b) => b.localeCompare(a))) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'map-day-picker-item';
+          button.textContent = fmtLong(parseD(date));
+          button.addEventListener('click', () => {
+            setSelected(parseD(date), { focus: true, open: true });
+            popup.remove();
+          });
+          box.appendChild(button);
+        }
+        const popup = new maplibregl.Popup({ offset: 12, closeButton: true, maxWidth: '280px' })
+          .setLngLat(lngLat)
+          .setDOMContent(box)
+          .addTo(map);
+      };
+
+      map.on('click', (e) => {
+        const features = featuresAt(e.point);
+        if (!features.length) return;
+        const ranges = ranked(features.filter((f) => f.layer.id === 'range-dots'), e.point);
+        const placeItems = ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), e.point);
+        if (!ranges.length) {
+          if (placeItems.length && placeItems[0].feature.properties.id) {
+            selectPlace(placeItems[0].feature.properties.id);
+          }
+          return;
+        }
+        const first = ranges[0];
+        // A place marker is selected only when it is clearly closer than the
+        // nearest day dot. If both sit on the same point, the picker below
+        // offers the place and the days together.
+        if (placeItems.length && placeItems[0].dist + 4 < first.dist) {
+          selectPlace(placeItems[0].feature.properties.id);
+          return;
+        }
+        // Days at home share the same coordinates. Show a small date picker
+        // instead of silently selecting only the first stacked feature.
+        const cluster = ranges.filter((item) => item.dist <= first.dist + 12);
+        const dates = [...new Set(cluster.map((item) => item.feature.properties.date).filter(Boolean))];
+        const nearbyPlaces = placeItems.filter((item) => item.dist <= first.dist + 16);
+        const placeOptions = nearbyPlaces
+          .map((item) => item.feature.properties)
+          .filter((place, i, all) => place.id && all.findIndex((other) => other.id === place.id) === i);
+        if (dates.length > 1 || (nearbyPlaces.length && nearbyPlaces[0].dist <= first.dist + 4)) {
+          showDayPicker(dates, e.lngLat, placeOptions);
+          return;
+        }
+        if (first.feature.properties.date) {
+          setSelected(parseD(first.feature.properties.date), { focus: true, open: true });
+        }
       });
-      map.on('click', 'place-labels', (e) => {
-        const f = e.features && e.features[0];
-        if (f && f.properties.id) selectPlace(f.properties.id);
+      let cursorCheckedAt = 0;
+      map.on('mousemove', (e) => {
+        const now = performance.now();
+        if (now - cursorCheckedAt < 50) return;
+        cursorCheckedAt = now;
+        map.getCanvas().style.cursor = featuresAt(e.point).length ? 'pointer' : '';
       });
-      map.on('mouseenter', 'range-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
-      map.on('mouseleave', 'range-dots', () => { map.getCanvas().style.cursor = ''; });
-      map.on('mouseenter', 'place-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
-      map.on('mouseleave', 'place-dots', () => { map.getCanvas().style.cursor = ''; });
       updateMap(mapFitOnLoad, false);
       mapFitOnLoad = true;
       setTimeout(() => { map.resize(); map.triggerRepaint(); }, 120);
