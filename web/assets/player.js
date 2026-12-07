@@ -2,8 +2,9 @@
   'use strict';
 
   const A = window.LifeApp || {};
-  const { state, el, t, esc, LANG, showToast, fmtLong, parseD, plural } = A;
+  const { state, el, t, esc, LANG, showToast, fmtLong, parseD, plural, dateParts, fmtDayMonth } = A;
   const T = t;
+  const dayPhoneModel = () => (A.dayPhoneModel ? A.dayPhoneModel() : '');
   const ico = (name, cls) => (window.LifeIcons ? window.LifeIcons.svg(name, cls) : '');
   const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
 
@@ -242,7 +243,7 @@
     }
     if (el.phoneModel) {
       if (t) el.phoneModel.textContent = playing ? '♪' : 'Ⅱ';
-      else if (renderDayPhoneModel) el.phoneModel.textContent = renderDayPhoneModel;
+      else el.phoneModel.textContent = dayPhoneModel();
     }
     if (el.musicProgress) {
       const dur = Number(a.duration) || 0;

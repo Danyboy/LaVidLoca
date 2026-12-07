@@ -2,7 +2,7 @@
   'use strict';
 
   const A = window.LifeApp || {};
-  const { state, t, esc, parseD, setSelected, selectPlace, dayFor, fmtLong, stopStory } = A;
+  const { state, t, parseD, setSelected, selectPlace, dayFor, fmtLong } = A;
 
   function emptyFC() {
     return { type: 'FeatureCollection', features: [] };
@@ -385,10 +385,6 @@
     if (focus && day && typeof day.lon === 'number') {
       map.flyTo({ center: [day.lon, day.lat], zoom: 6.2, duration: 650 });
     }
-  }
-
-  function placeById(id) {
-    return (state.ds.places || []).find((p) => p.id === id) || null;
   }
 
 

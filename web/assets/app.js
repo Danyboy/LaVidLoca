@@ -3696,7 +3696,8 @@
   }
 
   window.LifeApp = Object.assign(window.LifeApp || {}, {
-    state, el, t, esc, parseD, fmtRu,
+    state, el, t, esc, parseD, fmtRu, dateParts, fmtDayMonth,
+    dayPhoneModel: () => renderDayPhoneModel,
     noteById, openPerson, openThread, openNoteModal, setSelected,
     stopStory, syncURL, selectPlace, dayFor, showToast, fmtLong, LANG, plural,
     search: { getKind: () => searchKind },
