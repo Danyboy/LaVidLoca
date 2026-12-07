@@ -95,7 +95,7 @@
         type: 'circle',
         source: 'range',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 6, 4.6, 9, 7.5, 12, 10.5, 16, 13],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 6, 5, 9, 8.5, 12, 12, 16, 15],
           'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#f29e6b')],
           'circle-opacity': 0.72,
           'circle-stroke-width': 1,
@@ -138,14 +138,14 @@
         id: 'selected-halo',
         type: 'circle',
         source: 'selected',
-        paint: { 'circle-radius': 22, 'circle-color': '#c4b5fd', 'circle-opacity': 0.18 },
+        paint: { 'circle-radius': 24, 'circle-color': '#c4b5fd', 'circle-opacity': 0.18 },
       });
       map.addLayer({
         id: 'selected-dot',
         type: 'circle',
         source: 'selected',
         paint: {
-          'circle-radius': 7,
+          'circle-radius': 8,
           'circle-color': '#ffffff',
           'circle-stroke-width': 2,
           'circle-stroke-color': '#c4b5fd',
@@ -154,8 +154,8 @@
       // Clicking a dot is deliberately forgiving: dots can be only 2–3 px
       // at low zoom, so a click within 10 px of one selects the nearest dot.
       const dotBBox = (point) => [
-        [point.x - 14, point.y - 14],
-        [point.x + 14, point.y + 14],
+        [point.x - 16, point.y - 16],
+        [point.x + 16, point.y + 16],
       ];
       const ranked = (features, point) => features
         .map((feature) => {
@@ -172,6 +172,29 @@
         layers: ['range-dots', 'place-dots', 'place-labels'],
       });
 
+      const exitStory = () => {
+        if (window.LifeApp && typeof window.LifeApp.stopStory === 'function') {
+          window.LifeApp.stopStory();
+        }
+      };
+
+      // Buttons inside the MapLibre popup need explicit touch handling on
+      // iOS: a touchend can be swallowed before the synthetic click fires.
+      const activate = (button, action) => {
+        let done = false;
+        const run = (event) => {
+          if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          if (done) return;
+          done = true;
+          action();
+        };
+        button.addEventListener('click', run);
+        button.addEventListener('touchend', run, { passive: false });
+      };
+
       const showDayPicker = (dates, lngLat, places = []) => {
         const box = document.createElement('div');
         box.className = 'map-day-picker';
@@ -184,7 +207,7 @@
           button.type = 'button';
           button.className = 'map-day-picker-item map-day-picker-place';
           button.textContent = place.name;
-          button.addEventListener('click', () => {
+          activate(button, () => {
             selectPlace(place.id);
             popup.remove();
           });
@@ -195,8 +218,8 @@
           button.type = 'button';
           button.className = 'map-day-picker-item';
           button.textContent = fmtLong(parseD(date));
-          button.addEventListener('click', () => {
-            stopStory();
+          activate(button, () => {
+            exitStory();
             setSelected(parseD(date), { focus: true, open: true });
             popup.remove();
           });
@@ -208,11 +231,15 @@
           .addTo(map);
       };
 
-      map.on('click', (e) => {
-        const features = featuresAt(e.point);
+      let lastTapAt = 0;
+      const handleMapTap = (point, lngLat) => {
+        const now = performance.now();
+        if (now - lastTapAt < 250) return;
+        lastTapAt = now;
+        const features = featuresAt(point);
         if (!features.length) return;
-        const ranges = ranked(features.filter((f) => f.layer.id === 'range-dots'), e.point);
-        const placeItems = ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), e.point);
+        const ranges = ranked(features.filter((f) => f.layer.id === 'range-dots'), point);
+        const placeItems = ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), point);
         if (!ranges.length) {
           if (placeItems.length && placeItems[0].feature.properties.id) {
             selectPlace(placeItems[0].feature.properties.id);
@@ -220,15 +247,10 @@
           return;
         }
         const first = ranges[0];
-        // A place marker is selected only when it is clearly closer than the
-        // nearest day dot. If both sit on the same point, the picker below
-        // offers the place and the days together.
         if (placeItems.length && placeItems[0].dist + 4 < first.dist) {
           selectPlace(placeItems[0].feature.properties.id);
           return;
         }
-        // Days at home share the same coordinates. Show a small date picker
-        // instead of silently selecting only the first stacked feature.
         const cluster = ranges.filter((item) => item.dist <= first.dist + 12);
         const dates = [...new Set(cluster.map((item) => item.feature.properties.date).filter(Boolean))];
         const nearbyPlaces = placeItems.filter((item) => item.dist <= first.dist + 16);
@@ -236,14 +258,38 @@
           .map((item) => item.feature.properties)
           .filter((place, i, all) => place.id && all.findIndex((other) => other.id === place.id) === i);
         if (dates.length > 1 || (nearbyPlaces.length && nearbyPlaces[0].dist <= first.dist + 4)) {
-          showDayPicker(dates, e.lngLat, placeOptions);
+          showDayPicker(dates, lngLat, placeOptions);
           return;
         }
         if (first.feature.properties.date) {
-          stopStory();
+          exitStory();
           setSelected(parseD(first.feature.properties.date), { focus: true, open: true });
         }
-      });
+      };
+
+      map.on('click', (e) => handleMapTap(e.point, e.lngLat));
+
+      // iOS can treat a slightly moving finger as a map drag and never emit
+      // a click. A short, nearly stationary touch is handled here explicitly.
+      let touchStart = null;
+      const canvasEl = map.getCanvas();
+      canvasEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { touchStart = null; return; }
+        const touch = e.touches[0];
+        touchStart = { x: touch.clientX, y: touch.clientY, at: Date.now() };
+      }, { passive: true });
+      canvasEl.addEventListener('touchend', (e) => {
+        if (!touchStart || !e.changedTouches.length) { touchStart = null; return; }
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - touchStart.x;
+        const dy = touch.clientY - touchStart.y;
+        const elapsed = Date.now() - touchStart.at;
+        touchStart = null;
+        if (Math.hypot(dx, dy) > 12 || elapsed > 600) return;
+        const rect = canvasEl.getBoundingClientRect();
+        const point = { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+        handleMapTap(point, map.unproject([point.x, point.y]));
+      }, { passive: true });
       let cursorCheckedAt = 0;
       map.on('mousemove', (e) => {
         const now = performance.now();

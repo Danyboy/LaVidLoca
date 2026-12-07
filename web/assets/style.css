@@ -1640,6 +1640,8 @@ img.music-cover { filter: grayscale(1) contrast(1.05); }
 }
 .map-day-picker-item {
   display: block;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(110, 168, 254, 0.18);
   width: 100%;
   padding: 7px 2px;
   border: 0;
