@@ -1178,8 +1178,12 @@
     if (opts.focus || opts.open) state.scrollMobile = true;
     if (opts.mode) applyPanelMode(opts.mode);
     renderMobile();
-    if (state.panelMode === 'day') renderDay();
-    else renderPeriodOverview();
+    try {
+      if (state.panelMode === 'day') renderDay();
+      else renderPeriodOverview();
+    } catch (e) {
+      console.error('[life] day render failed', e);
+    }
     renderHUD();
     updateChrome();
     updateMap(false, !!opts.focus);

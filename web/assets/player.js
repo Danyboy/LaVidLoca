@@ -3,6 +3,9 @@
 
   const A = window.LifeApp || {};
   const { state, el, t, esc, LANG, showToast, fmtLong, parseD, plural } = A;
+  const T = t;
+  const ico = (name, cls) => (window.LifeIcons ? window.LifeIcons.svg(name, cls) : '');
+  const setIcon = (node, name) => { if (node) node.innerHTML = ico(name); };
 
   // ---------- music ----------
 
