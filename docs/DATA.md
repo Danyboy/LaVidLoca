@@ -130,6 +130,17 @@ handlers proxy the standalone service; otherwise they fall back to the copy in
 `life_config.lyrics`. See `../lyrics/README.md` for collection and deploy
 commands.
 
+### Playlists backup
+
+```bash
+set -a; . ./.env; set +a
+python3 scripts/backup_playlists.py --out-dir data/backups
+```
+
+The command writes a full Navidrome snapshot (all playlists and tracks), a
+full Apple Music snapshot from `data/apple_music.json`, a Markdown summary and
+a zip archive. `data/` is ignored, so the backup is not committed.
+
 ### Important events and the blog room
 
 `scripts/events_export.py` reads a private plan in `data/events_plan.json`.
