@@ -120,7 +120,9 @@ Lyrics are collected by the separate service in `../lyrics` and served
 at `lyrics.example.com`. The collector reads Navidrome playlists through the
 Subsonic/OpenSubsonic API, then merges embedded audio tags and LRCLIB. Pass
 `--all` to keep every language; without it only predominantly Russian texts
-are stored.
+are stored. Apple Music playlists are collected by
+`../lyrics/scripts/lyrics_apple.py` and merged with the main snapshot;
+their tracks keep `apple-…` ids because they do not exist in Navidrome.
 
 `life` exposes the collection through `/api/lyrics` and full-text search
 through `/api/lyrics/search?q=...`. When `LYRICS_SERVICE_URL` is set, those
