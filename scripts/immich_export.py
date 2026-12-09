@@ -59,6 +59,14 @@ DEVICE_ALIASES = {
     "Motorola G": {"xt1032", "xt1033", "moto g"},
 }
 
+# Verified day-level corrections where the biggest photo cluster is not the
+# place the day is about. 2019-03-02 was a Beijing → Novosibirsk → Petersburg
+# transit day: two airport photos in Ob' outvoted the single city photo, so the
+# dot landed at the airport instead of Novosibirsk.
+DAY_LOCATION_FIXES = {
+    "2019-03-02": (55.0186166666667, 82.883675, "Novosibirsk", "Россия"),
+}
+
 COUNTRY = {
     "Russian Federation": ("RU", "Россия"),
     "Россия": ("RU", "Россия"),
@@ -635,6 +643,24 @@ def main():
             "notes": 0,
             "prov": [p for p in ("gps" if points else None, "exif" if cities else None, "geocode" if (not cities and points and not place) else None) if p],
         }
+        fix = DAY_LOCATION_FIXES.get(day["date"])
+        if fix:
+            lat, lon, city, country_raw = fix
+            country_key, country = country_norm(country_raw)
+            day.update({
+                "city": city,
+                "country": country,
+                "country_key": country_key,
+                "place": city,
+                "place_kind": "city",
+                "place_id": "",
+                "place_method": "manual",
+                "place_confidence": 1.0,
+                "lat": lat,
+                "lon": lon,
+            })
+            if "manual" not in day["prov"]:
+                day["prov"].append("manual")
         out_days.append(day)
 
     # add transaction-only days (bank data 2016-2021)
