@@ -102,9 +102,9 @@
         source: 'range',
         filter: ['has', 'point_count'],
         paint: {
-          // Keep every cluster about the size of the small "4" bubble; the
-          // number carries the count, so large clusters do not cover the map.
-          'circle-radius': 16,
+          // Keep every cluster about the size of the small "4" bubble at city
+          // zoom, but shrink the bubbles about three times on the world view.
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 5, 4, 7, 6, 11, 8, 16],
           'circle-color': ['step', ['get', 'point_count'], themeColorForMap('--photo', '#8bb8f8'), 50, themeColorForMap('--trip', '#c4a7f5'), 200, themeColorForMap('--spend', '#f29e6b')],
           'circle-opacity': 0.78,
           'circle-stroke-width': 1.5,
@@ -119,7 +119,7 @@
         layout: {
           'text-field': ['get', 'point_count_abbreviated'],
           'text-font': ['Noto Sans Regular'],
-          'text-size': 11,
+          'text-size': ['interpolate', ['linear'], ['zoom'], 2, 6, 4, 8, 6, 10, 8, 11],
           'text-allow-overlap': true,
         },
         paint: {
