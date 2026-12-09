@@ -152,11 +152,23 @@ def main():
             }
             for n in ns
         ]
-        if not d.get("lat") and ns[0].get("lat"):
-            d["lat"] = ns[0]["lat"]
-            d["lon"] = ns[0].get("lon")
-            p = nearest_place(d["lat"], d["lon"], base.get("places") or [])
-            if p:
+        if not d.get("lat"):
+            # Evernote sometimes stamps a note with a stale or foreign GPS
+            # location (for example Novosibirsk while the note was written in
+            # Saint Petersburg). Trust note coordinates only when they resolve
+            # to one of the configured places; otherwise leave the day without
+            # a point instead of drawing a random city on the map. Prefer the
+            # first note whose location actually resolves, because a day can
+            # contain both a bad and a good location stamp.
+            for n in ns:
+                lat, lon = n.get("lat"), n.get("lon")
+                if lat is None or lon is None:
+                    continue
+                p = nearest_place(lat, lon, base.get("places") or [])
+                if not p:
+                    continue
+                d["lat"] = lat
+                d["lon"] = lon
                 d["place"] = p.get("name")
                 d["place_kind"] = p.get("kind")
                 d["place_id"] = p.get("id")
@@ -166,6 +178,7 @@ def main():
                 d["country"] = p.get("country")
                 if "gps" not in (d.get("prov") or []):
                     d.setdefault("prov", []).append("gps")
+                break
         if "notes" not in (d.get("prov") or []):
             d.setdefault("prov", []).append("notes")
 

@@ -39,6 +39,18 @@ NOMINATIM = "https://nominatim.openstreetmap.org/reverse"
 BIGDATACLOUD = "https://api.bigdatacloud.net/data/reverse-geocode-client"
 UA = os.environ.get("LIFE_UA", "life-archive/0.1")
 
+# Verified location corrections for photos whose camera stored impossible GPS.
+# 2014-12-03: the pictures show a Russian ship control panel with the date
+# 03.12.2014, but the phone's EXIF points to Pekanbaru (Indonesia) and Paris.
+# The whole day was spent in Solyanka, Astrakhan Oblast, with the surrounding
+# days. Keeping the fixes here prevents a re-export from restoring the wrong
+# point and the phantom Indonesia trip.
+PHOTO_LOCATION_FIXES = {
+    "a6a371e8-821c-495d-a1de-59123fa5148d": (46.386633501181485, 48.05684275466537, "Solyanka", "Россия"),
+    "097791cf-74fa-444a-96b4-7dd21fbfae7e": (46.386633501181485, 48.05684275466537, "Solyanka", "Россия"),
+    "ad5129f4-85df-46b9-bda4-a759fce48243": (46.386633501181485, 48.05684275466537, "Solyanka", "Россия"),
+}
+
 COUNTRY = {
     "Russian Federation": ("RU", "Россия"),
     "Россия": ("RU", "Россия"),
@@ -197,6 +209,24 @@ def exif(x):
     return x.get("exifInfo") or {}
 
 
+def photo_point(x):
+    fix = PHOTO_LOCATION_FIXES.get(x.get("id"))
+    if fix:
+        return fix[0], fix[1]
+    e = exif(x)
+    return e.get("latitude"), e.get("longitude")
+
+
+def photo_city(x):
+    fix = PHOTO_LOCATION_FIXES.get(x.get("id"))
+    return fix[2] if fix else exif(x).get("city")
+
+
+def photo_country(x):
+    fix = PHOTO_LOCATION_FIXES.get(x.get("id"))
+    return fix[3] if fix else exif(x).get("country")
+
+
 def local_dt(x) -> datetime:
     s = x.get("localDateTime") or x.get("fileCreatedAt") or ""
     try:
@@ -331,14 +361,15 @@ def pick_photos(items, per_day: int):
 
 def photo_obj(x):
     e = exif(x)
+    lat, lon = photo_point(x)
     return {
         "id": x.get("id"),
         "t": (x.get("localDateTime") or x.get("fileCreatedAt") or "")[11:16],
         "w": e.get("exifImageWidth") or 0,
         "h": e.get("exifImageHeight") or 0,
-        "lat": e.get("latitude"),
-        "lon": e.get("longitude"),
-        "city": city_ru(e.get("city")),
+        "lat": lat,
+        "lon": lon,
+        "city": city_ru(photo_city(x)),
         "favorite": bool(x.get("isFavorite")),
         "video": x.get("type") == "VIDEO",
     }
@@ -512,22 +543,20 @@ def main():
         items = days_items[d]
         picked = pick_photos(items, next((r["per_day"] for r in ranges if r["from"] <= d < r["to"]), args.per_day))
         points = [
-            (exif(x)["latitude"], exif(x)["longitude"])
-            for x in items
-            if exif(x).get("latitude") and exif(x).get("longitude")
+            pt for x in items if (pt := photo_point(x)) and pt[0] and pt[1]
         ]
         cluster = dominant_cluster(points)
         clat, clon = cluster_center(cluster)
         if cluster:
             cluster_items = [
                 x for x in items
-                if exif(x).get("latitude") and exif(x).get("longitude")
-                and haversine(exif(x)["latitude"], exif(x)["longitude"], clat, clon) <= 50000
+                if (pt := photo_point(x)) and pt[0] and pt[1]
+                and haversine(pt[0], pt[1], clat, clon) <= 50000
             ]
         else:
             cluster_items = items
-        cities = Counter(exif(x).get("city") for x in cluster_items if exif(x).get("city"))
-        countries = Counter(exif(x).get("country") for x in cluster_items if exif(x).get("country"))
+        cities = Counter(photo_city(x) for x in cluster_items if photo_city(x))
+        countries = Counter(photo_country(x) for x in cluster_items if photo_country(x))
         place, lat, lon = day_place(cluster, None, places)
         city = cities.most_common(1)[0][0] if cities else None
         country_raw = countries.most_common(1)[0][0] if countries else None
