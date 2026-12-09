@@ -330,6 +330,13 @@
     const map = state.map;
     if (!map || !state.mapReady) return;
     const { from, to } = state.range;
+    const homePlaces = (state.ds.places || []).filter((p) => ['home', 'rent', 'dacha'].includes(p.kind));
+    const homeIds = new Set(homePlaces.map((p) => p.id));
+    const homeCities = new Set(homePlaces.map((p) => p.city).filter(Boolean));
+    const isHomeDay = (d) =>
+      ['home', 'rent', 'dacha'].includes(d.place_kind) ||
+      homeIds.has(d.place_id) ||
+      homeCities.has(d.city);
     const all = [];
     for (const d of state.days) {
       if (typeof d.lat !== 'number' || typeof d.lon !== 'number') continue;
@@ -343,14 +350,24 @@
           trip: !!d.trip_id,
           kind: d.trip_id ? 'trip' : (['home', 'rent', 'dacha'].includes(d.place_kind) ? 'home' : 'other'),
           photos: d.photo_count || 0,
+          home: isHomeDay(d),
         },
       });
     }
     let features = all;
     if (all.length > 800) {
-      const step = Math.ceil(all.length / 800);
-      features = all.filter((f, i) => i % step === 0 || f.properties.trip);
-      if (features.length > 1400) features = features.slice(0, 1400);
+      // Keep every trip and every photo day outside home places. Home photo
+      // days and photo-less days are sampled to fill the remaining budget.
+      const isPriority = (f) => f.properties.trip || (f.properties.photos > 0 && !f.properties.home);
+      const priority = all.filter(isPriority);
+      const rest = all.filter((f) => !isPriority(f));
+      const budget = Math.max(0, 3000 - priority.length);
+      let sampled = [];
+      if (budget > 0 && rest.length) {
+        const step = Math.max(1, Math.ceil(rest.length / budget));
+        sampled = rest.filter((f, i) => i % step === 0);
+      }
+      features = priority.concat(sampled);
     }
     const src = map.getSource('range');
     if (src) src.setData({ type: 'FeatureCollection', features });
