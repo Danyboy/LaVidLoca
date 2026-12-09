@@ -89,11 +89,48 @@
     });
     map.on('load', () => {
       state.mapReady = true;
-      map.addSource('range', { type: 'geojson', data: emptyFC() });
+      map.addSource('range', {
+        type: 'geojson',
+        data: emptyFC(),
+        cluster: true,
+        clusterRadius: 55,
+        clusterMaxZoom: 7,
+      });
+      map.addLayer({
+        id: 'range-clusters',
+        type: 'circle',
+        source: 'range',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-radius': ['step', ['get', 'point_count'], 12, 10, 16, 50, 22, 200, 30],
+          'circle-color': ['step', ['get', 'point_count'], themeColorForMap('--photo', '#8bb8f8'), 50, themeColorForMap('--trip', '#c4a7f5'), 200, themeColorForMap('--spend', '#f29e6b')],
+          'circle-opacity': 0.78,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': mc.stroke,
+        },
+      });
+      map.addLayer({
+        id: 'range-cluster-count',
+        type: 'symbol',
+        source: 'range',
+        filter: ['has', 'point_count'],
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 11,
+          'text-allow-overlap': true,
+        },
+        paint: {
+          'text-color': mc.text,
+          'text-halo-color': mc.halo,
+          'text-halo-width': 1.2,
+        },
+      });
       map.addLayer({
         id: 'range-dots',
         type: 'circle',
         source: 'range',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 6, 5, 9, 8.5, 12, 12, 16, 15],
           'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#f29e6b')],
@@ -154,8 +191,8 @@
       // Clicking a dot is deliberately forgiving: dots can be only 2–3 px
       // at low zoom, so a click within 10 px of one selects the nearest dot.
       const dotBBox = (point) => [
-        [point.x - 16, point.y - 16],
-        [point.x + 16, point.y + 16],
+        [point.x - 24, point.y - 24],
+        [point.x + 24, point.y + 24],
       ];
       const ranked = (features, point) => features
         .map((feature) => {
@@ -163,14 +200,35 @@
           if (!coords) return null;
           const screen = map.project(coords);
           const dist = (screen.x - point.x) ** 2 + (screen.y - point.y) ** 2;
-          return { feature, dist };
+          const kind = (feature.properties || {}).kind;
+          const home = kind === 'home' || kind === 'dacha' || kind === 'rent';
+          return { feature, dist, home };
         })
         .filter(Boolean)
         .sort((a, b) => a.dist - b.dist);
 
       const featuresAt = (point) => map.queryRenderedFeatures(dotBBox(point), {
-        layers: ['range-dots', 'place-dots', 'place-labels'],
+        layers: ['range-clusters', 'range-dots', 'place-dots', 'place-labels'],
       });
+
+      const preferNonHome = (items) => {
+        const nonHome = items.filter((item) => !item.home);
+        return nonHome.length ? nonHome : items;
+      };
+
+      const expandCluster = (feature) => {
+        const source = map.getSource('range');
+        const clusterId = feature.properties && feature.properties.cluster_id;
+        if (!source || clusterId == null) return;
+        const result = source.getClusterExpansionZoom(clusterId);
+        if (result && typeof result.then === 'function') {
+          result.then((zoom) => {
+            map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(zoom + 0.2, 16), duration: 500 });
+          }).catch(() => {});
+        } else if (typeof result === 'number') {
+          map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(result + 0.2, 16), duration: 500 });
+        }
+      };
 
       const exitStory = () => {
         if (window.LifeApp && typeof window.LifeApp.stopStory === 'function') {
@@ -238,8 +296,13 @@
         lastTapAt = now;
         const features = featuresAt(point);
         if (!features.length) return;
-        const ranges = ranked(features.filter((f) => f.layer.id === 'range-dots'), point);
-        const placeItems = ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), point);
+        const clusters = ranked(features.filter((f) => f.layer.id === 'range-clusters'), point);
+        if (clusters.length) {
+          expandCluster(clusters[0].feature);
+          return;
+        }
+        const ranges = preferNonHome(ranked(features.filter((f) => f.layer.id === 'range-dots'), point));
+        const placeItems = preferNonHome(ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), point));
         if (!ranges.length) {
           if (placeItems.length && placeItems[0].feature.properties.id) {
             selectPlace(placeItems[0].feature.properties.id);
@@ -339,12 +402,9 @@
         },
       });
     }
-    let features = all;
-    if (all.length > 800) {
-      const step = Math.ceil(all.length / 800);
-      features = all.filter((f, i) => i % step === 0 || f.properties.trip);
-      if (features.length > 1400) features = features.slice(0, 1400);
-    }
+    // Keep every day in the source. MapLibre clusters nearby points at low
+    // zoom, so days with photos are no longer lost to numeric sampling.
+    const features = all;
     const src = map.getSource('range');
     if (src) src.setData({ type: 'FeatureCollection', features });
 

@@ -136,6 +136,14 @@ def country_norm(name):
     return name, name
 
 
+def country_same(a, b):
+    """Compare country names from different sources (China vs People's Republic of China)."""
+    if not a or not b:
+        return False
+    x, y = str(a).strip().lower(), str(b).strip().lower()
+    return x == y or x in y or y in x
+
+
 def city_ru(name):
     if not name:
         return name
@@ -731,13 +739,47 @@ def main():
             by_year[d["date"][:4]][d["country_key"]] += d["photo_count"]
     home_country = {y: c.most_common(1)[0][0] for y, c in by_year.items() if c}
 
-    trip_days = []
+    day_countries = {}
+    for ds, items in days_items.items():
+        countries = set()
+        for x in items:
+            c = photo_country(x)
+            if c:
+                countries.add(c.strip().lower())
+        day_countries[ds.isoformat()] = countries
+
+    core_trip_days = []
     for d in out_days:
         if not d["photo_count"]:
             continue
         hc = home_country.get(d["date"][:4])
         if d.get("country_key") and hc and d["country_key"] != hc:
-            trip_days.append(d)
+            core_trip_days.append(d)
+
+    # Include a transit day at the edge of a trip when it has a photo from the
+    # same foreign country. 2019-03-02 (Beijing → Novosibirsk → Petersburg) is
+    # a return day whose dominant city is home, but its Beijing photo belongs
+    # to the China trip.
+    trip_date_set = {d["date"] for d in core_trip_days}
+    core_date_set = set(trip_date_set)
+    for i, d in enumerate(out_days):
+        ds = d["date"]
+        if ds in trip_date_set or not d["photo_count"]:
+            continue
+        foreign = day_countries.get(ds) or set()
+        if not foreign:
+            continue
+        for j in range(max(0, i - 2), min(len(out_days), i + 3)):
+            if j == i:
+                continue
+            n = out_days[j]
+            if n["date"] not in core_date_set:
+                continue
+            n_country = (n.get("country") or n.get("country_key") or "").strip().lower()
+            if any(country_same(f, n_country) for f in foreign):
+                trip_date_set.add(ds)
+                break
+    trip_days = [d for d in out_days if d["date"] in trip_date_set]
 
     trips = []
     group = []
