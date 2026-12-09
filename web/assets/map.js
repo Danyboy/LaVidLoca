@@ -210,7 +210,7 @@
         .sort((a, b) => a.dist - b.dist);
 
       const featuresAt = (point) => map.queryRenderedFeatures(dotBBox(point), {
-        layers: ['range-clusters', 'range-dots', 'place-dots', 'place-labels'],
+        layers: ['range-clusters', 'range-cluster-count', 'range-dots', 'place-dots', 'place-labels'],
       });
 
       const preferNonHome = (items) => {
@@ -222,13 +222,18 @@
         const source = map.getSource('range');
         const clusterId = feature.properties && feature.properties.cluster_id;
         if (!source || clusterId == null) return;
+        const fly = (zoom) => {
+          // Dense clusters can expand by less than one zoom level. Make each
+          // tap clearly visible, but still stop at the cluster's real split
+          // zoom when that is further away.
+          const target = Math.max(zoom, map.getZoom() + 1.5);
+          map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(target, 16), duration: 500 });
+        };
         const result = source.getClusterExpansionZoom(clusterId);
         if (result && typeof result.then === 'function') {
-          result.then((zoom) => {
-            map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(zoom + 0.2, 16), duration: 500 });
-          }).catch(() => {});
+          result.then(fly).catch(() => {});
         } else if (typeof result === 'number') {
-          map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(result + 0.2, 16), duration: 500 });
+          fly(result);
         }
       };
 
