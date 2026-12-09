@@ -51,6 +51,14 @@ PHOTO_LOCATION_FIXES = {
     "ad5129f4-85df-46b9-bda4-a759fce48243": (46.386633501181485, 48.05684275466537, "Solyanka", "Россия"),
 }
 
+# The archive also contains photos from family phones. If a day has GPS from
+# the owner's current phone, prefer it over other devices; otherwise fall back
+# to the whole day. EXIF model names sometimes differ from the config names.
+DEVICE_ALIASES = {
+    "Motorola Defy": {"mb525", "mb526", "moto defy"},
+    "Motorola G": {"xt1032", "xt1033", "moto g"},
+}
+
 COUNTRY = {
     "Russian Federation": ("RU", "Россия"),
     "Россия": ("RU", "Россия"),
@@ -225,6 +233,16 @@ def photo_city(x):
 def photo_country(x):
     fix = PHOTO_LOCATION_FIXES.get(x.get("id"))
     return fix[3] if fix else exif(x).get("country")
+
+
+def device_match(model, expected):
+    if not model or not expected:
+        return False
+    a = str(model).strip().lower()
+    b = str(expected).strip().lower()
+    if a == b:
+        return True
+    return a in DEVICE_ALIASES.get(expected, set())
 
 
 def local_dt(x) -> datetime:
@@ -542,19 +560,27 @@ def main():
     for d in sorted(days_items):
         items = days_items[d]
         picked = pick_photos(items, next((r["per_day"] for r in ranges if r["from"] <= d < r["to"]), args.per_day))
+        dev = device_for(d, devices)
+        # Family photos can be mixed into the same day. Prefer the owner's
+        # current phone when it has GPS; use other devices only as a fallback.
+        own_items = items
+        if dev:
+            own = [x for x in items if device_match(exif(x).get("model"), dev.get("model"))]
+            if any(photo_point(x)[0] is not None and photo_point(x)[1] is not None for x in own):
+                own_items = own
         points = [
-            pt for x in items if (pt := photo_point(x)) and pt[0] and pt[1]
+            pt for x in own_items if (pt := photo_point(x)) and pt[0] and pt[1]
         ]
         cluster = dominant_cluster(points)
         clat, clon = cluster_center(cluster)
         if cluster:
             cluster_items = [
-                x for x in items
+                x for x in own_items
                 if (pt := photo_point(x)) and pt[0] and pt[1]
                 and haversine(pt[0], pt[1], clat, clon) <= 50000
             ]
         else:
-            cluster_items = items
+            cluster_items = own_items
         cities = Counter(photo_city(x) for x in cluster_items if photo_city(x))
         countries = Counter(photo_country(x) for x in cluster_items if photo_country(x))
         place, lat, lon = day_place(cluster, None, places)
@@ -583,7 +609,6 @@ def main():
         else:
             place_method = None
             place_conf = None
-        dev = device_for(d, devices)
         md = money_by_day.get(d.isoformat()) or {}
         photos = [photo_obj(x) for x in picked]
         day = {
