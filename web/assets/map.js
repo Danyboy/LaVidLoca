@@ -102,7 +102,9 @@
         source: 'range',
         filter: ['has', 'point_count'],
         paint: {
-          'circle-radius': ['step', ['get', 'point_count'], 12, 10, 16, 50, 22, 200, 30],
+          // Keep every cluster about the size of the small "4" bubble; the
+          // number carries the count, so large clusters do not cover the map.
+          'circle-radius': 16,
           'circle-color': ['step', ['get', 'point_count'], themeColorForMap('--photo', '#8bb8f8'), 50, themeColorForMap('--trip', '#c4a7f5'), 200, themeColorForMap('--spend', '#f29e6b')],
           'circle-opacity': 0.78,
           'circle-stroke-width': 1.5,
