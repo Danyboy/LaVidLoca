@@ -226,7 +226,7 @@
           // Dense clusters can expand by less than one zoom level. Make each
           // tap clearly visible, but still stop at the cluster's real split
           // zoom when that is further away.
-          const target = Math.max(zoom, map.getZoom() + 1.5);
+          const target = Math.max(zoom, map.getZoom() + 3);
           map.easeTo({ center: feature.geometry.coordinates, zoom: Math.min(target, 16), duration: 500 });
         };
         const result = source.getClusterExpansionZoom(clusterId);
