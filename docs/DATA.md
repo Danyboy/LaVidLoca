@@ -99,7 +99,10 @@ arguments, so neither is stored in the repository:
 python3 scripts/media_export.py   --plex-db "/path/to/com.plexapp.plugins.library.db"   --notes data/notes_merged.json   --vk data/vk_posts.json   --plex-account YOUR_PLEX_USER   --owner-name "YOUR NAME"   --out data/media.json
 ```
 
-The output is personal and stays under the ignored `data/` directory.
+The exporter also rebuilds films and whole series that were removed from Plex
+from `metadata_item_views` watch history, restoring their watched dates and
+merging old library-title variants into the current entries when possible. The
+output is personal and stays under the ignored `data/` directory.
 
 Plex already has posters on disk. `scripts/media_covers.py` maps each Plex
 item to its metadata bundle, copies the poster into `data/media_covers/`,

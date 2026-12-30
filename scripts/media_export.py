@@ -21,7 +21,7 @@ import json
 import os
 import re
 import sqlite3
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 FAVORITE_MOVIES = [
@@ -120,6 +120,11 @@ def epoch_date(v) -> str:
     if n <= 0:
         return ""
     return datetime.fromtimestamp(n, timezone.utc).date().isoformat()
+
+
+def epoch_year(v) -> int:
+    d = epoch_date(v)
+    return int(d[:4]) if len(d) >= 4 else 0
 
 
 def year_from_text(text: str) -> int:
@@ -246,6 +251,107 @@ def open_plex(path: str) -> sqlite3.Connection:
     return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
+def loose_key(value: str) -> str:
+    s = plain(value).lower().replace("ё", "е")
+    return "".join(ch for ch in s if ch.isalnum())
+
+
+RELEASE_SUFFIXES = (
+    r"\s+(?:the\s+)?complete\s+series\b.*$",
+    r"\bseason\s*\d+\b.*$",
+    r"\bсезон\s*\d+\b.*$",
+    r"\bs\d{1,2}(?:\s*e\d{1,2})?\b.*$",
+    r"\bweb[- ]?dl(?:rip)?\b.*$",
+    r"\bwebrip\b.*$",
+    r"\bhdtv\b.*$",
+    r"\b(?:hd|uhd)?(?:720|1080|2160)p?\b.*$",
+    r"\b(?:x264|x265|hevc|aac)\b.*$",
+    r"\b(?:lostfilm|alexfilm|whip\d*|hdrip|dvdrip)\b.*$",
+    r"\bsub\s+by\b.*$",
+    r"\bby\s+dalemake\b.*$",
+    r"\bby\s+aktep\b.*$",
+    r"\bopen\s+matte\b.*$",
+)
+
+
+def clean_view_title(title: str) -> str:
+    """Clean an old Plex filename-like view title so deleted items can be merged."""
+    s = plain(title)
+    if not s:
+        return ""
+    s = re.sub(r"\.(?:mkv|mp4|avi|mov|m4v|webm)$", "", s, flags=re.I)
+    for pat in RELEASE_SUFFIXES:
+        s = re.sub(pat, "", s, flags=re.I).strip()
+    s = re.sub(r"\s*\(\s*(?:19|20)\d{2}\s*\)\s*$", "", s).strip()
+    return plain(s).strip(" -–—•*.,")
+
+
+def view_title_year(raw: str) -> int:
+    m = re.search(r"\(\s*((?:19|20)\d{2})\s*\)\s*$", plain(raw))
+    return int(m.group(1)) if m else 0
+
+
+def split_title_year(title: str, known_year: int = 0) -> tuple[str, int]:
+    y = int(known_year or 0)
+    m = re.search(r"\s+((?:19|20)\d{2})$", title or "")
+    if m:
+        found = year_from_text(m.group(1))
+        if found:
+            if not y:
+                y = found
+            title = (title[:m.start()] or "").strip()
+    return title, y
+
+
+def looks_like_episode(title: str) -> bool:
+    t = plain(title).lower()
+    if not t:
+        return True
+    if re.match(r"^\d{1,2}(?:[.,]\d+)?$", t):
+        return True
+    if re.match(r"^\d+acv\d+", t):
+        return True
+    if re.match(r"^\d{1,2}x\d{1,2}\b", t):
+        return True
+    if re.match(r"^\d{3}[.\s]", t):
+        return True
+    if re.search(r"\bсезон\b", t) and re.search(r"\bсерия\b", t):
+        return True
+    if re.search(r"\bsezon\b", t) or re.search(r"\bserija\b", t):
+        return True
+    if re.match(r"^\d{1,2}\s+the\s+one\b", t):
+        return True
+    if re.match(r"^top\s+gear\s+\d+$", t):
+        return True
+    return False
+
+
+def pick_title(counts: Counter) -> str:
+    return max(counts.items(), key=lambda kv: (kv[1], len(kv[0])))[0]
+
+
+def synthetic_plex_id(kind: str, key: str) -> int:
+    digest = hashlib.sha1(f"{kind}:{key}".encode("utf-8")).hexdigest()
+    return -int(digest[:12], 16)
+
+
+def rating_from_guids(guids: list[str], settings_by_guid: dict) -> dict | None:
+    recs = []
+    for guid in guids:
+        if not guid:
+            continue
+        rec = settings_by_guid.get(norm(guid))
+        if rec:
+            recs.append(rec)
+    if not recs:
+        return None
+    return {
+        "user_rating": max(float(r.get("user_rating") or 0) for r in recs),
+        "view_count": max(int(r.get("view_count") or 0) for r in recs),
+        "last_viewed_at": max((r.get("last_viewed_at") or "" for r in recs), default=""),
+    }
+
+
 def load_plex(path: str, account_name: str) -> tuple[list[dict], list[dict], dict, int, dict, dict]:
     db = open_plex(path)
     db.row_factory = sqlite3.Row
@@ -279,46 +385,208 @@ def load_plex(path: str, account_name: str) -> tuple[list[dict], list[dict], dic
         shows.append(dict(r))
 
     ratings = {}
+    settings_by_guid = {}
     if account_id:
         for r in db.execute(
-            "select m.id, s.rating, s.view_count, s.last_viewed_at "
+            "select m.id, s.guid, s.rating, s.view_count, s.last_viewed_at "
             "from metadata_item_settings s join metadata_items m on m.guid=s.guid "
             "where s.account_id=? and m.metadata_type in (1,2)",
             (account_id,),
         ):
-            ratings[int(r["id"])] = {
+            rec = {
                 "user_rating": float(r["rating"] or 0),
                 "view_count": int(r["view_count"] or 0),
                 "last_viewed_at": epoch_date(r["last_viewed_at"]),
             }
+            ratings[int(r["id"])] = rec
+            settings_by_guid[norm(r["guid"])] = rec
+        for r in db.execute(
+            "select guid, rating, view_count, last_viewed_at from metadata_item_settings where account_id=?",
+            (account_id,),
+        ):
+            if not r["guid"]:
+                continue
+            settings_by_guid.setdefault(norm(r["guid"]), {
+                "user_rating": float(r["rating"] or 0),
+                "view_count": int(r["view_count"] or 0),
+                "last_viewed_at": epoch_date(r["last_viewed_at"]),
+            })
+
+    movie_by_guid = {norm(r["guid"]): int(r["id"]) for r in movies if r.get("guid")}
+    movie_by_key_lists = defaultdict(list)
+    for r in movies:
+        k = loose_key(r["title"])
+        if k:
+            movie_by_key_lists[k].append(r)
+    movie_by_key = {k: v[0] for k, v in movie_by_key_lists.items() if len(v) == 1}
 
     movie_views = defaultdict(list)
+    orphan_movie_groups = {}
     if account_id:
         for r in db.execute(
-            "select m.id, v.viewed_at from metadata_item_views v "
-            "join metadata_items m on m.guid=v.guid "
-            "where v.account_id=? and v.metadata_type=1",
+            "select guid, title, viewed_at, originally_available_at from metadata_item_views "
+            "where account_id=? and metadata_type=1",
             (account_id,),
         ):
             d = epoch_date(r["viewed_at"])
-            if d:
-                movie_views[int(r["id"])].append(d)
+            if not d:
+                continue
+            gkey = norm(r["guid"])
+            mid = movie_by_guid.get(gkey)
+            if mid is not None:
+                movie_views[mid].append(d)
+                continue
+            key = gkey or "title:" + norm(r["title"])
+            og = orphan_movie_groups.get(key)
+            if og is None:
+                og = orphan_movie_groups[key] = {
+                    "guid": r["guid"] or "",
+                    "titles": Counter(),
+                    "dates": [],
+                    "release_at": 0,
+                }
+            if r["title"]:
+                og["titles"][plain(r["title"])] += 1
+            og["dates"].append(d)
+            try:
+                og["release_at"] = max(og["release_at"], int(r["originally_available_at"] or 0))
+            except (TypeError, ValueError):
+                pass
 
-    show_guids = {norm(r["guid"]): r for r in shows}
+    # Movies whose metadata_items row has already been purged still keep their
+    # watch history in metadata_item_views. Rebuild them from the view rows.
+    movie_groups = {}
+    for og in orphan_movie_groups.values():
+        if not og["titles"]:
+            continue
+        raw_title = pick_title(og["titles"])
+        if looks_like_episode(raw_title):
+            continue
+        cleaned = clean_view_title(raw_title)
+        if not cleaned or looks_junk(cleaned):
+            continue
+        title, year = split_title_year(cleaned, epoch_year(og["release_at"]) or view_title_year(raw_title))
+        key = loose_key(title)
+        if not title or not key:
+            continue
+        existing = movie_by_key.get(key) if len(key) >= 2 else None
+        if existing is not None:
+            movie_views[int(existing["id"])].extend(og["dates"])
+            continue
+        grp = movie_groups.get(key)
+        if grp is None:
+            grp = movie_groups[key] = {
+                "titles": Counter(),
+                "dates": [],
+                "years": [],
+                "guids": [],
+            }
+        grp["titles"][title] += len(og["dates"])
+        grp["dates"].extend(og["dates"])
+        if year:
+            grp["years"].append(year)
+        if og["guid"]:
+            grp["guids"].append(og["guid"])
+
+    for key, grp in movie_groups.items():
+        sid = synthetic_plex_id("movie", key)
+        year = Counter(grp["years"]).most_common(1)[0][0] if grp["years"] else 0
+        movies.append({
+            "id": sid,
+            "title": pick_title(grp["titles"]),
+            "original_title": "",
+            "year": year,
+            "rating": 0,
+            "audience_rating": 0,
+            "release_at": 0,
+            "summary": "",
+            "guid": grp["guids"][0] if grp["guids"] else "",
+        })
+        movie_views[sid].extend(grp["dates"])
+        rec = rating_from_guids(grp["guids"], settings_by_guid)
+        if rec:
+            ratings[sid] = rec
+
+    show_guids = {norm(r["guid"]): r for r in shows if r.get("guid")}
     show_titles = {norm(r["title"]): r for r in shows}
+    show_by_key_lists = defaultdict(list)
+    for r in shows:
+        k = loose_key(r["title"])
+        if k:
+            show_by_key_lists[k].append(r)
+    show_by_key = {k: v[0] for k, v in show_by_key_lists.items() if len(v) == 1}
+
     show_views = defaultdict(list)
+    orphan_show_groups = {}
+    clean_cache = {}
     if account_id:
         for r in db.execute(
             "select grandparent_title, grandparent_guid, viewed_at from metadata_item_views "
             "where account_id=? and metadata_type=4",
             (account_id,),
         ):
-            show = show_guids.get(norm(r["grandparent_guid"])) or show_titles.get(norm(r["grandparent_title"]))
-            if not show:
-                continue
             d = epoch_date(r["viewed_at"])
-            if d:
+            if not d:
+                continue
+            raw_title = r["grandparent_title"] or ""
+            show = show_guids.get(norm(r["grandparent_guid"])) or show_titles.get(norm(raw_title))
+            if show:
                 show_views[int(show["id"])].append(d)
+                continue
+            info = clean_cache.get(raw_title)
+            if info is None:
+                if looks_like_episode(raw_title):
+                    info = ("", 0, "")
+                else:
+                    cleaned = clean_view_title(raw_title)
+                    if not cleaned or looks_junk(cleaned):
+                        info = ("", 0, "")
+                    else:
+                        title, year = split_title_year(cleaned, view_title_year(raw_title))
+                        info = (title, year, loose_key(title))
+                clean_cache[raw_title] = info
+            title, year, key = info
+            if not title or not key:
+                continue
+            existing = show_by_key.get(key)
+            if existing is not None:
+                show_views[int(existing["id"])].append(d)
+                continue
+            grp = orphan_show_groups.get(key)
+            if grp is None:
+                grp = orphan_show_groups[key] = {
+                    "titles": Counter(),
+                    "dates": [],
+                    "years": [],
+                    "guids": [],
+                }
+            grp["titles"][title] += 1
+            grp["dates"].append(d)
+            if year:
+                grp["years"].append(year)
+            if r["grandparent_guid"]:
+                grp["guids"].append(r["grandparent_guid"])
+
+    # Series that were removed completely (metadata_items row purged) are rebuilt
+    # from their episode view rows, grouped by cleaned grandparent title.
+    for key, grp in orphan_show_groups.items():
+        sid = synthetic_plex_id("series", key)
+        year = Counter(grp["years"]).most_common(1)[0][0] if grp["years"] else 0
+        shows.append({
+            "id": sid,
+            "title": pick_title(grp["titles"]),
+            "original_title": "",
+            "year": year,
+            "rating": 0,
+            "audience_rating": 0,
+            "release_at": 0,
+            "summary": "",
+            "guid": grp["guids"][0] if grp["guids"] else "",
+        })
+        show_views[sid].extend(grp["dates"])
+        rec = rating_from_guids(grp["guids"], settings_by_guid)
+        if rec:
+            ratings[sid] = rec
     db.close()
     return movies, shows, ratings, account_id, movie_views, show_views
 
