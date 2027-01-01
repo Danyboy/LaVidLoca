@@ -71,7 +71,7 @@ def main():
             posts.append({
                 "id": f"site_{x['id']}",
                 "kind": "post",
-                "platform": "site",
+                "platform": "wordpress",
                 "date": x["date"][:10],
                 "time": x["date"][11:16],
                 "author": os.environ.get("SITE_AUTHOR", "Me"),

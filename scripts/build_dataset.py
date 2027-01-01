@@ -282,7 +282,7 @@ def main():
     # foreign wall posts and comments are not blog entries, and very short
     # owner posts are hidden. Site posts are always the owner's own writing.
     def is_owner_post(p):
-        if p.get("platform") == "site":
+        if p.get("platform") == "wordpress":
             return True
         owner = (args.owner_name or "").strip().lower()
         return bool(owner) and (p.get("author") or "").strip().lower() == owner

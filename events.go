@@ -59,7 +59,7 @@ func (s *Server) handleBlogPage(w http.ResponseWriter, r *http.Request) {
 }
 
 func ownerPost(p Post, owner string) bool {
-	if p.Platform == "site" {
+	if p.Platform == "wordpress" {
 		return true
 	}
 	name := strings.TrimSpace(owner)
