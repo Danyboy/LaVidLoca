@@ -3323,6 +3323,15 @@
       }
     });
     if (DEMO) {
+      document.body.classList.add('demo-has-fork');
+      const fork = document.createElement('a');
+      fork.className = 'forkme';
+      fork.href = 'https://github.com/Danyboy/LaVidLoca';
+      fork.target = '_blank';
+      fork.rel = 'noopener';
+      fork.title = 'Fork me on GitHub';
+      fork.innerHTML = '<svg class="forkme-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 13v4"/></svg><span>Fork me on GitHub</span>';
+      document.body.appendChild(fork);
       const share = document.createElement('button');
       share.type = 'button';
       share.className = 'ghost settings-item';
