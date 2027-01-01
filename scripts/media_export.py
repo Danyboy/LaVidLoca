@@ -56,7 +56,6 @@ ALIASES = {
     "балто": ["Balto"],
     "мулан": ["Mulan"],
     "атлантида": ["Atlantis"],
-    "интерстеллар": ["Interstellar", "Интерстеллар"],
     "вечное сияние чистого разума": ["Eternal Sunshine of the Spotless Mind"],
     "12 разгневанных мужчин": ["12 Angry Men"],
     "всё везде и сразу": ["Everything Everywhere All at Once"],
@@ -143,7 +142,6 @@ def clean_note_title(line: str) -> tuple[str, int, bool, bool]:
         return "", 0, False, False
     liked = "✅" in raw
     disliked = "❌" in raw
-    is_series = any(h in raw.lower() for h in SERIES_HINTS)
     s = raw.strip(" \t-–—•*")
     for mark in ("✅", "❌", "👀"):
         s = s.replace(mark, " ")

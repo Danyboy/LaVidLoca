@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 from collections import defaultdict
 from datetime import date, timedelta
@@ -111,7 +110,6 @@ def main() -> None:
         for i, (p, fresh) in enumerate(prepared):
             offset = 0 if count <= 1 else round(span * i / count)
             when = start + timedelta(days=offset)
-            approx = when != start
             tracks = [{
                 "artist": t.get("artist") or "",
                 "title": t.get("name") or "",

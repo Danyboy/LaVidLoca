@@ -20,19 +20,16 @@ Full volume later:
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
 import json
 import math
 import os
-import re
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 DEFAULT_URL = os.environ.get("IMMICH_URL", "http://127.0.0.1:2283")
 NOMINATIM = "https://nominatim.openstreetmap.org/reverse"

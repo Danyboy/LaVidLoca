@@ -1,5 +1,14 @@
 # Testing
 
+## Code checks
+
+CI runs `.github/workflows/ci.yml` on every push and pull request:
+
+- Go: `gofmt`, `go vet`, `staticcheck`, `go test ./...`;
+- Python: `ruff` (syntax/import/undefined-name checks) and `compileall` for `scripts/`;
+- JavaScript: `node --check` and ESLint for `web/assets/*.js` and `scripts/static_demo.js`;
+- GitHub Actions: `actionlint` for `.github/workflows/*.yml`.
+
 ## GitHub Pages Pushkin demo
 
 Build the same static bundle that GitHub Pages deploys, then run Lighthouse:

@@ -14,15 +14,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import os
-import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime, timezone
-from xml.sax.saxutils import unescape
+from datetime import datetime
 
 DISTANCE_TYPES = {
     "HKQuantityTypeIdentifierDistanceWalkingRunning": "walk",
@@ -130,11 +127,9 @@ def main():
     dist = {}
     workouts = {}
     export_date = ""
-    source_files = 0
 
     with zipfile.ZipFile(args.zip) as z:
         with z.open(args.xml) as f:
-            source_files = 1
             for event, elem in ET.iterparse(f, events=("end",)):
                 tag = elem.tag.rsplit("}", 1)[-1]
                 if tag == "ExportDate":

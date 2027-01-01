@@ -87,9 +87,9 @@ def main():
     # Aggregate likely titles from links and explicit names.
     agg = OrderedDict()
     for x in out:
-        for l in x["links"]:
-            if l["title"]:
-                agg.setdefault(l["title"], []).append(x["date"])
+        for link in x["links"]:
+            if link["title"]:
+                agg.setdefault(link["title"], []).append(x["date"])
         for g in x["title_guesses"]:
             agg.setdefault(g, []).append(x["date"])
     result = {

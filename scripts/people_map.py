@@ -10,13 +10,12 @@ thumbnails, so the UI can show one profile across all sources.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import re
 import sys
 import urllib.request
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import datetime, timezone
 
 UA = "life-archive/0.1"

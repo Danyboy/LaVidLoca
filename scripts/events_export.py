@@ -15,8 +15,6 @@ from __future__ import annotations
 import argparse
 import html
 import json
-import mimetypes
-import os
 import re
 import shutil
 import sys

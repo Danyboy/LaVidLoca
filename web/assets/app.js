@@ -1644,7 +1644,7 @@
     }
 
     const prov = [];
-    const map = { birth: LANG === 'en' ? 'birth' : 'Рождение', gps: LANG === 'en' ? 'GPS from photo' : 'GPS из фото', exif: LANG === 'en' ? 'city from EXIF' : 'город из EXIF', geocode: LANG === 'en' ? 'city by coordinates' : 'город по координатам', neighbour: LANG === 'en' ? 'place from a nearby day (guess)' : 'место по соседнему дню (предположение)', bank: LANG === 'en' ? 'bank statement' : 'банковская выписка', notes: 'Evernote', vk: 'VK (old exports)', telegram: 'Telegram', youtube: 'YouTube', site: 'example.com', research: LANG === 'en' ? 'research' : 'исследование', demo: LANG === 'en' ? 'demo' : 'демо' };
+    const map = { birth: LANG === 'en' ? 'birth' : 'Рождение', gps: LANG === 'en' ? 'GPS from photo' : 'GPS из фото', exif: LANG === 'en' ? 'city from EXIF' : 'город из EXIF', geocode: LANG === 'en' ? 'city by coordinates' : 'город по координатам', neighbour: LANG === 'en' ? 'place from a nearby day (guess)' : 'место по соседнему дню (предположение)', bank: LANG === 'en' ? 'bank statement' : 'банковская выписка', notes: 'Evernote', vk: 'VK (old exports)', telegram: 'Telegram', youtube: 'YouTube', site: 'WordPress', research: LANG === 'en' ? 'research' : 'исследование', demo: LANG === 'en' ? 'demo' : 'демо' };
     for (const p of (day && day.prov) || []) prov.push(map[p] || p);
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);

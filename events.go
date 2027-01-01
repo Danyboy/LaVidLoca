@@ -69,10 +69,6 @@ func ownerPost(p Post, owner string) bool {
 	return strings.EqualFold(strings.TrimSpace(p.Author), name)
 }
 
-func (s *Server) ownerPost(p Post) bool {
-	return ownerPost(p, s.cfg.OwnerName)
-}
-
 func wordCount(value string) int {
 	return len(strings.Fields(value))
 }

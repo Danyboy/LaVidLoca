@@ -23,7 +23,6 @@ import argparse
 import io
 import json
 import re
-import shutil
 import sqlite3
 import urllib.parse
 import urllib.request

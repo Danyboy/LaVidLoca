@@ -15,7 +15,6 @@ import argparse
 import os
 import glob
 import json
-import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
 

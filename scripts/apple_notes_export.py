@@ -16,7 +16,6 @@ import argparse
 import os
 import gzip
 import json
-import os
 import re
 import sqlite3
 import zlib

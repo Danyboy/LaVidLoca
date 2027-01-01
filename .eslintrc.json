@@ -1,0 +1,37 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "parserOptions": {
+    "ecmaVersion": 2022,
+    "sourceType": "script"
+  },
+  "globals": {
+    "maplibregl": "readonly",
+    "LifeI18n": "readonly",
+    "LifeTheme": "readonly",
+    "LifeIcons": "readonly",
+    "LifeCache": "readonly",
+    "LifeHeight": "readonly",
+    "LifeApp": "readonly",
+    "LifeCollection": "readonly",
+    "LifePlayer": "readonly",
+    "MediaMetadata": "readonly"
+  },
+  "rules": {
+    "no-undef": "error",
+    "no-unreachable": "error",
+    "no-dupe-keys": "error",
+    "no-dupe-args": "error",
+    "no-dupe-class-members": "error",
+    "no-const-assign": "error",
+    "no-redeclare": "error",
+    "no-func-assign": "error",
+    "no-import-assign": "error",
+    "no-obj-calls": "error",
+    "no-unexpected-multiline": "error",
+    "valid-typeof": "error"
+  }
+}

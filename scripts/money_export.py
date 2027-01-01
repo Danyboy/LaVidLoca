@@ -17,7 +17,7 @@ import json
 import os
 import sys
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import datetime
 
 # Approximate yearly RUB rates for mixed-currency exports. They are deliberately
 # rough; the UI labels the resulting balance as approximate.
