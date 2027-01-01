@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/components.css?v=3">
   <link rel="stylesheet" href="/assets/journal.css?v=1">
-  <link rel="stylesheet" href="/assets/home.css?v=1">
+  <link rel="stylesheet" href="/assets/home.css?v=2">
 </head>
 <body class="app-page">
   <div class="ios-edge-strip" aria-hidden="true"></div>
@@ -123,7 +123,7 @@
 
   <aside id="dayPanel" class="panel" data-i18n-aria-label="app.panelDay" aria-label="Day">
     <div class="sheet-head" id="sheetHead">
-      <div class="sheet-grabber" aria-hidden="true"><span></span></div>
+      <div class="sheet-grabber" id="sheetGrabber" role="button" tabindex="0" data-i18n-aria-label="app.panelDay" aria-label="Day"><span></span></div>
       <div class="panel-head">
         <div class="sheet-era">
           <div class="phone" id="phone" data-i18n-title="app.phone" title="Phone of the era">
@@ -235,6 +235,7 @@
     </div>
   </aside>
 
+  <button id="sheetReveal" class="sheet-reveal" type="button" data-i18n-aria-label="app.panelDay" aria-label="Day"><life-icon name="expand"></life-icon><span id="sheetRevealLabel">—</span></button>
   <div id="timelineScrim" class="timeline-scrim" aria-hidden="true"></div>
   <section id="timeline" data-i18n-aria-label="app.timeline" aria-label="Timeline">
     <div class="timeline-sheet-head">
@@ -464,9 +465,9 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=133"></script>
+<script src="/assets/app.js?v=134"></script>
 <script src="/assets/search.js?v=3"></script>
-<script src="/assets/map.js?v=14"></script>
+<script src="/assets/map.js?v=15"></script>
 <script src="/assets/player.js?v=7"></script>
 <script src="/assets/focus.js?v=1"></script>
 </body>

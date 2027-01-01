@@ -36,6 +36,21 @@
     return ` · ${author}${license}`;
   };
 
+  const haptic = (ms = 8) => {
+    try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch (_) { /* unsupported */ }
+  };
+
+  function sheetPeekHeight() {
+    const H = window.innerHeight || 800;
+    if (window.innerWidth > H && H <= 560) return H * 0.68;
+    return Math.min(450, Math.max(366, H * 0.50));
+  }
+  function sheetFullHeight() {
+    const H = window.innerHeight || 800;
+    if (window.innerWidth > H && H <= 560) return Math.min(H * 0.95, 860);
+    return Math.min(H * 0.91, 860);
+  }
+
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
     return /^(unknown( author)?|неизвестен|неизвестный|автор неизвестен|без автора|n\/a|—)$/i.test(s) ? '' : s;
@@ -188,6 +203,8 @@
     timelineClose: $('#timelineClose'),
     timelineScrim: $('#timelineScrim'),
     sheetHead: $('#sheetHead'),
+    sheetReveal: $('#sheetReveal'),
+    sheetRevealLabel: $('#sheetRevealLabel'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
     dayMediaBlock: $('#dayMediaBlock'),
@@ -1209,6 +1226,7 @@
       rebuild(false);
     }
     state.selected = ts;
+    if (el.app) el.app.classList.remove('sheet-hidden');
     el.jumpDate.value = fmtD(ts);
     drawTimeline();
     if (opts.focus || opts.open) state.scrollMobile = true;
@@ -1536,7 +1554,7 @@
     if (day && day.spend) badges.push(`<span class="badge">${money(day.spend)}</span>`);
     el.dayBadge.innerHTML = badges.join('');
 
-    const photos = (day && day.photos) || [];
+    const photos = ((day && day.photos) || []).slice().sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite));
     const spend = day ? day.spend || 0 : 0;
     const dayMessages = day ? (day.messages || 0) + (day.telegram || 0) : 0;
     const coreStats = [];
@@ -1563,6 +1581,10 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.alt = `${date} ${p.t || ''}`.trim();
+        if (!p.url && p.id) {
+          img.srcset = `${photoSrc(p, 'thumb')} 420w, ${photoSrc(p, 'preview')} 1400w`;
+          img.sizes = '(max-width: 860px) 92vw, 360px';
+        }
         img.src = photoSrc(p, 'thumb');
         img.addEventListener('error', () => { fig.style.display = 'none'; });
         const cap = document.createElement('figcaption');
@@ -1573,11 +1595,19 @@
         el.photos.appendChild(fig);
       }
     } else {
+      const dp = dateParts(state.selected);
+      const placeLabel = day ? [day.place || day.city, day.country].filter(Boolean).join(' · ') : '';
+      const caption = day && (day.city || day.notes) ? t('app.noPhotos') : t('app.noPhotosPlace');
       const empty = document.createElement('div');
-      empty.className = 'empty';
-      empty.textContent = day && (day.city || day.notes) ? t('app.noPhotos') : t('app.noPhotosPlace');
+      empty.className = 'empty day-empty';
+      empty.innerHTML = `<div class="day-empty-art">` +
+        `<span class="day-empty-kicker">${esc(placeLabel || t('common.day'))}</span>` +
+        `<b>${dp.d}</b>` +
+        `<span class="day-empty-month">${esc(MONTHS_NOM[dp.m])} ${dp.y}</span>` +
+        `</div><div class="day-empty-caption">${esc(caption)}</div>`;
       el.photos.appendChild(empty);
     }
+    if (el.sheetRevealLabel) el.sheetRevealLabel.textContent = `${fmtDayMonth(state.selected)} ${dateParts(state.selected).y}`;
 
     const dayWorkouts = (day && day.workout_items) || [];
     const hasMovement = day && (day.distance_km || day.workout_count || day.workout_km);
@@ -1696,6 +1726,7 @@
       el.dayPanel.classList.add('is-changing');
       clearTimeout(renderDay._anim);
       renderDay._anim = setTimeout(() => el.dayPanel.classList.remove('is-changing'), 760);
+      setTimeout(() => prefetchNeighbors(state.selected), 260);
     }
     if (day && !day.__full) hydrateDay(date);
   }
@@ -2098,34 +2129,75 @@
     const cities = new Set(days.map((d) => d.city).filter(Boolean));
     const last = days[days.length - 1];
     const first = days[0];
-    const tile = (k, v, s = '') => `<div class="stats-tile"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s ? `<div class="s">${esc(s)}</div>` : ''}</div>`;
     const distance = meta.distance_km || sum.km;
-    const workouts = meta.workouts_total || sum.workouts;
     const books = (state.ds.books || []).length || sum.books;
-    const people = (state.ds.people || []).length;
-    const trips = (state.ds.trips || []).length;
     const money = (v) => new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU', { maximumFractionDigits: 0 }).format(Math.round(v || 0)) + ' ₽';
-    const tiles = [
-      tile(L.days, nf.format(days.length), first && last ? `${first.date} — ${last.date}` : ''),
-      tile(L.photos, nf.format(sum.photos), `${nf.format(sum.selected)} ${L.selected}`),
-      tile(L.distance, `${nf.format(Math.round(distance))} km`, `${nf.format(Math.round(meta.workout_km || 0))} km ${L.workouts.toLowerCase()}`),
-      tile(L.workouts, nf.format(workouts), `${nf.format(sum.messages)} ${L.messages.toLowerCase()}`),
-      tile(L.messages, nf.format(sum.messages)),
-      tile(L.notes, nf.format(sum.notes)),
-      tile(L.blogs, nf.format(sum.blogs), `${nf.format(sum.videos)} ${L.videos.toLowerCase()}`),
-      tile(L.books, nf.format(books)),
-      tile(L.people, nf.format(people)),
-      tile(L.trips, nf.format(trips)),
-      tile(L.spend, money(sum.spend), meta.bank && meta.bank.transactions ? `${nf.format(meta.bank.transactions)} tx` : ''),
-      tile(L.balance, last && last.balance != null ? money(last.balance) : '—'),
-      tile(L.cities, nf.format(cities.size)),
-      tile(L.countries, nf.format(countries.size)),
-    ];
-    el.statsGrid.innerHTML = tiles.join('');
-    el.statsModal.querySelector('h2').textContent = L.title;
+    const yearOfLast = last ? (last.date || '').slice(0, 4) : '';
+    const yearDays = yearOfLast ? days.filter((d) => (d.date || '').startsWith(yearOfLast)) : [];
+    const placeCounts = new Map();
+    for (const d of days) {
+      const key = d.place || d.city || d.country;
+      if (!key) continue;
+      const entry = placeCounts.get(key) || { name: key, count: 0, last: d.date || '' };
+      entry.count++;
+      if ((d.date || '') > entry.last) entry.last = d.date || '';
+      placeCounts.set(key, entry);
+    }
+    const topPlaces = [...placeCounts.values()].sort((a, b) => b.count - a.count || b.last.localeCompare(a.last));
+    const geoDays = days.filter((d) => typeof d.lat === 'number' && typeof d.lon === 'number');
+    let dots = '';
+    if (geoDays.length) {
+      const lats = geoDays.map((d) => d.lat);
+      const lons = geoDays.map((d) => d.lon);
+      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+      const minLon = Math.min(...lons), maxLon = Math.max(...lons);
+      const spanLat = Math.max(0.001, maxLat - minLat);
+      const spanLon = Math.max(0.001, maxLon - minLon);
+      const unique = new Map();
+      for (const d of geoDays) {
+        const k = d.lat.toFixed(2) + ',' + d.lon.toFixed(2);
+        if (unique.size < 60 && !unique.has(k)) unique.set(k, d);
+      }
+      dots = [...unique.values()].map((d) =>
+        `<i style="left:${(10 + ((d.lon - minLon) / spanLon) * 80).toFixed(1)}%;top:${(12 + ((maxLat - d.lat) / spanLat) * 76).toFixed(1)}%"></i>`
+      ).join('');
+    }
+    el.statsGrid.innerHTML = `<div class="insights-cards">` +
+      `<section class="insight-card insight-purple">` +
+        `<div class="insight-kicker">${esc(t('app.insights'))}</div>` +
+        `<div class="insight-big">${nf.format(yearDays.length)}</div>` +
+        `<div class="insight-label">${esc(t('app.entriesThisYear'))}</div>` +
+        `<div class="insight-foot">${esc(yearOfLast || '—')} · ${nf.format(days.length)} ${esc(t('app.entriesTotal'))}</div>` +
+      `</section>` +
+      `<section class="insight-card insight-teal">` +
+        `<div class="insight-kicker">${esc(t('app.places'))}</div>` +
+        `<div class="insight-minimap">${dots}</div>` +
+        `<div class="insight-big">${nf.format(placeCounts.size)}</div>` +
+        `<div class="insight-label">${esc(t('app.placesVisited'))}</div>` +
+        `<div class="insight-places">${topPlaces.slice(0, 4).map((p) => `<span>${esc(p.name)} <b>${p.count}</b></span>`).join('')}</div>` +
+      `</section>` +
+      `<button type="button" class="insight-row" id="insightJournals">` +
+        `<span class="insight-row-icon">${ico('edit')}</span>` +
+        `<span class="insight-row-main"><b>${esc(t('app.journals'))}</b><small>${esc(t('app.journalsSub'))}</small></span>` +
+        `<span class="insight-row-count">${nf.format(days.length)}</span>` +
+        `<span class="insight-row-chev">${ico('right')}</span>` +
+      `</button>` +
+      `</div>` +
+      `<div class="insight-metrics">` +
+        `<div><b>${nf.format(sum.photos)}</b><span>${esc(L.photos)}</span></div>` +
+        `<div><b>${nf.format(sum.notes)}</b><span>${esc(L.notes)}</span></div>` +
+        `<div><b>${nf.format(books)}</b><span>${esc(L.books)}</span></div>` +
+        `<div><b>${nf.format(Math.round(distance))} km</b><span>${esc(L.distance)}</span></div>` +
+      `</div>`;
+    el.statsModal.querySelector('h2').textContent = t('app.insights');
     el.statsModal.querySelector('h3').textContent = L.byYear;
     const sub = el.statsModal.querySelector('#statsSub');
     if (sub) sub.textContent = L.sub;
+    const journalRow = el.statsGrid.querySelector('#insightJournals');
+    if (journalRow) journalRow.addEventListener('click', () => {
+      closeStats();
+      if (window.innerWidth <= 860) { setSheetHidden(false); setSheetOpen(false); setTimelineSheet(true); }
+    });
     const byYear = new Map();
     for (const d of days) {
       const y = (d.date || '').slice(0, 4);
@@ -2793,6 +2865,27 @@
 
   const prefetched = new Set();
 
+  const prefetchedNeighbors = new Set();
+  function prefetchNeighbors(ts) {
+    const days = state.days || [];
+    if (days.length < 2) return;
+    let idx = days.findIndex((d) => parseD(d.date) >= ts);
+    if (idx < 0) idx = days.length - 1;
+    for (const off of [-1, 1]) {
+      const d = days[idx + off];
+      if (!d) continue;
+      const photo = (d.photos || []).find((p) => p && (p.id || p.url));
+      if (!photo) continue;
+      const src = photo.url || photoSrc(photo, 'thumb');
+      if (prefetchedNeighbors.has(src)) continue;
+      prefetchedNeighbors.add(src);
+      if (prefetchedNeighbors.size > 160) prefetchedNeighbors.clear();
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+    }
+  }
+
   function prefetchAhead(ts) {
     let days = 0;
     for (const d of state.days) {
@@ -3229,15 +3322,68 @@
 
   // ---------- home sheet ----------
 
+  function setSheetHidden(hidden) {
+    if (!el.app) return;
+    el.app.classList.toggle('sheet-hidden', !!hidden);
+    if (hidden) el.dayPanel.classList.remove('open');
+    haptic(hidden ? 8 : 6);
+    syncURL();
+  }
+
+  function flyPinToPhoto() {
+    if (window.innerWidth > 860) return;
+    const pinImg = document.querySelector('.map-photo-pin:not([hidden]) img');
+    const heroImg = document.querySelector('#photos .photo img');
+    if (!pinImg || !heroImg || !pinImg.complete || !pinImg.naturalWidth) return;
+    const from = pinImg.getBoundingClientRect();
+    if (from.width < 8) return;
+    const panel = el.dayPanel;
+    panel.classList.add('measuring');
+    panel.classList.add('open');
+    void panel.offsetHeight;
+    const to = heroImg.getBoundingClientRect();
+    panel.classList.remove('open');
+    panel.classList.remove('measuring');
+    void panel.offsetWidth;
+    if (to.width < 8) return;
+    const clone = document.createElement('img');
+    clone.className = 'photo-flight';
+    clone.src = pinImg.currentSrc || pinImg.src;
+    clone.alt = '';
+    clone.style.left = from.left + 'px';
+    clone.style.top = from.top + 'px';
+    clone.style.width = from.width + 'px';
+    clone.style.height = from.height + 'px';
+    document.body.appendChild(clone);
+    const anim = clone.animate([
+      { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: '20px', opacity: 1 },
+      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px', borderRadius: '22px', opacity: 1 },
+    ], { duration: 540, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' });
+    const cleanup = () => clone.remove();
+    anim.addEventListener('finish', cleanup);
+    anim.addEventListener('cancel', cleanup);
+    setTimeout(cleanup, 900);
+  }
+
   function setSheetOpen(open) {
+    const wasOpen = el.dayPanel.classList.contains('open');
+    if (open && el.app) el.app.classList.remove('sheet-hidden');
+    if (open && !wasOpen && window.innerWidth <= 860) flyPinToPhoto();
     el.dayPanel.classList.toggle('open', !!open);
     if (open && el.app && el.app.classList.contains('panel-closed')) {
       el.app.classList.remove('panel-closed');
     }
+    haptic(open ? 10 : 6);
+    if (state.map && state.mapReady && !story.active) updateMap(false, false);
     syncURL();
   }
 
   function toggleSheet() {
+    if (el.app && el.app.classList.contains('sheet-hidden')) {
+      setSheetHidden(false);
+      setSheetOpen(false);
+      return;
+    }
     setSheetOpen(!el.dayPanel.classList.contains('open'));
   }
 
@@ -3431,7 +3577,8 @@
       setScrubExpanded(opening);
       if (opening && window.innerWidth <= 860) setTimelineSheet(false);
     });
-    if (el.timelineOpen) el.timelineOpen.addEventListener('click', () => setTimelineSheet(!el.app.classList.contains('timeline-open')));
+    if (el.sheetReveal) el.sheetReveal.addEventListener('click', () => { setSheetHidden(false); setSheetOpen(false); });
+    if (el.timelineOpen) el.timelineOpen.addEventListener('click', () => { if (el.app.classList.contains('sheet-hidden')) setSheetHidden(false); setTimelineSheet(!el.app.classList.contains('timeline-open')); });
     if (el.timelineClose) el.timelineClose.addEventListener('click', () => setTimelineSheet(false));
     if (el.timelineScrim) el.timelineScrim.addEventListener('click', () => setTimelineSheet(false));
     bindSheetDrag();
@@ -3827,18 +3974,25 @@
       if (window.innerWidth > 860 || interactive(e.target)) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const panel = el.dayPanel;
-      drag = { id: e.pointerId, startY: e.clientY, startH: panel.getBoundingClientRect().height, moved: false, at: performance.now(), currentH: panel.getBoundingClientRect().height };
+      const rect = panel.getBoundingClientRect();
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startH: rect.height, moved: false, mode: '', dx: 0, currentH: rect.height, at: performance.now() };
       try { head.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
     });
     head.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.startX;
       const dy = e.clientY - drag.startY;
-      if (!drag.moved && Math.abs(dy) < 6) return;
-      drag.moved = true;
+      if (!drag.mode) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+        drag.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'drag';
+        drag.moved = true;
+      }
+      if (drag.mode === 'swipe') { drag.dx = dx; return; }
       const H = window.innerHeight;
-      const peek = Math.min(470, Math.max(350, H * 0.54));
-      const full = Math.min(H * 0.91, 860);
-      const h = Math.max(peek - 26, Math.min(full + 16, drag.startH - dy));
+      const peek = sheetPeekHeight();
+      const full = sheetFullHeight();
+      const minH = Math.max(110, peek * 0.32);
+      const h = Math.max(minH, Math.min(full + 16, drag.startH - dy));
       drag.currentH = h;
       el.dayPanel.classList.add('dragging');
       el.dayPanel.style.height = h + 'px';
@@ -3848,15 +4002,27 @@
       const d = drag;
       drag = null;
       try { if (head.hasPointerCapture && head.hasPointerCapture(e.pointerId)) head.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      if (d.mode === 'swipe') {
+        if (e.type === 'pointerup' && Math.abs(d.dx) > 52) {
+          stepDay(d.dx < 0 ? 1 : -1);
+          haptic(8);
+        }
+        return;
+      }
       if (!d.moved) {
         if (e.type === 'pointerup') setSheetOpen(!el.dayPanel.classList.contains('open'));
         return;
       }
-      const H = window.innerHeight;
-      const peek = Math.min(470, Math.max(350, H * 0.54));
-      const full = Math.min(H * 0.91, 860);
+      const peek = sheetPeekHeight();
+      const full = sheetFullHeight();
       const cur = d.currentH || el.dayPanel.getBoundingClientRect().height;
       const velocity = (e.clientY - d.startY) / Math.max(1, performance.now() - d.at);
+      if (cur < peek * 0.72 || (velocity > 0.72 && cur < peek * 0.96)) {
+        el.dayPanel.classList.remove('dragging');
+        el.dayPanel.style.height = '';
+        setSheetHidden(true);
+        return;
+      }
       let open;
       if (velocity < -0.35) open = true;
       else if (velocity > 0.35) open = false;
@@ -3866,10 +4032,18 @@
       el.dayPanel.classList.toggle('open', open);
       void el.dayPanel.offsetHeight;
       el.dayPanel.style.height = '';
+      haptic(8);
+      if (state.map && state.mapReady) updateMap(false, false);
       syncURL();
     };
     head.addEventListener('pointerup', finish);
     head.addEventListener('pointercancel', finish);
+    head.addEventListener('keydown', (e) => {
+      if (e.target && interactive(e.target)) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSheetOpen(!el.dayPanel.classList.contains('open')); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setSheetOpen(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); setSheetOpen(false); }
+    });
   }
 
   function zoomStep(dir) {

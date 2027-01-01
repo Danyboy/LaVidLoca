@@ -38,6 +38,100 @@
     return { stroke: '#0b0e14', place: '#f8fafc', text: '#c7d2e4', halo: '#0b0e14' };
   }
 
+  function mapEase(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function applyMapPalette(map) {
+    const light = ['light', 'coffee'].includes(mapTheme());
+    const coffee = mapTheme() === 'coffee';
+    const set = (id, prop, value) => {
+      try { map.setPaintProperty(id, prop, value); } catch (_) { /* missing layer in this style */ }
+    };
+    const c = light
+      ? {
+          bg: coffee ? '#f1e8da' : '#e9f1f3',
+          water: coffee ? '#d5e1dc' : '#cfe5ee',
+          park: coffee ? '#dfe9d2' : '#d8ecdf',
+          wood: coffee ? '#d6e3cb' : '#d1e8db',
+          landuse: coffee ? '#ece2d3' : '#e3ecec',
+          building: coffee ? '#e2d6c4' : '#dbe6e5',
+          waterway: coffee ? '#b9d2cc' : '#b4d7e5',
+          road: coffee ? '#fffaf2' : '#ffffff',
+          casing: coffee ? '#d3c6b3' : '#c5d6d8',
+          path: coffee ? '#e4d8c6' : '#dce6e4',
+          boundary: coffee ? 'rgba(120,90,60,0.20)' : 'rgba(70,95,105,0.18)',
+          place: coffee ? '#4a3627' : '#31474f',
+          waterLabel: coffee ? '#7f8d7f' : '#5c7f8f',
+          roadLabel: coffee ? '#8a725d' : '#788e96',
+          halo: coffee ? '#fffaf2' : '#ffffff',
+          dot: coffee ? '#a36834' : '#007aff',
+          dotStroke: '#ffffff',
+          accent: coffee ? '#a36834' : '#007aff',
+        }
+      : {
+          bg: '#07151f',
+          water: '#0c2a3b',
+          park: '#0d2927',
+          wood: '#0f2a25',
+          landuse: '#0c202b',
+          building: '#122732',
+          waterway: '#154358',
+          road: '#1a3a47',
+          casing: '#081b25',
+          path: '#14313c',
+          boundary: 'rgba(120,160,185,0.18)',
+          place: '#c3d6e4',
+          waterLabel: '#6e98ae',
+          roadLabel: '#7595a6',
+          halo: '#07151f',
+          dot: '#64a8ff',
+          dotStroke: '#07151f',
+          accent: '#0a84ff',
+        };
+    set('background', 'background-color', c.bg);
+    set('water', 'fill-color', c.water);
+    set('park', 'fill-color', c.park);
+    set('landcover_wood', 'fill-color', c.wood);
+    set('landcover_wood', 'fill-opacity', 0.65);
+    set('landuse_residential', 'fill-color', c.landuse);
+    set('building', 'fill-color', c.building);
+    set('waterway', 'line-color', c.waterway);
+    for (const id of ['highway_major_casing', 'highway_motorway_casing', 'highway_motorway_bridge_casing', 'highway_major_subtle', 'highway_motorway_subtle']) {
+      set(id, 'line-color', c.casing);
+    }
+    for (const id of ['highway_major_inner', 'highway_motorway_inner', 'highway_motorway_bridge_inner']) {
+      set(id, 'line-color', c.road);
+    }
+    set('highway_minor', 'line-color', c.road);
+    set('highway_path', 'line-color', c.path);
+    set('road_pier', 'line-color', c.road);
+    set('boundary_2', 'line-color', c.boundary);
+    set('boundary_3', 'line-color', c.boundary);
+    set('boundary_disputed', 'line-color', c.boundary);
+    for (const layer of (map.getStyle().layers || [])) {
+      if (layer.type !== 'symbol') continue;
+      const id = layer.id || '';
+      if (/^label_/.test(id)) {
+        set(id, 'text-color', c.place);
+        set(id, 'text-halo-color', c.halo);
+      } else if (/water/.test(id)) {
+        set(id, 'text-color', c.waterLabel);
+        set(id, 'text-halo-color', c.halo);
+      } else if (/highway-name/.test(id)) {
+        set(id, 'text-color', c.roadLabel);
+        set(id, 'text-halo-color', c.halo);
+      }
+    }
+    for (const id of ['range-dots', 'place-dots']) {
+      set(id, 'circle-color', id === 'range-dots' ? c.dot : c.place);
+      set(id, 'circle-stroke-color', c.dotStroke);
+    }
+    set('range-clusters', 'circle-color', c.accent);
+    set('range-clusters', 'circle-stroke-color', c.dotStroke);
+    set('range-cluster-count', 'text-color', '#ffffff');
+  }
+
   let mapFitOnLoad = true;
   let photoMarker = null;
   let photoPinEl = null;
@@ -92,19 +186,55 @@
     });
     map.on('load', () => {
       state.mapReady = true;
-      map.addSource('range', { type: 'geojson', data: emptyFC() });
+      map.addSource('range', { type: 'geojson', data: emptyFC(), cluster: true, clusterMaxZoom: 8, clusterRadius: 46 });
+      map.addLayer({
+        id: 'range-clusters',
+        type: 'circle',
+        source: 'range',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': themeColorForMap('--accent', '#0a84ff'),
+          'circle-opacity': 0.94,
+          'circle-radius': ['interpolate', ['linear'], ['get', 'point_count'], 2, 14, 10, 18, 50, 23, 200, 29, 1000, 34],
+          'circle-stroke-width': 3,
+          'circle-stroke-color': mc.stroke,
+          'circle-stroke-opacity': 0.85,
+        },
+      });
+      map.addLayer({
+        id: 'range-cluster-count',
+        type: 'symbol',
+        source: 'range',
+        filter: ['has', 'point_count'],
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 11,
+          'text-allow-overlap': true,
+        },
+        paint: { 'text-color': '#ffffff' },
+      });
       map.addLayer({
         id: 'range-dots',
         type: 'circle',
         source: 'range',
+        filter: ['!', ['has', 'point_count']],
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.2, 6, 5, 9, 8.5, 12, 12, 16, 15],
-          'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#f29e6b')],
-          'circle-opacity': 0.72,
-          'circle-stroke-width': 1,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 2, 2.4, 6, 4.2, 9, 6.5, 12, 9.5, 16, 13],
+          'circle-color': ['match', ['get', 'kind'], 'trip', themeColorForMap('--trip', '#c4a7f5'), 'home', themeColorForMap('--photo', '#8bb8f8'), themeColorForMap('--spend', '#ff9f0a')],
+          'circle-opacity': 0.78,
+          'circle-stroke-width': 1.2,
           'circle-stroke-color': mc.stroke,
         },
       });
+      map.addLayer({
+        id: 'range-cluster-hit',
+        type: 'circle',
+        source: 'range',
+        filter: ['has', 'point_count'],
+        paint: { 'circle-radius': 36, 'circle-opacity': 0.001, 'circle-color': '#000000' },
+      });
+      applyMapPalette(map);
       map.addSource('places', { type: 'geojson', data: placesFC() });
       map.addLayer({
         id: 'place-dots',
@@ -174,7 +304,7 @@
         .sort((a, b) => a.dist - b.dist);
 
       const featuresAt = (point) => map.queryRenderedFeatures(dotBBox(point), {
-        layers: ['range-dots', 'place-dots', 'place-labels'],
+        layers: ['range-clusters', 'range-cluster-count', 'range-cluster-hit', 'range-dots', 'place-dots', 'place-labels'],
       });
 
       const preferNonHome = (items) => {
@@ -248,6 +378,23 @@
         lastTapAt = now;
         const features = featuresAt(point);
         if (!features.length) return;
+        const clusterHit = features.find((f) => f.layer.id === 'range-clusters' || f.layer.id === 'range-cluster-count' || f.layer.id === 'range-cluster-hit');
+        if (clusterHit && clusterHit.properties && clusterHit.properties.cluster_id != null) {
+          const clusterId = clusterHit.properties.cluster_id;
+          const src = map.getSource('range');
+          if (src && typeof src.getClusterExpansionZoom === 'function') {
+            Promise.resolve(src.getClusterExpansionZoom(clusterId)).then((z) => {
+              map.easeTo({
+                center: clusterHit.geometry.coordinates,
+                zoom: Math.min(16, (Number(z) || 5) + 0.35),
+                duration: 850,
+                padding: mapPadding(),
+                easing: mapEase,
+              });
+            }).catch(() => {});
+          }
+          return;
+        }
         const ranges = preferNonHome(ranked(features.filter((f) => f.layer.id === 'range-dots'), point));
         const placeItems = preferNonHome(ranked(features.filter((f) => f.layer.id === 'place-dots' || f.layer.id === 'place-labels'), point));
         if (!ranges.length) {
@@ -501,7 +648,7 @@
             padding: mapPadding(),
             maxZoom: 9,
             duration: 720,
-            easing: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+            easing: mapEase,
           });
         }
       }
@@ -512,7 +659,7 @@
         zoom: Math.min(9.5, Math.max(map.getZoom(), day.city ? 6.8 : 5.2)),
         duration: 900,
         padding: mapPadding(),
-        easing: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+        easing: mapEase,
       });
     }
   }

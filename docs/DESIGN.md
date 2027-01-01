@@ -64,3 +64,24 @@ and timeline sheet transform); map focus uses a 900 ms cubic ease, photo pins
 pop in 480 ms and page/photo changes use 380–540 ms. Cards, buttons and tiles
 use shorter 180–320 ms transitions. All motion collapses under
 `prefers-reduced-motion: reduce`.
+
+## Journal Map details
+
+- **Map**: full-bleed custom palette (deep navy/teal in dark, cool light in
+  light/coffee), clustered day source with count bubbles, selected-day photo pin
+  with count badge and spring pop, 900 ms cubic map focus with padding that
+  accounts for the day sheet.
+- **Day sheet**: peek/expanded/hidden detents; drag header with velocity
+  snapping, tap or keyboard (Enter/Space/ArrowUp/ArrowDown) to toggle, swipe
+  left/right on the header to step between days. A floating date pill brings a
+  hidden sheet back; a fixed photo-flight clone animates the pin photo into the
+  hero photo on expansion.
+- **Empty day**: gradient date card with large day number, month/year and place
+  instead of a plain text placeholder.
+- **Insights**: the Statistics modal now leads with gradient Insights and Places
+  cards (mini map dots + top places), a Journals row, four key metrics and the
+  yearly table.
+- **Accessibility & performance**: `prefers-reduced-motion`,
+  `prefers-reduced-transparency`, `prefers-contrast` support; keyboard sheet
+  controls; responsive `srcset` for photo endpoints; neighbour-day prefetch;
+  subtle vibration where the browser exposes `navigator.vibrate`.
