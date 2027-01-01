@@ -16,9 +16,9 @@
   <link rel="stylesheet" href="/assets/vendor/maplibre-gl.css">
   <script src="/assets/app-height.js?v=1"></script>
   <script src="/assets/theme.js?v=2"></script>
-  <script src="/assets/i18n.js?v=28"></script>
+  <script src="/assets/i18n.js?v=29"></script>
   <script src="/assets/icons.js?v=6"></script>
-  <link rel="stylesheet" href="/assets/style.css?v=117">
+  <link rel="stylesheet" href="/assets/style.css?v=118">
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/components.css?v=3">
 </head>
@@ -66,15 +66,14 @@
       <div class="settings-section-label" data-i18n="common.rooms">Rooms</div>
       <div class="settings-nav rooms-nav">
         <a class="ghost settings-item" href="/books"><life-icon name="book"></life-icon><span data-i18n="common.library">Library</span></a>
-        <button id="openMusic" class="ghost settings-item" type="button"><life-icon name="music"></life-icon><span data-i18n="common.music">Music</span></button>
+        <a id="openMusic" class="ghost settings-item" href="/audio"><life-icon name="music"></life-icon><span data-i18n="common.music">Music</span></a>
         <a class="ghost settings-item" href="/events"><life-icon name="star"></life-icon><span data-i18n="common.events">Events</span></a>
+        <a class="ghost settings-item" href="/films"><life-icon name="film"></life-icon><span data-i18n="common.films">Films</span></a>
+        <a class="ghost settings-item" href="/blog"><life-icon name="notes"></life-icon><span data-i18n="common.blog">Blog</span></a>
+        <a class="ghost settings-item" href="/notes"><life-icon name="edit"></life-icon><span data-i18n="common.notes">Notes</span></a>
       </div>
       <div class="settings-section-label" data-i18n="common.more">More</div>
       <div id="moreNav" class="settings-nav">
-        <a class="ghost settings-item" href="/films"><life-icon name="film"></life-icon><span data-i18n="common.films">Films</span></a>
-        <a class="ghost settings-item" href="/blog"><life-icon name="notes"></life-icon><span data-i18n="common.blog">Blog</span></a>
-        <a class="ghost settings-item" href="/lyrics"><life-icon name="notes"></life-icon><span data-i18n="common.lyrics">Lyrics</span></a>
-        <button id="notesBtn" class="ghost settings-item" type="button"><life-icon name="notes"></life-icon><span data-i18n="common.notes">Notes</span></button>
         <button id="calendarBtn" class="ghost settings-item" type="button"><life-icon name="calendar"></life-icon><span data-i18n="common.calendar">Calendar</span></button>
         <button id="statsBtn" class="ghost settings-item" type="button"><life-icon name="stats"></life-icon><span data-i18n="common.statistics">Statistics</span></button>
         <button id="openPlaces" class="ghost settings-item" type="button" data-i18n-title="app.bulkPlace" title="Bulk set place"><life-icon name="pin"></life-icon><span data-i18n="app.bulkPlace">Bulk set place</span></button>
@@ -123,6 +122,9 @@
         <a class="ghost settings-item" href="/books" role="menuitem"><life-icon name="book"></life-icon><span data-i18n="common.library">Library</span></a>
         <a class="ghost settings-item" href="/audio" role="menuitem"><life-icon name="music"></life-icon><span data-i18n="common.music">Music</span></a>
         <a class="ghost settings-item" href="/events" role="menuitem"><life-icon name="star"></life-icon><span data-i18n="common.events">Events</span></a>
+        <a class="ghost settings-item" href="/films" role="menuitem"><life-icon name="film"></life-icon><span data-i18n="common.films">Films</span></a>
+        <a class="ghost settings-item" href="/blog" role="menuitem"><life-icon name="notes"></life-icon><span data-i18n="common.blog">Blog</span></a>
+        <a class="ghost settings-item" href="/notes" role="menuitem"><life-icon name="edit"></life-icon><span data-i18n="common.notes">Notes</span></a>
       </div>
     </div>
 
@@ -449,7 +451,7 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=128"></script>
+<script src="/assets/app.js?v=129"></script>
 <script src="/assets/search.js?v=3"></script>
 <script src="/assets/map.js?v=13"></script>
 <script src="/assets/player.js?v=6"></script>

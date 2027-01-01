@@ -230,7 +230,6 @@
     phonePlay: $('#phonePlay'),
     openMusic: $('#openMusic'),
     calendarBtn: $('#calendarBtn'),
-    notesBtn: $('#notesBtn'),
     storyReceipt: $('#storyReceipt'),
     toast: $('#toast'),
     lightbox: $('#lightbox'),
@@ -3250,9 +3249,6 @@
         positionSettingsMenu();
       });
     }
-    if (el.notesBtn) el.notesBtn.addEventListener('click', () => {
-      location.href = '/notes';
-    });
     if (el.calendarBtn) el.calendarBtn.addEventListener('click', () => {
       const map = {
         life: 'life', year10: 'year10', year3: 'year3', year: 'year',

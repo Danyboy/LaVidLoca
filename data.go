@@ -231,17 +231,6 @@ type LifeEvent struct {
 	Photos      []string `json:"photos,omitempty"`
 }
 
-type Lyric struct {
-	ID        string   `json:"id"`
-	Title     string   `json:"title"`
-	Artist    string   `json:"artist,omitempty"`
-	Album     string   `json:"album,omitempty"`
-	Duration  int      `json:"duration,omitempty"`
-	Playlists []string `json:"playlists,omitempty"`
-	Text      string   `json:"text"`
-	Lang      string   `json:"lang,omitempty"`
-}
-
 type EventRef struct {
 	ID       string `json:"id"`
 	Date     string `json:"date"`
@@ -420,7 +409,6 @@ type Meta struct {
 	WorkoutsTotal int       `json:"workouts_total"`
 	MediaTotal    int       `json:"media_total,omitempty"`
 	EventsTotal   int       `json:"events_total,omitempty"`
-	LyricsTotal   int       `json:"lyrics_total,omitempty"`
 	Bank          *BankMeta `json:"bank"`
 	Source        string    `json:"source"`
 	FixedMaxDate  bool      `json:"fixed_max_date,omitempty"`
@@ -439,7 +427,6 @@ type Dataset struct {
 	MusicLibrary []MusicTrack    `json:"music_library"`
 	Media        []MediaItem     `json:"media"`
 	Events       []LifeEvent     `json:"events"`
-	Lyrics       []Lyric         `json:"lyrics"`
 	Days         []Day           `json:"days"`
 	ByDate       map[string]*Day `json:"-"`
 }
@@ -594,7 +581,6 @@ func LoadDataset(path string) (*Dataset, error) {
 		ds.Meta.MaxDate = time.Now().Format("2006-01-02")
 	}
 	applyFavoriteDefaults(&ds)
-	ds.Meta.LyricsTotal = len(ds.Lyrics)
 	ds.attachMedia()
 	ds.attachEvents()
 	return &ds, nil

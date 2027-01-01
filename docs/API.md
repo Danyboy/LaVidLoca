@@ -27,9 +27,6 @@ curl -c cookie.txt -d 'user=admin&password=change-me' http://127.0.0.1:18080/log
 | GET | `/api/books` | Book list. |
 | GET | `/api/media` | Films and series. |
 | GET | `/api/media/cover/{id}` | Film or series poster. |
-| GET | `/api/lyrics` | Russian lyrics list. |
-| GET | `/api/lyrics/search?q=` | Full-text lyrics search. |
-| GET | `/api/lyrics/{id}` | One lyric text. |
 | GET | `/api/events` | Important events. |
 | GET | `/api/event-photo/{file}` | Event photo. |
 | GET | `/api/blog` | All visible blog posts. |

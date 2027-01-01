@@ -76,7 +76,6 @@ type Server struct {
 	filmsHTML    []byte
 	eventsHTML   []byte
 	blogHTML     []byte
-	lyricsHTML   []byte
 	audioHTML    []byte
 	client       *http.Client
 	log          *slog.Logger
@@ -122,10 +121,6 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
-	lyrics, err := fs.ReadFile(webFS, "lyrics.html")
-	if err != nil {
-		return nil, err
-	}
 	audio, err := fs.ReadFile(webFS, "audio.html")
 	if err != nil {
 		return nil, err
@@ -158,7 +153,6 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		filmsHTML:    films,
 		eventsHTML:   events,
 		blogHTML:     blog,
-		lyricsHTML:   lyrics,
 		audioHTML:    audio,
 		client: &http.Client{
 			Timeout: 45 * time.Second,
@@ -219,10 +213,6 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/event-photo/{file}", s.requireAuth(http.HandlerFunc(s.handleEventPhoto)))
 	mux.Handle("GET /blog", s.requireAuth(http.HandlerFunc(s.handleBlogPage)))
 	mux.Handle("GET /api/blog", s.requireAuth(http.HandlerFunc(s.handleBlogList)))
-	mux.Handle("GET /lyrics", s.requireAuth(http.HandlerFunc(s.handleLyricsPage)))
-	mux.Handle("GET /api/lyrics", s.requireAuth(http.HandlerFunc(s.handleLyricsList)))
-	mux.Handle("GET /api/lyrics/search", s.requireAuth(http.HandlerFunc(s.handleLyricsSearch)))
-	mux.Handle("GET /api/lyrics/{id}", s.requireAuth(http.HandlerFunc(s.handleLyricDetail)))
 	mux.Handle("GET /audio", s.requireAuth(http.HandlerFunc(s.handleAudioPage)))
 	mux.Handle("GET /api/music/library", s.requireAuth(http.HandlerFunc(s.handleMusicLibrary)))
 	mux.Handle("GET /api/music/events", s.requireAuth(http.HandlerFunc(s.handleMusicEvents)))
@@ -405,7 +395,6 @@ func (s *Server) lightBootstrap() *Dataset {
 	light.MusicLibrary = nil
 	light.Media = nil
 	light.Events = nil
-	light.Lyrics = nil
 	light.Books = make([]Book, 0, len(s.ds.Books))
 	for _, b := range s.ds.Books {
 		if isJunkBookTitle(b.Title) {

@@ -13,16 +13,45 @@ The result is a JSON snapshot per source, a Markdown summary and a zip archive.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
-import sys
+import re
+import urllib.parse
+import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "services" / "lyrics" / "scripts"))
-from lyrics_export import Navidrome, clean  # noqa: E402
+
+def clean(value) -> str:
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+
+
+class Navidrome:
+    def __init__(self, base: str, user: str, password: str, timeout: int = 60):
+        self.base = (base or "").rstrip("/")
+        self.user = user
+        self.password = password
+        self.timeout = timeout
+
+    def call(self, method: str, **params):
+        salt = "life"
+        token = hashlib.md5((self.password + salt).encode("utf-8")).hexdigest()
+        query = {
+            "u": self.user,
+            "t": token,
+            "s": salt,
+            "v": "1.16.1",
+            "c": "life",
+            "f": "json",
+        }
+        query.update(params)
+        url = f"{self.base}/rest/{method}?{urllib.parse.urlencode(query)}"
+        req = urllib.request.Request(url, headers={"User-Agent": "life-archive/0.1"})
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            payload = json.load(resp)
+        return payload.get("subsonic-response") or {}
 
 
 def navidrome_playlists() -> dict:

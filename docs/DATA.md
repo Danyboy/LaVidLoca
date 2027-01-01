@@ -1,7 +1,7 @@
 # Data
 
 The app reads one JSON dataset. The dataset has days, periods, places, people,
-books, workouts, music events, films, important events and lyrics.
+books, workouts, music events, films and important events.
 
 ## Minimal dataset
 
@@ -19,7 +19,6 @@ books, workouts, music events, films, important events and lyrics.
   "music_library": [],
   "media": [],
   "events": [],
-  "lyrics": [],
   "days": [
     { "date": "2024-01-01", "photos": [], "note_items": [], "message_items": [], "transactions": [] }
   ]
@@ -79,7 +78,6 @@ that you provide.
 | Books | `scripts/merge_books.py` | `data/books.json` |
 | Apple Books | `scripts/apple_books_export.py` | `data/apple_books.json` |
 | Music | `scripts/music_export.py` | `data/music.json` |
-| Lyrics collection | `../lyrics/scripts/` | `../lyrics/data/lyrics.json` |
 | Films and series | `scripts/media_export.py` | `data/media.json` |
 | Film and series covers | `scripts/media_covers.py` | `data/media_covers/` |
 | Important events | `scripts/events_export.py` | `data/events.json`, `data/event_photos/` |
@@ -116,22 +114,6 @@ python3 scripts/media_covers.py \
   --plex-db "/path/to/com.plexapp.plugins.library.db" \
   --metadata-root "/path/to/Plex Media Server/Metadata"
 ```
-
-### Lyrics
-
-Lyrics are collected by the separate service in `../lyrics` and served
-at `lyrics.example.com`. The collector reads Navidrome playlists through the
-Subsonic/OpenSubsonic API, then merges embedded audio tags and LRCLIB. Pass
-`--all` to keep every language; without it only predominantly Russian texts
-are stored. Apple Music playlists are collected by
-`../lyrics/scripts/lyrics_apple.py` and merged with the main snapshot;
-their tracks keep `apple-…` ids because they do not exist in Navidrome.
-
-`life` exposes the collection through `/api/lyrics` and full-text search
-through `/api/lyrics/search?q=...`. When `LYRICS_SERVICE_URL` is set, those
-handlers proxy the standalone service; otherwise they fall back to the copy in
-`life_config.lyrics`. See `../lyrics/README.md` for collection and deploy
-commands.
 
 ### Playlists backup
 
