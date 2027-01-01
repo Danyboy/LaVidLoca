@@ -113,12 +113,7 @@ The archive includes two public demos: Pushkin and Einstein. With the server
 running, open `/pushkin/` or `/einstein/`; `/pushkin/exit` and `/einstein/exit`
 return to the personal archive.
 
-The demos follow the browser language: Russian for `ru-*`, English otherwise.
-The interface and the story always use the same language.
-
-The Pushkin demo also has a standalone static build in [`web/pushkin`](web/pushkin).
-The workflow in `.github/workflows/pages.yml` can publish it to GitHub Pages;
-enable Pages in the repository settings if you want the static version too.
+Try the Pushkin demo on GitHub Pages: **https://danyboy.github.io/LaVidLoca/**
 
 The static page contains no personal data: it uses the demo photos from
 `web/assets/demo-photos`, so it has no external image dependencies. For a
