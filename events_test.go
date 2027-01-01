@@ -42,7 +42,7 @@ func TestBlogPostVisibility(t *testing.T) {
 		{"wall comment", Post{Platform: "vk", Kind: "comment", Author: owner, Text: "one two three four five"}, false},
 		{"short owner post", Post{Platform: "vk", Kind: "post", Author: owner, Text: "one two three four"}, false},
 		{"owner post", Post{Platform: "vk", Kind: "post", Author: owner, Text: "one two three four five"}, true},
-		{"site post", Post{Platform: "efnez", Kind: "post", Author: "efnez", Text: "short"}, true},
+		{"site post", Post{Platform: "site", Kind: "post", Author: "site", Text: "short"}, true},
 		{"telegram post", Post{Platform: "telegram", Kind: "post", Author: "Travel", Text: "short"}, true},
 	}
 	for _, tc := range cases {

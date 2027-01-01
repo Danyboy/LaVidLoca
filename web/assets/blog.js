@@ -18,14 +18,14 @@
   const dlg = LC.dialogController(els.dialog);
 
   function platformLabel(value) {
-    if (value === 'efnez') return t('site');
+    if (value === 'site') return t('site');
     if (value === 'telegram') return 'Telegram';
     if (value === 'vk') return 'VK';
     return value || 'blog';
   }
 
   function platformClass(value) {
-    return ['efnez', 'telegram', 'vk'].includes(value) ? value : '';
+    return ['site', 'telegram', 'vk'].includes(value) ? value : '';
   }
 
   function titleOf(post) {
@@ -41,7 +41,7 @@
   }
 
   function matches(post) {
-    if (state.tab === 'efnez' && post.platform !== 'efnez') return false;
+    if (state.tab === 'site' && post.platform !== 'site') return false;
     if (state.tab === 'telegram' && post.platform !== 'telegram') return false;
     if (state.tab === 'vk' && post.platform !== 'vk') return false;
     if (post.platform === 'telegram') {

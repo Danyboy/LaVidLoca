@@ -59,7 +59,7 @@ func (s *Server) handleBlogPage(w http.ResponseWriter, r *http.Request) {
 }
 
 func ownerPost(p Post, owner string) bool {
-	if p.Platform == "efnez" {
+	if p.Platform == "site" {
 		return true
 	}
 	name := strings.TrimSpace(owner)
