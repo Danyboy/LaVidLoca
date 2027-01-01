@@ -19,7 +19,7 @@
     if (/^(unknown( author)?|без названия|untitled)$/i.test(t)) return true;
     if (/brz/i.test(t)) return false;
     if (/(boarding pass|посадочн|авиабилет|e-?ticket|electronic ticket|qr[- ]?code|штрихкод)/i.test(t)) return true;
-    if (/^(youtube|thenewstack|cncf|your name|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
+    if (/^(youtube|thenewstack|cncf|contract signed|boarding|ticket|invoice|receipt|scan|img_|dsc_|photo_)/i.test(t)) return true;
     if (/^\d{4}[_-][a-z0-9_]+$/i.test(t)) return true;
     if (/^[0-9a-f]{12,}$/i.test(t)) return true;
     if (/[0-9a-f]{16,}/i.test(t) && t.length > 20) return true;

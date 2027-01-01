@@ -337,7 +337,6 @@
       });
     }
     if (el.musicAllBtn) el.musicAllBtn.addEventListener('click', () => { location.href = '/audio'; });
-    if (el.audioBtn) el.audioBtn.addEventListener('click', () => { location.href = '/audio'; });
     if (el.dayMusicList) {
       el.dayMusicList.addEventListener('click', (e) => {
         const b = e.target.closest('.music-track');

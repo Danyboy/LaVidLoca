@@ -18,9 +18,6 @@ MONTHS = {
     "января": 1, "февраля": 2, "марта": 3, "апреля": 4, "мая": 5, "июня": 6,
     "июля": 7, "августа": 8, "сентября": 9, "октября": 10, "ноября": 11, "декабря": 12,
 }
-OWNER = ("your name", "user", "user", "user", "user", "user")
-
-
 def parse_dt(title):
     if not title:
         return None
@@ -140,7 +137,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default="data/telegram")
     ap.add_argument("--out", default="data/telegram.json")
+    ap.add_argument("--owner-name", default=os.environ.get("LIFE_OWNER_NAME", ""),
+                    help="your display name in the Telegram export; used to mark outgoing messages")
     args = ap.parse_args()
+    owners = [x.strip().lower() for x in re.split(r"[|,]", args.owner_name or "") if x.strip()]
 
     messages = []
     chats = {}
@@ -158,7 +158,7 @@ def main():
                 print(f"skip {path}: {e}", file=sys.stderr)
                 continue
             for m in p.msg:
-                out = any(x in m["name"].lower() for x in OWNER)
+                out = any(x in m["name"].lower() for x in owners)
                 raw_id = str(m["id"])
                 mid = "tg_" + hashlib.sha1(f"{title}|{raw_id}".encode("utf-8")).hexdigest()[:20]
                 messages.append({

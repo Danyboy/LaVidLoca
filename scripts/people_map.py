@@ -32,7 +32,6 @@ RU_NAMES = {
     "Lena S": "Лена",
     "Yury": "Юра",
     "Alexandra": "Александра",
-    "Alexandra": "Александра",
 }
 
 
@@ -111,7 +110,12 @@ def main():
     ap.add_argument("--immich-key", default=os.getenv("IMMICH_API_KEY", ""))
     ap.add_argument("--photos", type=int, default=48, help="photos kept per person")
     ap.add_argument("--no-photos", action="store_true")
+    ap.add_argument("--owner-name", default=os.environ.get("OWNER_NAME", ""),
+                    help="your display name in the message exports")
     args = ap.parse_args()
+    if args.owner_name:
+        os.environ["OWNER_NAME"] = args.owner_name
+    owner_norm = norm(args.owner_name)
 
     tg = load(args.telegram).get("messages", []) if os.path.exists(args.telegram) else []
     vk = load(args.vk).get("messages", []) if os.path.exists(args.vk) else []
@@ -168,7 +172,7 @@ def main():
         identities.append({"platform": "vk", "thread": t, "person": "",
                            "count": c["n"], "from": c["from"], "to": c["to"]})
     # VK outgoing messages by the owner.
-    out = [m for m in vk if (m.get("direction") == "out") or (m.get("person") in ("User", "User"))]
+    out = [m for m in vk if (m.get("direction") == "out") or (m.get("person") == "User") or (owner_norm and norm(m.get("person")) == owner_norm)]
     if out:
         dates = [m.get("date") for m in out if m.get("date")]
         identities.append({"platform": "vk", "thread": "", "person": "User",
@@ -191,7 +195,7 @@ def main():
                            "count": c["n"], "from": c["from"], "to": c["to"]})
 
     # The owner's outgoing Telegram messages.
-    owner = [m for m in tg if norm(m.get("person")) == "your name"]
+    owner = [m for m in tg if owner_norm and norm(m.get("person")) == owner_norm]
     if owner:
         dates = [m.get("date") for m in owner if m.get("date")]
         identities.append({"platform": "telegram", "thread": "", "person": os.environ.get("OWNER_NAME", "Me"),

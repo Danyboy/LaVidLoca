@@ -32,7 +32,7 @@ func TestLoadDatasetAttachesEvents(t *testing.T) {
 }
 
 func TestBlogPostVisibility(t *testing.T) {
-	owner := "YOUR NAME"
+	owner := "Test User"
 	cases := []struct {
 		name string
 		post Post
