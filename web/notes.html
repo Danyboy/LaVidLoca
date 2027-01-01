@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="description" content="Personal notes with folders, tags and full-text search.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0e14">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title data-i18n="notes.pageTitle">life — notes</title>
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/notes-theme.css?v=1">
   <link rel="stylesheet" href="/assets/components.css?v=3">
+  <link rel="stylesheet" href="/assets/journal.css?v=1">
 </head>
 <body class="notes-page">
   <div class="ios-edge-strip" aria-hidden="true"></div>
@@ -52,6 +53,7 @@
         <div id="editorEmpty" class="editor-empty" data-i18n="notes.empty">Select a note or create a new one</div>
         <div id="editorPane" class="editor-pane" hidden>
           <div class="editor-tools">
+            <button id="closeNote" class="ghost-btn note-close" type="button" data-i18n-aria-label="common.close" aria-label="Close"><life-icon name="left"></life-icon></button>
             <input id="noteTitle" class="note-title-input" data-i18n-placeholder="notes.title" placeholder="Title" autocomplete="off">
             <button id="saveNote" class="save-btn" type="button" data-i18n="notes.save">Save</button>
             <button id="deleteNote" class="ghost-btn" type="button" data-i18n="notes.del">Delete</button>

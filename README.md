@@ -126,6 +126,7 @@ notes and the other rooms. It contains no personal data.
 - [API](docs/API.md)
 - [MCP](docs/MCP.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Design system](docs/DESIGN.md)
 - [Deploy](docs/DEPLOY.md)
 - [Privacy](docs/PRIVACY.md)
 - [Attribution](docs/ATTRIBUTION.md)

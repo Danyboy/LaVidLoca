@@ -15,7 +15,9 @@ function syntheticDataset() {
     const date = `2020-01-0${d}`;
     days.push({
       date,
-      photos: d === 1 ? [{ id: 'p1' }, { id: 'video', video: true }] : [{ id: `p${d}`, favorite: d === 2 }],
+      photos: d === 1
+        ? [{ id: 'p1', url: 'assets/demo-photos/p1.jpg' }, { id: 'video', video: true }]
+        : [{ id: `p${d}`, favorite: d === 2, url: `assets/demo-photos/p${d}.jpg` }],
       photo_count: d === 1 ? 2 : 1,
       messages: d === 1 ? 1 : 0,
       telegram: d === 1 ? 1 : 0,
@@ -30,6 +32,7 @@ function syntheticDataset() {
       }] : [],
       music: d === 1 ? [{ id: 'm1', artist: 'Band', title: 'Song', album: 'Album', source: 'vk' }] : [],
       message_items: d === 1 ? [{ id: 'msg1', thread: 't1', platform: 'vk', person: 'Stas', text: 'hello' }] : [],
+      post_items: d === 1 ? [{ id: 'post1', platform: 'telegram', kind: 'post', author: 'Stas', chat: 'News', title: 'Post', text: 'Hello archive friends', time: '11:00' }] : [],
     });
   }
   days.push({ date: '2020-02-03', photos: [], photo_count: 0, note_items: [] });
@@ -163,6 +166,13 @@ test('static demo exposes read-only app endpoints', async () => {
   out = await h.getJSON('/api/photo/p1/people');
   assert.deepEqual(out.body.names, []);
 
+  // Photo ids map back to the demo dataset's public image URL.
+  const photoRes = await h.fetch('https://demo.test/api/photo/p1?size=preview');
+  assert.equal(photoRes.status, 200);
+  assert.equal(await photoRes.text(), 'upstream:https://demo.test/assets/demo-photos/p1.jpg');
+  const missingPhoto = await h.getJSON('/api/photo/missing');
+  assert.equal(missingPhoto.res.status, 404);
+
   out = await h.getJSON('/api/notes/folders');
   assert.deepEqual(out.body.folders, [{ name: 'Work', count: 1 }]);
   out = await h.getJSON('/api/notes?q=alpha');
@@ -192,7 +202,9 @@ test('static demo exposes read-only app endpoints', async () => {
   out = await h.getJSON('/api/media');
   assert.equal(out.body.items[0].id, 'film1');
   out = await h.getJSON('/api/blog');
-  assert.deepEqual(out.body.posts, []);
+  assert.equal(out.body.posts.length, 1);
+  assert.equal(out.body.posts[0].date, '2020-01-01');
+  assert.equal(out.body.meta.by_platform.telegram, 1);
   out = await h.getJSON('/api/music/events');
   assert.equal(out.body.events[0].id, 'me1');
   out = await h.getJSON('/api/music/library');

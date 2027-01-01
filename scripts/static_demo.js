@@ -192,6 +192,12 @@
       return json({ person, messages });
     }
     if (ep.startsWith('photo/') && ep.endsWith('/people')) return json({ names: [] });
+    if (ep.startsWith('photo/')) {
+      const id = decodeURIComponent(ep.slice(6));
+      const photo = (ds.days || []).flatMap((d) => d.photos || []).find((p) => p && p.id === id);
+      if (photo && photo.url) return origFetch(new URL(photo.url, location.href).href, init);
+      return json({ error: 'not found' }, 404);
+    }
     if (ep === 'notes/folders') {
       const counts = {};
       for (const n of allNotes(ds)) if (n.folder) counts[n.folder] = (counts[n.folder] || 0) + 1;
@@ -229,7 +235,21 @@
     }
     if (ep === 'events') return json({ items: ds.events || [], meta: ds.meta || {} });
     if (ep === 'media') return json({ items: ds.media || [], meta: ds.meta || {} });
-    if (ep === 'blog') return json({ posts: [], meta: {} });
+    if (ep === 'blog') {
+      const posts = [];
+      for (const day of ds.days || []) {
+        for (const post of day.post_items || []) posts.push({ ...post, date: post.date || day.date });
+      }
+      posts.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const byPlatform = {};
+      const authors = {};
+      for (const post of posts) {
+        const platform = post.platform || 'other';
+        byPlatform[platform] = (byPlatform[platform] || 0) + 1;
+        if (post.author) authors[post.author] = (authors[post.author] || 0) + 1;
+      }
+      return json({ posts, meta: { total: posts.length, by_platform: byPlatform, authors, telegram_chats: [], default_chats: [] } });
+    }
     if (ep === 'music/events') return json({ events: ds.music || [] });
     if (ep === 'music/library') return json({ tracks: ds.music_library || [] });
     if (ep === 'music/albums') return json({ albums: [], hasMore: false });
@@ -275,7 +295,7 @@
           groups.set(key, g);
         }
         g.days++;
-        g.photos.push({ id: photo.id, date: d.date });
+        g.photos.push({ id: photo.id, date: d.date, ...(photo.url ? { url: photo.url } : {}) });
         g.messages += (d.messages || 0) + (d.telegram || 0);
         g.notes += d.notes || 0;
         g.spend += d.spend || 0;

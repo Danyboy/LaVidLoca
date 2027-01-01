@@ -3,7 +3,7 @@
   const root = document.documentElement;
   const THEMES = ['system', 'dark', 'light', 'coffee', 'skeuo'];
   const SIZES = ['s', 'm', 'l'];
-  const COLORS = { dark: '#0b0e14', light: '#eef1f5', coffee: '#f4e9da', skeuo: '#26282b' };
+  const COLORS = { dark: '#000000', light: '#f2f2f7', coffee: '#f5eee3', skeuo: '#26282b' };
   const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function read(key, allowed, fallback) {

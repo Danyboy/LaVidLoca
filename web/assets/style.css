@@ -1336,10 +1336,6 @@ body.story-mode .story-card.enter { animation: storyInSplit .72s cubic-bezier(.2
   .mt-row { padding-top: 9px; padding-bottom: 9px; }
 }
 
-/* no outlines anywhere in the UI */
-*, *::before, *::after { border: 0 !important; }
-
-
 /* keep timeline contents inside the viewport */
 #timeline, .timeline-top, .period-summary, .range-nav, .legend,
 .mobile-timeline, .mt-row, .mt-burger { min-width: 0; max-width: 100%; }

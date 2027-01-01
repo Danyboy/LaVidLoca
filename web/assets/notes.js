@@ -14,6 +14,7 @@
     save: $('#saveNote'), del: $('#deleteNote'), created: $('#noteCreated'), updated: $('#noteUpdated'),
     historyBox: $('#historyBox'), historyCount: $('#historyCount'), historyList: $('#historyList'),
     status: $('#editorStatus'), editor: document.querySelector('.note-editor'),
+    closeNote: $('#closeNote'),
   };
 
   const state = {
@@ -275,6 +276,10 @@
     els.newNote.addEventListener('click', newNote);
     els.save.addEventListener('click', saveNote);
     els.del.addEventListener('click', deleteNote);
+    if (els.closeNote) els.closeNote.addEventListener('click', () => {
+      if (state.dirty && !confirm(t('confirmDiscard'))) return;
+      setNoteOpen(false);
+    });
     els.historyList.addEventListener('click', (e) => {
       const b = e.target.closest('[data-history]');
       if (!b || !state.current) return;

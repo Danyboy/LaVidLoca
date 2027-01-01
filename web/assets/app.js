@@ -745,7 +745,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
 
-    const pad = { l: 9, r: 9, t: 24, b: 24 };
+    const pad = { l: 12, r: 12, t: 28, b: 26 };
     const W = rect.width;
     const H = rect.height;
     const iw = W - pad.l - pad.r;
@@ -769,6 +769,32 @@
     const nowColor = themeColor('--now', '#8bb9ff');
     const emptyColor = themeColor('--empty', 'rgba(255,255,255,0.35)');
 
+    const fontFamily = getComputedStyle(document.body).fontFamily;
+    const roundRect = (x, y, w, h, r) => {
+      const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+    };
+    const barPath = (x, y, w, h, r) => {
+      const rr = Math.min(r, w / 2, h);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + rr);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+      ctx.fill();
+    };
+
     // period bands
     for (const p of state.ds.periods || []) {
       const a = parseD(p.from);
@@ -776,15 +802,15 @@
       const x0 = Math.max(pad.l, xFor(Math.max(a, from)));
       const x1 = Math.min(pad.l + iw, xFor(Math.min(b, to)));
       if (x1 <= x0) continue;
-      ctx.globalAlpha = 0.1;
-      ctx.fillStyle = p.color || '#6ea8fe';
-      ctx.fillRect(x0, pad.t - 18, x1 - x0, ih + 18);
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = p.color || '#0a84ff';
+      ctx.fillRect(x0, pad.t - 20, x1 - x0, ih + 20);
       ctx.globalAlpha = 1;
       if (x1 - x0 > 46) {
-        ctx.fillStyle = p.color || '#6ea8fe';
-        ctx.font = `600 ${10 * uiScale}px ` + getComputedStyle(document.body).fontFamily;
+        ctx.fillStyle = p.color || '#0a84ff';
+        ctx.font = `600 ${10 * uiScale}px ` + fontFamily;
         ctx.textAlign = 'left';
-        ctx.fillText(periodTitle(p), x0 + 4, 12);
+        ctx.fillText(periodTitle(p), x0 + 6, 14);
       }
     }
 
@@ -815,49 +841,53 @@
     const maxMu = Math.max(1, ...state.stats.map((s) => s.music));
     const maxKm = Math.max(1, ...state.stats.map((s) => s.km));
     const metrics = [
-      { key: 'photos', color: themeColor('--photo', '#8bb8f8'), max: maxP, log: true },
-      { key: 'spend', color: themeColor('--spend', '#f29e6b'), max: maxS, log: true },
-      { key: 'messages', color: themeColor('--msg', '#7dd3c7'), max: maxM, log: false },
-      { key: 'notes', color: themeColor('--notes', '#c4b5fd'), max: maxN, log: false },
-      { key: 'blogs', color: themeColor('--blogs', '#f0a6c8'), max: maxBl, log: false },
-      { key: 'books', color: themeColor('--book', '#f5d76e'), max: maxB, log: false },
-      { key: 'music', color: themeColor('--music', '#cfd6e2'), max: maxMu, log: false },
-      { key: 'km', color: themeColor('--km', '#f48f8f'), max: maxKm, log: true },
+      { key: 'photos', color: themeColor('--photo', '#64a8ff'), max: maxP, log: true },
+      { key: 'spend', color: themeColor('--spend', '#ff9f0a'), max: maxS, log: true },
+      { key: 'messages', color: themeColor('--msg', '#40c8e0'), max: maxM, log: false },
+      { key: 'notes', color: themeColor('--notes', '#bf5af2'), max: maxN, log: false },
+      { key: 'blogs', color: themeColor('--blogs', '#ff6482'), max: maxBl, log: false },
+      { key: 'books', color: themeColor('--book', '#ffd60a'), max: maxB, log: false },
+      { key: 'music', color: themeColor('--music', '#d1d1d6'), max: maxMu, log: false },
+      { key: 'km', color: themeColor('--km', '#ff453a'), max: maxKm, log: true },
     ];
 
-    const groupW = Math.max(3, Math.min(bw * 0.62, 24));
+    // Vertical bars: capped at 16 px so a zoomed-out life still reads as a
+    // calm column, with at least 4 px for narrow buckets.
+    const groupW = Math.max(4, Math.min(bw * 0.46, 16));
 
     for (let i = 0; i < n; i++) {
       const s = state.stats[i];
       const bx = pad.l + i * bw;
       if (state.hover === i) {
         ctx.fillStyle = hoverBg;
-        ctx.fillRect(bx, pad.t - 18, bw, ih + 18);
+        roundRect(bx + 2, pad.t - 18, Math.max(4, bw - 4), ih + 18, 10);
       }
       const gx = bx + (bw - groupW) / 2;
       const present = metrics.filter((m) => (s[m.key] || 0) > 0);
       if (present.length) {
         const weights = present.map((m) => Math.log1p(s[m.key] || 0));
-        const shares = shareSegments(weights);
+        const shares = shareSegments(weights, 0.035);
         let y = pad.t + ih;
         present.forEach((m, k) => {
-          const h = shares[k] * ih;
+          const h = Math.max(2, shares[k] * ih);
           y -= h;
+          const top = k === present.length - 1;
           ctx.fillStyle = m.color;
-          ctx.globalAlpha = 0.92;
-          ctx.fillRect(gx, y, groupW, h);
+          ctx.globalAlpha = 0.95;
+          if (top) barPath(gx, y, groupW, h, Math.min(4, groupW / 2));
+          else ctx.fillRect(gx, y, groupW, h);
           ctx.globalAlpha = 1;
         });
       }
       if (s.music) {
-        ctx.fillStyle = themeColor('--music', '#cfd6e2');
+        ctx.fillStyle = themeColor('--music', '#d1d1d6');
         ctx.beginPath();
-        ctx.arc(bx + bw / 2, pad.t + 5, 2.4, 0, Math.PI * 2);
+        ctx.arc(bx + bw / 2, pad.t - 12, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
       if (s.trip) {
-        ctx.fillStyle = '#c4a7f5';
-        ctx.fillRect(bx + 2, pad.t + ih + 4, Math.max(2, bw - 4), 3);
+        ctx.fillStyle = themeColor('--trip', '#bf5af2');
+        roundRect(bx + 4, pad.t + ih + 5, Math.max(2, bw - 8), 3, 1.5);
       }
     }
 
@@ -865,18 +895,13 @@
     if (state.selected >= from && state.selected < to) {
       const x = Math.round(xFor(state.selected + DAY / 2)) + 0.5;
       ctx.strokeStyle = axisStrong;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(x, pad.t - 8);
+      ctx.moveTo(x, pad.t - 10);
       ctx.lineTo(x, pad.t + ih);
       ctx.stroke();
       ctx.fillStyle = axisStrong;
-      ctx.beginPath();
-      ctx.moveTo(x - 4, pad.t - 12);
-      ctx.lineTo(x + 4, pad.t - 12);
-      ctx.lineTo(x, pad.t - 6);
-      ctx.closePath();
-      ctx.fill();
+      roundRect(x - 2.5, pad.t - 16, 5, 12, 2.5);
     }
 
     // "now" line: life is still going
@@ -1073,8 +1098,16 @@
     }
     el.mobileTimeline.innerHTML = rows.join('');
     if (state.scrollMobile) {
-      const active = el.mobileTimeline.querySelector('.mt-row.selected');
-      if (active) active.scrollIntoView({ block: 'nearest' });
+      const centerSelected = () => {
+        const box = el.mobileTimeline;
+        const active = box.querySelector('.mt-row.selected');
+        if (!active) return;
+        const br = box.getBoundingClientRect();
+        const ar = active.getBoundingClientRect();
+        if (br.height > 0) box.scrollTop += (ar.top - br.top) - (br.height - ar.height) / 2;
+      };
+      centerSelected();
+      requestAnimationFrame(centerSelected);
       state.scrollMobile = false;
       state.mobileScrollTop = el.mobileTimeline.scrollTop;
     }
@@ -3424,6 +3457,10 @@
         el.app.classList.add('panel-closed');
         setTimeout(() => { if (state.map) state.map.resize(); }, 40);
       }
+    });
+    const panelScrim = $('#panelScrim');
+    if (panelScrim) panelScrim.addEventListener('click', () => {
+      el.dayPanel.classList.remove('open');
     });
     $('#timelineExpand').addEventListener('click', () => applyCollapsed(false));
     if (el.panelModes) {
