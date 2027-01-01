@@ -182,7 +182,8 @@
     cacheSelect: $('#cacheSelect'),
     cacheLabel: $('#cacheLabel'),
     cacheReset: $('#cacheReset'),
-    libraryBtn: $('#libraryBtn'),
+    roomsBtn: $('#roomsBtn'),
+    roomsMenu: $('#roomsMenu'),
     audioBtn: $('#audioBtn'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
@@ -2838,6 +2839,7 @@
         drawTimeline();
         layoutLegend();
         positionSettingsMenu();
+        positionRoomsMenu();
         if (state.map) state.map.resize();
       });
     } else if (state.map) {
@@ -3181,16 +3183,24 @@
 
   // ---------- wiring ----------
 
-  function positionSettingsMenu() {
-    if (!el.settingsMenu || !el.settingsMenu.classList.contains('open')) return;
-    const b = el.settingsBtn.getBoundingClientRect();
-    const w = el.settingsMenu.offsetWidth;
-    const h = el.settingsMenu.offsetHeight;
+  function positionFloatingMenu(menu, anchor) {
+    if (!menu || !anchor || !menu.classList.contains('open')) return;
+    const b = anchor.getBoundingClientRect();
+    const w = menu.offsetWidth;
+    const h = menu.offsetHeight;
     let left = Math.min(window.innerWidth - 10 - w, Math.max(10, b.right - w));
     let top = b.bottom + 8;
     if (top + h > window.innerHeight - 10) top = Math.max(10, b.top - h - 8);
-    el.settingsMenu.style.left = left + 'px';
-    el.settingsMenu.style.top = top + 'px';
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+  }
+
+  function positionSettingsMenu() {
+    positionFloatingMenu(el.settingsMenu, el.settingsBtn);
+  }
+
+  function positionRoomsMenu() {
+    positionFloatingMenu(el.roomsMenu, el.roomsBtn);
   }
 
   function wire() {
@@ -3200,15 +3210,34 @@
       if (story.active) toggleStory();
       else startStory();
     });
+    const setRooms = (open) => {
+      if (!el.roomsMenu || !el.roomsBtn) return;
+      el.roomsMenu.classList.toggle('open', !!open);
+      el.roomsBtn.setAttribute('aria-expanded', String(!!open));
+      if (open) setTimeout(positionRoomsMenu, 0);
+    };
     const setSettings = (open) => {
       el.settingsMenu.classList.toggle('open', !!open);
       el.settingsBtn.setAttribute('aria-expanded', String(!!open));
-      if (open) setTimeout(positionSettingsMenu, 0);
+      if (open) {
+        setRooms(false);
+        setTimeout(positionSettingsMenu, 0);
+      }
     };
     el.settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       setSettings(!el.settingsMenu.classList.contains('open'));
     });
+    if (el.roomsBtn) {
+      el.roomsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = !el.roomsMenu.classList.contains('open');
+        setRooms(open);
+        if (open) setSettings(false);
+      });
+    }
+    const roomsClose = document.getElementById('roomsClose');
+    if (roomsClose) roomsClose.addEventListener('click', () => setRooms(false));
     if (location.hash === '#settings') {
       setSettings(true);
       history.replaceState(null, '', location.pathname + location.search);
@@ -3284,12 +3313,17 @@
       drawTimeline();
       layoutLegend();
       positionSettingsMenu();
+      positionRoomsMenu();
       if (state.map) state.map.resize();
     });
     document.addEventListener('click', (e) => {
       if (el.settingsMenu.classList.contains('open') &&
           !el.settingsMenu.contains(e.target) && !el.settingsBtn.contains(e.target)) {
         setSettings(false);
+      }
+      if (el.roomsMenu && el.roomsMenu.classList.contains('open') &&
+          !el.roomsMenu.contains(e.target) && !el.roomsBtn.contains(e.target)) {
+        setRooms(false);
       }
     });
     if (DEMO) {
@@ -3307,9 +3341,8 @@
           }
         } catch (_) { /* user cancelled */ }
       });
-      document.querySelector('.settings-nav')?.appendChild(share);
+      document.querySelector('#moreNav')?.appendChild(share);
     }
-    el.libraryBtn.addEventListener('click', () => openBooks());
     $('#statsBtn').addEventListener('click', openStats);
     $('#statsClose').addEventListener('click', closeStats);
     el.statsModal.addEventListener('click', (e) => { if (e.target === el.statsModal) closeStats(); });
@@ -3635,6 +3668,8 @@
         el.dayPanel.classList.remove('open');
         el.settingsMenu.classList.remove('open');
         el.settingsBtn.setAttribute('aria-expanded','false');
+        if (el.roomsMenu) el.roomsMenu.classList.remove('open');
+        if (el.roomsBtn) el.roomsBtn.setAttribute('aria-expanded','false');
         closeStats();
         return;
       }
@@ -3677,6 +3712,7 @@
         drawTimeline();
         layoutLegend();
         positionSettingsMenu();
+        positionRoomsMenu();
         if (state.map) state.map.resize();
       }, 120);
     };

@@ -1169,6 +1169,12 @@ body.story-mode #dayPanel {
 .settings-nav .settings-item { min-width: 0; padding: 6px 8px; font-size: calc(11px * var(--ui-scale)); }
 .settings-nav .settings-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-nav #openPlaces { grid-column: 1 / -1; }
+.settings-section-label { color: var(--faint); font-size: calc(10px * var(--ui-scale)); text-transform: uppercase; letter-spacing: .07em; padding: 3px 2px 0; }
+.settings-section-label:not(:first-child) { margin-top: 3px; padding-top: 7px; border-top: 1px solid var(--line); }
+.rooms-nav .settings-item { justify-content: flex-start; }
+.settings-menu.rooms-menu { width: min(calc(220px * var(--ui-scale)), calc(100vw - 20px)); }
+.rooms-menu .settings-nav { grid-template-columns: 1fr; }
+.rooms-menu .settings-nav .settings-item { padding: 8px 10px; font-size: calc(12px * var(--ui-scale)); }
 
 
 /* story mode: map fills the whole viewport behind the story */
