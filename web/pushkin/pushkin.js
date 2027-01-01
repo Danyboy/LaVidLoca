@@ -59,7 +59,7 @@
     '27 января / 8 февраля 1837': '27 January / 8 February 1837',
     'Траты и часть бытовых деталей — условные, добавлены для демонстрации формата. Биографические даты и стихи — по открытым источникам.': 'Expenses and some everyday details are conventional, added to demonstrate the format. Biographical dates and poems come from open sources.',
     'Пушкин. Карта жизни': 'Pushkin. A Life in Maps',
-    'Демо для проекта life. Работает без сервера и базы данных.': 'A demo for the life project. Runs without a server or database.',
+    'Демо для проекта Life - La vida loca. Работает без сервера и базы данных.': 'A demo for the Life - La vida loca project. Runs without a server or database.',
     'Изображения: Wikimedia Commons.': 'Images: Wikimedia Commons.',
     'Стихи: общественное достояние.': 'Poems: public domain.',
   };
@@ -74,11 +74,11 @@
     document.title = 'Pushkin. A Life in Maps';
     setMeta('name', 'description', 'Demo archive of Alexander Pushkin: chronicle, portraits, books, travels and the day of the duel on the Black River.');
     setMeta('property', 'og:title', 'Pushkin. A Life in Maps');
-    setMeta('property', 'og:description', '27 events, portraits, poems, books and travels of Pushkin. A live demo of the life archive.');
+    setMeta('property', 'og:description', '27 events, portraits, poems, books and travels of Pushkin. A live demo of the Life - La vida loca archive.');
     setMeta('property', 'og:locale', 'en_US');
     setMeta('property', 'og:image:alt', 'Portrait of A. S. Pushkin by Orest Kiprensky');
     setMeta('name', 'twitter:title', 'Pushkin. A Life in Maps');
-    setMeta('name', 'twitter:description', '27 events, portraits, poems, books and travels of Pushkin. A live demo of the life archive.');
+    setMeta('name', 'twitter:description', '27 events, portraits, poems, books and travels of Pushkin. A live demo of the Life - La vida loca archive.');
     setMeta('name', 'twitter:image:alt', 'Portrait of A. S. Pushkin by Orest Kiprensky');
     document.querySelector('nav.nav')?.setAttribute('aria-label', 'Sections');
     document.querySelector('.day-list')?.setAttribute('aria-label', 'Events');
