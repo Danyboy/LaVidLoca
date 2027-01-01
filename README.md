@@ -1,6 +1,6 @@
-<p align="left"><img src="web/assets/icon-192.png" alt="life" width="64"></p>
+<p align="left"><img src="web/assets/icon-192.png" alt="Life - La vida loca" width="64"></p>
 
-# life
+# Life - La vida loca
 
 A personal life archive. It shows a map and a timeline of your days: photos,
 places, messages, notes, spending, posts, books, workouts and music.
