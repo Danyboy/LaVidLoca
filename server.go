@@ -482,7 +482,7 @@ func (s *Server) noteFromRequest(r *http.Request, id string) (Note, error) {
 	if req.Time == "" {
 		req.Time = "12:00"
 	}
-	if !regexp.MustCompile(`^\d{2}:\d{2}$`).MatchString(req.Time) {
+	if _, err := time.Parse("15:04", req.Time); err != nil {
 		return Note{}, fmt.Errorf("bad time")
 	}
 	title := strings.TrimSpace(req.Title)

@@ -5,9 +5,38 @@
 CI runs `.github/workflows/ci.yml` on every push and pull request:
 
 - Go: `gofmt`, `go vet`, `staticcheck`, `go test ./...`;
-- Python: `ruff` (syntax/import/undefined-name checks) and `compileall` for `scripts/`;
-- JavaScript: `node --check` and ESLint for `web/assets/*.js` and `scripts/static_demo.js`;
+- Python: `ruff` (syntax/import/undefined-name checks), `compileall` and
+  `unittest` for `scripts/` and `tests/`;
+- JavaScript: `node --check`, `node --test` and ESLint for `web/assets/*.js`,
+  `scripts/static_demo.js` and `tests/js/*.test.mjs`;
 - GitHub Actions: `actionlint` for `.github/workflows/*.yml`.
+
+## Go test coverage
+
+The Go suite covers data loading and normalization, calendar grouping and
+pagination, search and people matching, notes and blog filtering, demo
+routing and preview meta, photo/cover caching, Navidrome proxy endpoints and
+the MCP client. Run it with coverage:
+
+```bash
+go test ./...
+go test -coverprofile=/tmp/life-cover.out ./...
+go tool cover -func=/tmp/life-cover.out
+```
+
+Database-backed `Store` methods still need PostgreSQL for an end-to-end check;
+their pure helpers and schema invariants are covered by unit tests.
+
+## Static demo and pages tests
+
+The JavaScript suite loads `scripts/static_demo.js` in a VM sandbox and verifies
+the read-only API shim against both the synthetic fixture and the bundled
+Pushkin dataset:
+
+```bash
+node --test tests/js/*.test.mjs
+python3 -m unittest discover -s tests -p "test_*.py" -v
+```
 
 ## GitHub Pages Pushkin demo
 

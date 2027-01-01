@@ -23,6 +23,10 @@ build/
 .svelte-kit/
 _site/
 
+# Python
+__pycache__/
+*.pyc
+
 # ОС/редакторы
 .DS_Store
 .idea/

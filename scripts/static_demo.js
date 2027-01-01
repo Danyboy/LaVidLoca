@@ -144,10 +144,15 @@
     const ep = url.pathname.slice(apiAt + 5);
     const params = url.searchParams;
 
-    if (ep === 'favorite' && method === 'POST') {
+    if (ep.startsWith('favorite/') && method === 'POST') {
+      const parts = ep.slice('favorite/'.length).split('/');
       let favorite = true;
       try { favorite = !!JSON.parse((init && init.body) || '{}').favorite; } catch (_) { /* noop */ }
-      return json({ favorite });
+      return json({
+        kind: decodeURIComponent(parts[0] || ''),
+        id: decodeURIComponent(parts.slice(1).join('/')),
+        favorite,
+      });
     }
     if (method !== 'GET') return json({ error: 'static demo' }, 503);
 
