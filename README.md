@@ -116,10 +116,7 @@ return to the personal archive.
 Try the Pushkin demo on GitHub Pages: **https://danyboy.github.io/LaVidLoca/**
 
 The static page contains no personal data: it uses the demo photos from
-`web/assets/demo-photos`, so it has no external image dependencies. For a
-private repository, GitHub Pages requires a paid plan; alternatively add a
-`PAGES_TOKEN` secret (a PAT with `repo` or `pages:write`) and the workflow can
-create the Pages site on its first run.
+`web/assets/demo-photos`, so it has no external image dependencies.
 
 ## Docs
 
