@@ -20,8 +20,9 @@ The demo shows these credits in the story overlay, the photo captions and the
 lightbox. The files are unmodified Wikimedia thumbnails; adaptations must be
 shared under the same license.
 
-`share-pushkin.jpg` and `share-pushkin-v2.jpg` are derivatives of the
-public-domain Kiprensky portrait (`kiprensky.jpg`).
+`share-pushkin.jpg` and `share-pushkin-v2.jpg` are padded derivatives of the
+Pushkin demo screenshot, which includes the public-domain Kiprensky portrait
+(`kiprensky.jpg`).
 
 ## Text
 

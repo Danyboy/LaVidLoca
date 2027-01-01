@@ -28,5 +28,6 @@ under the same terms. The copies here are unmodified Wikimedia thumbnails.
 | `gippius.jpg` | Г. Гиппиус / Gippius | Public domain | [Portrait of Pushkin, 1828](https://commons.wikimedia.org/wiki/File:Pushkin_Alexander,_1828_by_Gippius.jpg) |
 | `deathbed.jpg` | Alexandr Alexeevich Kozlov | Public domain | [Pushkin on his deathbed, 1837](https://commons.wikimedia.org/wiki/File:Pushkin_at_deathbed_by_A.A.Kozlov_(1837,_VMP).jpg) |
 
-`share-pushkin.jpg` and `share-pushkin-v2.jpg` are padded/resized derivatives of
-the public-domain Kiprensky portrait (`kiprensky.jpg`).
+`share-pushkin.jpg` and `share-pushkin-v2.jpg` are padded derivatives of the
+Pushkin demo screenshot, which includes the public-domain Kiprensky portrait
+(`kiprensky.jpg`).

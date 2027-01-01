@@ -4,7 +4,7 @@
 
 ```bash
 git clone https://github.com/Danyboy/LaVidLoca.git
-cd myLife
+cd LaVidLoca
 ```
 
 ## 2. Set secrets

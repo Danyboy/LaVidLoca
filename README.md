@@ -8,6 +8,12 @@ places, messages, notes, spending, posts, books, workouts and music.
 The app is a Go server with a small web client. It runs on a laptop, a phone,
 or a home server. PostgreSQL is optional.
 
+<p align="center">
+  <img src="docs/images/pushkin-demo.jpg" alt="Life - La vida loca — Pushkin demo: 1 June 1827, portrait by Orest Kiprensky" width="360">
+  <br>
+  <sub>Pushkin demo — 1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
+</p>
+
 ## Web app
 
 The web client is embedded in the Go binary and served from `/`; there is no
@@ -43,7 +49,7 @@ library, notes, music and a photo viewer.
 
 ```bash
 git clone https://github.com/Danyboy/LaVidLoca.git
-cd myLife
+cd LaVidLoca
 mkdir -p data bin
 cp examples/demo.json data/demo.json
 cp deploy/life.env.example .env
@@ -113,12 +119,6 @@ The interface and the story always use the same language.
 The Pushkin demo also has a standalone static build in [`web/pushkin`](web/pushkin).
 The workflow in `.github/workflows/pages.yml` can publish it to GitHub Pages;
 enable Pages in the repository settings if you want the static version too.
-
-<p align="center">
-  <img src="docs/images/pushkin-demo.jpg" alt="Pushkin demo in life: 1 June 1827, portrait by Orest Kiprensky" width="360">
-  <br>
-  <sub>1 June 1827. Kiprensky's portrait is in the public domain. <a href="docs/ATTRIBUTION.md">Image credits</a>.</sub>
-</p>
 
 The static page contains no personal data: it uses the demo photos from
 `web/assets/demo-photos`, so it has no external image dependencies. For a

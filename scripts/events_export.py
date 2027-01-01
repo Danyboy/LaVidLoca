@@ -161,7 +161,7 @@ def main() -> int:
             "category": spec.get("category") or "people",
             "featured": bool(spec.get("featured")),
             "approx": bool(spec.get("approx")),
-            "source": "example.com",
+            "source": "site",
             "url": post.get("link") or "",
             "photos": [],
         }

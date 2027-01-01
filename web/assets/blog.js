@@ -18,7 +18,7 @@
   const dlg = LC.dialogController(els.dialog);
 
   function platformLabel(value) {
-    if (value === 'efnez') return 'example.com';
+    if (value === 'efnez') return t('site');
     if (value === 'telegram') return 'Telegram';
     if (value === 'vk') return 'VK';
     return value || 'blog';
