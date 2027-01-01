@@ -84,7 +84,16 @@
       "color": "#6b2a2a"
     }
   ],
-  "devices": [],
+  "devices": [
+    {
+      "model": "Бумага и чернила",
+      "from": "1799-06-06",
+      "to": "1837-02-10",
+      "kind": "quill",
+      "form": "quill",
+      "era": "1799–1837"
+    }
+  ],
   "places": [
     {
       "id": "moscow",

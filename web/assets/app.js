@@ -1278,9 +1278,10 @@
     el.phone.className = 'phone ' + form + (legacy ? ' legacy' : '') + (state.music.current ? ' music-active' : '');
     renderDayPhoneModel = dev ? dev.model : '—';
     el.phoneModel.textContent = state.music.current ? (state.music.playing ? '♪' : 'Ⅱ') : renderDayPhoneModel;
+    const eraLabel = form === 'quill' ? t('app.eraWriting') : t('app.phone');
     el.phone.title = state.music.current
       ? (state.music.playing ? t('app.eraMusic') + ': ' + t('app.pause') : t('app.eraMusic') + ': ' + t('app.play'))
-      : (dev ? t('app.phone') + ': ' + dev.model : t('app.eraMusic'));
+      : (dev ? eraLabel + ': ' + dev.model : t('app.eraMusic'));
     el.hudDate.textContent = fmtRu(ts);
     const total = day && day.balance != null ? day.balance : 0;
     el.moneyTotal.textContent = moneyHidden.total ? '•••' : moneyGTA(total);

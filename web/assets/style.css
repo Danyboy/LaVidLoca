@@ -310,6 +310,14 @@ button { cursor: pointer; }
   border-radius: 7px;
   border-color: #4a5568;
 }
+.phone.quill {
+  border: 1px solid #b99a64;
+  border-radius: 4px;
+  background: #efe0bd url("ink.svg") center / contain no-repeat;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transform: rotate(-1.5deg);
+}
+.phone.quill .phone-screen { display: none; }
 .phone.brick::after {
   content: "";
   position: absolute;
