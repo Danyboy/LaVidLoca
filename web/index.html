@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/components.css?v=3">
   <link rel="stylesheet" href="/assets/journal.css?v=1">
+  <link rel="stylesheet" href="/assets/home.css?v=1">
 </head>
 <body class="app-page">
   <div class="ios-edge-strip" aria-hidden="true"></div>
@@ -39,26 +40,6 @@
         <div id="scrubLabel" class="scrub-label">—</div>
       </div>
     </div>
-      <header id="hud" aria-live="polite">
-        <div class="phone" id="phone" data-i18n-title="app.phone" title="Phone of the era">
-          <span class="phone-speaker"></span>
-          <div class="phone-screen"><span id="phoneModel">—</span></div>
-          <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span class="phone-home"></span>
-          <button id="phonePlay" class="phone-play" type="button" data-i18n-title="app.eraMusic" data-i18n-aria-label="app.eraMusic" title="Music" aria-label="Music" hidden><life-icon name="pause"></life-icon></button>
-        </div>
-        <div class="when">
-          <div id="hudDate" class="hud-date">—</div>
-          <div id="hudPlace" class="hud-place"></div>
-          <div id="hudDoing" class="hud-doing"></div>
-          <div id="hudMoney" class="hud-money" data-i18n-title="app.moneyLeft" title="Balance and spending for the selected period">
-            <div id="moneyTotal" class="money-total" role="button" tabindex="0" data-i18n-title="app.moneyTotal" title="Total — click to hide">—</div>
-            <div id="moneySpent" class="money-spent" role="button" tabindex="0" data-i18n-title="app.moneySpent" title="Day/period — click to hide">—</div>
-          </div>
-        </div>
-        <button id="settingsBtn" class="settings-btn" type="button" data-i18n-title="common.settings" data-i18n-aria-label="common.settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button>
-      </header>
   </div>
 
     <div id="settingsMenu" class="settings-menu">
@@ -131,107 +112,137 @@
 
 
   <div id="topbar">
-    <div class="brand"><img class="brand-icon" src="/assets/icon-192.png?v=2" alt="" width="18" height="18">life<span class="brand-sub" data-i18n="app.archive">archive</span></div>
-    <div class="top-actions">
-      <div id="topPrimary" class="top-primary">
-        <button id="roomsBtn" class="ghost top-icon" type="button" data-i18n-title="common.rooms" data-i18n-aria-label="common.rooms" title="Rooms" aria-label="Rooms" aria-haspopup="true" aria-expanded="false"><life-icon name="shelves"></life-icon></button>
-        <button id="openSearch" class="ghost top-icon" type="button" data-i18n-title="common.search" data-i18n-aria-label="common.search" title="Search" aria-label="Search"><life-icon name="search"></life-icon></button>
-        <button id="playBtn" class="ghost top-play" type="button" data-i18n-title="app.watchLife" data-i18n-aria-label="app.watchLife" title="Watch life" aria-label="Watch life"><life-icon name="play"></life-icon></button>
-        <button id="scrubToggle" class="scrub-toggle" type="button" data-i18n-title="app.scrub" data-i18n-aria-label="app.scrub" title="Time scrubber" aria-label="Time scrubber" aria-expanded="false"></button>
-      </div>
+    <div class="home-top-left">
+      <button id="roomsBtn" class="home-round" type="button" data-i18n-title="common.rooms" data-i18n-aria-label="common.rooms" title="Rooms" aria-label="Rooms" aria-haspopup="true" aria-expanded="false"><life-icon name="shelves"></life-icon></button>
+    </div>
+    <div class="home-top-right">
+      <button id="openSearch" class="home-round" type="button" data-i18n-title="common.search" data-i18n-aria-label="common.search" title="Search" aria-label="Search"><life-icon name="search"></life-icon></button>
+      <button id="playBtn" class="home-play" type="button" data-i18n-title="app.watchLife" data-i18n-aria-label="app.watchLife" title="Watch life" aria-label="Watch life"><life-icon name="play"></life-icon></button>
     </div>
   </div>
 
-  <div id="panelScrim" class="panel-scrim" aria-hidden="true"></div>
-
   <aside id="dayPanel" class="panel" data-i18n-aria-label="app.panelDay" aria-label="Day">
-    <div class="panel-head">
-      <div>
-        <div id="dayDate" class="day-date">—</div>
-        <div id="daySub" class="day-sub"></div>
+    <div class="sheet-head" id="sheetHead">
+      <div class="sheet-grabber" aria-hidden="true"><span></span></div>
+      <div class="panel-head">
+        <div class="sheet-era">
+          <div class="phone" id="phone" data-i18n-title="app.phone" title="Phone of the era">
+            <span class="phone-speaker"></span>
+            <div class="phone-screen"><span id="phoneModel">—</span></div>
+            <div class="phone-keypad" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="phone-buttons" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="phone-home"></span>
+            <button id="phonePlay" class="phone-play" type="button" data-i18n-title="app.eraMusic" data-i18n-aria-label="app.eraMusic" title="Music" aria-label="Music" hidden><life-icon name="pause"></life-icon></button>
+          </div>
+        </div>
+        <div class="sheet-title">
+          <div id="dayDate" class="day-date">—</div>
+          <div id="daySub" class="day-sub"></div>
+        </div>
+        <div class="panel-actions">
+          <button id="timelineOpen" class="sheet-action" type="button" data-i18n-title="app.timeline" data-i18n-aria-label="app.timeline" title="Timeline" aria-label="Timeline" aria-expanded="false"><life-icon name="clock"></life-icon></button>
+          <button id="settingsBtn" class="sheet-action" type="button" data-i18n-title="common.settings" data-i18n-aria-label="common.settings" title="Settings" aria-label="Settings" aria-expanded="false"><life-icon name="settings"></life-icon></button>
+          <button id="zoomDay" class="sheet-action sheet-zoom" type="button" data-i18n-title="common.zoom" data-i18n-aria-label="common.zoom" title="Zoom in" aria-label="Zoom in"><life-icon name="pin"></life-icon></button>
+          <button id="dayClose" class="sheet-action sheet-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
+        </div>
+      </div>
+      <div class="sheet-meta">
+        <div id="hudDate" hidden>—</div>
+        <div id="hudPlace" hidden></div>
+        <div id="hudDoing" hidden></div>
+        <div id="hudMoney" class="hud-money" data-i18n-title="app.moneyLeft" title="Balance and spending for the selected period">
+          <div id="moneyTotal" class="money-total" role="button" tabindex="0" data-i18n-title="app.moneyTotal" title="Total — click to hide">—</div>
+          <div id="moneySpent" class="money-spent" role="button" tabindex="0" data-i18n-title="app.moneySpent" title="Day/period — click to hide">—</div>
+        </div>
         <div id="quickPlaces" class="quick-places"></div>
       </div>
-      <div class="panel-actions">
-        <button id="zoomDay" class="ghost small" type="button" data-i18n="common.zoom" title="Zoom to point">Zoom in</button>
-        <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
+    </div>
+    <div class="panel-body">
+      <div id="musicBar" class="music-bar" hidden>
+        <button id="musicPrev" class="music-ctrl" type="button" data-i18n-title="app.prevTrack" data-i18n-aria-label="app.prevTrack" title="Previous" aria-label="Previous"><life-icon name="prev"></life-icon></button>
+        <button id="musicPlay" class="music-ctrl music-main" type="button" data-i18n-title="app.pause" data-i18n-aria-label="app.pause" title="Pause" aria-label="Pause"><life-icon name="pause"></life-icon></button>
+        <button id="musicNext" class="music-ctrl" type="button" data-i18n-title="app.nextTrack" data-i18n-aria-label="app.nextTrack" title="Next" aria-label="Next"><life-icon name="next"></life-icon></button>
+        <div class="music-now"><b id="musicTitle">—</b><span id="musicArtist"></span></div>
+        <div class="music-progress" aria-hidden="true"><i id="musicProgress"></i></div>
+        <button id="musicClose" class="music-ctrl" type="button" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close"><life-icon name="close"></life-icon></button>
       </div>
-    </div>
-    <div class="panel-modes" id="panelModes">
-      <button type="button" data-panel-mode="day" class="active" data-i18n="common.day">Day</button>
-      <button type="button" data-panel-mode="month" data-i18n="common.month">Month</button>
-      <button type="button" data-panel-mode="year" data-i18n="common.year">Year</button>
-    </div>
-    <div id="dayBadge" class="badges"></div>
-    <div id="stats" class="stats-wrap"></div>
-    <div id="dayWorkoutBlock" style="display:none">
-      <h3 data-i18n="app.movement">Movement</h3>
-      <div id="dayWorkoutSummary" class="workout-summary"></div>
-      <div id="dayWorkoutsList" class="workout-list"></div>
-    </div>
-    <div id="dayBooksBlock" style="display:none">
-      <h3 data-i18n="app.books">Books</h3>
-      <div id="dayBooksList" class="books-mini"></div>
-    </div>
-    <div id="dayEventsBlock" style="display:none">
-      <div class="block-head">
-        <h3 data-i18n="common.events">Events</h3>
-        <a class="ghost small" href="/events" data-i18n-title="common.events" title="Events"><life-icon name="star"></life-icon></a>
+      <div class="panel-modes" id="panelModes">
+        <button type="button" data-panel-mode="day" class="active" data-i18n="common.day">Day</button>
+        <button type="button" data-panel-mode="month" data-i18n="common.month">Month</button>
+        <button type="button" data-panel-mode="year" data-i18n="common.year">Year</button>
       </div>
-      <div id="dayEventsList" class="events-mini"></div>
-    </div>
-    <div id="dayMediaBlock" style="display:none">
-      <div class="block-head">
-        <h3 data-i18n="common.films">Films</h3>
-        <a class="ghost small" href="/films" data-i18n-title="common.films" title="Films"><life-icon name="film"></life-icon></a>
+      <div id="photos" class="photos"></div>
+      <div id="stats" class="stats-wrap"></div>
+      <div id="dayBadge" class="badges"></div>
+      <div id="dayWorkoutBlock" style="display:none">
+        <h3 data-i18n="app.movement">Movement</h3>
+        <div id="dayWorkoutSummary" class="workout-summary"></div>
+        <div id="dayWorkoutsList" class="workout-list"></div>
       </div>
-      <div id="dayMediaList" class="media-mini"></div>
-    </div>
-    <div id="dayMusicBlock" style="display:none">
-      <div class="block-head">
-        <h3 data-i18n="app.music">Music</h3>
-        <button id="musicAllBtn" class="ghost small" type="button" title="All music"><life-icon name="music"></life-icon><span data-i18n="app.allMusic">All music</span></button>
+      <div id="dayBooksBlock" style="display:none">
+        <h3 data-i18n="app.books">Books</h3>
+        <div id="dayBooksList" class="books-mini"></div>
       </div>
-      <div id="dayMusicList" class="music-list"></div>
-    </div>
-    <div id="notesBlock" style="display:none">
-      <div class="block-head">
-        <h3 data-i18n="app.notes">Notes</h3>
-        <button id="addNote" class="ghost small" type="button" data-i18n-title="app.addNote" title="New note"><life-icon name="plus"></life-icon></button>
+      <div id="dayEventsBlock" style="display:none">
+        <div class="block-head">
+          <h3 data-i18n="common.events">Events</h3>
+          <a class="ghost small" href="/events" data-i18n-title="common.events" title="Events"><life-icon name="star"></life-icon></a>
+        </div>
+        <div id="dayEventsList" class="events-mini"></div>
       </div>
-      <div id="notesList" class="notes-list"></div>
-    </div>
-    <div id="messagesBlock" style="display:none">
-      <h3 data-i18n="app.messages">Messages</h3>
-      <div id="messagesList" class="messages-list"></div>
-    </div>
-    <div id="postsBlock" style="display:none">
-      <div class="block-head">
-        <h3 data-i18n="app.blogs">Blogs</h3>
-        <a class="ghost small" href="/blog" data-i18n-title="common.blog" title="Blog"><life-icon name="notes"></life-icon></a>
+      <div id="dayMediaBlock" style="display:none">
+        <div class="block-head">
+          <h3 data-i18n="common.films">Films</h3>
+          <a class="ghost small" href="/films" data-i18n-title="common.films" title="Films"><life-icon name="film"></life-icon></a>
+        </div>
+        <div id="dayMediaList" class="media-mini"></div>
       </div>
-      <div id="postsList" class="posts-list"></div>
+      <div id="dayMusicBlock" style="display:none">
+        <div class="block-head">
+          <h3 data-i18n="app.music">Music</h3>
+          <button id="musicAllBtn" class="ghost small" type="button" title="All music"><life-icon name="music"></life-icon><span data-i18n="app.allMusic">All music</span></button>
+        </div>
+        <div id="dayMusicList" class="music-list"></div>
+      </div>
+      <div id="notesBlock" style="display:none">
+        <div class="block-head">
+          <h3 data-i18n="app.notes">Notes</h3>
+          <button id="addNote" class="ghost small" type="button" data-i18n-title="app.addNote" title="New note"><life-icon name="plus"></life-icon></button>
+        </div>
+        <div id="notesList" class="notes-list"></div>
+      </div>
+      <div id="messagesBlock" style="display:none">
+        <h3 data-i18n="app.messages">Messages</h3>
+        <div id="messagesList" class="messages-list"></div>
+      </div>
+      <div id="postsBlock" style="display:none">
+        <div class="block-head">
+          <h3 data-i18n="app.blogs">Blogs</h3>
+          <a class="ghost small" href="/blog" data-i18n-title="common.blog" title="Blog"><life-icon name="notes"></life-icon></a>
+        </div>
+        <div id="postsList" class="posts-list"></div>
+      </div>
+      <div id="videosBlock" style="display:none">
+        <h3 data-i18n="app.youtube">YouTube</h3>
+        <div id="videosList" class="videos-list"></div>
+      </div>
+      <div id="txBlock">
+        <h3 data-i18n="app.spending">Spending</h3>
+        <div id="txList" class="tx-list"></div>
+      </div>
+      <div id="prov" class="prov"></div>
+      <div id="yearBody" class="year-body" hidden></div>
     </div>
-    <div id="videosBlock" style="display:none">
-      <h3 data-i18n="app.youtube">YouTube</h3>
-      <div id="videosList" class="videos-list"></div>
-    </div>
-    <div id="photos" class="photos"></div>
-    <div id="txBlock">
-      <h3 data-i18n="app.spending">Spending</h3>
-      <div id="txList" class="tx-list"></div>
-    </div>
-    <div id="prov" class="prov"></div>
-    <div id="yearBody" class="year-body" hidden></div>
   </aside>
 
+  <div id="timelineScrim" class="timeline-scrim" aria-hidden="true"></div>
   <section id="timeline" data-i18n-aria-label="app.timeline" aria-label="Timeline">
-    <div id="musicBar" class="music-bar" hidden>
-      <button id="musicPrev" class="music-ctrl" type="button" data-i18n-title="app.prevTrack" data-i18n-aria-label="app.prevTrack" title="Previous" aria-label="Previous"><life-icon name="prev"></life-icon></button>
-      <button id="musicPlay" class="music-ctrl music-main" type="button" data-i18n-title="app.pause" data-i18n-aria-label="app.pause" title="Pause" aria-label="Pause"><life-icon name="pause"></life-icon></button>
-      <button id="musicNext" class="music-ctrl" type="button" data-i18n-title="app.nextTrack" data-i18n-aria-label="app.nextTrack" title="Next" aria-label="Next"><life-icon name="next"></life-icon></button>
-      <div class="music-now"><b id="musicTitle">—</b><span id="musicArtist"></span></div>
-      <div class="music-progress" aria-hidden="true"><i id="musicProgress"></i></div>
-      <button id="musicClose" class="music-ctrl" type="button" data-i18n-title="common.close" data-i18n-aria-label="common.close" title="Close" aria-label="Close"><life-icon name="close"></life-icon></button>
+    <div class="timeline-sheet-head">
+      <div class="timeline-sheet-title" data-i18n="app.timeline">Timeline</div>
+      <div class="timeline-sheet-actions">
+        <button id="scrubToggle" class="home-round timeline-scrub" type="button" data-i18n-title="app.scrub" data-i18n-aria-label="app.scrub" title="Time scrubber" aria-label="Time scrubber" aria-expanded="false"></button>
+        <button id="timelineClose" class="home-round" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" title="Close" aria-label="Close"><life-icon name="close"></life-icon></button>
+      </div>
     </div>
     <button id="timelineToggle" class="timeline-toggle" type="button" data-i18n-title="app.toggleTimeline" data-i18n-aria-label="app.collapseTimeline" title="Collapse/expand timeline" aria-label="Collapse timeline"><life-icon name="collapse"></life-icon></button>
     <div id="collapsedLabel" class="collapsed-label">
@@ -453,9 +464,9 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=132"></script>
+<script src="/assets/app.js?v=133"></script>
 <script src="/assets/search.js?v=3"></script>
-<script src="/assets/map.js?v=13"></script>
+<script src="/assets/map.js?v=14"></script>
 <script src="/assets/player.js?v=7"></script>
 <script src="/assets/focus.js?v=1"></script>
 </body>

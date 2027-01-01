@@ -184,6 +184,10 @@
     cacheReset: $('#cacheReset'),
     roomsBtn: $('#roomsBtn'),
     roomsMenu: $('#roomsMenu'),
+    timelineOpen: $('#timelineOpen'),
+    timelineClose: $('#timelineClose'),
+    timelineScrim: $('#timelineScrim'),
+    sheetHead: $('#sheetHead'),
     dayBooksBlock: $('#dayBooksBlock'),
     dayBooksList: $('#dayBooksList'),
     dayMediaBlock: $('#dayMediaBlock'),
@@ -1021,7 +1025,7 @@
     } else if (zoom === 'year' || zoom === 'quarter') {
       setSelected(d, { focus: false, open: true, mode: 'month' });
     } else {
-      setSelected(d, { focus: true, open: true });
+      setSelected(d, { focus: true, open: false });
     }
   }
 
@@ -1218,14 +1222,13 @@
     }
     renderHUD();
     updateChrome();
-    updateMap(false, !!opts.focus);
     if (opts.open) {
       el.dayPanel.classList.add('open');
       if (el.app && el.app.classList.contains('panel-closed')) {
         el.app.classList.remove('panel-closed');
-        setTimeout(() => { if (state.map) state.map.resize(); }, 40);
       }
     }
+    updateMap(false, !!opts.focus);
     syncURL();
   }
 
@@ -1488,8 +1491,12 @@
     finally { periodLoading.delete(key); }
   }
 
+  let lastRenderedDay = '';
+
   function renderDay() {
     const date = fmtD(state.selected);
+    const dateChanged = lastRenderedDay !== date;
+    lastRenderedDay = date;
     const day = dayFor(state.selected);
     const dev = deviceFor(state.selected) || (day && day.device ? { model: day.device } : null);
     const periods = periodsFor(state.selected);
@@ -1683,6 +1690,13 @@
     if (photos.length && !prov.includes('Immich')) prov.push('Immich');
     if (dev) prov.push((LANG === 'en' ? 'device: ' : 'устройство: ') + dev.model);
     el.prov.innerHTML = '<span>' + t('app.source') + '</span> ' + (prov.length ? esc(prov.join(' · ')) : t('app.noData'));
+    if (dateChanged) {
+      el.dayPanel.classList.remove('is-changing');
+      void el.dayPanel.offsetWidth;
+      el.dayPanel.classList.add('is-changing');
+      clearTimeout(renderDay._anim);
+      renderDay._anim = setTimeout(() => el.dayPanel.classList.remove('is-changing'), 760);
+    }
     if (day && !day.__full) hydrateDay(date);
   }
 
@@ -2901,9 +2915,9 @@
       if (d.place_id === id || d.place === p.name) { day = d; break; }
     }
     if (opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)) {
-      setSelected(parseD(opts.date), { focus: false, open: true });
+      setSelected(parseD(opts.date), { focus: false, open: false });
     } else if (day) {
-      setSelected(parseD(day.date), { focus: false, open: true });
+      setSelected(parseD(day.date), { focus: false, open: false });
     }
     if (state.map && state.mapReady) {
       state.map.flyTo({ center: [p.lon, p.lat], zoom: 11, duration: 900 });
@@ -3213,6 +3227,34 @@
     setSelected(ts, { focus: false, open: true });
   }
 
+  // ---------- home sheet ----------
+
+  function setSheetOpen(open) {
+    el.dayPanel.classList.toggle('open', !!open);
+    if (open && el.app && el.app.classList.contains('panel-closed')) {
+      el.app.classList.remove('panel-closed');
+    }
+    syncURL();
+  }
+
+  function toggleSheet() {
+    setSheetOpen(!el.dayPanel.classList.contains('open'));
+  }
+
+  function setTimelineSheet(open) {
+    if (!el.app) return;
+    el.app.classList.toggle('timeline-open', !!open);
+    if (el.timelineOpen) el.timelineOpen.setAttribute('aria-expanded', String(!!open));
+    if (open) {
+      el.settingsMenu.classList.remove('open');
+      el.settingsBtn.setAttribute('aria-expanded', 'false');
+      if (el.roomsMenu) el.roomsMenu.classList.remove('open');
+      if (el.roomsBtn) el.roomsBtn.setAttribute('aria-expanded', 'false');
+      if (state.scrubExpanded) setScrubExpanded(false);
+      requestAnimationFrame(() => { drawTimeline(); layoutLegend(); });
+    }
+  }
+
   // ---------- wiring ----------
 
   function positionFloatingMenu(menu, anchor) {
@@ -3384,7 +3426,15 @@
     $('#statsBtn').addEventListener('click', openStats);
     $('#statsClose').addEventListener('click', closeStats);
     el.statsModal.addEventListener('click', (e) => { if (e.target === el.statsModal) closeStats(); });
-    el.scrubToggle.addEventListener('click', () => setScrubExpanded(!state.scrubExpanded));
+    el.scrubToggle.addEventListener('click', () => {
+      const opening = !state.scrubExpanded;
+      setScrubExpanded(opening);
+      if (opening && window.innerWidth <= 860) setTimelineSheet(false);
+    });
+    if (el.timelineOpen) el.timelineOpen.addEventListener('click', () => setTimelineSheet(!el.app.classList.contains('timeline-open')));
+    if (el.timelineClose) el.timelineClose.addEventListener('click', () => setTimelineSheet(false));
+    if (el.timelineScrim) el.timelineScrim.addEventListener('click', () => setTimelineSheet(false));
+    bindSheetDrag();
     el.dayBooksList.addEventListener('click', (e) => {
       const b = e.target.closest('.book-mini[data-book]');
       if (b) openBooks(b.dataset.book);
@@ -3672,6 +3722,7 @@
       }
       const idx = state.buckets.findIndex((b) => b.from === item.b.from);
       if (idx >= 0) selectBucket(idx);
+      if (window.innerWidth <= 860) setTimelineSheet(false);
     });
     let mobileScrollTimer = 0;
     el.mobileTimeline.addEventListener('scroll', () => {
@@ -3707,6 +3758,7 @@
       const modalOpen = !!document.querySelector('.modal:not([hidden]), .lightbox:not([hidden])');
       if (e.key === 'Escape') {
         closeShortcuts(); closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread();
+        if (el.app && el.app.classList.contains('timeline-open')) setTimelineSheet(false);
         el.dayPanel.classList.remove('open');
         el.settingsMenu.classList.remove('open');
         el.settingsBtn.setAttribute('aria-expanded','false');
@@ -3766,6 +3818,60 @@
     });
   }
 
+  function bindSheetDrag() {
+    const head = el.sheetHead;
+    if (!head) return;
+    let drag = null;
+    const interactive = (target) => target && target.closest && target.closest('button, a, input, select, textarea');
+    head.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth > 860 || interactive(e.target)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const panel = el.dayPanel;
+      drag = { id: e.pointerId, startY: e.clientY, startH: panel.getBoundingClientRect().height, moved: false, at: performance.now(), currentH: panel.getBoundingClientRect().height };
+      try { head.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dy = e.clientY - drag.startY;
+      if (!drag.moved && Math.abs(dy) < 6) return;
+      drag.moved = true;
+      const H = window.innerHeight;
+      const peek = Math.min(470, Math.max(350, H * 0.54));
+      const full = Math.min(H * 0.91, 860);
+      const h = Math.max(peek - 26, Math.min(full + 16, drag.startH - dy));
+      drag.currentH = h;
+      el.dayPanel.classList.add('dragging');
+      el.dayPanel.style.height = h + 'px';
+    });
+    const finish = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      try { if (head.hasPointerCapture && head.hasPointerCapture(e.pointerId)) head.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      if (!d.moved) {
+        if (e.type === 'pointerup') setSheetOpen(!el.dayPanel.classList.contains('open'));
+        return;
+      }
+      const H = window.innerHeight;
+      const peek = Math.min(470, Math.max(350, H * 0.54));
+      const full = Math.min(H * 0.91, 860);
+      const cur = d.currentH || el.dayPanel.getBoundingClientRect().height;
+      const velocity = (e.clientY - d.startY) / Math.max(1, performance.now() - d.at);
+      let open;
+      if (velocity < -0.35) open = true;
+      else if (velocity > 0.35) open = false;
+      else open = Math.abs(cur - full) < Math.abs(cur - peek);
+      el.dayPanel.classList.remove('dragging');
+      el.dayPanel.style.height = cur + 'px';
+      el.dayPanel.classList.toggle('open', open);
+      void el.dayPanel.offsetHeight;
+      el.dayPanel.style.height = '';
+      syncURL();
+    };
+    head.addEventListener('pointerup', finish);
+    head.addEventListener('pointercancel', finish);
+  }
+
   function zoomStep(dir) {
     const order = ['life', 'year10', 'year3', 'year', 'quarter', 'month', 'week', 'day'];
     const i = order.indexOf(state.range.zoom);
@@ -3778,6 +3884,7 @@
     dayPhoneModel: () => renderDayPhoneModel,
     noteById, openPerson, openThread, openNoteModal, setSelected,
     stopStory, syncURL, selectPlace, dayFor, showToast, fmtLong, LANG, plural,
+    toggleSheet, setSheetOpen,
     search: { getKind: () => searchKind },
   });
 

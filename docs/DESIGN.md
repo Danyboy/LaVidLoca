@@ -3,25 +3,34 @@
 The interface follows an iOS Journal-inspired visual language: large bold
 headlines, generous rounded cards, grouped surfaces, compact circular controls
 and smooth sheet transitions. The shared layer lives in `web/assets/journal.css`
-and is loaded last on every page; page scripts and API contracts do not change.
+and is loaded last on every page. The home screen has its own clean-slate layer
+in `web/assets/home.css`; page scripts and API contracts do not change.
 
 ## Layout
 
-- **Desktop**: 12 px outer gutter; map card, timeline card and day sheet are
-  rounded panels (28 px / 26 px / 28 px). The day sheet is 412 px wide; the
-  timeline card is 230 px tall.
-- **Phone / narrow tablet (≤ 860 px)**: map fills the top 41 dVH, the timeline
-  is a sheet with 28 px top corners and a grabber, and the day panel is an
-  88 dVH bottom sheet with a dimmed scrim. Modals become bottom sheets as well.
-- **Room pages**: top chrome stays at the top; Library and Music use a floating
-  glass tab bar at the bottom on phones; Notes opens the editor as a full-screen
-  sheet with a back button.
+- **Main screen (Journal Map)**:
+  - Full-screen map behind minimal glass controls
+  (Rooms on the left; Search and the accent Play button on the right).
+  - A selected-day photo pin sits on the map, shows the photo count, pops in
+    with a spring curve and toggles the day sheet on tap.
+  - One draggable bottom sheet has two detents: a 50 dVH peek card and an
+    expanded 91 dVH day view. The peek shows the date, era icon, money line,
+    photo collage/hero and a four-column summary; dragging the header (or
+    tapping it) snaps between detents with a 560 ms spring curve.
+  - Timeline is a second bottom sheet opened by the clock button in the day
+    header; it contains the zoom pills, range navigation, horizontal bars and
+    year/month rows. Selecting a row closes the timeline sheet and updates the
+    day card (or opens the month/year overview when a period is selected).
+  - On the desktop the map stays full-bleed, the day sheet is a 400 px floating
+    card on the right, and the timeline is a 208 px glass dock at the bottom.
+- **Other rooms**: keep their top chrome and bottom navigation; only the main
+  screen uses the new Journal Map layout.
 
 ## Type and touch targets
 
 - System SF Pro stack, tight tracking for titles (`-0.02em` to `-0.035em`).
 - 10–11 px uppercase labels, 13–15 px body copy, 19–29 px section/day titles.
-- Primary mobile controls are 40–44 px; timeline rows are 48 px high; room cards
+- Primary mobile controls are 40–44 px; timeline rows are 54 px high on mobile; room cards
   are at least 44 px tall. Hover, active scale and focus-visible rings are
   defined once in `journal.css`.
 
@@ -32,11 +41,11 @@ Bars have deliberate, consistent proportions in every orientation:
 - **Desktop timeline (vertical stacked bars)**: bar width is
   `clamp(4px, 46% of the bucket, 16px)`, with a 4 px rounded top, 2 px minimum
   segment, and 3.5% minimum segment share so tiny categories stay visible.
-- **Mobile timeline (horizontal stacked bars)**: 10 px tall, fully rounded
-  track, 3 px minimum segment width, 2 px knocks between segments, 48 px row
+- **Mobile timeline (horizontal stacked bars)**: 11 px tall, fully rounded
+  track, 3 px minimum segment width, 2 px knocks between segments, 54 px row
   hit target.
 - **Scrubbers / progress**: desktop scrubber 5 px tall with an 18 px thumb;
-  mobile scrubber 5 px wide and up to 150 px tall; media and story progress
+  mobile scrubber 5 px wide and up to 160 px tall; media and story progress
   bars 3–4 px tall.
 - **Book progress** is a 3–5 px capsule; calendar/photo tiles keep square
   corners only when the source image is square.
@@ -50,6 +59,8 @@ existing size scale (`--ui-scale`).
 
 ## Motion
 
-Sheet openings use `cubic-bezier(.32, .72, 0, 1)` at 420–460 ms; cards,
-buttons and photo grids use shorter 180–320 ms transitions. All motion collapses
-under `prefers-reduced-motion: reduce`.
+Sheet openings use `cubic-bezier(.22, 1, .36, 1)` at 560 ms (day sheet height
+and timeline sheet transform); map focus uses a 900 ms cubic ease, photo pins
+pop in 480 ms and page/photo changes use 380–540 ms. Cards, buttons and tiles
+use shorter 180–320 ms transitions. All motion collapses under
+`prefers-reduced-motion: reduce`.

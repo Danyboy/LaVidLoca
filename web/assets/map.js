@@ -39,6 +39,9 @@
   }
 
   let mapFitOnLoad = true;
+  let photoMarker = null;
+  let photoPinEl = null;
+  let lastPinKey = '';
 
   function initMap() {
     if (!window.maplibregl) return;
@@ -227,7 +230,7 @@
           button.textContent = fmtLong(parseD(date));
           activate(button, () => {
             exitStory();
-            setSelected(parseD(date), { focus: true, open: true });
+            setSelected(parseD(date), { focus: true, open: false });
             popup.remove();
           });
           box.appendChild(button);
@@ -270,7 +273,7 @@
         }
         if (first.feature.properties.date) {
           exitStory();
-          setSelected(parseD(first.feature.properties.date), { focus: true, open: true });
+          setSelected(parseD(first.feature.properties.date), { focus: true, open: false });
         }
       };
 
@@ -315,6 +318,98 @@
     return value || fallback;
   }
 
+  function mapPadding() {
+    const H = window.innerHeight;
+    const W = window.innerWidth;
+    if (W <= 860) {
+      const open = document.querySelector('#dayPanel.open');
+      const landscape = W > H && H <= 560;
+      if (landscape) {
+        const target = open ? Math.min(H * 0.95, 860) : H * 0.68;
+        return { top: 64, bottom: Math.min(target + 10, H * 0.78), left: 20, right: 20 };
+      }
+      const peek = Math.min(450, Math.max(366, H * 0.50));
+      const full = Math.min(H * 0.91, 860);
+      const target = open ? full : peek;
+      return { top: 138, bottom: Math.min(target + 18, H * 0.68), left: 24, right: 24 };
+    }
+    const panelClosed = !!document.querySelector('#app.panel-closed');
+    const collapsed = !!document.querySelector('#app.timeline-collapsed');
+    return {
+      top: 108,
+      bottom: collapsed ? 68 : 238,
+      left: 28,
+      right: panelClosed ? 28 : 424,
+    };
+  }
+
+  function ensurePhotoPin(map) {
+    if (photoMarker) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'map-photo-pin-marker';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'map-photo-pin';
+    btn.hidden = true;
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const app = window.LifeApp || {};
+      if (app.setSheetOpen) app.setSheetOpen(!document.querySelector('#dayPanel.open'));
+    });
+    wrap.appendChild(btn);
+    photoPinEl = btn;
+    photoMarker = new maplibregl.Marker({ element: wrap, anchor: 'bottom', offset: [0, -4] }).setLngLat([0, 0]).addTo(map);
+  }
+
+  function updatePhotoPin(map) {
+    ensurePhotoPin(map);
+    if (!photoPinEl || !photoMarker) return;
+    const day = dayFor(state.selected);
+    if (!day || typeof day.lon !== 'number' || typeof day.lat !== 'number') {
+      photoPinEl.hidden = true;
+      return;
+    }
+    const photos = day.photos || [];
+    const photo = photos.find((p) => p && p.id && (p.favorite || p.url)) || photos.find((p) => p && (p.id || p.url)) || null;
+    const src = photo ? (photo.url || (photo.id ? '/api/photo/' + encodeURIComponent(photo.id) + '?size=thumb' : '')) : '';
+    const count = day.photo_count || photos.length || 0;
+    const key = [day.date, src, count, day.place || day.city || ''].join('|');
+    photoMarker.setLngLat([day.lon, day.lat]);
+    photoPinEl.hidden = false;
+    if (key === lastPinKey) return;
+    lastPinKey = key;
+    photoPinEl.innerHTML = '';
+    photoPinEl.setAttribute('aria-label', fmtLong(parseD(day.date)) + (day.place || day.city ? ' · ' + (day.place || day.city) : ''));
+    if (src) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.loading = 'eager';
+      img.decoding = 'async';
+      photoPinEl.appendChild(img);
+      if (count > 1) {
+        const badge = document.createElement('span');
+        badge.className = 'pin-count';
+        badge.textContent = String(count);
+        photoPinEl.appendChild(badge);
+      }
+    } else {
+      const fallback = document.createElement('span');
+      fallback.className = 'pin-date';
+      const dd = document.createElement('b');
+      dd.textContent = day.date.slice(8, 10);
+      const mm = document.createElement('small');
+      mm.textContent = day.date.slice(5, 7) + ' · ' + day.date.slice(0, 4);
+      fallback.appendChild(dd);
+      fallback.appendChild(mm);
+      photoPinEl.appendChild(fallback);
+    }
+    photoPinEl.classList.remove('pin-pop');
+    void photoPinEl.offsetWidth;
+    photoPinEl.classList.add('pin-pop');
+  }
+
   function reloadMapForTheme() {
     if (!state.map) return;
     const c = state.map.getCenter();
@@ -323,6 +418,9 @@
     state.mapReady = false;
     state.map.remove();
     state.map = null;
+    photoMarker = null;
+    photoPinEl = null;
+    lastPinKey = '';
     initMap();
   }
 
@@ -385,6 +483,7 @@
       : emptyFC();
     const ssrc = map.getSource('selected');
     if (ssrc) ssrc.setData(sel);
+    updatePhotoPin(map);
 
     if (fit) {
       const pts = features.map((f) => f.geometry.coordinates);
@@ -399,15 +498,22 @@
             minLat = Math.min(minLat, lat); maxLat = Math.max(maxLat, lat);
           }
           map.fitBounds([[minLon, minLat], [maxLon, maxLat]], {
-            padding: { top: 120, bottom: 40, left: 50, right: 50 },
+            padding: mapPadding(),
             maxZoom: 9,
-            duration: 600,
+            duration: 720,
+            easing: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
           });
         }
       }
     }
     if (focus && day && typeof day.lon === 'number') {
-      map.flyTo({ center: [day.lon, day.lat], zoom: 6.2, duration: 650 });
+      map.easeTo({
+        center: [day.lon, day.lat],
+        zoom: Math.min(9.5, Math.max(map.getZoom(), day.city ? 6.8 : 5.2)),
+        duration: 900,
+        padding: mapPadding(),
+        easing: (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+      });
     }
   }
 
