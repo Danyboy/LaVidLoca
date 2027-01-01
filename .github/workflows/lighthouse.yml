@@ -4,8 +4,10 @@ on:
   push:
     branches: [master, main]
     paths:
-      - web/pushkin/**
-      - web/assets/demo-photos/**
+      - examples/pushkin/**
+      - web/**
+      - scripts/build_pages.py
+      - scripts/static_demo.js
       - .lighthouserc.json
       - .github/workflows/lighthouse.yml
   workflow_dispatch:
@@ -21,10 +23,7 @@ jobs:
           node-version: 24
 
       - name: Build static demo
-        run: |
-          mkdir -p _site/assets
-          cp -R web/pushkin/. _site/
-          cp -R web/assets/demo-photos _site/assets/demo-photos
+        run: python3 scripts/build_pages.py --out _site
 
       - name: Run Lighthouse CI
         run: |

@@ -37,5 +37,5 @@ the articles above; the poems quoted in the demo are in the public domain.
 
 ## Map
 
-The static demo uses OpenStreetMap tiles. The main app uses OpenFreeMap styles.
-Both keep the map attribution control enabled.
+The app and the demo use OpenFreeMap styles and OpenStreetMap data with the map
+attribution control enabled.

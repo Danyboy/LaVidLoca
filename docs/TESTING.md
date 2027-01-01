@@ -1,13 +1,11 @@
 # Testing
 
-## Static Pushkin demo
+## GitHub Pages Pushkin demo
 
 Build the same static bundle that GitHub Pages deploys, then run Lighthouse:
 
 ```bash
-mkdir -p _site/assets
-cp -R web/pushkin/. _site/
-cp -R web/assets/demo-photos _site/assets/demo-photos
+python3 scripts/build_pages.py --out _site
 cd _site
 python3 -m http.server 8080
 npx lighthouse http://127.0.0.1:8080/ --only-categories=performance,accessibility --view
@@ -51,6 +49,6 @@ Scores from the local build (desktop preset):
 | Audio | 100 | 100 | 100 |
 | Notes | 100 | 100 | 100 |
 | Calendar | 100 | 100 | 100 |
-| Pushkin demo | 96 | 100 | 100 |
+| GitHub Pages demo | 96 | 100 | 100 |
 
 The main page still has one touch-target warning for a dense zoom button. The Pushkin demo has one small target warning. These do not affect layout stability.

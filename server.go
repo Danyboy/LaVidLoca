@@ -67,7 +67,6 @@ type Server struct {
 	store        *Store
 	dataMu       sync.Mutex
 	assets       fs.FS
-	demoFS       fs.FS
 	indexHTML    []byte
 	loginHTML    []byte
 	calendarHTML []byte
@@ -129,10 +128,6 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
-	demoFS, err := fs.Sub(webFS, "pushkin")
-	if err != nil {
-		return nil, err
-	}
 	if err := os.MkdirAll(cfg.CacheDir, 0o755); err != nil {
 		return nil, err
 	}
@@ -144,7 +139,6 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		ds:           ds,
 		store:        store,
 		assets:       assets,
-		demoFS:       demoFS,
 		indexHTML:    index,
 		loginHTML:    login,
 		calendarHTML: calendar,
@@ -219,7 +213,6 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /api/books", s.requireAuth(http.HandlerFunc(s.handleBooksList)))
 	mux.Handle("GET /api/books/cover/{id}", s.requireAuth(http.HandlerFunc(s.handleBookCover)))
 	mux.Handle("GET /api/post-photo/{file}", s.requireAuth(http.HandlerFunc(s.handlePostPhoto)))
-	mux.Handle("GET /pushkin/", http.StripPrefix("/pushkin/", cacheAssets(http.FileServer(http.FS(s.demoFS)))))
 	mux.HandleFunc("GET /", s.handleIndex)
 	return s.securityHeaders(mux)
 }

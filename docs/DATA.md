@@ -31,14 +31,15 @@ A full example is in `examples/demo.json`.
 
 The public demos have two datasets each:
 
-- `web/pushkin/data/pushkin.json` — Pushkin, Russian.
-- `web/pushkin/data/pushkin.en.json` — Pushkin, English.
+- `examples/pushkin/pushkin.json` — Pushkin, Russian.
+- `examples/pushkin/pushkin.en.json` — Pushkin, English.
 - `web/einstein/data/einstein.json` — Einstein, Russian.
 - `web/einstein/data/einstein.en.json` — Einstein, English.
 
 The server chooses one from the `life_demo` kind and `life_demo_lang` cookie,
-falling back to `Accept-Language`. The static Pushkin demo uses the browser
-language in the same way.
+falling back to `Accept-Language`. The GitHub Pages demo is built from the same
+datasets with `scripts/build_pages.py` and picks the browser language the same
+way.
 
 ## Money
 

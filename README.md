@@ -115,8 +115,9 @@ return to the personal archive.
 
 Try the Pushkin demo on GitHub Pages: **https://danyboy.github.io/LaVidLoca/**
 
-The static page contains no personal data: it uses the demo photos from
-`web/assets/demo-photos`, so it has no external image dependencies.
+The GitHub Pages demo is a static build of the full app with the bundled
+Pushkin dataset: active map, timeline, day panel, story playback, library,
+notes and the other rooms. It contains no personal data.
 
 ## Docs
 

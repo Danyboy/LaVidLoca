@@ -37,8 +37,8 @@ func main() {
 		ownerName          = flag.String("owner-name", envOr("LIFE_OWNER_NAME", ""), "owner name used to filter the VK wall")
 		blogChats          = flag.String("blog-telegram-chats", envOr("LIFE_BLOG_TELEGRAM_CHATS", ""), "default Telegram chats shown in the blog, separated by |")
 		immichURL          = flag.String("immich-url", envOr("IMMICH_URL", "http://127.0.0.1:2283"), "immich base url")
-		demoData           = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "web/pushkin/data/pushkin.json"), "optional public Pushkin demo dataset")
-		demoDataEN         = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "web/pushkin/data/pushkin.en.json"), "optional English Pushkin demo dataset")
+		demoData           = flag.String("demo-data", envOr("LIFE_DEMO_DATA", "examples/pushkin/pushkin.json"), "optional public Pushkin demo dataset")
+		demoDataEN         = flag.String("demo-data-en", envOr("LIFE_DEMO_DATA_EN", "examples/pushkin/pushkin.en.json"), "optional English Pushkin demo dataset")
 		demoEinsteinData   = flag.String("demo-einstein-data", envOr("LIFE_DEMO_EINSTEIN_DATA", "web/einstein/data/einstein.json"), "optional Einstein demo dataset")
 		demoEinsteinDataEN = flag.String("demo-einstein-data-en", envOr("LIFE_DEMO_EINSTEIN_DATA_EN", "web/einstein/data/einstein.en.json"), "optional English Einstein demo dataset")
 		dbImport           = flag.Bool("db-import", false, "import the JSON dataset into PostgreSQL and exit")
@@ -229,7 +229,7 @@ type demoSpec struct {
 
 var pushkinMetaRU = demoMeta{
 	Title:       "Пушкин. Карта жизни",
-	Description: "27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива life.",
+	Description: "27 событий, портреты, стихи, книги и путешествия Пушкина. Живое демо архива Life - La vida loca.",
 	Image:       "/assets/demo-photos/share-pushkin-v2.jpg",
 	ImageAlt:    "Портрет А. С. Пушкина работы Ореста Кипренского",
 	Canonical:   "/pushkin/",
@@ -238,7 +238,7 @@ var pushkinMetaRU = demoMeta{
 
 var pushkinMetaEN = demoMeta{
 	Title:       "Pushkin. A Life in Maps",
-	Description: "27 events, portraits, poems, books and travels of Pushkin. A live demo of the life archive.",
+	Description: "27 events, portraits, poems, books and travels of Pushkin. A live demo of the Life - La vida loca archive.",
 	Image:       "/assets/demo-photos/share-pushkin-v2.jpg",
 	ImageAlt:    "Portrait of Alexander Pushkin by Orest Kiprensky",
 	Canonical:   "/pushkin/",
@@ -247,7 +247,7 @@ var pushkinMetaEN = demoMeta{
 
 var einsteinMetaRU = demoMeta{
 	Title:       "Эйнштейн. Карта жизни",
-	Description: "44 события, открытия, встречи, теории и путешествия Эйнштейна. Живое демо архива life.",
+	Description: "44 события, открытия, встречи, теории и путешествия Эйнштейна. Живое демо архива Life - La vida loca.",
 	Image:       "/assets/einstein-photos/share-einstein.jpg",
 	ImageAlt:    "Портрет Альберта Эйнштейна",
 	Canonical:   "/einstein/",
@@ -256,7 +256,7 @@ var einsteinMetaRU = demoMeta{
 
 var einsteinMetaEN = demoMeta{
 	Title:       "Einstein. A Life in Maps",
-	Description: "44 events, discoveries, meetings, theories and travels of Einstein. A live demo of the life archive.",
+	Description: "44 events, discoveries, meetings, theories and travels of Einstein. A live demo of the Life - La vida loca archive.",
 	Image:       "/assets/einstein-photos/share-einstein.jpg",
 	ImageAlt:    "Portrait of Albert Einstein",
 	Canonical:   "/einstein/",
@@ -497,7 +497,7 @@ func clearDemoLangCookie(w http.ResponseWriter, secure bool) {
 func demoMetaHTML(m demoMeta, canonical string) string {
 	e := html.EscapeString
 	return fmt.Sprintf(`  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="life">
+  <meta property="og:site_name" content="Life - La vida loca">
   <meta property="og:title" content="%s">
   <meta property="og:description" content="%s">
   <meta property="og:url" content="%s">
