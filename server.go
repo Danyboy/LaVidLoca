@@ -67,6 +67,7 @@ type Server struct {
 	store        *Store
 	dataMu       sync.Mutex
 	assets       fs.FS
+	assetHashes  map[string]string
 	indexHTML    []byte
 	loginHTML    []byte
 	calendarHTML []byte
@@ -128,6 +129,16 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 	if err != nil {
 		return nil, err
 	}
+	assetHashes := make(map[string]string)
+	index = fingerprintHTML(assets, assetHashes, index)
+	login = fingerprintHTML(assets, assetHashes, login)
+	calendar = fingerprintHTML(assets, assetHashes, calendar)
+	notes = fingerprintHTML(assets, assetHashes, notes)
+	books = fingerprintHTML(assets, assetHashes, books)
+	films = fingerprintHTML(assets, assetHashes, films)
+	events = fingerprintHTML(assets, assetHashes, events)
+	blog = fingerprintHTML(assets, assetHashes, blog)
+	audio = fingerprintHTML(assets, assetHashes, audio)
 	if err := os.MkdirAll(cfg.CacheDir, 0o755); err != nil {
 		return nil, err
 	}
@@ -139,6 +150,7 @@ func NewServer(cfg Config, ds *Dataset, store *Store, webFS fs.FS, logger *slog.
 		ds:           ds,
 		store:        store,
 		assets:       assets,
+		assetHashes:  assetHashes,
 		indexHTML:    index,
 		loginHTML:    login,
 		calendarHTML: calendar,
@@ -170,7 +182,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /login", s.handleLoginPage)
 	mux.HandleFunc("POST /login", s.handleLogin)
 	mux.HandleFunc("POST /logout", s.handleLogout)
-	mux.Handle("GET /assets/", http.StripPrefix("/assets/", cacheAssets(http.FileServer(http.FS(s.assets)))))
+	mux.Handle("GET /assets/", http.StripPrefix("/assets/", cacheAssets(s.assetHashes, http.FileServer(http.FS(s.assets)))))
 	mux.Handle("GET /api/bootstrap", s.requireAuth(http.HandlerFunc(s.handleBootstrap)))
 	mux.Handle("GET /api/day/{date}", s.requireAuth(http.HandlerFunc(s.handleDay)))
 	mux.Handle("GET /api/period", s.requireAuth(http.HandlerFunc(s.handlePeriod)))
@@ -217,11 +229,17 @@ func (s *Server) Handler() http.Handler {
 	return s.securityHeaders(mux)
 }
 
-func cacheAssets(next http.Handler) http.Handler {
+func cacheAssets(hashes map[string]string, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Revalidate bundled assets so a deploy is picked up even when the
-		// mobile browser keeps an old copy in its HTTP cache.
-		w.Header().Set("Cache-Control", "no-cache")
+		// Fingerprinted URLs are immutable because the content hash changes
+		// whenever the file changes. Old or unversioned URLs revalidate.
+		rel := strings.TrimPrefix(r.URL.Path, "/")
+		v := r.URL.Query().Get("v")
+		if v != "" && hashes[rel] == v {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		next.ServeHTTP(w, r)
 	})
 }

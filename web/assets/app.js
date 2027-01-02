@@ -1200,7 +1200,6 @@
       rebuild(false);
     }
     state.selected = ts;
-    if (el.app) el.app.classList.remove('sheet-hidden');
     el.jumpDate.value = fmtD(ts);
     updateSheetReveal();
     drawTimeline();
@@ -1217,6 +1216,7 @@
     updateChrome();
     updateMap(false, !!opts.focus);
     if (opts.open) {
+      ensureSheetVisible();
       el.dayPanel.classList.add('open');
       if (el.app && el.app.classList.contains('panel-closed')) {
         el.app.classList.remove('panel-closed');
@@ -2440,6 +2440,10 @@
     story.paused = false;
     story.elapsed = 0;
     el.dayPanel.classList.remove('open');
+    if (el.app) {
+      el.app.classList.remove('sheet-visible');
+      el.app.classList.remove('sheet-dismissed');
+    }
     el.story.hidden = false;
     el.scrub.hidden = true;
     setIcon(el.playBtn, 'pause');
@@ -3191,7 +3195,10 @@
         b.classList.toggle('active', b.dataset.panelMode === state.panelMode);
       });
     }
-    if (period) el.dayPanel.classList.add('open');
+    if (period) {
+      ensureSheetVisible();
+      el.dayPanel.classList.add('open');
+    }
   }
 
   function setPanelMode(mode) {
@@ -3220,15 +3227,37 @@
     el.sheetRevealLabel.textContent = `${fmtDayMonth(state.selected)} ${p.y}`;
   }
 
+  function scheduleSheetResize() {
+    if (window.innerWidth > 860) return;
+    requestAnimationFrame(() => { if (state.map && state.mapReady) state.map.resize(); });
+    setTimeout(() => { if (state.map && state.mapReady) state.map.resize(); }, 380);
+  }
+
+  function ensureSheetVisible() {
+    if (!el.app) return;
+    const was = el.app.classList.contains('sheet-visible');
+    el.app.classList.add('sheet-visible');
+    el.app.classList.remove('sheet-dismissed');
+    if (!was) scheduleSheetResize();
+  }
+
   function setSheetHidden(hidden) {
     if (!el.app) return;
-    el.app.classList.toggle('sheet-hidden', !!hidden);
-    if (hidden) el.dayPanel.classList.remove('open');
+    if (hidden) {
+      el.app.classList.remove('sheet-visible');
+      el.dayPanel.classList.remove('open');
+      el.app.classList.add('sheet-dismissed');
+    } else {
+      el.app.classList.add('sheet-visible');
+      el.app.classList.remove('sheet-dismissed');
+    }
     haptic(hidden ? 8 : 6);
+    scheduleSheetResize();
+    if (state.map && state.mapReady && !story.active) updateMap(false, false);
   }
 
   function setSheetOpen(open) {
-    if (open && el.app) el.app.classList.remove('sheet-hidden');
+    if (open || !el.app || !el.app.classList.contains('sheet-visible')) ensureSheetVisible();
     el.dayPanel.classList.toggle('open', !!open);
     if (open && el.app && el.app.classList.contains('panel-closed')) {
       el.app.classList.remove('panel-closed');
@@ -3236,10 +3265,11 @@
     }
     haptic(open ? 10 : 6);
     if (state.map && state.mapReady && !story.active) updateMap(false, false);
+    scheduleSheetResize();
   }
 
   function toggleSheet() {
-    if (el.app && el.app.classList.contains('sheet-hidden')) {
+    if (!el.app || !el.app.classList.contains('sheet-visible')) {
       setSheetHidden(false);
       setSheetOpen(false);
       return;
@@ -3825,7 +3855,8 @@
       const modalOpen = !!document.querySelector('.modal:not([hidden]), .lightbox:not([hidden])');
       if (e.key === 'Escape') {
         closeShortcuts(); closeLightbox(); closeSearch(); closePerson(); closeNoteModal(); closePlaceModal(); closeThread();
-        el.dayPanel.classList.remove('open');
+        if (el.app && el.app.classList.contains('sheet-visible')) setSheetHidden(true);
+        else el.dayPanel.classList.remove('open');
         el.settingsMenu.classList.remove('open');
         el.settingsBtn.setAttribute('aria-expanded','false');
         if (el.roomsMenu) el.roomsMenu.classList.remove('open');

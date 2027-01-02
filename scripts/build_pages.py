@@ -9,6 +9,7 @@ the demo's read-only API calls from the bundled Pushkin dataset.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import shutil
 from pathlib import Path
@@ -49,6 +50,19 @@ def rewrite_js(text: str) -> str:
 
 def rewrite_css(text: str) -> str:
     return text.replace("url(/assets/", "url(assets/")
+
+
+def fingerprint_html(text: str, assets_dir: Path) -> str:
+    """Replace assets/... query strings with content hashes from the built files."""
+    def repl(match: re.Match[str]) -> str:
+        rel = match.group(1)
+        path = assets_dir / rel
+        if not path.is_file():
+            return match.group(0)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+        return f"assets/{rel}?v={digest}"
+
+    return re.sub(r"assets/([A-Za-z0-9._/-]+)(?:\?[^\"'\s<>#]*)?", repl, text)
 
 
 def demo_meta(site_url: str) -> str:
@@ -105,7 +119,9 @@ def main() -> int:
             dst.write_text(rewrite_css(src.read_text(encoding="utf-8")), encoding="utf-8")
         elif src.name == "manifest.webmanifest":
             text = src.read_text(encoding="utf-8")
-            text = text.replace('"/assets/', '"assets/').replace('"start_url": "/"', '"start_url": "./"').replace('"scope": "/"', '"scope": "./"')
+            # The manifest itself lives in assets/, so icon URLs are relative to
+            # assets/ and start_url/scope go one level up to the site root.
+            text = text.replace('"/assets/', '"').replace('"start_url": "/"', '"start_url": "../"').replace('"scope": "/"', '"scope": "../"')
             dst.write_text(text, encoding="utf-8")
         else:
             shutil.copy2(src, dst)
@@ -122,6 +138,7 @@ def main() -> int:
             html = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Демо-архив Александра Пушкина: активная карта, таймлайн, портреты, книги и путешествия.">', html, count=1)
             html = html.replace("</head>", demo_meta(args.site_url) + "</head>", 1)
         html = html.replace("</head>", '<script src="assets/static-demo.js?v=1"></script>\n</head>', 1)
+        html = fingerprint_html(html, out / "assets")
         (out / src.name).write_text(html, encoding="utf-8")
 
     shutil.copy2(ROOT / "examples" / "pushkin" / "pushkin.json", out / "demo" / "pushkin.ru.json")

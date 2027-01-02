@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -399,6 +400,50 @@ func TestPagesOpenAPIAndRobots(t *testing.T) {
 	rec = serveRequest(h, "GET", "/nope", nil)
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("unknown path = %d", rec.Code)
+	}
+}
+
+func TestAssetFingerprintingAndCacheControl(t *testing.T) {
+	srv := newTestServer(t, serverTestDataset(), nil)
+	srv.public = true
+	h := srv.Handler()
+	rec := serveRequest(h, "GET", "/", nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("index status = %d", rec.Code)
+	}
+	body := rec.Body.String()
+	for _, name := range []string{"app.js", "style.css", "sheet.css", "theme.css"} {
+		re := regexp.MustCompile(`/assets/` + regexp.QuoteMeta(name) + `\?v=([0-9a-f]{12})`)
+		m := re.FindStringSubmatch(body)
+		if len(m) != 2 {
+			t.Fatalf("index does not reference fingerprinted %s", name)
+		}
+		if srv.assetHashes[name] != m[1] {
+			t.Fatalf("%s hash = %q, html = %q", name, srv.assetHashes[name], m[1])
+		}
+		fresh := serveRequest(h, "GET", "/assets/"+name+"?v="+m[1], nil)
+		if fresh.Code != http.StatusOK || fresh.Header().Get("Cache-Control") != "public, max-age=31536000, immutable" {
+			t.Fatalf("fingerprinted %s = %d cache=%q", name, fresh.Code, fresh.Header().Get("Cache-Control"))
+		}
+		stale := serveRequest(h, "GET", "/assets/"+name+"?v=deadbeef0000", nil)
+		if stale.Code != http.StatusOK || stale.Header().Get("Cache-Control") != "no-cache" {
+			t.Fatalf("stale %s = %d cache=%q", name, stale.Code, stale.Header().Get("Cache-Control"))
+		}
+	}
+	if strings.Contains(body, "?v=133") || strings.Contains(body, "?v=120") {
+		t.Fatal("hand-written asset version survived fingerprinting")
+	}
+	for _, marker := range []string{"/assets/vendor/maplibre-gl.css?v=", "/assets/vendor/maplibre-gl.js?v=", "/assets/login.js?v="} {
+		if marker == "/assets/login.js?v=" {
+			login := serveRequest(h, "GET", "/login", nil)
+			if !strings.Contains(login.Body.String(), marker) {
+				t.Fatal("login page asset is not fingerprinted")
+			}
+			continue
+		}
+		if !strings.Contains(body, marker) {
+			t.Fatalf("index missing %s", marker)
+		}
 	}
 }
 

@@ -46,7 +46,7 @@
   cursor: pointer;
 }
 .sheet-reveal .life-icon { font-size: 15px; color: var(--accent); }
-#app.sheet-hidden .sheet-reveal {
+#app.sheet-dismissed .sheet-reveal {
   display: inline-flex;
   animation: sheetRevealIn 320ms cubic-bezier(.22, 1, .36, 1) both;
 }
@@ -76,17 +76,18 @@ body.story-mode #sheetReveal { display: none !important; }
     border-left: 0;
     border-top: 1px solid var(--line-strong);
     border-radius: 18px 18px 0 0;
-    transform: none;
+    transform: translateY(calc(100% + 24px));
+    pointer-events: none;
     transition: height 560ms cubic-bezier(.22, 1, .36, 1), transform 560ms cubic-bezier(.22, 1, .36, 1);
     padding: 0;
     z-index: 30;
     box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
     will-change: height;
   }
-  #dayPanel.panel.open {
-    height: var(--sheet-full, min(91dvh, 860px));
-    transform: none;
-  }
+  #dayPanel.panel.open { height: var(--sheet-full, min(91dvh, 860px)); }
+  #app.sheet-visible { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
+  #app.sheet-visible #timeline { display: none; }
+  #app.sheet-visible #dayPanel.panel { transform: none; pointer-events: auto; }
   #dayPanel.panel.dragging { transition: none !important; }
   #dayPanel > .sheet-head {
     padding: 10px 16px 6px;
@@ -117,14 +118,9 @@ body.story-mode #sheetReveal { display: none !important; }
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
   }
-  #app.sheet-hidden #dayPanel.panel {
-    transform: translateY(calc(100% + 24px));
-    pointer-events: none;
-    animation: none !important;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   #dayPanel.panel { transition-duration: 0.001ms !important; }
-  #app.sheet-hidden .sheet-reveal { animation: none; }
+  #app.sheet-dismissed .sheet-reveal { animation: none; }
 }

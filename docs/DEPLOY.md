@@ -51,3 +51,25 @@ curl -s http://127.0.0.1:18080/healthz
 
 Back up PostgreSQL and the `data/` directory. Keep backups private. They contain
 personal archive data.
+
+## Cache busting and web assets
+
+The server embeds the `web/` directory into the binary. On startup it computes
+a short content hash for every CSS/JS/image referenced by an HTML page and
+rewrites `/assets/...?v=<hash>` URLs automatically; no manual `?v=` bump is
+needed. HTML is served with `Cache-Control: no-store`. Fingerprinted asset URLs
+are cached as `immutable`, while stale or unversioned asset URLs revalidate with
+`no-cache`. The static GitHub Pages build applies the same content hashes in
+`scripts/build_pages.py`.
+
+Because the web tree is embedded, deploy the whole `web/` directory (or at
+least every changed file in it), not just a single page or asset, then rebuild
+the binary:
+
+```bash
+COPYFILE_DISABLE=1 tar --no-xattrs -cf web.tar web
+# on the server, in the app directory:
+tar -xf - < web.tar
+CGO_ENABLED=0 go build -o bin/life .
+systemctl --user restart life.service
+```

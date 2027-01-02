@@ -4,6 +4,7 @@
 
 - `main.go` — flags, config, startup.
 - `server.go` — HTTP routes, auth, pages, search, day and period endpoints.
+- `assets.go` — content-hash asset fingerprinting for cache-safe HTML.
 - `store.go` — PostgreSQL store and import.
 - `data.go` — dataset types and JSON loader.
 - `music.go` — Navidrome and music endpoints.

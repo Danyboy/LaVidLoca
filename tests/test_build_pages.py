@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import subprocess
 import sys
@@ -72,6 +73,16 @@ class RewriteTests(unittest.TestCase):
         out = self.bp.rewrite_css(text)
         self.assertEqual(out, "background: url(assets/ink.svg); mask: url(assets/foo.svg#id);")
 
+    def test_fingerprint_html_uses_content_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            (assets / "style.css").write_text("body{color:red}", encoding="utf-8")
+            html = '<link href="assets/style.css?v=1"><script src="assets/missing.js?v=2"></script>'
+            out = self.bp.fingerprint_html(html, assets)
+            digest = hashlib.sha256(b"body{color:red}").hexdigest()[:12]
+            self.assertIn(f'href="assets/style.css?v={digest}"', out)
+            self.assertIn('src="assets/missing.js?v=2"', out)
+
     def test_demo_meta_uses_site_url(self):
         meta = self.bp.demo_meta("https://example.test/demo/")
         self.assertIn('property="og:url" content="https://example.test/demo/"', meta)
@@ -109,8 +120,10 @@ class BuildPagesTests(unittest.TestCase):
         html = (self.out / "index.html").read_text(encoding="utf-8")
         self.assertIn("<title>Пушкин. Карта жизни</title>", html)
         self.assertIn('property="og:url" content="https://example.test/demo/"', html)
-        self.assertIn('<script src="assets/static-demo.js?v=1"></script>', html)
+        self.assertRegex(html, r'<script src="assets/static-demo\.js\?v=[0-9a-f]{12}"></script>')
         self.assertIn('href="assets/style.css', html)
+        self.assertNotIn('href="assets/style.css?v=120"', html)
+        self.assertRegex(html, r'href="assets/style\.css\?v=[0-9a-f]{12}"')
         self.assertIn('href="books.html"', html)
         self.assertNotIn('href="/assets/', html)
         self.assertNotIn('href="/books"', html)
@@ -118,9 +131,10 @@ class BuildPagesTests(unittest.TestCase):
 
     def test_assets_are_rewritten(self):
         manifest = (self.out / "assets" / "manifest.webmanifest").read_text(encoding="utf-8")
-        self.assertIn('"start_url": "./"', manifest)
-        self.assertIn('"scope": "./"', manifest)
-        self.assertIn('"src": "assets/icon-192.png?v=2"', manifest)
+        self.assertIn('"start_url": "../"', manifest)
+        self.assertIn('"scope": "../"', manifest)
+        self.assertIn('"src": "icon-192.png?v=2"', manifest)
+        self.assertNotIn('"/assets/', manifest)
         css = (self.out / "assets" / "style.css").read_text(encoding="utf-8")
         self.assertNotIn("url(/assets/", css)
         js = (self.out / "assets" / "app.js").read_text(encoding="utf-8")
