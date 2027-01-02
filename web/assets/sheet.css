@@ -1,0 +1,130 @@
+/* Journal-style bottom sheet mechanic for the day panel.
+   Layout and motion only: the panel content stays exactly as on master. */
+#dayPanel.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+#dayPanel > .sheet-head {
+  flex: 0 0 auto;
+  padding: 20px 18px 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#dayPanel > .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 40px;
+}
+#dayPanel > .panel-body::-webkit-scrollbar { width: 6px; }
+#dayPanel > .panel-body::-webkit-scrollbar-thumb { background: #232a36; border-radius: 3px; }
+#dayPanel .sheet-grabber { display: none; }
+
+/* floating date pill that brings a hidden sheet back */
+.sheet-reveal {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 35;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px * var(--ui-scale)) calc(16px * var(--ui-scale));
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  font-size: calc(12px * var(--ui-scale));
+  font-weight: 650;
+  cursor: pointer;
+}
+.sheet-reveal .life-icon { font-size: 15px; color: var(--accent); }
+#app.sheet-hidden .sheet-reveal {
+  display: inline-flex;
+  animation: sheetRevealIn 320ms cubic-bezier(.22, 1, .36, 1) both;
+}
+html:is([data-theme="light"], [data-theme="coffee"]) .sheet-reveal { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14); }
+#app.timeline-collapsed .sheet-reveal { bottom: calc(58px + env(safe-area-inset-bottom)); }
+@keyframes sheetRevealIn {
+  from { opacity: 0; transform: translate(-50%, 12px) scale(.94); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@media (min-width: 861px) {
+  .sheet-reveal { display: none !important; }
+}
+body.story-mode #sheetReveal { display: none !important; }
+
+@media (max-width: 860px) {
+  #dayPanel.panel {
+    grid-column: auto;
+    grid-row: auto;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    height: var(--sheet-peek, clamp(366px, 50dvh, 450px));
+    max-height: none;
+    border-left: 0;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 18px 18px 0 0;
+    transform: none;
+    transition: height 560ms cubic-bezier(.22, 1, .36, 1), transform 560ms cubic-bezier(.22, 1, .36, 1);
+    padding: 0;
+    z-index: 30;
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+    will-change: height;
+  }
+  #dayPanel.panel.open {
+    height: var(--sheet-full, min(91dvh, 860px));
+    transform: none;
+  }
+  #dayPanel.panel.dragging { transition: none !important; }
+  #dayPanel > .sheet-head {
+    padding: 10px 16px 6px;
+    cursor: grab;
+    touch-action: none;
+  }
+  #dayPanel > .sheet-head:active { cursor: grabbing; }
+  #dayPanel .sheet-grabber {
+    display: flex;
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+  #dayPanel .sheet-grabber span {
+    display: block;
+    width: 38px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.55;
+    transition: width 240ms cubic-bezier(.2, .8, .2, 1);
+  }
+  #dayPanel.panel.open .sheet-grabber span { width: 28px; }
+  #dayPanel > .panel-body {
+    padding: 0 16px calc(30px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  #dayPanel.panel.open > .panel-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #app.sheet-hidden #dayPanel.panel {
+    transform: translateY(calc(100% + 24px));
+    pointer-events: none;
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dayPanel.panel { transition-duration: 0.001ms !important; }
+  #app.sheet-hidden .sheet-reveal { animation: none; }
+}

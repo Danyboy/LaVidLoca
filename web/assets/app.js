@@ -36,6 +36,28 @@
     return ` · ${author}${license}`;
   };
 
+  const haptic = (ms = 8) => {
+    try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch (_) { /* unsupported */ }
+  };
+
+  function sheetPeekHeight() {
+    const H = window.innerHeight || 800;
+    if (window.innerWidth > H && H <= 560) return H * 0.68;
+    return Math.min(450, Math.max(366, H * 0.50));
+  }
+
+  function sheetFullHeight() {
+    const H = window.innerHeight || 800;
+    if (window.innerWidth > H && H <= 560) return Math.min(H * 0.95, 860);
+    return Math.min(H * 0.91, 860);
+  }
+
+  function applySheetMetrics() {
+    if (!el || !el.app) return;
+    el.app.style.setProperty('--sheet-peek', sheetPeekHeight().toFixed(1) + 'px');
+    el.app.style.setProperty('--sheet-full', sheetFullHeight().toFixed(1) + 'px');
+  }
+
   function cleanAuthor(value) {
     const s = String(value || '').replace(/[\uE000-\uF8FF]/g, '').trim();
     return /^(unknown( author)?|неизвестен|неизвестный|автор неизвестен|без автора|n\/a|—)$/i.test(s) ? '' : s;
@@ -134,6 +156,11 @@
     phone: $('#phone'),
     app: $('#app'),
     dayPanel: $('#dayPanel'),
+    panelBody: $('#panelBody'),
+    sheetHead: $('#sheetHead'),
+    sheetGrabber: $('#sheetGrabber'),
+    sheetReveal: $('#sheetReveal'),
+    sheetRevealLabel: $('#sheetRevealLabel'),
     dayDate: $('#dayDate'),
     daySub: $('#daySub'),
     dayBadge: $('#dayBadge'),
@@ -332,6 +359,7 @@
 
   function setAppHeight() {
     if (window.LifeHeight && window.LifeHeight.fit) window.LifeHeight.fit();
+    applySheetMetrics();
   }
 
   async function boot() {
@@ -1172,7 +1200,9 @@
       rebuild(false);
     }
     state.selected = ts;
+    if (el.app) el.app.classList.remove('sheet-hidden');
     el.jumpDate.value = fmtD(ts);
+    updateSheetReveal();
     drawTimeline();
     if (opts.focus || opts.open) state.scrollMobile = true;
     if (opts.mode) applyPanelMode(opts.mode);
@@ -1464,6 +1494,7 @@
     state.dayMusic = musicEvents;
 
     el.dayDate.textContent = fmtLong(state.selected);
+    updateSheetReveal();
 
     const sub = [];
     if (day) {
@@ -2989,6 +3020,7 @@
     const nf = new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'ru-RU');
     const isMonth = data.kind === 'month';
     el.dayDate.textContent = data.label;
+    updateSheetReveal();
     el.daySub.textContent = `${isMonth ? t('common.month') : t('common.year')} · ${data.days} ${t('app.daysWord')} · ${nf.format(data.photoTotal)} ${t('app.photosWord')}`;
 
     const nav = `<div class="period-nav"><button type="button" data-period-shift="-1" aria-label="${t('app.prevPeriod')}">‹</button>` +
@@ -3178,6 +3210,120 @@
       setRange(r.from, r.to, r.zoom);
     }
     setSelected(ts, { focus: false, open: true });
+  }
+
+  // ---------- bottom sheet ----------
+
+  function updateSheetReveal() {
+    if (!el.sheetRevealLabel) return;
+    const p = dateParts(state.selected);
+    el.sheetRevealLabel.textContent = `${fmtDayMonth(state.selected)} ${p.y}`;
+  }
+
+  function setSheetHidden(hidden) {
+    if (!el.app) return;
+    el.app.classList.toggle('sheet-hidden', !!hidden);
+    if (hidden) el.dayPanel.classList.remove('open');
+    haptic(hidden ? 8 : 6);
+  }
+
+  function setSheetOpen(open) {
+    if (open && el.app) el.app.classList.remove('sheet-hidden');
+    el.dayPanel.classList.toggle('open', !!open);
+    if (open && el.app && el.app.classList.contains('panel-closed')) {
+      el.app.classList.remove('panel-closed');
+      setTimeout(() => { if (state.map) state.map.resize(); }, 40);
+    }
+    haptic(open ? 10 : 6);
+    if (state.map && state.mapReady && !story.active) updateMap(false, false);
+  }
+
+  function toggleSheet() {
+    if (el.app && el.app.classList.contains('sheet-hidden')) {
+      setSheetHidden(false);
+      setSheetOpen(false);
+      return;
+    }
+    setSheetOpen(!el.dayPanel.classList.contains('open'));
+  }
+
+  function bindSheetDrag() {
+    const head = el.sheetHead;
+    if (!head) return;
+    let drag = null;
+    const interactive = (target) => target && target.closest && target.closest('button, a, input, select, textarea');
+    head.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth > 860 || interactive(e.target)) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      const panel = el.dayPanel;
+      const rect = panel.getBoundingClientRect();
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, startH: rect.height, moved: false, mode: '', dx: 0, currentH: rect.height, at: performance.now() };
+      try { head.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+    });
+    head.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (!drag.mode) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+        drag.mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'drag';
+        drag.moved = true;
+      }
+      if (drag.mode === 'swipe') { drag.dx = dx; return; }
+      const peek = sheetPeekHeight();
+      const full = sheetFullHeight();
+      const minH = Math.max(110, peek * 0.32);
+      const h = Math.max(minH, Math.min(full + 16, drag.startH - dy));
+      drag.currentH = h;
+      el.dayPanel.classList.add('dragging');
+      el.dayPanel.style.height = h + 'px';
+    });
+    const finish = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      try { if (head.hasPointerCapture && head.hasPointerCapture(e.pointerId)) head.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      if (d.mode === 'swipe') {
+        if (e.type === 'pointerup' && Math.abs(d.dx) > 52) {
+          stepDay(d.dx < 0 ? 1 : -1);
+          haptic(8);
+        }
+        return;
+      }
+      if (!d.moved) {
+        if (e.type === 'pointerup') toggleSheet();
+        return;
+      }
+      const peek = sheetPeekHeight();
+      const full = sheetFullHeight();
+      const cur = d.currentH || el.dayPanel.getBoundingClientRect().height;
+      const velocity = (e.clientY - d.startY) / Math.max(1, performance.now() - d.at);
+      if (cur < peek * 0.72 || (velocity > 0.72 && cur < peek * 0.96)) {
+        el.dayPanel.classList.remove('dragging');
+        el.dayPanel.style.height = '';
+        setSheetHidden(true);
+        return;
+      }
+      let open;
+      if (velocity < -0.35) open = true;
+      else if (velocity > 0.35) open = false;
+      else open = Math.abs(cur - full) < Math.abs(cur - peek);
+      el.dayPanel.classList.remove('dragging');
+      el.dayPanel.style.height = cur + 'px';
+      el.dayPanel.classList.toggle('open', open);
+      void el.dayPanel.offsetHeight;
+      el.dayPanel.style.height = '';
+      haptic(8);
+      if (state.map && state.mapReady) updateMap(false, false);
+    };
+    head.addEventListener('pointerup', finish);
+    head.addEventListener('pointercancel', finish);
+    head.addEventListener('keydown', (e) => {
+      if (e.target && interactive(e.target)) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSheet(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setSheetOpen(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); setSheetOpen(false); }
+    });
   }
 
   // ---------- wiring ----------
@@ -3419,12 +3565,21 @@
     });
 
     $('#dayClose').addEventListener('click', () => {
-      el.dayPanel.classList.remove('open');
       if (window.matchMedia('(min-width: 861px)').matches) {
+        el.dayPanel.classList.remove('open');
         el.app.classList.add('panel-closed');
         setTimeout(() => { if (state.map) state.map.resize(); }, 40);
+      } else {
+        setSheetHidden(true);
       }
     });
+    if (el.sheetReveal) {
+      el.sheetReveal.addEventListener('click', () => {
+        setSheetHidden(false);
+        setSheetOpen(false);
+      });
+    }
+    bindSheetDrag();
     $('#timelineExpand').addEventListener('click', () => applyCollapsed(false));
     if (el.panelModes) {
       el.panelModes.addEventListener('click', (e) => {

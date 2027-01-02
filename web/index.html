@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/assets/style.css?v=120">
   <link rel="stylesheet" href="/assets/theme.css?v=14">
   <link rel="stylesheet" href="/assets/components.css?v=3">
+  <link rel="stylesheet" href="/assets/sheet.css?v=1">
 </head>
 <body class="app-page">
   <div class="ios-edge-strip" aria-hidden="true"></div>
@@ -142,17 +143,21 @@
   </div>
 
   <aside id="dayPanel" class="panel" data-i18n-aria-label="app.panelDay" aria-label="Day">
-    <div class="panel-head">
-      <div>
-        <div id="dayDate" class="day-date">—</div>
-        <div id="daySub" class="day-sub"></div>
-        <div id="quickPlaces" class="quick-places"></div>
-      </div>
-      <div class="panel-actions">
-        <button id="zoomDay" class="ghost small" type="button" data-i18n="common.zoom" title="Zoom to point">Zoom in</button>
-        <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
+    <div class="sheet-head" id="sheetHead">
+      <div class="sheet-grabber" id="sheetGrabber" role="button" tabindex="0" data-i18n-aria-label="app.panelDay" aria-label="Day"><span></span></div>
+      <div class="panel-head">
+        <div>
+          <div id="dayDate" class="day-date">—</div>
+          <div id="daySub" class="day-sub"></div>
+          <div id="quickPlaces" class="quick-places"></div>
+        </div>
+        <div class="panel-actions">
+          <button id="zoomDay" class="ghost small" type="button" data-i18n="common.zoom" title="Zoom to point">Zoom in</button>
+          <button id="dayClose" class="ghost panel-close" type="button" data-i18n-aria-label="common.close" data-i18n-title="common.close" aria-label="Close" title="Close"><life-icon name="close"></life-icon></button>
+        </div>
       </div>
     </div>
+    <div class="panel-body" id="panelBody">
     <div class="panel-modes" id="panelModes">
       <button type="button" data-panel-mode="day" class="active" data-i18n="common.day">Day</button>
       <button type="button" data-panel-mode="month" data-i18n="common.month">Month</button>
@@ -219,7 +224,10 @@
     </div>
     <div id="prov" class="prov"></div>
     <div id="yearBody" class="year-body" hidden></div>
+    </div>
   </aside>
+
+  <button id="sheetReveal" class="sheet-reveal" type="button" data-i18n-aria-label="app.panelDay" aria-label="Day"><life-icon name="expand"></life-icon><span id="sheetRevealLabel">—</span></button>
 
   <section id="timeline" data-i18n-aria-label="app.timeline" aria-label="Timeline">
     <div id="musicBar" class="music-bar" hidden>
@@ -450,7 +458,7 @@
 </div>
 <script src="/assets/vendor/maplibre-gl.js"></script>
 <script src="/assets/cache.js?v=2"></script>
-<script src="/assets/app.js?v=132"></script>
+<script src="/assets/app.js?v=133"></script>
 <script src="/assets/search.js?v=3"></script>
 <script src="/assets/map.js?v=13"></script>
 <script src="/assets/player.js?v=7"></script>
